@@ -30,6 +30,27 @@ enum TicketStatus {
   CLOSED
 }
 
+enum TicketSource {
+  MANUAL
+  SUPPORT
+  RECRUITMENT
+  ACCOUNTING
+  MISSION
+  SITE_VISIT
+}
+
+enum TicketEventType {
+  CREATED
+  ASSIGNED
+  REASSIGNED
+  STATUS_CHANGED
+  COMMENT_ADDED
+  RESOLVED
+  CLOSED
+  REOPENED
+  DEPARTMENT_CHANGED
+}
+
 enum Discipline {
   ARCHITECTURE
   STRUCTURE
@@ -162,16 +183,18 @@ model User {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  ticketsCreated  Ticket[]                @relation("TicketCreator")
-  ticketsAssigned Ticket[]                @relation("TicketAssignee")
-  ticketReplies   TicketReply[]
-  departmentOps   DepartmentOperator[]
-  projectAssigns  ProjectAssignment[]
-  transactions    Transaction[]
-  fieldMissions   FieldMission[]
-  siteVisits      SiteVisitReport[]
-  cooperationSubs CooperationSubmission[]
-  otpChallenges   OtpChallenge[]
+  ticketsCreated          Ticket[]                @relation("TicketCreator")
+  ticketsAssigned         Ticket[]                @relation("TicketAssignee")
+  ticketReplies           TicketReply[]
+  ticketEvents            TicketEvent[]           @relation("TicketEventActor")
+  departmentOps           DepartmentOperator[]
+  departmentsLastAssigned Department[]            @relation("DepartmentRoundRobin")
+  projectAssigns          ProjectAssignment[]
+  transactions            Transaction[]
+  fieldMissions           FieldMission[]
+  siteVisits              SiteVisitReport[]
+  cooperationSubs         CooperationSubmission[]
+  otpChallenges           OtpChallenge[]
 
   @@index([role])
 }
@@ -207,14 +230,18 @@ model Company {
 }
 
 model Department {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  nameFa    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  nameFa             String
+  lastAssignedUserId String?
+  lastAssignedUser   User?    @relation("DepartmentRoundRobin", fields: [lastAssignedUserId], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   operators DepartmentOperator[]
   tickets   Ticket[]
+
+  @@index([lastAssignedUserId])
 }
 
 model DepartmentOperator {
@@ -260,27 +287,48 @@ model ProjectAssignment {
 // ─── Ticketing ───────────────────────────────────────────────────────────────
 
 model Ticket {
-  id           String       @id @default(cuid())
-  subject      String
-  body         String
-  status       TicketStatus @default(OPEN)
-  departmentId String
-  department   Department   @relation(fields: [departmentId], references: [id])
-  createdById  String
-  createdBy    User         @relation("TicketCreator", fields: [createdById], references: [id])
-  assignedToId String?
-  assignedTo   User?        @relation("TicketAssignee", fields: [assignedToId], references: [id])
-  companyId    String?
-  company      Company?     @relation(fields: [companyId], references: [id])
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id                      String                 @id @default(cuid())
+  subject                 String
+  body                    String
+  status                  TicketStatus           @default(OPEN)
+  source                  TicketSource           @default(MANUAL)
+  departmentId            String
+  department              Department             @relation(fields: [departmentId], references: [id])
+  createdById             String
+  createdBy               User                   @relation("TicketCreator", fields: [createdById], references: [id])
+  assignedToId            String?
+  assignedTo              User?                  @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  companyId               String?
+  company                 Company?               @relation(fields: [companyId], references: [id])
+  cooperationSubmissionId String?
+  cooperationSubmission   CooperationSubmission? @relation(fields: [cooperationSubmissionId], references: [id], onDelete: SetNull)
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
 
   replies TicketReply[]
+  events  TicketEvent[]
 
   @@index([departmentId, status])
   @@index([createdById])
   @@index([assignedToId])
   @@index([companyId])
+  @@index([source])
+  @@index([cooperationSubmissionId])
+}
+
+model TicketEvent {
+  id        String          @id @default(cuid())
+  ticketId  String
+  ticket    Ticket          @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?           @relation("TicketEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type      TicketEventType
+  meta      Json?
+  createdAt DateTime        @default(now())
+
+  @@index([ticketId, createdAt])
+  @@index([type])
+  @@index([actorId])
 }
 
 model TicketReply {
@@ -323,6 +371,7 @@ model CooperationSubmission {
   cooperationTypes CooperationSubmissionType[]
   specialties      CooperationSubmissionSpecialty[]
   softwareSkills   CooperationSoftwareSkill[]
+  tickets          Ticket[]
 
   @@index([discipline, createdAt])
   @@index([mobile])

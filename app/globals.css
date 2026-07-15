@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
+/* ── Blueprint design tokens (spec §8) ───────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #14212b;
+  --ink-soft: #4b5963;
+  --blueprint: #0f2c40;
+  --blueprint-deep: #0a1f2e;
+  --line: #5fafc4;
+  --paper: #eae7dd;
+  --paper-dim: #ddd8c9;
+  --signal: #e2571c;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --hairline: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  --hairline-strong: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+
+  /* Tailwind default breakpoints (documented for the team)
+     sm: 640px | md: 768px | lg: 1024px | xl: 1280px | 2xl: 1536px */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-blueprint: var(--blueprint);
+  --color-blueprint-deep: var(--blueprint-deep);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-paper-dim: var(--paper-dim);
+  --color-signal: var(--signal);
+
+  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" on;
+}
+
+/* Latin digits / technical annotations stay on mono */
+.font-mono,
+[data-latin-nums="true"] {
+  font-family: var(--font-mono);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Blueprint grid backdrop for dark panels */
+.blueprint-grid {
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes blueprint-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 24px 24px, 24px 24px;
+  }
+}
+
+.blueprint-grid-animated {
+  animation: blueprint-drift 28s linear infinite;
+}
+
+/* Ruler tick edges for sheet frame */
+.sheet-ruler-x {
+  background-image: repeating-linear-gradient(
+    to left,
+    var(--ink) 0,
+    var(--ink) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+  background-size: 100% 6px;
+  background-repeat: repeat-x;
+  opacity: 0.35;
+}
+
+.sheet-ruler-y {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--ink) 0,
+    var(--ink) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+  background-size: 6px 100%;
+  background-repeat: repeat-y;
+  opacity: 0.35;
 }

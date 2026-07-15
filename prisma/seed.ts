@@ -96,7 +96,7 @@ async function main() {
   const adminMobile = process.env.SEED_SUPER_ADMIN_MOBILE ?? "09120000000";
   const adminName = process.env.SEED_SUPER_ADMIN_NAME ?? "مدیر ارشد دمو";
 
-  await prisma.user.upsert({
+  const admin = await prisma.user.upsert({
     where: { mobile: adminMobile },
     update: {
       name: adminName,
@@ -110,6 +110,26 @@ async function main() {
       isActive: true,
     },
   });
+
+  const generalDepartment = await prisma.department.findUnique({
+    where: { slug: "general" },
+  });
+
+  if (generalDepartment) {
+    await prisma.departmentOperator.upsert({
+      where: {
+        departmentId_userId: {
+          departmentId: generalDepartment.id,
+          userId: admin.id,
+        },
+      },
+      update: {},
+      create: {
+        departmentId: generalDepartment.id,
+        userId: admin.id,
+      },
+    });
+  }
 
   const primaryCompany = await prisma.company.findFirst({
     where: { kind: CompanyKind.CONSULTANT },
@@ -137,6 +157,7 @@ async function main() {
   console.log(`  - Departments: ${SEED_DEPARTMENTS.length}`);
   console.log(`  - Companies: ${SEED_COMPANIES.length}`);
   console.log(`  - Super admin mobile: ${adminMobile}`);
+  console.log(`  - General department operator: ${adminMobile}`);
   console.log(`  - Demo project code: DEMO-001`);
 }
 
