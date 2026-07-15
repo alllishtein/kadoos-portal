@@ -1,0 +1,431 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  ACCOUNTANT
+  CRM_SUPPORT_AGENT
+  DEPARTMENT_LEADER
+  FIELD_INSPECTOR
+  EXTERNAL_USER
+}
+
+/// Phase 2 prep — unused in Phase 1 UI
+enum AccountKind {
+  ENGINEER
+  OWNER_BUILDER
+}
+
+enum TicketStatus {
+  OPEN
+  PENDING
+  CLOSED
+}
+
+enum Discipline {
+  ARCHITECTURE
+  STRUCTURE
+  MECHANICAL
+  ELECTRICAL
+}
+
+enum OfficeDistance {
+  UNDER_30
+  MIN_30_60
+  OVER_60
+}
+
+enum CooperationType {
+  FULL_TIME
+  PART_TIME
+  PROJECT_BASED
+  ONSITE
+  REMOTE
+}
+
+enum LicenseCompetence {
+  DESIGN
+  SUPERVISION
+  BOTH
+}
+
+enum LicenseGrade {
+  SENIOR
+  GRADE_1
+  GRADE_2
+  GRADE_3
+  NONE_ORG_MEMBER
+}
+
+enum SpecialtyCode {
+  // Architecture
+  ARCH_PHASE_1
+  ARCH_PHASE_2
+  ARCH_FACADE
+  ARCH_INTERIOR
+  ARCH_3D_RENDER
+  // Structure
+  STR_PHASE2_CALC
+  STR_ASBUILT
+  STR_SEISMIC_RETROFIT
+  STR_RETAINING_SHOP
+  // Mechanical
+  MECH_PHASE2
+  MECH_WATER_FIRE
+  MECH_ASBUILT
+  MECH_GAS
+  // Electrical
+  ELEC_PHASE2
+  ELEC_BMS_CCTV
+  ELEC_ASBUILT
+  ELEC_EARTHING
+}
+
+enum SoftwareTool {
+  MAX_3DS
+  REVIT
+  SKETCHUP
+  RHINO
+  LUMION
+  VRAY
+  CORONA
+}
+
+enum Proficiency {
+  WEAK
+  AVERAGE
+  GOOD
+  PROFESSIONAL
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum PaymentMethod {
+  CHECK
+  CASH
+}
+
+enum IncomeCategory {
+  OWNER_PAYMENT
+  DESIGN_ATELIER
+  SUPERVISION_RENEWAL
+}
+
+enum ExpenseCategory {
+  STAFF_SALARY
+  LICENSE_SCORE_ENGINEERS
+  SAJAT_RANKING_ENGINEERS
+}
+
+enum MissionAgency {
+  INSURANCE
+  TAX
+  ENGINEERING_ORG
+  COMPANY_REGISTRY
+  OTHER
+}
+
+enum VisitDiscipline {
+  STRUCTURE
+  ARCHITECTURE
+  ELECTRICAL
+  MECHANICAL
+  GENERAL
+}
+
+enum CompanyKind {
+  CONSULTANT
+  CONTRACTOR
+}
+
+// ─── Core identity & org ─────────────────────────────────────────────────────
+
+model User {
+  id          String       @id @default(cuid())
+  mobile      String       @unique
+  name        String?
+  email       String?
+  role        Role         @default(EXTERNAL_USER)
+  accountKind AccountKind?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  ticketsCreated  Ticket[]                @relation("TicketCreator")
+  ticketsAssigned Ticket[]                @relation("TicketAssignee")
+  ticketReplies   TicketReply[]
+  departmentOps   DepartmentOperator[]
+  projectAssigns  ProjectAssignment[]
+  transactions    Transaction[]
+  fieldMissions   FieldMission[]
+  siteVisits      SiteVisitReport[]
+  cooperationSubs CooperationSubmission[]
+  otpChallenges   OtpChallenge[]
+
+  @@index([role])
+}
+
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  mobile     String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id])
+  createdAt  DateTime  @default(now())
+
+  @@index([mobile, createdAt])
+}
+
+model Company {
+  id        String      @id @default(cuid())
+  name      String
+  nameEn    String?
+  kind      CompanyKind
+  sortOrder Int         @default(0)
+  isActive  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  tickets       Ticket[]
+  transactions  Transaction[]
+  fieldMissions FieldMission[]
+  projects      Project[]
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameFa    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  operators DepartmentOperator[]
+  tickets   Ticket[]
+}
+
+model DepartmentOperator {
+  departmentId String
+  userId       String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@id([departmentId, userId])
+  @@index([userId])
+}
+
+model Project {
+  id         String   @id @default(cuid())
+  name       String
+  code       String?  @unique
+  caseNumber String?
+  zone       String?
+  companyId  String?
+  company    Company? @relation(fields: [companyId], references: [id])
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  assignments ProjectAssignment[]
+  siteVisits  SiteVisitReport[]
+
+  @@index([companyId])
+}
+
+model ProjectAssignment {
+  projectId String
+  userId    String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+// ─── Ticketing ───────────────────────────────────────────────────────────────
+
+model Ticket {
+  id           String       @id @default(cuid())
+  subject      String
+  body         String
+  status       TicketStatus @default(OPEN)
+  departmentId String
+  department   Department   @relation(fields: [departmentId], references: [id])
+  createdById  String
+  createdBy    User         @relation("TicketCreator", fields: [createdById], references: [id])
+  assignedToId String?
+  assignedTo   User?        @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  companyId    String?
+  company      Company?     @relation(fields: [companyId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  replies TicketReply[]
+
+  @@index([departmentId, status])
+  @@index([createdById])
+  @@index([assignedToId])
+  @@index([companyId])
+}
+
+model TicketReply {
+  id             String   @id @default(cuid())
+  ticketId       String
+  ticket         Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId       String
+  author         User     @relation(fields: [authorId], references: [id])
+  body           String
+  attachmentPath String?
+  attachmentName String?
+  createdAt      DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+// ─── Recruitment / cooperation ───────────────────────────────────────────────
+
+model CooperationSubmission {
+  id                String             @id @default(cuid())
+  discipline        Discipline
+  fullName          String
+  mobile            String
+  email             String?
+  cityArea          String?
+  tehranDistrict    String?
+  officeDistance    OfficeDistance?
+  yearsExperience   Int?
+  licenseCompetence LicenseCompetence?
+  licenseGrade      LicenseGrade?
+  proposedRateToman Int?
+  portfolioUrl      String?
+  portfolioFilePath String?
+  notes             String?
+  userId            String?
+  user              User?              @relation(fields: [userId], references: [id])
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  cooperationTypes CooperationSubmissionType[]
+  specialties      CooperationSubmissionSpecialty[]
+  softwareSkills   CooperationSoftwareSkill[]
+
+  @@index([discipline, createdAt])
+  @@index([mobile])
+  @@index([tehranDistrict])
+  @@index([userId])
+}
+
+model CooperationSubmissionType {
+  submissionId String
+  type         CooperationType
+  submission   CooperationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@id([submissionId, type])
+  @@index([type])
+}
+
+model CooperationSubmissionSpecialty {
+  submissionId String
+  specialty    SpecialtyCode
+  submission   CooperationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@id([submissionId, specialty])
+  @@index([specialty])
+}
+
+model CooperationSoftwareSkill {
+  submissionId String
+  software     SoftwareTool
+  proficiency  Proficiency
+  submission   CooperationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@id([submissionId, software])
+  @@index([software, proficiency])
+}
+
+// ─── Financial ───────────────────────────────────────────────────────────────
+
+model Transaction {
+  id              String           @id @default(cuid())
+  type            TransactionType
+  incomeCategory  IncomeCategory?
+  expenseCategory ExpenseCategory?
+  amount          Decimal          @db.Decimal(18, 0)
+  checkDueDate    DateTime?
+  paymentMethod   PaymentMethod
+  companyId       String?
+  company         Company?         @relation(fields: [companyId], references: [id])
+  companyLabel    String?
+  description     String?
+  createdById     String
+  createdBy       User             @relation(fields: [createdById], references: [id])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([type, createdAt])
+  @@index([checkDueDate])
+  @@index([companyId])
+  @@index([createdById])
+}
+
+// ─── Daily operations ────────────────────────────────────────────────────────
+
+model FieldMission {
+  id           String        @id @default(cuid())
+  agency       MissionAgency
+  companyId    String?
+  company      Company?      @relation(fields: [companyId], references: [id])
+  companyLabel String?
+  departedAt   DateTime
+  returnedAt   DateTime?
+  notes        String?
+  createdById  String
+  createdBy    User          @relation(fields: [createdById], references: [id])
+  createdAt    DateTime      @default(now())
+
+  @@index([createdAt])
+  @@index([createdById])
+}
+
+model SiteVisitReport {
+  id          String          @id @default(cuid())
+  projectId   String
+  project     Project         @relation(fields: [projectId], references: [id])
+  discipline  VisitDiscipline
+  notes       String
+  createdById String
+  createdBy   User            @relation(fields: [createdById], references: [id])
+  createdAt   DateTime        @default(now())
+
+  attachments SiteVisitAttachment[]
+
+  @@index([projectId, createdAt])
+  @@index([createdById])
+}
+
+model SiteVisitAttachment {
+  id        String          @id @default(cuid())
+  reportId  String
+  report    SiteVisitReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  path      String
+  fileName  String
+  mimeType  String?
+  createdAt DateTime        @default(now())
+
+  @@index([reportId])
+}

@@ -1,0 +1,237 @@
+import { createHash, randomInt } from "crypto";
+
+import { Role } from "@prisma/client";
+
+import { prisma } from "@/lib/db/prisma";
+import { getSmsProvider } from "@/lib/providers/sms";
+import { assertIranMobile } from "@/lib/utils/mobile";
+
+const OTP_LENGTH = 6;
+const OTP_TTL_MS = 5 * 60 * 1000;
+const MAX_VERIFY_ATTEMPTS = 5;
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const MAX_REQUESTS_PER_HOUR = 5;
+const SESSION_TICKET_WINDOW_MS = 60 * 1000;
+const SESSION_ISSUED_MARKER = "SESSION_ISSUED";
+
+export type OtpServiceErrorCode =
+  | "INVALID_MOBILE"
+  | "RATE_LIMITED"
+  | "OTP_INVALID"
+  | "OTP_EXPIRED"
+  | "OTP_MAX_ATTEMPTS"
+  | "USER_INACTIVE"
+  | "SESSION_TICKET_INVALID";
+
+export class OtpServiceError extends Error {
+  constructor(public readonly code: OtpServiceErrorCode) {
+    super(code);
+    this.name = "OtpServiceError";
+  }
+}
+
+function getPepper(): string {
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
+  if (!secret) {
+    throw new Error("AUTH_SECRET is not configured");
+  }
+  return secret;
+}
+
+function hashOtp(mobile: string, code: string): string {
+  return createHash("sha256")
+    .update(`${getPepper()}:${mobile}:${code}`)
+    .digest("hex");
+}
+
+function generateOtpCode(): string {
+  const max = 10 ** OTP_LENGTH;
+  return randomInt(0, max).toString().padStart(OTP_LENGTH, "0");
+}
+
+export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }> {
+  let mobile: string;
+  try {
+    mobile = assertIranMobile(rawMobile);
+  } catch {
+    throw new OtpServiceError("INVALID_MOBILE");
+  }
+
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  const recentCount = await prisma.otpChallenge.count({
+    where: { mobile, createdAt: { gte: oneHourAgo } },
+  });
+  if (recentCount >= MAX_REQUESTS_PER_HOUR) {
+    throw new OtpServiceError("RATE_LIMITED");
+  }
+
+  const latest = await prisma.otpChallenge.findFirst({
+    where: { mobile },
+    orderBy: { createdAt: "desc" },
+  });
+  if (latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS) {
+    throw new OtpServiceError("RATE_LIMITED");
+  }
+
+  const code = generateOtpCode();
+  const expiresAt = new Date(Date.now() + OTP_TTL_MS);
+
+  await prisma.otpChallenge.create({
+    data: {
+      mobile,
+      codeHash: hashOtp(mobile, code),
+      expiresAt,
+    },
+  });
+
+  const sms = getSmsProvider();
+  await sms.send({
+    to: mobile,
+    message: `کد ورود کادوس: ${code}`,
+  });
+
+  return { expiresAt };
+}
+
+/**
+ * Verify OTP, mark challenge consumed, ensure User exists.
+ * Returns challenge id as a one-time Auth.js credentials ticket.
+ */
+export async function verifyOtpAndEnsureUser(
+  rawMobile: string,
+  code: string,
+): Promise<{
+  challengeId: string;
+  user: { id: string; mobile: string; role: Role; name: string | null };
+}> {
+  let mobile: string;
+  try {
+    mobile = assertIranMobile(rawMobile);
+  } catch {
+    throw new OtpServiceError("INVALID_MOBILE");
+  }
+
+  const challenge = await prisma.otpChallenge.findFirst({
+    where: {
+      mobile,
+      consumedAt: null,
+      codeHash: { not: SESSION_ISSUED_MARKER },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (!challenge) {
+    throw new OtpServiceError("OTP_INVALID");
+  }
+
+  if (challenge.expiresAt.getTime() < Date.now()) {
+    throw new OtpServiceError("OTP_EXPIRED");
+  }
+
+  if (challenge.attempts >= MAX_VERIFY_ATTEMPTS) {
+    throw new OtpServiceError("OTP_MAX_ATTEMPTS");
+  }
+
+  const expected = hashOtp(mobile, code.trim());
+  if (expected !== challenge.codeHash) {
+    await prisma.otpChallenge.update({
+      where: { id: challenge.id },
+      data: { attempts: { increment: 1 } },
+    });
+    throw new OtpServiceError("OTP_INVALID");
+  }
+
+  await prisma.otpChallenge.update({
+    where: { id: challenge.id },
+    data: { consumedAt: new Date() },
+  });
+
+  let user = await prisma.user.findUnique({ where: { mobile } });
+
+  if (!user) {
+    user = await prisma.user.create({
+      data: {
+        mobile,
+        role: Role.EXTERNAL_USER,
+        isActive: true,
+      },
+    });
+  }
+
+  if (!user.isActive) {
+    throw new OtpServiceError("USER_INACTIVE");
+  }
+
+  await prisma.otpChallenge.update({
+    where: { id: challenge.id },
+    data: { userId: user.id },
+  });
+
+  return {
+    challengeId: challenge.id,
+    user: {
+      id: user.id,
+      mobile: user.mobile,
+      role: user.role,
+      name: user.name,
+    },
+  };
+}
+
+/**
+ * Redeem a freshly consumed OTP challenge as an Auth.js credentials ticket.
+ * Marks the challenge so it cannot be reused for another sign-in.
+ */
+export async function redeemOtpSessionTicket(
+  rawMobile: string,
+  challengeId: string,
+): Promise<{ id: string; mobile: string; role: Role; name: string | null }> {
+  let mobile: string;
+  try {
+    mobile = assertIranMobile(rawMobile);
+  } catch {
+    throw new OtpServiceError("INVALID_MOBILE");
+  }
+
+  const challenge = await prisma.otpChallenge.findFirst({
+    where: {
+      id: challengeId,
+      mobile,
+      consumedAt: { not: null },
+    },
+  });
+
+  if (!challenge || !challenge.consumedAt) {
+    throw new OtpServiceError("SESSION_TICKET_INVALID");
+  }
+
+  if (challenge.codeHash === SESSION_ISSUED_MARKER) {
+    throw new OtpServiceError("SESSION_TICKET_INVALID");
+  }
+
+  if (
+    Date.now() - challenge.consumedAt.getTime() >
+    SESSION_TICKET_WINDOW_MS
+  ) {
+    throw new OtpServiceError("SESSION_TICKET_INVALID");
+  }
+
+  const user = await prisma.user.findUnique({ where: { mobile } });
+  if (!user || !user.isActive) {
+    throw new OtpServiceError(
+      !user ? "SESSION_TICKET_INVALID" : "USER_INACTIVE",
+    );
+  }
+
+  await prisma.otpChallenge.update({
+    where: { id: challenge.id },
+    data: { codeHash: SESSION_ISSUED_MARKER },
+  });
+
+  return {
+    id: user.id,
+    mobile: user.mobile,
+    role: user.role,
+    name: user.name,
+  };
+}
