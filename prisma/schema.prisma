@@ -259,6 +259,50 @@ enum CompanyKind {
   CONTRACTOR
 }
 
+enum NotificationChannel {
+  IN_APP
+  SMS
+  EMAIL
+  PUSH
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+  CANCELLED
+}
+
+enum NotificationCategory {
+  SYSTEM
+  TICKET
+  RECRUITMENT
+  FINANCE
+  OPERATIONS
+}
+
+enum NotificationEventKey {
+  SYSTEM_TEST
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  TICKET_REASSIGNED
+  TICKET_REPLY
+  TICKET_STATUS_CHANGED
+  RECRUITMENT_SUBMITTED
+  RECRUITMENT_ASSIGNED
+  RECRUITMENT_STATUS_CHANGED
+  RECRUITMENT_INTERVIEW_SCHEDULED
+  TRANSACTION_CREATED
+  TRANSACTION_VOIDED
+  MISSION_STATUS_CHANGED
+  MISSION_COMMENT_ADDED
+  SITE_VISIT_ASSIGNED
+  SITE_VISIT_STATUS_CHANGED
+  SITE_VISIT_REPORTED
+}
+
 // ─── Core identity & org ─────────────────────────────────────────────────────
 
 model User {
@@ -299,6 +343,8 @@ model User {
   recruitmentNotes        RecruitmentNote[]
   recruitmentInterviewsCreated RecruitmentInterview[] @relation("RecruitmentInterviewCreator")
   otpChallenges           OtpChallenge[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
 
   @@index([role])
 }
@@ -812,4 +858,84 @@ model SiteVisitEvent {
 
   @@index([siteVisitId, createdAt])
   @@index([type])
+}
+
+// ─── Notifications platform ──────────────────────────────────────────────────
+
+model Notification {
+  id              String                @id @default(cuid())
+  recipientUserId String
+  recipient       User                  @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+  category        NotificationCategory
+  eventKey        NotificationEventKey
+  title           String
+  body            String
+  /// Display/debug snapshot only — never use for business logic.
+  payload         Json?
+  entityType      String?
+  entityId        String?
+  href            String?
+  readAt          DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  deliveries NotificationDelivery[]
+
+  @@index([recipientUserId, createdAt])
+  @@index([recipientUserId, readAt])
+  @@index([recipientUserId, deletedAt])
+  @@index([eventKey])
+}
+
+model NotificationDelivery {
+  id                String                      @id @default(cuid())
+  notificationId    String
+  notification      Notification                @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel           NotificationChannel
+  status            NotificationDeliveryStatus  @default(PENDING)
+  attemptCount      Int                         @default(0)
+  maxAttempts       Int                         @default(3)
+  nextAttemptAt     DateTime?
+  sentAt            DateTime?
+  lastError         String?
+  provider          String?
+  providerMessageId String?
+  /// Masked destination only (never raw mobile/email).
+  destination       String?
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+
+  @@unique([notificationId, channel])
+  @@index([status, nextAttemptAt])
+}
+
+model NotificationPreference {
+  id        String                @id @default(cuid())
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  NotificationCategory
+  channel   NotificationChannel
+  enabled   Boolean
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  @@unique([userId, category, channel])
+  @@index([userId])
+}
+
+model NotificationTemplate {
+  id            String                @id @default(cuid())
+  eventKey      NotificationEventKey
+  channel       NotificationChannel
+  locale        String                @default("fa")
+  subject       String?
+  titleTemplate String?
+  bodyTemplate  String
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@unique([eventKey, channel, locale])
+  @@index([eventKey])
 }

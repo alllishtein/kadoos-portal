@@ -1,0 +1,158 @@
+import type {
+  NotificationCategory,
+  NotificationChannel,
+  NotificationEventKey,
+} from "@prisma/client";
+
+export type ChannelTemplateDefaults = {
+  subject?: string;
+  titleTemplate?: string;
+  bodyTemplate: string;
+};
+
+export type CatalogEntry = {
+  category: NotificationCategory;
+  defaultChannels: NotificationChannel[];
+  requiredVars: string[];
+  defaults: Partial<
+    Record<Exclude<NotificationChannel, "PUSH">, ChannelTemplateDefaults>
+  >;
+};
+
+function entry(
+  category: NotificationCategory,
+  requiredVars: string[],
+  title: string,
+  body: string,
+  extraChannels: NotificationChannel[] = ["SMS", "EMAIL"],
+): CatalogEntry {
+  const defaults: CatalogEntry["defaults"] = {
+    IN_APP: { titleTemplate: title, bodyTemplate: body },
+  };
+  if (extraChannels.includes("SMS")) {
+    defaults.SMS = { bodyTemplate: body };
+  }
+  if (extraChannels.includes("EMAIL")) {
+    defaults.EMAIL = {
+      subject: title,
+      titleTemplate: title,
+      bodyTemplate: body,
+    };
+  }
+  return {
+    category,
+    defaultChannels: ["IN_APP", ...extraChannels],
+    requiredVars,
+    defaults,
+  };
+}
+
+export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
+  {
+    SYSTEM_TEST: entry(
+      "SYSTEM",
+      ["message"],
+      "اعلان آزمایشی",
+      "{{message}}",
+    ),
+    TICKET_CREATED: entry(
+      "TICKET",
+      ["ticketId", "subject"],
+      "تیکت جدید",
+      "تیکت «{{subject}}» ایجاد شد.",
+    ),
+    TICKET_ASSIGNED: entry(
+      "TICKET",
+      ["ticketId", "subject"],
+      "اختصاص تیکت",
+      "تیکت «{{subject}}» به شما اختصاص یافت.",
+    ),
+    TICKET_REASSIGNED: entry(
+      "TICKET",
+      ["ticketId", "subject"],
+      "تغییر مسئول تیکت",
+      "مسئول تیکت «{{subject}}» تغییر کرد.",
+    ),
+    TICKET_REPLY: entry(
+      "TICKET",
+      ["ticketId", "subject"],
+      "پاسخ جدید",
+      "پاسخ جدیدی روی تیکت «{{subject}}» ثبت شد.",
+    ),
+    TICKET_STATUS_CHANGED: entry(
+      "TICKET",
+      ["ticketId", "subject", "status"],
+      "وضعیت تیکت",
+      "وضعیت تیکت «{{subject}}» به {{status}} تغییر کرد.",
+    ),
+    RECRUITMENT_SUBMITTED: entry(
+      "RECRUITMENT",
+      ["submissionId"],
+      "درخواست همکاری جدید",
+      "یک درخواست همکاری جدید ثبت شد.",
+    ),
+    RECRUITMENT_ASSIGNED: entry(
+      "RECRUITMENT",
+      ["submissionId"],
+      "اختصاص بررسی",
+      "یک درخواست همکاری برای بررسی به شما اختصاص یافت.",
+    ),
+    RECRUITMENT_STATUS_CHANGED: entry(
+      "RECRUITMENT",
+      ["submissionId", "status"],
+      "وضعیت همکاری",
+      "وضعیت درخواست همکاری به {{status}} تغییر کرد.",
+    ),
+    RECRUITMENT_INTERVIEW_SCHEDULED: entry(
+      "RECRUITMENT",
+      ["submissionId", "when"],
+      "زمان‌بندی مصاحبه",
+      "مصاحبه برای {{when}} زمان‌بندی شد.",
+    ),
+    TRANSACTION_CREATED: entry(
+      "FINANCE",
+      ["transactionNumber"],
+      "تراکنش جدید",
+      "تراکنش {{transactionNumber}} ثبت شد.",
+      ["EMAIL"],
+    ),
+    TRANSACTION_VOIDED: entry(
+      "FINANCE",
+      ["transactionNumber"],
+      "ابطال تراکنش",
+      "تراکنش {{transactionNumber}} ابطال شد.",
+      ["EMAIL"],
+    ),
+    MISSION_STATUS_CHANGED: entry(
+      "OPERATIONS",
+      ["missionId", "status"],
+      "وضعیت مأموریت",
+      "وضعیت مأموریت به {{status}} تغییر کرد.",
+    ),
+    MISSION_COMMENT_ADDED: entry(
+      "OPERATIONS",
+      ["missionId"],
+      "نظر مأموریت",
+      "نظر جدیدی روی مأموریت ثبت شد.",
+      ["SMS"],
+    ),
+    SITE_VISIT_ASSIGNED: entry(
+      "OPERATIONS",
+      ["siteVisitId"],
+      "اختصاص بازدید",
+      "یک بازدید کارگاهی به شما اختصاص یافت.",
+    ),
+    SITE_VISIT_STATUS_CHANGED: entry(
+      "OPERATIONS",
+      ["siteVisitId", "status"],
+      "وضعیت بازدید",
+      "وضعیت بازدید به {{status}} تغییر کرد.",
+    ),
+    SITE_VISIT_REPORTED: entry(
+      "OPERATIONS",
+      ["siteVisitId"],
+      "گزارش بازدید",
+      "گزارش بازدید کارگاهی ثبت شد.",
+      ["SMS"],
+    ),
+  };

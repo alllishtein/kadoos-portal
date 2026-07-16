@@ -17,6 +17,12 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "داشبورد", code: "A-01", enabled: true },
   {
+    href: "/notifications",
+    label: "اعلان‌ها",
+    code: "N-01",
+    enabled: true,
+  },
+  {
     href: "/tickets",
     label: "تیکت‌ها",
     code: "B-01",
@@ -55,6 +61,13 @@ const NAV_ITEMS: NavItem[] = [
     code: "F-01",
     enabled: true,
     roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
+  },
+  {
+    href: "/admin/notifications/templates",
+    label: "قالب اعلان",
+    code: "N-02",
+    enabled: true,
+    roles: ["SUPER_ADMIN"],
   },
   { href: "/admin/users", label: "کاربران", code: "G-01", enabled: false },
 ];

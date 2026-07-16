@@ -1,8 +1,16 @@
 import "dotenv/config";
 
-import { CompanyKind, PrismaClient, Role } from "@prisma/client";
+import {
+  CompanyKind,
+  NotificationChannel,
+  NotificationEventKey,
+  PrismaClient,
+  Role,
+} from "@prisma/client";
 
 import { SEED_DEPARTMENTS } from "../lib/constants/departments";
+import { NOTIFICATION_CATALOG } from "../lib/services/notifications/catalog";
+import { emitNotification } from "../lib/services/notifications/emit";
 
 const prisma = new PrismaClient();
 
@@ -213,6 +221,49 @@ async function main() {
     });
   }
 
+  let templateCount = 0;
+  for (const eventKey of Object.keys(
+    NOTIFICATION_CATALOG,
+  ) as NotificationEventKey[]) {
+    const entry = NOTIFICATION_CATALOG[eventKey];
+    for (const channel of Object.keys(entry.defaults) as NotificationChannel[]) {
+      const tpl = entry.defaults[channel as "IN_APP" | "SMS" | "EMAIL"];
+      if (!tpl) continue;
+      await prisma.notificationTemplate.upsert({
+        where: {
+          eventKey_channel_locale: {
+            eventKey,
+            channel,
+            locale: "fa",
+          },
+        },
+        update: {
+          subject: tpl.subject ?? null,
+          titleTemplate: tpl.titleTemplate ?? null,
+          bodyTemplate: tpl.bodyTemplate,
+          isActive: true,
+        },
+        create: {
+          eventKey,
+          channel,
+          locale: "fa",
+          subject: tpl.subject ?? null,
+          titleTemplate: tpl.titleTemplate ?? null,
+          bodyTemplate: tpl.bodyTemplate,
+          isActive: true,
+        },
+      });
+      templateCount += 1;
+    }
+  }
+
+  const testEmit = await emitNotification({
+    recipientUserIds: [admin.id],
+    eventKey: NotificationEventKey.SYSTEM_TEST,
+    vars: { message: "اعلان آزمایشی seed — پلتفرم اعلان‌ها آماده است." },
+    href: "/notifications",
+  });
+
   console.log("Seed complete:");
   console.log(`  - Departments: ${SEED_DEPARTMENTS.length}`);
   console.log(`  - Companies: ${SEED_COMPANIES.length}`);
@@ -223,6 +274,8 @@ async function main() {
   console.log(`  - Demo project code: DEMO-001`);
   console.log(`  - Ops manager id: ${opsManager.id}`);
   console.log(`  - Inspector assigned to DEMO-001: ${Boolean(demoProject)}`);
+  console.log(`  - Notification templates upserted: ${templateCount}`);
+  console.log(`  - SYSTEM_TEST notifications created: ${testEmit.created.length}`);
 }
 
 main()

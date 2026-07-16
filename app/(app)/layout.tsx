@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { auth } from "@/auth";
+import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
 
 export default async function AppLayout({
   children,
@@ -16,8 +17,9 @@ export default async function AppLayout({
     redirect("/login");
   }
 
-  const { name, mobile, role } = session.user;
+  const { name, mobile, role, id } = session.user;
   const roleLabel = ROLE_LABELS_FA[role] ?? role;
+  const unreadCount = await getUnreadCountForRequest(id);
 
   return (
     <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
@@ -25,7 +27,12 @@ export default async function AppLayout({
         <div className="flex min-h-[calc(100vh-3rem)] flex-col md:flex-row">
           <AppSidebar role={role} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <AppHeader name={name} mobile={mobile} roleLabel={roleLabel} />
+            <AppHeader
+              name={name}
+              mobile={mobile}
+              roleLabel={roleLabel}
+              unreadCount={unreadCount}
+            />
             <main className="flex-1 px-4 py-5 sm:px-6">{children}</main>
           </div>
         </div>

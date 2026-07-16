@@ -2,7 +2,7 @@
 
 > Last updated: 2026-07-16  
 > Repo: `kadoos-portal/`  
-> Latest Daily Ops commits: Phase 1–4 on `main`
+> Notifications: **N1 platform complete** (inbox + prefs + templates + bell). N2 next.
 
 ---
 
@@ -10,44 +10,35 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Authentication, CRM Core, Ticket System, Recruitment Module, Recruitment Review Workflow, Financial Module Phase 1, **Daily Operations Module** |
+| ✅ Completed | Foundation, Authentication, CRM Core, Ticket System, Recruitment (+ Review), Financial Phase 1, Daily Operations (+ hardening), **Notifications N1** |
 | 🚧 In Progress | *none* |
-| ❌ Planned | Payroll, Notifications, Analytics, Exports, Calendar (ops) |
+| ❌ Planned | **Notifications N2** (tickets + recruitment emits), N3 (finance + ops), N4 (real providers + dispatch), Payroll, Analytics, Exports, Ops Calendar |
+
+---
+
+## Readiness
+
+| Metric | Score |
+|--------|-------|
+| **Overall (post-ops hardening)** | **86 / 100** |
+| Notifications N1 | Platform shipped; domain wiring deferred to N2+ |
 
 ---
 
 ## ✅ Completed
 
-### Foundation
-- Next.js 16 App Router + React 19 + TypeScript + Tailwind v4
-- Prisma 6 + PostgreSQL
-- Blueprint RTL shell, sidebar, dashboard scaffolding
-- Seed: departments, demo companies, SUPER_ADMIN `09120000000`
-- Env examples, private `storage/` gitignore
+### Prior modules
+Foundation / Auth / CRM / Tickets / Recruitment / Finance / Daily Operations — as before.
 
-### Authentication
-- Auth.js v5 session + OTP
-- Auto-create `EXTERNAL_USER`; login `callbackUrl`
-
-### CRM Core
-- Company, Department, DepartmentOperator, Project, ProjectAssignment
-
-### Ticket System
-- Full CRUD UI + events + round-robin
-
-### Recruitment + Review
-- Public cooperate flow, admin review pipeline, notes, interviews, idempotent ticket handoff
-
-### Financial Module Phase 1
-- Manual transactions, void, notes/files, SUPER_ADMIN reports
-
-### Daily Operations Module
-- `FieldMission` (+ participants, comments, events) — name retained
-- `SiteVisit` (+ participants, report, attachments, events)
-- Role `OPERATIONS_MANAGER`; inspector project-scoped visits
-- Services, APIs, server actions, admin UI, dashboard counters
-- Seed: ops manager `09120000001`, inspector `09120000002` → DEMO-001
-- **No** calendar, ticket/finance coupling, CRM ops access
+### Notifications N1 (platform)
+- Schema: `Notification`, `NotificationDelivery`, `NotificationPreference`, `NotificationTemplate`
+- Enums: channel (incl. unused `PUSH`), delivery status, category, **`NotificationEventKey`**
+- Services under `lib/services/notifications/**` (emit Option A, lazy prefs, render fail-open, request-cached unread)
+- Console SMS (existing) + console Email providers
+- APIs + actions; inbox `/notifications`, prefs, template admin (SUPER_ADMIN)
+- Shell bell + badge (focus + route refresh; no global poll)
+- Seed: templates + `SYSTEM_TEST` to SUPER_ADMIN
+- **No** domain service hooks, cron, retries, real gateways, delivery dashboard
 
 ---
 
@@ -61,13 +52,21 @@
 
 | Module | Notes |
 |--------|--------|
+| **Notifications N2** | **Recommended next** — emit from tickets + recruitment |
+| **Notifications N3** | Finance + Daily Ops emits |
+| **Notifications N4** | Real SMS/SMTP; atomic claim dispatch; retries; optional cron |
 | **Payroll** | After finance maturity |
-| **Notifications** | Real SMS/email |
-| **Analytics** | Beyond counter strips |
-| **Exports** | CSV/Excel/PDF |
-| **Ops calendar** | Deferred from Daily Ops |
+| **Analytics / Exports / Ops calendar** | Deferred |
 
-Also deferred: `/admin/users`, full public marketing pages, production SMS gateway.
+---
+
+## Remaining technical debt (non-blocking)
+
+- No dedicated `middleware.ts` edge auth gate
+- No magic-byte upload sniffing
+- Triplicated FA error maps
+- Shadow-DB drift can break `migrate dev` (use `migrate deploy` locally if needed)
+- SMS/EMAIL deliveries stay `PENDING` until N4
 
 ---
 
@@ -80,26 +79,13 @@ Also deferred: `/admin/users`, full public marketing pages, production SMS gatew
 | `20260716040000_recruitment_status_files` | Recruitment files/status |
 | `20260716120000_recruitment_review_workflow` | Review workflow |
 | `20260716170000_finance_phase1` | Finance Phase 1 |
-| `20260716190000_daily_operations` | Daily Operations |
-
----
-
-## Implemented Routes (ops)
-
-### Pages
-- `/admin/missions`, `/new`, `/[id]`
-- `/admin/site-visits`, `/new`, `/[id]`
-
-### APIs
-- `/api/admin/missions/**`
-- `/api/admin/site-visits/**` (incl. private file download)
-
-### Services
-- `lib/services/operations/**`
+| `20260716190000_daily_operations` | Daily Operations domain |
+| `20260716200000_ops_hardening_completed_at` | `FieldMission.completedAt` |
+| `20260716155953_notifications_n1` | Notifications platform |
 
 ---
 
 ## Recommended Next Step
 
-Payroll, Notifications, or Ops Calendar — product choice.  
-Context: `docs/handoff.md`. ADRs: `docs/architecture-decisions.md`.
+**Notifications N2** — thin `emitNotification` after ticket + recruitment success paths.  
+Do not start N3/N4 until N2 is approved.

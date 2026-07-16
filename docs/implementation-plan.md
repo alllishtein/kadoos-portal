@@ -1,49 +1,78 @@
-# Implementation Plan — Daily Operations Module
-## Status: ✅ IMPLEMENTED (Phases 1–4 complete)
+# Implementation Plan — Status
 
-> Do **not** re-implement. Next milestones: `docs/progress.md`.  
-> Handoff: `docs/handoff.md`.
+> Daily Operations: ✅ complete + hardened.  
+> **Notifications N1: ✅ complete.** Next: **N2** (tickets + recruitment emits).  
+> Living status: `docs/progress.md`. Context: `docs/handoff.md`.
 
 ---
 
-## Locked decisions (shipped)
+# Daily Operations Module
+## Status: ✅ IMPLEMENTED + HARDENED
+
+(See git history / handoff for phases 1–4 + hardening.)
+
+---
+
+# Notifications Module
+
+## Locked decisions
 
 | Topic | Decision |
 |-------|----------|
-| Mission model | Kept **`FieldMission`** — evolved additively (not renamed) |
-| Domain | FieldMission + Participant/Comment/Event; SiteVisit + Participant/Report/Event |
-| Integrations | **Option A** — no ticket/finance coupling |
-| Permissions | SUPER_ADMIN + OPERATIONS_MANAGER full; FIELD_INSPECTOR = assigned site visits only; CRM none |
-| Events | Same shape as RecruitmentEvent / TransactionEvent |
-| Dashboard | Five counters only — no charts |
-| Calendar | Out of scope (future milestone) |
+| Outbox | Option A — domain TX first; emit separate; fail-open |
+| CRM Core emits | Deferred |
+| Channels v1 | IN_APP + SMS + EMAIL; PUSH enum only |
+| Templates | SUPER_ADMIN only |
+| Phases | N1 → N2 → N3 → N4 strict |
+| Prefs | Lazy (no row = enabled) |
+| eventKey | Prisma enum `NotificationEventKey` |
+| Template fields | `subject?`, `titleTemplate?`, `bodyTemplate` |
+| payload | Snapshot/display only |
+| destination | Masked only |
+| Unread | One service + React `cache` per request |
+| List API | `page`, `pageSize`, `status=all\|unread` |
+| Badge refresh | Focus + route change (no 60s poll) |
+| Dispatch claim | N4 |
 
 ---
 
-## Delivered
+## N1 — Status: ✅ COMPLETE
 
-| Layer | Location |
-|-------|----------|
-| Migration | `20260716190000_daily_operations` |
-| Services | `lib/services/operations/**` |
-| Actions | `lib/actions/missions.ts`, `lib/actions/site-visits.ts` |
-| APIs | `app/api/admin/missions/**`, `app/api/admin/site-visits/**` |
-| Pages | `/admin/missions/*`, `/admin/site-visits/*` |
-| Components | `components/operations/**` |
-| Counters | Dashboard + list strips |
-| Sidebar | E-01 / F-01 enabled, role-gated |
-| Seed | OPERATIONS_MANAGER `09120000001`, FIELD_INSPECTOR `09120000002` |
+**Shipped:** schema, services, console providers, APIs, actions, inbox, prefs, template admin, bell, docs.
+
+**Not in N1:** domain hooks, cron, retries, real providers, delivery dashboard.
 
 ---
 
-## Status workflows (shipped)
+## N2 — Next (tickets + recruitment)
 
-**Mission:** DRAFT → SCHEDULED → IN_PROGRESS → COMPLETED; CANCELLED from non-terminal; no reopen.
+### Goal
+Wire thin `emitNotification(...)` after successful ticket and recruitment mutations. No redesign.
 
-**Site visit:** SCHEDULED → IN_PROGRESS → REPORTED → CLOSED; REPORTED requires report; CANCELLED terminal; no reopen.
+### IN SCOPE
+- Emit after: ticket create/assign/reassign/reply/status; recruitment submit/assign/status/interview
+- Recipients per catalog rules; fail-open try/catch around emit
+- Docs update
+
+### OUT OF SCOPE
+- Finance / ops emits (N3)
+- Real SMS/SMTP / dispatch worker (N4)
+- CRM Core
+- Preference/template redesign
+
+### Acceptance (draft)
+- Creating/assigning a ticket yields inbox rows for intended recipients
+- Recruitment status change notifies assignee / linked applicant as specified
+- Domain TX never rolls back if emit fails
+- Domain services gain only emit call sites (no other logic changes)
+
+Await approval before implementing N2.
 
 ---
 
-## Explicitly still out of scope
+## N3 / N4 (reference)
 
-Calendar UI/API, payroll, notifications, exports, analytics engine, ticket/finance ops links, FieldMission rename.
+| Phase | Work |
+|-------|------|
+| N3 | Finance void (+ optional create) + ops status/comments/visits emits |
+| N4 | Real providers; atomic `PENDING→SENDING→SENT/FAILED`; retries; optional cron; optional delivery admin |

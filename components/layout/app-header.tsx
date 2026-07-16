@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { TitleBlock } from "@/components/ui/title-block";
 
 import { UserMenu } from "./user-menu";
@@ -6,9 +7,15 @@ type AppHeaderProps = {
   name?: string | null;
   mobile: string;
   roleLabel: string;
+  unreadCount: number;
 };
 
-export function AppHeader({ name, mobile, roleLabel }: AppHeaderProps) {
+export function AppHeader({
+  name,
+  mobile,
+  roleLabel,
+  unreadCount,
+}: AppHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 px-4 py-3 sm:px-6">
       <div>
@@ -19,6 +26,7 @@ export function AppHeader({ name, mobile, roleLabel }: AppHeaderProps) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <TitleBlock sheetNo="APP" projectCode="KDS-PORTAL" className="hidden sm:block" />
+        <NotificationBell initialCount={unreadCount} />
         <UserMenu name={name} mobile={mobile} roleLabel={roleLabel} />
       </div>
     </header>

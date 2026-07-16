@@ -33,7 +33,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
 | **Payroll** *(planned)* | Compensation tied to staff / engineers |
-| **Comms** *(planned)* | Real SMS/email notifications |
+| **Comms** | In-app notifications (N1); SMS/email delivery pending N4; domain emits N2+ |
 | **Insights** *(planned)* | Analytics dashboards, exports |
 
 ---
@@ -51,19 +51,36 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Recruitment** | Public drafts → OTP → files → submit; admin list/detail; private file storage |
 | **Recruitment Review** | Status workflow, assignee ACL, notes, interviews, counters, pipeline UI |
 | **Financial Phase 1** | Manual transactions, CHECK/CASH rules, void, notes/files, SUPER_ADMIN reports |
-| **Daily Operations** | `FieldMission` + site visits; participants, comments/reports, events, admin UI, counters |
+| **Daily Operations** | `FieldMission` + site visits; participants, comments/reports, events, admin UI, counters; hardened (transitions SSoT, pagination, MIME allowlist, `completedAt`) |
+| **Notifications N1** | Cross-module platform: in-app inbox, prefs, templates, bell; SMS/EMAIL delivery rows (PENDING until N4); console providers |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
+| **Notifications N2–N4** | **Recommended next (N2)** — domain emits; then finance/ops; then real SMS/SMTP + atomic dispatch |
 | **Payroll** | Salary / fee tracking |
-| **Notifications** | Production SMS/email on ticket/recruitment/finance events |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
 | **Ops calendar** | Calendar views for missions/visits |
 | **Public marketing** | Full home/about/contact port of static HTML |
 | **User admin UI** | `/admin/users` role management |
+
+### Readiness (as of 2026-07-16)
+
+| Metric | Score |
+|--------|-------|
+| **Overall** | **86 / 100** |
+| Architecture | 88 |
+| Security | 85 |
+| Performance | 82 |
+| Maintainability | 87 |
+
+Daily Operations Phases 1–4 shipped and hardened. **Notifications N1** (platform) shipped — no domain hooks yet.
+
+**Remaining technical debt (non-blocking):** no dedicated edge `middleware.ts` auth gate; no magic-byte file sniffing; triplicated FA error maps across API/actions; thinner site-visit attachment metadata vs finance; some pre-existing ESLint noise outside ops; SMS/EMAIL stay PENDING until N4.
+
+**Next milestone:** Notifications N2 (tickets + recruitment emits). See `docs/implementation-plan.md`. Living status: `docs/progress.md`. Handoff: `docs/handoff.md`.
 
 ---
 
@@ -95,8 +112,8 @@ Staff accounts are created by admins (seed / future user admin). New phone numbe
 | Validation | Zod |
 | Styling | Tailwind CSS v4, Persian RTL blueprint design |
 | Files | Local private disk (`./storage/uploads`) via storage provider interface; S3-ready |
-| SMS | Provider interface (Melipayamak / FarazSMS / IPPanel); currently console |
-| Email | Planned (SMTP); not wired for production notifications yet |
+| SMS | Provider interface; console in N1; real gateways N4 |
+| Email | Console provider in N1; SMTP N4 |
 
 ---
 
@@ -191,6 +208,12 @@ Always re-check in services; UI hiding is not security.
 - Mission status: DRAFT → SCHEDULED → IN_PROGRESS → COMPLETED; CANCELLED terminal; no reopen.
 - Site visit: SCHEDULED → IN_PROGRESS → REPORTED → CLOSED; report required for REPORTED; no reopen.
 - `completedAt` set when a mission reaches COMPLETED (used for monthly counters).
+
+**Notifications (N1)**
+
+- Soft entity refs (`entityType` / `entityId` / `href`) — no hard FKs to tickets/finance/ops.
+- Lazy preferences; masked delivery destinations; `deletedAt` reserved (no UI).
+- Domain emits start in N2; SMS/EMAIL dispatch in N4.
 
 ---
 

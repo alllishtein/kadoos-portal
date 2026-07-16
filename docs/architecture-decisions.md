@@ -154,6 +154,18 @@
 
 ---
 
+## ADR-018 — Notifications platform (N1+)
+
+**Decision:** Cross-module notifications are a first-class platform under `lib/services/notifications/`. Domains emit via `emitNotification` **after** successful business transactions (Option A — separate TX, fail-open). Channels: IN_APP + SMS + EMAIL in v1; `PUSH` enum reserved. `NotificationEventKey` is a Prisma enum. Templates use `subject` / `titleTemplate` / `bodyTemplate`. Preferences are lazy (no row = enabled). Delivery `destination` stores masked values only. `payload` is display snapshot only. Unread count uses a single service entry + per-request `cache`. List APIs paginate with `page` / `pageSize` / `status`. Badge refreshes on focus and route change — no global poll. Atomic dispatch claim (`PENDING → SENDING`) and real providers ship in N4, not N1.
+
+**Why:** Reusable, loosely coupled alerts without blocking domain writes; compile-safe event keys; privacy-safe destinations.
+
+**Implications:** N1 = platform only. N2/N3 = thin domain emit hooks. Never put notification business rules in React components. Never use `payload` as source of truth.
+
+**Status:** Accepted (N1 shipped 2026-07-16).
+
+---
+
 ## How to amend
 
 1. Add `ADR-0xx — Title` with Decision / Why / Implications / Status (`Proposed` | `Accepted` | `Superseded by ADR-0yy`).  

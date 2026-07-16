@@ -1,0 +1,62 @@
+import type {
+  NotificationCategory,
+  NotificationChannel,
+  NotificationEventKey,
+} from "@prisma/client";
+
+export const NOTIFICATION_CATEGORY_LABELS_FA: Record<
+  NotificationCategory,
+  string
+> = {
+  SYSTEM: "سیستم",
+  TICKET: "تیکت",
+  RECRUITMENT: "همکاری",
+  FINANCE: "مالی",
+  OPERATIONS: "عملیات",
+};
+
+export const NOTIFICATION_CHANNEL_LABELS_FA: Record<
+  NotificationChannel,
+  string
+> = {
+  IN_APP: "درون‌برنامه‌ای",
+  SMS: "پیامک",
+  EMAIL: "ایمیل",
+  PUSH: "پوش (به‌زودی)",
+};
+
+export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> =
+  {
+    SYSTEM_TEST: "تست سیستم",
+    TICKET_CREATED: "ایجاد تیکت",
+    TICKET_ASSIGNED: "اختصاص تیکت",
+    TICKET_REASSIGNED: "تغییر مسئول تیکت",
+    TICKET_REPLY: "پاسخ تیکت",
+    TICKET_STATUS_CHANGED: "تغییر وضعیت تیکت",
+    RECRUITMENT_SUBMITTED: "ثبت درخواست همکاری",
+    RECRUITMENT_ASSIGNED: "اختصاص بررسی همکاری",
+    RECRUITMENT_STATUS_CHANGED: "تغییر وضعیت همکاری",
+    RECRUITMENT_INTERVIEW_SCHEDULED: "زمان‌بندی مصاحبه",
+    TRANSACTION_CREATED: "ثبت تراکنش",
+    TRANSACTION_VOIDED: "ابطال تراکنش",
+    MISSION_STATUS_CHANGED: "تغییر وضعیت مأموریت",
+    MISSION_COMMENT_ADDED: "نظر روی مأموریت",
+    SITE_VISIT_ASSIGNED: "اختصاص بازدید",
+    SITE_VISIT_STATUS_CHANGED: "تغییر وضعیت بازدید",
+    SITE_VISIT_REPORTED: "گزارش بازدید",
+  };
+
+/** Channels editable in user preferences UI (PUSH deferred). */
+export const PREFERENCE_CHANNELS: NotificationChannel[] = [
+  "IN_APP",
+  "SMS",
+  "EMAIL",
+];
+
+export const PREFERENCE_CATEGORIES: NotificationCategory[] = [
+  "SYSTEM",
+  "TICKET",
+  "RECRUITMENT",
+  "FINANCE",
+  "OPERATIONS",
+];
