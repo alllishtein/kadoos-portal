@@ -160,9 +160,39 @@
 
 **Why:** Reusable, loosely coupled alerts without blocking domain writes; compile-safe event keys; privacy-safe destinations.
 
-**Implications:** N1 = platform only. N2/N3 = thin domain emit hooks. Never put notification business rules in React components. Never use `payload` as source of truth.
+**Implications:** N1 = platform only. N2/N3 = thin domain emit hooks via per-domain `notify.ts`. Never put notification business rules in React components. Never use `payload` as source of truth.
 
-**Status:** Accepted (N1 shipped 2026-07-16).
+**Status:** Accepted (N1 shipped 2026-07-16; N2 shipped 2026-07-16).
+
+---
+
+## ADR-019 — N2 domain emit pattern (tickets + recruitment)
+
+**Decision:** Domain modules emit via `safeEmitNotification` only from **public** service methods after successful `$transaction`. Nested transaction helpers (e.g. `createTicketInTransaction`) do not emit. Per-domain `notify.ts` encapsulates recipient resolution and template vars. Ticket creation uses strategy A: `TICKET_CREATED` only when assignee present (or dept operators); `TICKET_ASSIGNED` / `TICKET_REASSIGNED` only from `reassignTicket`. Recruitment `RECRUITMENT_SUBMITTED` notifies all active `SUPER_ADMIN` + `CRM_SUPPORT_AGENT`. Actor excluded from recipient lists where specified.
+
+**Why:** Prevents duplicate notifications, nested-TX emit before outer commit, and scatters recipient logic.
+
+**Status:** Accepted (N2 shipped 2026-07-16).
+
+---
+
+## ADR-020 — N3 domain emit pattern (finance + operations)
+
+**Decision:** Finance emits `TRANSACTION_VOIDED` only (not `TRANSACTION_CREATED`). Ops emits status/comment/participant/report events via `lib/services/operations/notify.ts`. `SITE_VISIT_REPORTED` fires on first report creation only — not when status later becomes `REPORTED`. `SITE_VISIT_STATUS_CHANGED` targets participants; `SITE_VISIT_REPORTED` targets ops managers.
+
+**Why:** Low noise for finance; distinct audiences for report vs status; mirrors N2 fail-open pattern.
+
+**Status:** Accepted (N3 shipped 2026-07-16).
+
+---
+
+## ADR-021 — N4 async delivery infrastructure
+
+**Decision:** SMS/EMAIL delivery is asynchronous. `emitNotification` creates `PENDING` rows only. Dispatch claims rows with PostgreSQL `FOR UPDATE SKIP LOCKED` (`PENDING → SENDING`), resolves raw destinations from `User` (never masked `destination`), sends via `lib/providers/sms` and `lib/providers/email`, and finalizes `SENT` / `FAILED` / retry (`PENDING` + `nextAttemptAt`). Stale `SENDING` rows recover via `updatedAt` timeout. Sequential sends in v1. Emit-time `NOTIFICATIONS_*_ENABLED` flags are not re-checked at dispatch. Manual (`SUPER_ADMIN`) and cron (`CRON_SECRET`) endpoints call `processDispatchBatch()`.
+
+**Why:** Option A separation; no duplicate sends under concurrency; privacy-safe storage with real sends at dispatch time.
+
+**Status:** Accepted (N4 shipped 2026-07-16).
 
 ---
 

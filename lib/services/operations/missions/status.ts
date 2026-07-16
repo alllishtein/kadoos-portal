@@ -12,6 +12,9 @@ import {
   findMissionForMutation,
   updateMissionRecord,
 } from "./repository";
+import {
+  notifyMissionStatusChanged,
+} from "../notify";
 
 export { assertMissionTransition, isMissionTerminal } from "../transitions";
 
@@ -26,7 +29,7 @@ export async function transitionMissionStatus(
     throw new OperationsServiceError("Invalid status", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const existing = await findMissionForMutation(tx, missionId);
     if (!existing) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
@@ -82,6 +85,15 @@ export async function transitionMissionStatus(
       });
     }
 
-    return findMissionById(tx, missionId);
+    return {
+      mission: await findMissionById(tx, missionId),
+      from,
+      to,
+    };
   });
+
+  if (outcome.mission) {
+    notifyMissionStatusChanged(outcome.mission, outcome.from, outcome.to, actor);
+  }
+  return outcome.mission;
 }

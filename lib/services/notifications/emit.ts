@@ -141,7 +141,7 @@ export async function emitNotification(raw: EmitNotificationInput | unknown) {
         deliveries.push({
           channel: "SMS",
           status: canSend ? "PENDING" : "SKIPPED",
-          provider: canSend ? "console" : null,
+          provider: null,
           destination: user.mobile ? maskMobile(user.mobile) : null,
           sentAt: null,
         });
@@ -153,7 +153,7 @@ export async function emitNotification(raw: EmitNotificationInput | unknown) {
         deliveries.push({
           channel: "EMAIL",
           status: canSend ? "PENDING" : "SKIPPED",
-          provider: canSend ? "console" : null,
+          provider: null,
           destination: user.email ? maskEmail(user.email) : null,
           sentAt: null,
         });

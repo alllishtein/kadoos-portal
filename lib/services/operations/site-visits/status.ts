@@ -15,6 +15,7 @@ import {
   findSiteVisitForMutation,
   updateSiteVisitRecord,
 } from "./repository";
+import { notifySiteVisitStatusChanged } from "../notify";
 
 export { assertSiteVisitTransition, isSiteVisitTerminal } from "../transitions";
 
@@ -29,7 +30,7 @@ export async function transitionSiteVisitStatus(
     throw new OperationsServiceError("Invalid status", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const existing = await findSiteVisitForMutation(tx, siteVisitId);
     if (!existing) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
@@ -85,6 +86,15 @@ export async function transitionSiteVisitStatus(
       });
     }
 
-    return findSiteVisitById(tx, siteVisitId);
+    return {
+      visit: await findSiteVisitById(tx, siteVisitId),
+      from,
+      to,
+    };
   });
+
+  if (outcome.visit) {
+    notifySiteVisitStatusChanged(outcome.visit, outcome.from, outcome.to, actor);
+  }
+  return outcome.visit;
 }

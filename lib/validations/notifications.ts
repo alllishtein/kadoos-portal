@@ -53,3 +53,8 @@ export const emitNotificationSchema = z.object({
   actorUserId: z.string().cuid().optional(),
   payload: z.record(z.string(), z.unknown()).optional(),
 });
+
+export const dispatchBatchSchema = z.object({
+  batchSize: z.coerce.number().int().min(1).max(100).optional(),
+  channel: z.enum(["SMS", "EMAIL", "ALL"]).optional(),
+});

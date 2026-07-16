@@ -6,6 +6,7 @@ import { assertMissionAccess } from "../permissions";
 import { appendMissionEvent } from "./events";
 import { findMissionById, findMissionForMutation } from "./repository";
 import { isMissionTerminal } from "../transitions";
+import { notifyMissionCommentAdded } from "../notify";
 
 export async function addMissionComment(
   actor: Actor,
@@ -18,12 +19,12 @@ export async function addMissionComment(
     throw new OperationsServiceError("Invalid comment", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
-    const mission = await findMissionForMutation(tx, missionId);
-    if (!mission) {
+  const mission = await prisma.$transaction(async (tx) => {
+    const row = await findMissionForMutation(tx, missionId);
+    if (!row) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }
-    if (isMissionTerminal(mission.status)) {
+    if (isMissionTerminal(row.status)) {
       throw new OperationsServiceError(
         "Terminal mission cannot be modified",
         "VALIDATION",
@@ -47,6 +48,11 @@ export async function addMissionComment(
 
     return findMissionById(tx, missionId);
   });
+
+  if (mission) {
+    notifyMissionCommentAdded(mission, actor);
+  }
+  return mission;
 }
 
 export async function updateMissionComment(

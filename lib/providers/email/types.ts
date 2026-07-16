@@ -5,7 +5,11 @@ export interface SendEmailParams {
   html?: string;
 }
 
+export interface SendEmailResult {
+  messageId?: string;
+}
+
 export interface EmailProvider {
   readonly name: string;
-  send(params: SendEmailParams): Promise<void>;
+  send(params: SendEmailParams): Promise<SendEmailResult>;
 }

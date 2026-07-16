@@ -1,11 +1,13 @@
-import type { SendSmsParams, SmsProvider } from "./types";
+import type { SendSmsParams, SendSmsResult, SmsProvider } from "./types";
 
-/**
- * Local/dev SMS provider — logs the message instead of calling a gateway.
- */
 export const consoleSmsProvider: SmsProvider = {
   name: "console",
-  async send({ to, message }: SendSmsParams) {
-    console.info(`[sms:console] to=${to} message=${message}`);
+  async send({ to, body }: SendSmsParams): Promise<SendSmsResult> {
+    const masked =
+      to.length > 4
+        ? `${to.slice(0, 2)}***${to.slice(-2)}`
+        : "****";
+    console.info(`[sms:console] to=${masked} bodyLength=${body.length}`);
+    return { messageId: `console-${Date.now()}` };
   },
 };

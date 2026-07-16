@@ -87,7 +87,7 @@ export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }
   const sms = getSmsProvider();
   await sms.send({
     to: mobile,
-    message: `کد ورود کادوس: ${code}`,
+    body: `کد ورود کادوس: ${code}`,
   });
 
   return { expiresAt };

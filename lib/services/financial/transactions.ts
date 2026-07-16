@@ -15,6 +15,7 @@ import {
   nextTransactionNumber,
   updateTransactionRecord,
 } from "./repository";
+import { notifyTransactionVoided } from "./notify";
 import {
   createTransactionSchema,
   updateTransactionSchema,
@@ -245,7 +246,7 @@ export async function updateTransaction(
 export async function voidTransaction(actor: Actor, id: string) {
   assertFinanceAccess(actor);
 
-  return prisma.$transaction(async (tx) => {
+  const row = await prisma.$transaction(async (tx) => {
     const existing = await findTransactionById(tx, id);
     if (!existing) {
       throw new FinancialServiceError("Not found", "NOT_FOUND");
@@ -269,4 +270,9 @@ export async function voidTransaction(actor: Actor, id: string) {
 
     return findTransactionById(tx, id);
   });
+
+  if (row) {
+    notifyTransactionVoided(row, actor);
+  }
+  return row;
 }

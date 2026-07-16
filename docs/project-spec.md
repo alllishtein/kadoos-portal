@@ -33,7 +33,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
 | **Payroll** *(planned)* | Compensation tied to staff / engineers |
-| **Comms** | In-app notifications (N1); SMS/email delivery pending N4; domain emits N2+ |
+| **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b |
 | **Insights** *(planned)* | Analytics dashboards, exports |
 
 ---
@@ -52,13 +52,16 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Recruitment Review** | Status workflow, assignee ACL, notes, interviews, counters, pipeline UI |
 | **Financial Phase 1** | Manual transactions, CHECK/CASH rules, void, notes/files, SUPER_ADMIN reports |
 | **Daily Operations** | `FieldMission` + site visits; participants, comments/reports, events, admin UI, counters; hardened (transitions SSoT, pagination, MIME allowlist, `completedAt`) |
-| **Notifications N1** | Cross-module platform: in-app inbox, prefs, templates, bell; SMS/EMAIL delivery rows (PENDING until N4); console providers |
+| **Notifications N1** | Cross-module platform: inbox, prefs, templates, bell; console providers |
+| **Notifications N2** | Ticket + recruitment emit hooks |
+| **Notifications N3** | Finance void + Daily Operations emits |
+| **Notifications N4** | SMS/SMTP providers + atomic dispatch worker |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Notifications N2–N4** | **Recommended next (N2)** — domain emits; then finance/ops; then real SMS/SMTP + atomic dispatch |
+| **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Payroll** | Salary / fee tracking |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
@@ -76,11 +79,9 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Performance | 82 |
 | Maintainability | 87 |
 
-Daily Operations Phases 1–4 shipped and hardened. **Notifications N1** (platform) shipped — no domain hooks yet.
+Daily Operations Phases 1–4 shipped and hardened. **Notifications N1** (platform) and **N2** (tickets + recruitment) shipped.
 
-**Remaining technical debt (non-blocking):** no dedicated edge `middleware.ts` auth gate; no magic-byte file sniffing; triplicated FA error maps across API/actions; thinner site-visit attachment metadata vs finance; some pre-existing ESLint noise outside ops; SMS/EMAIL stay PENDING until N4.
-
-**Next milestone:** Notifications N2 (tickets + recruitment emits). See `docs/implementation-plan.md`. Living status: `docs/progress.md`. Handoff: `docs/handoff.md`.
+**Notifications N1–N4** shipped. Optional **N4b** (delivery dashboard).
 
 ---
 
@@ -209,11 +210,13 @@ Always re-check in services; UI hiding is not security.
 - Site visit: SCHEDULED → IN_PROGRESS → REPORTED → CLOSED; report required for REPORTED; no reopen.
 - `completedAt` set when a mission reaches COMPLETED (used for monthly counters).
 
-**Notifications (N1)**
+**Notifications (N1–N4)**
 
-- Soft entity refs (`entityType` / `entityId` / `href`) — no hard FKs to tickets/finance/ops.
-- Lazy preferences; masked delivery destinations; `deletedAt` reserved (no UI).
-- Domain emits start in N2; SMS/EMAIL dispatch in N4.
+- Soft entity refs; lazy prefs; masked destinations in DB.
+- N2–N3 domain emits; N4 async dispatch (`PENDING → SENDING → SENT/FAILED`).
+- Raw mobile/email resolved from `User` at dispatch only.
+- Emit-time channel flags are authoritative; dispatch does not re-check.
+- Delivery observability UI: N4b.
 
 ---
 

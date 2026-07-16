@@ -1,78 +1,108 @@
 # Implementation Plan — Status
 
-> Daily Operations: ✅ complete + hardened.  
-> **Notifications N1: ✅ complete.** Next: **N2** (tickets + recruitment emits).  
-> Living status: `docs/progress.md`. Context: `docs/handoff.md`.
+> **Notifications N1–N4: ✅ COMPLETE — production-ready.**  
+> **Next milestone: Payroll / accounting integration.**  
+> Living status: `docs/progress.md`.
 
 ---
 
-# Daily Operations Module
-## Status: ✅ IMPLEMENTED + HARDENED
+# Notifications Module — SHIPPED
 
-(See git history / handoff for phases 1–4 + hardening.)
+## Status: ✅ COMPLETE (N1–N4)
 
----
+| Phase | Status | Summary |
+|-------|--------|---------|
+| N1 | ✅ | Platform: schema, inbox, prefs, templates, bell |
+| N2 | ✅ | Tickets + recruitment emit hooks |
+| N3 | ✅ | Finance void + Daily Operations emit hooks |
+| N4 | ✅ | SMS/SMTP providers, dispatch worker, retry, recovery, cron + manual APIs |
 
-# Notifications Module
+### N4 deliverables (shipped)
+- `lib/providers/sms/` — console + melipayamak
+- `lib/providers/email/smtp.ts` — nodemailer
+- `lib/services/notifications/dispatch/` — claim → send → finalize
+- `POST /api/admin/notifications/dispatch`
+- `POST /api/cron/notifications/dispatch`
 
-## Locked decisions
+### Production verification (2026-07-16)
+- Backlog drain, concurrent dispatch (no duplicates), retry (transient + permanent), stale `SENDING` recovery
+- Masked destinations, cron/admin auth gates, sequential performance (≤1s / 100 rows local)
+- `tsc --noEmit` + eslint — pass
 
-| Topic | Decision |
-|-------|----------|
-| Outbox | Option A — domain TX first; emit separate; fail-open |
-| CRM Core emits | Deferred |
-| Channels v1 | IN_APP + SMS + EMAIL; PUSH enum only |
-| Templates | SUPER_ADMIN only |
-| Phases | N1 → N2 → N3 → N4 strict |
-| Prefs | Lazy (no row = enabled) |
-| eventKey | Prisma enum `NotificationEventKey` |
-| Template fields | `subject?`, `titleTemplate?`, `bodyTemplate` |
-| payload | Snapshot/display only |
-| destination | Masked only |
-| Unread | One service + React `cache` per request |
-| List API | `page`, `pageSize`, `status=all\|unread` |
-| Badge refresh | Focus + route change (no 60s poll) |
-| Dispatch claim | N4 |
-
----
-
-## N1 — Status: ✅ COMPLETE
-
-**Shipped:** schema, services, console providers, APIs, actions, inbox, prefs, template admin, bell, docs.
-
-**Not in N1:** domain hooks, cron, retries, real providers, delivery dashboard.
+### Production deployment checklist
+- [ ] `CRON_SECRET` + cron schedule
+- [ ] Melipayamak + SMTP credentials
+- [ ] One real SMS + one real email smoke test
+- [ ] Staff `email` populated for EMAIL recipients
+- [ ] Monitoring: FAILED, stale `SENDING`, `PENDING` depth, dispatch duration
 
 ---
 
-## N2 — Next (tickets + recruitment)
+## N4b — DEFERRED (not scheduled)
 
-### Goal
-Wire thin `emitNotification(...)` after successful ticket and recruitment mutations. No redesign.
+**Do not implement** until operational need demonstrated in staging/production-light:
 
-### IN SCOPE
-- Emit after: ticket create/assign/reassign/reply/status; recruitment submit/assign/status/interview
-- Recipients per catalog rules; fail-open try/catch around emit
-- Docs update
+- Delivery admin dashboard
+- farazsms + ippanel SMS providers
+- FAILED-rate alerts / dead-letter export
 
-### OUT OF SCOPE
-- Finance / ops emits (N3)
-- Real SMS/SMTP / dispatch worker (N4)
-- CRM Core
-- Preference/template redesign
-
-### Acceptance (draft)
-- Creating/assigning a ticket yields inbox rows for intended recipients
-- Recruitment status change notifies assignee / linked applicant as specified
-- Domain TX never rolls back if emit fails
-- Domain services gain only emit call sites (no other logic changes)
-
-Await approval before implementing N2.
+Collect real usage metrics first; revisit if ops cannot triage deliveries via DB/logs.
 
 ---
 
-## N3 / N4 (reference)
+# Next Business Milestones
 
-| Phase | Work |
-|-------|------|
-| N3 | Finance void (+ optional create) + ops status/comments/visits emits |
-| N4 | Real providers; atomic `PENDING→SENDING→SENT/FAILED`; retries; optional cron; optional delivery admin |
+Engineering priority now shifts away from notifications.
+
+## 1. Payroll / accounting integration — RECOMMENDED NEXT
+
+**Goal:** Extend finance module beyond Phase 1 transaction ledger — payroll runs, employee compensation, or accounting exports (scope TBD with stakeholder).
+
+**Depends on:** Financial Phase 1 (shipped), role model (`ACCOUNTANT`, `SUPER_ADMIN`).
+
+**Out of scope until planned:** Full ERP; double-entry GL engine.
+
+---
+
+## 2. CRM enhancements
+
+Deeper customer/project workflows, contact history, assignment improvements.
+
+---
+
+## 3. Reporting & analytics
+
+Cross-module dashboards (tickets, recruitment funnel, finance, ops), CSV/PDF exports.
+
+---
+
+## 4. Search / audit capabilities
+
+Global search, unified activity timeline, audit trails for sensitive actions.
+
+---
+
+## 5. Performance & observability
+
+App-wide metrics, structured logging, error tracking, query profiling — includes notification dispatch alerts from production checklist.
+
+---
+
+# Shipped Modules (reference)
+
+| Module | Status |
+|--------|--------|
+| Foundation / Auth / CRM | ✅ |
+| Tickets | ✅ |
+| Recruitment (+ Review) | ✅ |
+| Financial Phase 1 | ✅ |
+| Daily Operations (+ hardening) | ✅ |
+| Notifications N1–N4 | ✅ |
+
+---
+
+# Process
+
+1. Pick next milestone (default: **Payroll**).
+2. Draft phase plan in this file before coding.
+3. Update `progress.md` + `handoff.md` when phase ships.

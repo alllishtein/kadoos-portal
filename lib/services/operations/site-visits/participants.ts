@@ -9,6 +9,7 @@ import {
 import { appendSiteVisitEvent } from "./events";
 import { findSiteVisitById, findSiteVisitForMutation } from "./repository";
 import { isSiteVisitTerminal } from "../transitions";
+import { notifySiteVisitAssigned } from "../notify";
 
 async function assertEligibleParticipant(
   db: Parameters<typeof findSiteVisitById>[0],
@@ -61,7 +62,7 @@ export async function addSiteVisitParticipant(
     throw new OperationsServiceError("Invalid participant", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const visit = await findSiteVisitForMutation(tx, siteVisitId);
     if (!visit) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
@@ -102,8 +103,18 @@ export async function addSiteVisitParticipant(
       meta: { participantId: participant.id, userId: participant.userId },
     });
 
-    return findSiteVisitById(tx, siteVisitId);
+    return {
+      visit: await findSiteVisitById(tx, siteVisitId),
+      participantUserId: participant.userId,
+    };
   });
+
+  notifySiteVisitAssigned(
+    siteVisitId,
+    outcome.participantUserId,
+    actor,
+  );
+  return outcome.visit;
 }
 
 export async function removeSiteVisitParticipant(
