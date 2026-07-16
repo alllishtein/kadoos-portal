@@ -16,6 +16,7 @@ enum Role {
   DEPARTMENT_LEADER
   FIELD_INSPECTOR
   EXTERNAL_USER
+  OPERATIONS_MANAGER
 }
 
 /// Phase 2 prep — unused in Phase 1 UI
@@ -198,12 +199,59 @@ enum MissionAgency {
   OTHER
 }
 
+enum FieldMissionStatus {
+  DRAFT
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MissionParticipantRole {
+  LEAD
+  COMPANION
+}
+
+enum MissionEventType {
+  CREATED
+  UPDATED
+  STATUS_CHANGED
+  PARTICIPANT_ADDED
+  PARTICIPANT_REMOVED
+  COMMENT_ADDED
+  COMMENT_UPDATED
+  COMPLETED
+  CANCELLED
+}
+
 enum VisitDiscipline {
   STRUCTURE
   ARCHITECTURE
   ELECTRICAL
   MECHANICAL
   GENERAL
+}
+
+enum SiteVisitStatus {
+  SCHEDULED
+  IN_PROGRESS
+  REPORTED
+  CLOSED
+  CANCELLED
+}
+
+enum SiteVisitEventType {
+  CREATED
+  UPDATED
+  STATUS_CHANGED
+  PARTICIPANT_ADDED
+  PARTICIPANT_REMOVED
+  REPORT_ADDED
+  REPORT_UPDATED
+  FILE_ADDED
+  FILE_REMOVED
+  CLOSED
+  CANCELLED
 }
 
 enum CompanyKind {
@@ -236,8 +284,14 @@ model User {
   transactionFilesUploaded TransactionFile[]
   transactionNotes        TransactionNote[]
   transactionEvents       TransactionEvent[]     @relation("TransactionEventActor")
-  fieldMissions           FieldMission[]
-  siteVisits              SiteVisitReport[]
+  fieldMissions           FieldMission[]          @relation("FieldMissionCreator")
+  missionParticipations   MissionParticipant[]
+  missionComments         MissionComment[]
+  missionEvents           MissionEvent[]          @relation("MissionEventActor")
+  siteVisitsCreated       SiteVisit[]             @relation("SiteVisitCreator")
+  siteVisitParticipations SiteVisitParticipant[]
+  siteVisitReports        SiteVisitReport[]       @relation("SiteVisitReportCreator")
+  siteVisitEvents         SiteVisitEvent[]        @relation("SiteVisitEventActor")
   cooperationSubs         CooperationSubmission[] @relation("CooperationApplicant")
   recruitmentReviewsAssigned CooperationSubmission[] @relation("RecruitmentReviewer")
   recruitmentPromotions   CooperationSubmission[] @relation("RecruitmentPromotedUser")
@@ -317,8 +371,8 @@ model Project {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  assignments ProjectAssignment[]
-  siteVisits  SiteVisitReport[]
+  assignments  ProjectAssignment[]
+  siteVisits   SiteVisit[]
   transactions Transaction[]
 
   @@index([companyId])
@@ -616,35 +670,119 @@ model TransactionEvent {
 // ─── Daily operations ────────────────────────────────────────────────────────
 
 model FieldMission {
-  id           String        @id @default(cuid())
+  id           String             @id @default(cuid())
   agency       MissionAgency
+  status       FieldMissionStatus @default(DRAFT)
   companyId    String?
-  company      Company?      @relation(fields: [companyId], references: [id])
+  company      Company?           @relation(fields: [companyId], references: [id])
   companyLabel String?
-  departedAt   DateTime
+  scheduledAt  DateTime?
+  departedAt   DateTime?
   returnedAt   DateTime?
   notes        String?
   createdById  String
-  createdBy    User          @relation(fields: [createdById], references: [id])
-  createdAt    DateTime      @default(now())
+  createdBy    User               @relation("FieldMissionCreator", fields: [createdById], references: [id])
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  participants MissionParticipant[]
+  comments     MissionComment[]
+  events       MissionEvent[]
 
   @@index([createdAt])
   @@index([createdById])
+  @@index([status, scheduledAt])
+  @@index([companyId])
 }
 
-model SiteVisitReport {
+model MissionParticipant {
+  id        String                 @id @default(cuid())
+  missionId String
+  mission   FieldMission           @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      MissionParticipantRole @default(COMPANION)
+  createdAt DateTime               @default(now())
+
+  @@unique([missionId, userId])
+  @@index([userId])
+}
+
+model MissionComment {
+  id        String       @id @default(cuid())
+  missionId String
+  mission   FieldMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([missionId, createdAt])
+  @@index([authorId])
+}
+
+model MissionEvent {
+  id        String           @id @default(cuid())
+  missionId String
+  mission   FieldMission     @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?            @relation("MissionEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type      MissionEventType
+  meta      Json?
+  createdAt DateTime         @default(now())
+
+  @@index([missionId, createdAt])
+  @@index([type])
+}
+
+model SiteVisit {
   id          String          @id @default(cuid())
   projectId   String
   project     Project         @relation(fields: [projectId], references: [id])
   discipline  VisitDiscipline
+  status      SiteVisitStatus @default(SCHEDULED)
+  scheduledAt DateTime?
+  visitedAt   DateTime?
+  summary     String?
+  createdById String
+  createdBy   User            @relation("SiteVisitCreator", fields: [createdById], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  participants SiteVisitParticipant[]
+  report       SiteVisitReport?
+  events       SiteVisitEvent[]
+
+  @@index([projectId, createdAt])
+  @@index([createdById])
+  @@index([status, scheduledAt])
+}
+
+model SiteVisitParticipant {
+  id          String    @id @default(cuid())
+  siteVisitId String
+  siteVisit   SiteVisit @relation(fields: [siteVisitId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([siteVisitId, userId])
+  @@index([userId])
+}
+
+model SiteVisitReport {
+  id          String    @id @default(cuid())
+  siteVisitId String    @unique
+  siteVisit   SiteVisit @relation(fields: [siteVisitId], references: [id], onDelete: Cascade)
   notes       String
   createdById String
-  createdBy   User            @relation(fields: [createdById], references: [id])
-  createdAt   DateTime        @default(now())
+  createdBy   User      @relation("SiteVisitReportCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   attachments SiteVisitAttachment[]
 
-  @@index([projectId, createdAt])
   @@index([createdById])
 }
 
@@ -658,4 +796,18 @@ model SiteVisitAttachment {
   createdAt DateTime        @default(now())
 
   @@index([reportId])
+}
+
+model SiteVisitEvent {
+  id          String             @id @default(cuid())
+  siteVisitId String
+  siteVisit   SiteVisit          @relation(fields: [siteVisitId], references: [id], onDelete: Cascade)
+  actorId     String?
+  actor       User?              @relation("SiteVisitEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type        SiteVisitEventType
+  meta        Json?
+  createdAt   DateTime           @default(now())
+
+  @@index([siteVisitId, createdAt])
+  @@index([type])
 }
