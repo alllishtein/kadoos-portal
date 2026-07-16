@@ -38,6 +38,10 @@ yarn-error.log*
 /public/uploads/*
 !/public/uploads/.gitkeep
 
+# private local storage (recruitment files, etc.)
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
 # vercel
 .vercel
 

@@ -4,6 +4,7 @@ import { DEPARTMENT_SLUGS } from "@/lib/constants/departments";
 import { DISCIPLINE_LABELS_FA } from "@/lib/constants/recruitment";
 import { prisma } from "@/lib/db/prisma";
 import { type Actor } from "@/lib/services/crm/visibility";
+import { findTicketBySubmissionId } from "@/lib/services/recruitment/repository";
 import { TicketServiceError } from "@/lib/services/tickets/errors";
 import { findCooperationSubmissionById } from "@/lib/services/tickets/repository";
 import { createTicketInTransaction } from "@/lib/services/tickets/tickets";
@@ -13,8 +14,8 @@ function disciplineLabel(discipline: Discipline): string {
 }
 
 /**
- * Open a CRM ticket from a recruitment (cooperation) submission.
- * Entire handoff (load submission + create ticket + events) is atomic.
+ * Open a CRM ticket from a recruitment submission (admin).
+ * Idempotent: returns existing ticket if one is already linked.
  */
 export async function openTicketFromSubmission(
   actor: Actor,
@@ -32,6 +33,11 @@ export async function openTicketFromSubmission(
   }
 
   return prisma.$transaction(async (tx) => {
+    const existing = await findTicketBySubmissionId(tx, submissionId);
+    if (existing) {
+      return existing;
+    }
+
     const submission = await findCooperationSubmissionById(tx, submissionId);
     if (!submission) {
       throw new TicketServiceError("Submission not found", "NOT_FOUND");

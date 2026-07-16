@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils/cn";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "داشبورد", code: "A-01", enabled: true },
-  { href: "/tickets", label: "تیکت‌ها", code: "B-01", enabled: false },
-  { href: "/admin/recruitment", label: "همکاری‌ها", code: "C-01", enabled: false },
-  { href: "/admin/financial", label: "مالی", code: "D-01", enabled: false },
+  { href: "/tickets", label: "تیکت‌ها", code: "B-01", enabled: true },
+  { href: "/admin/recruitment", label: "همکاری‌ها", code: "C-01", enabled: true },
+  { href: "/admin/financial", label: "مالی", code: "D-01", enabled: true },
   { href: "/admin/missions", label: "مأموریت‌ها", code: "E-01", enabled: false },
   { href: "/admin/site-visits", label: "بازدید کارگاه", code: "F-01", enabled: false },
   { href: "/admin/users", label: "کاربران", code: "G-01", enabled: false },

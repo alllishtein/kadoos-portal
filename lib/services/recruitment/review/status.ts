@@ -1,0 +1,58 @@
+import { prisma } from "@/lib/db/prisma";
+import type { Actor } from "@/lib/services/crm/visibility";
+import { findSubmissionById } from "@/lib/services/recruitment/repository";
+import { findTicketBySubmissionId } from "@/lib/services/recruitment/repository";
+import { appendRecruitmentEvent } from "./events";
+import { RecruitmentReviewError } from "./errors";
+import { assertReviewTransition } from "./lifecycle";
+import {
+  assertCanChangeStatus,
+  assertNotArchived,
+  assertReviewAdmin,
+} from "./permissions";
+import { changeStatusSchema } from "@/lib/validations/recruitment-review";
+
+export async function changeSubmissionStatus(
+  actor: Actor,
+  submissionId: string,
+  raw: unknown,
+) {
+  assertReviewAdmin(actor);
+  const parsed = changeStatusSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new RecruitmentReviewError("Invalid status", "VALIDATION");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const submission = await findSubmissionById(tx, submissionId);
+    if (!submission) {
+      throw new RecruitmentReviewError("Not found", "NOT_FOUND");
+    }
+    assertNotArchived(submission.status);
+    assertCanChangeStatus(actor, submission.assignedReviewerId);
+
+    const from = submission.status;
+    const to = parsed.data.status;
+    assertReviewTransition(from, to);
+
+    const ticket = await findTicketBySubmissionId(tx, submissionId);
+
+    await tx.cooperationSubmission.update({
+      where: { id: submissionId },
+      data: { status: to },
+    });
+
+    await appendRecruitmentEvent(tx, {
+      submissionId,
+      actorId: actor.id,
+      type: "STATUS_CHANGED",
+      meta: {
+        from,
+        to,
+        ...(ticket ? { ticketId: ticket.id } : {}),
+      },
+    });
+
+    return findSubmissionById(tx, submissionId);
+  });
+}

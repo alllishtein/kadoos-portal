@@ -127,6 +127,33 @@ enum Proficiency {
   PROFESSIONAL
 }
 
+enum CooperationSubmissionStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  INTERVIEW
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum CooperationSubmissionFileType {
+  RESUME
+  CERTIFICATE
+}
+
+enum RecruitmentEventType {
+  STATUS_CHANGED
+  REVIEWER_ASSIGNED
+  NOTE_ADDED
+  NOTE_UPDATED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_UPDATED
+  INTERVIEW_CANCELLED
+  TICKET_LINKED
+  PROMOTED_TO_USER
+}
+
 enum TransactionType {
   INCOME
   EXPENSE
@@ -147,6 +174,20 @@ enum ExpenseCategory {
   STAFF_SALARY
   LICENSE_SCORE_ENGINEERS
   SAJAT_RANKING_ENGINEERS
+}
+
+enum TransactionSource {
+  MANUAL
+}
+
+enum TransactionEventType {
+  CREATED
+  UPDATED
+  NOTE_ADDED
+  NOTE_UPDATED
+  FILE_ADDED
+  FILE_REMOVED
+  VOIDED
 }
 
 enum MissionAgency {
@@ -190,10 +231,19 @@ model User {
   departmentOps           DepartmentOperator[]
   departmentsLastAssigned Department[]            @relation("DepartmentRoundRobin")
   projectAssigns          ProjectAssignment[]
-  transactions            Transaction[]
+  transactions            Transaction[]           @relation("TransactionCreator")
+  transactionsVoided      Transaction[]           @relation("TransactionVoidedBy")
+  transactionFilesUploaded TransactionFile[]
+  transactionNotes        TransactionNote[]
+  transactionEvents       TransactionEvent[]     @relation("TransactionEventActor")
   fieldMissions           FieldMission[]
   siteVisits              SiteVisitReport[]
-  cooperationSubs         CooperationSubmission[]
+  cooperationSubs         CooperationSubmission[] @relation("CooperationApplicant")
+  recruitmentReviewsAssigned CooperationSubmission[] @relation("RecruitmentReviewer")
+  recruitmentPromotions   CooperationSubmission[] @relation("RecruitmentPromotedUser")
+  recruitmentEvents       RecruitmentEvent[]      @relation("RecruitmentEventActor")
+  recruitmentNotes        RecruitmentNote[]
+  recruitmentInterviewsCreated RecruitmentInterview[] @relation("RecruitmentInterviewCreator")
   otpChallenges           OtpChallenge[]
 
   @@index([role])
@@ -269,6 +319,7 @@ model Project {
 
   assignments ProjectAssignment[]
   siteVisits  SiteVisitReport[]
+  transactions Transaction[]
 
   @@index([companyId])
 }
@@ -348,8 +399,9 @@ model TicketReply {
 // ─── Recruitment / cooperation ───────────────────────────────────────────────
 
 model CooperationSubmission {
-  id                String             @id @default(cuid())
+  id                String                       @id @default(cuid())
   discipline        Discipline
+  status            CooperationSubmissionStatus  @default(DRAFT)
   fullName          String
   mobile            String
   email             String?
@@ -364,19 +416,91 @@ model CooperationSubmission {
   portfolioFilePath String?
   notes             String?
   userId            String?
-  user              User?              @relation(fields: [userId], references: [id])
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  user              User?                        @relation("CooperationApplicant", fields: [userId], references: [id])
+  assignedReviewerId String?
+  assignedReviewer   User?                       @relation("RecruitmentReviewer", fields: [assignedReviewerId], references: [id], onDelete: SetNull)
+  promotedUserId    String?
+  promotedUser      User?                        @relation("RecruitmentPromotedUser", fields: [promotedUserId], references: [id], onDelete: SetNull)
+  submittedAt       DateTime?
+  createdAt         DateTime                     @default(now())
+  updatedAt         DateTime                     @updatedAt
 
   cooperationTypes CooperationSubmissionType[]
   specialties      CooperationSubmissionSpecialty[]
   softwareSkills   CooperationSoftwareSkill[]
+  files            CooperationSubmissionFile[]
   tickets          Ticket[]
+  events           RecruitmentEvent[]
+  reviewNotes      RecruitmentNote[]
+  interviews       RecruitmentInterview[]
 
   @@index([discipline, createdAt])
   @@index([mobile])
   @@index([tehranDistrict])
   @@index([userId])
+  @@index([status, createdAt])
+  @@index([userId, status])
+  @@index([assignedReviewerId])
+  @@index([status, assignedReviewerId])
+}
+
+model RecruitmentEvent {
+  id           String                @id @default(cuid())
+  submissionId String
+  submission   CooperationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  actorId      String?
+  actor        User?                 @relation("RecruitmentEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type         RecruitmentEventType
+  meta         Json?
+  createdAt    DateTime              @default(now())
+
+  @@index([submissionId, createdAt])
+  @@index([type])
+}
+
+model RecruitmentNote {
+  id           String                @id @default(cuid())
+  submissionId String
+  submission   CooperationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User                  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body         String
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([submissionId, createdAt])
+  @@index([authorId])
+}
+
+model RecruitmentInterview {
+  id           String                @id @default(cuid())
+  submissionId String
+  submission   CooperationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  scheduledAt  DateTime
+  location     String?
+  notes        String?
+  createdById  String
+  createdBy    User                  @relation("RecruitmentInterviewCreator", fields: [createdById], references: [id])
+  cancelledAt  DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([submissionId, scheduledAt])
+  @@index([scheduledAt])
+}
+
+model CooperationSubmissionFile {
+  id           String                         @id @default(cuid())
+  submissionId String
+  submission   CooperationSubmission          @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  type         CooperationSubmissionFileType
+  path         String
+  fileName     String
+  mimeType     String?
+  sizeBytes    Int
+  createdAt    DateTime                       @default(now())
+
+  @@index([submissionId, type])
 }
 
 model CooperationSubmissionType {
@@ -410,26 +534,83 @@ model CooperationSoftwareSkill {
 // ─── Financial ───────────────────────────────────────────────────────────────
 
 model Transaction {
-  id              String           @id @default(cuid())
-  type            TransactionType
-  incomeCategory  IncomeCategory?
-  expenseCategory ExpenseCategory?
-  amount          Decimal          @db.Decimal(18, 0)
-  checkDueDate    DateTime?
-  paymentMethod   PaymentMethod
-  companyId       String?
-  company         Company?         @relation(fields: [companyId], references: [id])
-  companyLabel    String?
-  description     String?
-  createdById     String
-  createdBy       User             @relation(fields: [createdById], references: [id])
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  id                String            @id @default(cuid())
+  transactionNumber String            @unique
+  type              TransactionType
+  source            TransactionSource @default(MANUAL)
+  incomeCategory    IncomeCategory?
+  expenseCategory   ExpenseCategory?
+  amount            Decimal           @db.Decimal(18, 0)
+  checkDueDate      DateTime?
+  paymentMethod     PaymentMethod
+  companyId         String?
+  company           Company?          @relation(fields: [companyId], references: [id])
+  companyLabel      String?
+  projectId         String?
+  project           Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  description       String?
+  createdById       String
+  createdBy         User              @relation("TransactionCreator", fields: [createdById], references: [id])
+  voidedAt          DateTime?
+  voidedById        String?
+  voidedBy          User?             @relation("TransactionVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  files  TransactionFile[]
+  notes  TransactionNote[]
+  events TransactionEvent[]
 
   @@index([type, createdAt])
   @@index([checkDueDate])
   @@index([companyId])
   @@index([createdById])
+  @@index([projectId])
+  @@index([source])
+  @@index([voidedAt])
+}
+
+model TransactionFile {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  path          String
+  fileName      String
+  mimeType      String?
+  sizeBytes     Int
+  uploadedById  String
+  uploadedBy    User        @relation(fields: [uploadedById], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([transactionId])
+}
+
+model TransactionNote {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  authorId      String
+  author        User        @relation(fields: [authorId], references: [id])
+  body          String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([transactionId, createdAt])
+  @@index([authorId])
+}
+
+model TransactionEvent {
+  id            String               @id @default(cuid())
+  transactionId String
+  transaction   Transaction         @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  actorId       String?
+  actor         User?                @relation("TransactionEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type          TransactionEventType
+  meta          Json?
+  createdAt     DateTime             @default(now())
+
+  @@index([transactionId, createdAt])
+  @@index([type])
 }
 
 // ─── Daily operations ────────────────────────────────────────────────────────

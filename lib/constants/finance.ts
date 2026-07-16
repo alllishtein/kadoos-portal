@@ -3,6 +3,8 @@ import {
   IncomeCategory,
   MissionAgency,
   PaymentMethod,
+  TransactionEventType,
+  TransactionSource,
   TransactionType,
   VisitDiscipline,
 } from "@prisma/client";
@@ -35,6 +37,20 @@ export const EXPENSE_CATEGORY_LABELS_FA: Record<ExpenseCategory, string> = {
   STAFF_SALARY: "حقوق و دستمزد پرسنل",
   LICENSE_SCORE_ENGINEERS: "پرداخت به مهندسان امتیازآور پروانه",
   SAJAT_RANKING_ENGINEERS: "پرداخت به مهندسان رتبه‌بندی سازمان برنامه (سجات)",
+};
+
+export const TRANSACTION_SOURCE_LABELS_FA: Record<TransactionSource, string> = {
+  MANUAL: "دستی",
+};
+
+export const TRANSACTION_EVENT_LABELS_FA: Record<TransactionEventType, string> = {
+  CREATED: "ایجاد",
+  UPDATED: "ویرایش",
+  NOTE_ADDED: "یادداشت جدید",
+  NOTE_UPDATED: "ویرایش یادداشت",
+  FILE_ADDED: "افزودن فایل",
+  FILE_REMOVED: "حذف فایل",
+  VOIDED: "ابطال",
 };
 
 export const MISSION_AGENCY_LABELS_FA: Record<MissionAgency, string> = {

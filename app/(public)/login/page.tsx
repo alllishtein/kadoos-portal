@@ -1,18 +1,41 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/auth/login-form";
+import { Spinner } from "@/components/ui/spinner";
 import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: "ورود",
 };
 
-export default async function LoginPage() {
+type PageProps = {
+  searchParams: Promise<{ callbackUrl?: string }>;
+};
+
+function safeCallback(raw: string | undefined): string {
+  if (!raw) return "/dashboard";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/dashboard";
+  return raw;
+}
+
+export default async function LoginPage({ searchParams }: PageProps) {
   const session = await auth();
+  const params = await searchParams;
   if (session?.user) {
-    redirect("/dashboard");
+    redirect(safeCallback(params.callbackUrl));
   }
 
-  return <LoginForm />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center py-12">
+          <Spinner />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
 }

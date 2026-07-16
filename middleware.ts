@@ -30,7 +30,14 @@ export default auth((req) => {
   }
 
   if (isLoggedIn && pathname === "/login") {
-    return NextResponse.redirect(new URL("/dashboard", req.nextUrl));
+    const callbackUrl = req.nextUrl.searchParams.get("callbackUrl");
+    const target =
+      callbackUrl &&
+      callbackUrl.startsWith("/") &&
+      !callbackUrl.startsWith("//")
+        ? callbackUrl
+        : "/dashboard";
+    return NextResponse.redirect(new URL(target, req.nextUrl));
   }
 
   if (!isLoggedIn && !isPublicPath(pathname)) {
