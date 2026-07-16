@@ -20,9 +20,9 @@ import { Button } from "@/components/ui/button";
 import {
   FIELD_MISSION_STATUS_LABELS_FA,
   MISSION_EVENT_LABELS_FA,
-  MISSION_NEXT_STATUSES,
   MISSION_PARTICIPANT_ROLE_LABELS_FA,
 } from "@/lib/constants/operations";
+import { nextMissionStatuses } from "@/lib/services/operations/transitions";
 
 type UserOpt = { id: string; name: string | null; mobile: string };
 
@@ -75,7 +75,7 @@ export function MissionPanels({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editBody, setEditBody] = useState("");
 
-  const next = MISSION_NEXT_STATUSES[status];
+  const next = nextMissionStatuses(status);
 
   async function run(fn: () => Promise<{ ok: boolean; message?: string }>) {
     setLoading(true);

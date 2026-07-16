@@ -13,10 +13,10 @@
 - Customer and internal support ticketing
 - Public recruitment / cooperation applications with CRM review
 - Financial ledger (income / expense)
-- Future daily field operations (missions & site visits)
+- Daily field operations (missions & site visits)
 - Future payroll, notifications, analytics, and exports
 
-Primary users: office staff (CRM, accountants, department leads), field inspectors, and external cooperating engineers. Locale is **Persian (fa-IR), RTL**, with Jalali calendar for user-facing dates.
+Primary users: office staff (CRM, accountants, operations managers, department leads), field inspectors, and external cooperating engineers. Locale is **Persian (fa-IR), RTL**, with Jalali calendar for user-facing dates.
 
 Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens `--ink`, `--blueprint`, `--paper`, `--signal`, fonts Vazirmatn + JetBrains Mono). Do not replace with a generic SaaS look.
 
@@ -31,7 +31,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Support** | Tickets, replies, assignment, timeline events |
 | **Talent / Recruitment** | Public cooperate forms, review pipeline, interviews, notes |
 | **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
-| **Daily Operations** *(planned)* | Field missions, site visits, calendars, dashboards |
+| **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
 | **Payroll** *(planned)* | Compensation tied to staff / engineers |
 | **Comms** *(planned)* | Real SMS/email notifications |
 | **Insights** *(planned)* | Analytics dashboards, exports |
@@ -51,20 +51,19 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Recruitment** | Public drafts → OTP → files → submit; admin list/detail; private file storage |
 | **Recruitment Review** | Status workflow, assignee ACL, notes, interviews, counters, pipeline UI |
 | **Financial Phase 1** | Manual transactions, CHECK/CASH rules, void, notes/files, SUPER_ADMIN reports |
+| **Daily Operations** | `FieldMission` + site visits; participants, comments/reports, events, admin UI, counters |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Daily Operations** | Missions + site visits (CRUD, assignment, status, timeline, calendar, widgets) |
 | **Payroll** | Salary / fee tracking |
 | **Notifications** | Production SMS/email on ticket/recruitment/finance events |
-| **Analytics** | Cross-module charts beyond finance summaries |
+| **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
+| **Ops calendar** | Calendar views for missions/visits |
 | **Public marketing** | Full home/about/contact port of static HTML |
 | **User admin UI** | `/admin/users` role management |
-
-Stub Prisma models already exist for `FieldMission`, `SiteVisitReport`, `SiteVisitAttachment` — Daily Operations will evolve or replace these with a richer schema (see implementation plan).
 
 ---
 
@@ -74,11 +73,12 @@ Prisma enum `Role` (one role per user):
 
 | Role | Access (summary) |
 |------|------------------|
-| `SUPER_ADMIN` | Everything, including financial reports and all tickets/recruitment |
-| `ACCOUNTANT` | Financial module create/edit/view; no tickets / recruitment admin |
-| `CRM_SUPPORT_AGENT` | Tickets (general dept), recruitment review (when assignee), future missions |
+| `SUPER_ADMIN` | Everything, including financial reports and all tickets/recruitment/ops |
+| `ACCOUNTANT` | Financial module create/edit/view; no tickets / recruitment / ops |
+| `CRM_SUPPORT_AGENT` | Tickets (general dept), recruitment review (when assignee); **no** Daily Ops |
 | `DEPARTMENT_LEADER` | Tickets in own department / assigned to self |
-| `FIELD_INSPECTOR` | Future site visits for assigned projects only |
+| `OPERATIONS_MANAGER` | Full Daily Ops (missions + site visits); no finance by default |
+| `FIELD_INSPECTOR` | Site visits for **assigned projects** only; no missions |
 | `EXTERNAL_USER` | Own tickets; cooperation submit after OTP; no staff admin |
 
 Staff accounts are created by admins (seed / future user admin). New phone numbers auto-register as `EXTERNAL_USER`.
@@ -106,11 +106,11 @@ Staff accounts are created by admins (seed / future user admin). New phone numbe
 2. **Business logic in services** (`lib/services/*`) — not in React components or thin route handlers.
 3. **Server actions + route handlers** call services; pages are presentation + auth gates.
 4. **Role checks in services** (and page-level redirects) — middleware is auth-gate only.
-5. **Event tables for timelines** (`TicketEvent`, `RecruitmentEvent`, `TransactionEvent`) — not full event sourcing.
+5. **Event tables for timelines** (`TicketEvent`, `RecruitmentEvent`, `TransactionEvent`, `MissionEvent`, `SiteVisitEvent`) — not full event sourcing.
 6. **Soft module coupling** — nullable FKs / source enums when linking modules; avoid premature hard joins.
 7. **`prisma.$transaction`** for multi-write workflows (status + event, void + event, etc.).
 8. **Private file storage** + authenticated download routes only.
-9. **Modular service folders** per domain (`tickets`, `recruitment`, `recruitment/review`, `financial`, `crm`).
+9. **Modular service folders** per domain (`tickets`, `recruitment`, `recruitment/review`, `financial`, `crm`, `operations`).
 
 Details and rationale: `docs/architecture-decisions.md`.
 
@@ -120,7 +120,7 @@ Details and rationale: `docs/architecture-decisions.md`.
 
 - Root: local `./storage/uploads` (gitignored), organized by domain prefixes.
 - Access: **never** public static URLs; downloads go through authenticated API routes that check role + ownership/ACL.
-- Types today: recruitment resume/certificate; transaction attachments; (future) site-visit photos.
+- Types today: recruitment resume/certificate; transaction attachments; site-visit report files.
 - Provider abstraction under `lib/providers/storage/` so S3 can replace local disk later.
 
 ---
@@ -131,7 +131,7 @@ Details and rationale: `docs/architecture-decisions.md`.
 2. User verifies OTP → `POST /api/auth/otp/verify` → Auth.js session created.
 3. Unknown mobile → create `User` with `EXTERNAL_USER`.
 4. Login supports `callbackUrl` (e.g. return to cooperate draft after OTP).
-5. Middleware: unauthenticated users → `/login`; authenticated access to `(app)` routes.
+5. Unauthenticated users are redirected to `/login` for protected app areas.
 6. Role-specific UX is decided in pages/services, not middleware role matrices.
 
 ---
@@ -148,6 +148,8 @@ Details and rationale: `docs/architecture-decisions.md`.
 | Finance CRUD | ACCOUNTANT + SUPER_ADMIN |
 | Finance reports | SUPER_ADMIN only |
 | Void transaction | Irreversible; finance roles |
+| Field missions | SUPER_ADMIN + OPERATIONS_MANAGER |
+| Site visits | SUPER_ADMIN + OPERATIONS_MANAGER; FIELD_INSPECTOR for assigned projects |
 | File download | Auth + domain ACL |
 
 Always re-check in services; UI hiding is not security.
@@ -180,6 +182,15 @@ Always re-check in services; UI hiding is not security.
 - Void is irreversible; voided rows excluded from dashboard counters.
 - No premature FKs to tickets/employees/missions.
 - No exports in Phase 1.
+
+**Daily Operations**
+
+- Model name remains `FieldMission` (not renamed).
+- No ticket/finance FKs (Option A isolation).
+- Mission participants exclude `EXTERNAL_USER` and `ACCOUNTANT`.
+- Mission status: DRAFT → SCHEDULED → IN_PROGRESS → COMPLETED; CANCELLED terminal; no reopen.
+- Site visit: SCHEDULED → IN_PROGRESS → REPORTED → CLOSED; report required for REPORTED; no reopen.
+- `completedAt` set when a mission reaches COMPLETED (used for monthly counters).
 
 ---
 

@@ -15,9 +15,10 @@ import { appendSiteVisitEvent } from "./events";
 import {
   createSiteVisitRecord,
   findSiteVisitById,
+  findSiteVisitForMutation,
   updateSiteVisitRecord,
 } from "./repository";
-import { isSiteVisitTerminal } from "./status";
+import { isSiteVisitTerminal } from "../transitions";
 
 function parseOptionalDate(value: string | null | undefined): Date | null {
   if (value == null || value === "") return null;
@@ -96,7 +97,7 @@ export async function updateSiteVisit(
   }
 
   return prisma.$transaction(async (tx) => {
-    const existing = await findSiteVisitById(tx, siteVisitId);
+    const existing = await findSiteVisitForMutation(tx, siteVisitId);
     if (!existing) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

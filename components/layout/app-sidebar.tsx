@@ -16,9 +16,32 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "داشبورد", code: "A-01", enabled: true },
-  { href: "/tickets", label: "تیکت‌ها", code: "B-01", enabled: true },
-  { href: "/admin/recruitment", label: "همکاری‌ها", code: "C-01", enabled: true },
-  { href: "/admin/financial", label: "مالی", code: "D-01", enabled: true },
+  {
+    href: "/tickets",
+    label: "تیکت‌ها",
+    code: "B-01",
+    enabled: true,
+    roles: [
+      "SUPER_ADMIN",
+      "CRM_SUPPORT_AGENT",
+      "DEPARTMENT_LEADER",
+      "EXTERNAL_USER",
+    ],
+  },
+  {
+    href: "/admin/recruitment",
+    label: "همکاری‌ها",
+    code: "C-01",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "CRM_SUPPORT_AGENT"],
+  },
+  {
+    href: "/admin/financial",
+    label: "مالی",
+    code: "D-01",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "ACCOUNTANT"],
+  },
   {
     href: "/admin/missions",
     label: "مأموریت‌ها",

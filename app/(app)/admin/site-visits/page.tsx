@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { OperationsCountersStrip } from "@/components/operations/counters/operations-counters";
+import { ListPagination } from "@/components/operations/list-pagination";
 import { SiteVisitFilters } from "@/components/operations/site-visits/site-visit-filters";
 import { SiteVisitTable } from "@/components/operations/site-visits/site-visit-table";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -73,6 +74,13 @@ export default async function SiteVisitsListPage({ searchParams }: PageProps) {
       />
       <SiteVisitFilters values={filters} projects={projects} />
       <SiteVisitTable items={list.items} />
+      <ListPagination
+        basePath="/admin/site-visits"
+        total={list.total}
+        skip={list.skip}
+        take={list.take}
+        params={filters}
+      />
     </div>
   );
 }

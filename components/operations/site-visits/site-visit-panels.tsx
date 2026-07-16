@@ -16,9 +16,9 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   SITE_VISIT_EVENT_LABELS_FA,
-  SITE_VISIT_NEXT_STATUSES,
   SITE_VISIT_STATUS_LABELS_FA,
 } from "@/lib/constants/operations";
+import { nextSiteVisitStatuses } from "@/lib/services/operations/transitions";
 
 type UserOpt = { id: string; name: string | null; mobile: string };
 
@@ -66,7 +66,7 @@ export function SiteVisitPanels({
   const [userId, setUserId] = useState("");
   const [notes, setNotes] = useState(reportNotes ?? "");
 
-  const next = SITE_VISIT_NEXT_STATUSES[status];
+  const next = nextSiteVisitStatuses(status);
 
   async function run(fn: () => Promise<{ ok: boolean; message?: string }>) {
     setLoading(true);

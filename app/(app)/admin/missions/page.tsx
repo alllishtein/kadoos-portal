@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { OperationsCountersStrip } from "@/components/operations/counters/operations-counters";
+import { ListPagination } from "@/components/operations/list-pagination";
 import { MissionFilters } from "@/components/operations/missions/mission-filters";
 import { MissionTable } from "@/components/operations/missions/mission-table";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -58,6 +59,13 @@ export default async function MissionsListPage({ searchParams }: PageProps) {
       <OperationsCountersStrip counters={counters} showMissions />
       <MissionFilters values={filters} companies={companies} />
       <MissionTable items={list.items} />
+      <ListPagination
+        basePath="/admin/missions"
+        total={list.total}
+        skip={list.skip}
+        take={list.take}
+        params={filters}
+      />
     </div>
   );
 }

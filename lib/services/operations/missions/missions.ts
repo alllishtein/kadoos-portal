@@ -12,9 +12,10 @@ import { appendMissionEvent } from "./events";
 import {
   createMissionRecord,
   findMissionById,
+  findMissionForMutation,
   updateMissionRecord,
 } from "./repository";
-import { isMissionTerminal } from "./status";
+import { isMissionTerminal } from "../transitions";
 
 function parseOptionalDate(value: string | null | undefined): Date | null {
   if (value == null || value === "") return null;
@@ -82,7 +83,7 @@ export async function updateMission(
   }
 
   return prisma.$transaction(async (tx) => {
-    const existing = await findMissionById(tx, missionId);
+    const existing = await findMissionForMutation(tx, missionId);
     if (!existing) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

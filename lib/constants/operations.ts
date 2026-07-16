@@ -63,25 +63,3 @@ export const SITE_VISIT_EVENT_LABELS_FA: Record<SiteVisitEventType, string> = {
   CLOSED: "بسته شد",
   CANCELLED: "لغو",
 };
-
-export const MISSION_NEXT_STATUSES: Record<
-  FieldMissionStatus,
-  FieldMissionStatus[]
-> = {
-  DRAFT: ["SCHEDULED", "CANCELLED"],
-  SCHEDULED: ["IN_PROGRESS", "CANCELLED"],
-  IN_PROGRESS: ["COMPLETED", "CANCELLED"],
-  COMPLETED: [],
-  CANCELLED: [],
-};
-
-export const SITE_VISIT_NEXT_STATUSES: Record<
-  SiteVisitStatus,
-  SiteVisitStatus[]
-> = {
-  SCHEDULED: ["IN_PROGRESS", "CANCELLED"],
-  IN_PROGRESS: ["REPORTED", "CANCELLED"],
-  REPORTED: ["CLOSED", "CANCELLED"],
-  CLOSED: [],
-  CANCELLED: [],
-};

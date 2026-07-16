@@ -4,8 +4,8 @@ import { missionCommentSchema } from "@/lib/validations/operations";
 import { OperationsServiceError } from "../errors";
 import { assertMissionAccess } from "../permissions";
 import { appendMissionEvent } from "./events";
-import { findMissionById } from "./repository";
-import { isMissionTerminal } from "./status";
+import { findMissionById, findMissionForMutation } from "./repository";
+import { isMissionTerminal } from "../transitions";
 
 export async function addMissionComment(
   actor: Actor,
@@ -19,7 +19,7 @@ export async function addMissionComment(
   }
 
   return prisma.$transaction(async (tx) => {
-    const mission = await findMissionById(tx, missionId);
+    const mission = await findMissionForMutation(tx, missionId);
     if (!mission) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }
@@ -62,7 +62,7 @@ export async function updateMissionComment(
   }
 
   return prisma.$transaction(async (tx) => {
-    const mission = await findMissionById(tx, missionId);
+    const mission = await findMissionForMutation(tx, missionId);
     if (!mission) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

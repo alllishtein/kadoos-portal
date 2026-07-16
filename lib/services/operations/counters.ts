@@ -60,7 +60,7 @@ export async function getOperationsCounters(
         prisma.fieldMission.count({
           where: {
             status: "COMPLETED",
-            updatedAt: { gte: monthFrom, lte: monthTo },
+            completedAt: { gte: monthFrom, lte: monthTo },
           },
         }),
         prisma.fieldMission.count({

@@ -6,8 +6,8 @@ import { missionParticipantSchema } from "@/lib/validations/operations";
 import { OperationsServiceError } from "../errors";
 import { assertMissionAccess } from "../permissions";
 import { appendMissionEvent } from "./events";
-import { findMissionById } from "./repository";
-import { isMissionTerminal } from "./status";
+import { findMissionById, findMissionForMutation } from "./repository";
+import { isMissionTerminal } from "../transitions";
 
 export async function addMissionParticipant(
   actor: Actor,
@@ -21,7 +21,7 @@ export async function addMissionParticipant(
   }
 
   return prisma.$transaction(async (tx) => {
-    const mission = await findMissionById(tx, missionId);
+    const mission = await findMissionForMutation(tx, missionId);
     if (!mission) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }
@@ -34,10 +34,16 @@ export async function addMissionParticipant(
 
     const user = await tx.user.findUnique({
       where: { id: parsed.data.userId },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, role: true },
     });
     if (!user || !user.isActive) {
       throw new OperationsServiceError("User not found", "NOT_FOUND");
+    }
+    if (user.role === "EXTERNAL_USER" || user.role === "ACCOUNTANT") {
+      throw new OperationsServiceError(
+        "Participant role not allowed",
+        "VALIDATION",
+      );
     }
 
     const existing = await tx.missionParticipant.findUnique({
@@ -80,7 +86,7 @@ export async function removeMissionParticipant(
   assertMissionAccess(actor);
 
   return prisma.$transaction(async (tx) => {
-    const mission = await findMissionById(tx, missionId);
+    const mission = await findMissionForMutation(tx, missionId);
     if (!mission) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

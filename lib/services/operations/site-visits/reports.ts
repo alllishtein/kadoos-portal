@@ -7,8 +7,8 @@ import {
   assertSiteVisitAccess,
 } from "../permissions";
 import { appendSiteVisitEvent } from "./events";
-import { findSiteVisitById } from "./repository";
-import { isSiteVisitTerminal } from "./status";
+import { findSiteVisitById, findSiteVisitForMutation } from "./repository";
+import { isSiteVisitTerminal } from "../transitions";
 
 export async function upsertSiteVisitReport(
   actor: Actor,
@@ -22,7 +22,7 @@ export async function upsertSiteVisitReport(
   }
 
   return prisma.$transaction(async (tx) => {
-    const visit = await findSiteVisitById(tx, siteVisitId);
+    const visit = await findSiteVisitForMutation(tx, siteVisitId);
     if (!visit) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

@@ -15,12 +15,22 @@ import {
   assertSiteVisitAccess,
 } from "../permissions";
 import { appendSiteVisitEvent } from "./events";
-import { findSiteVisitById } from "./repository";
-import { isSiteVisitTerminal } from "./status";
+import { findSiteVisitById, findSiteVisitForMutation } from "./repository";
+import { isSiteVisitTerminal } from "../transitions";
 
 function extensionOf(fileName: string): string {
   return path.extname(fileName).replace(".", "").toLowerCase();
 }
+
+const EXT_TO_MIME: Record<string, string> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
 
 export async function uploadSiteVisitFile(
   actor: Actor,
@@ -29,7 +39,7 @@ export async function uploadSiteVisitFile(
 ) {
   assertSiteVisitAccess(actor);
 
-  const visit = await findSiteVisitById(prisma, siteVisitId);
+  const visit = await findSiteVisitForMutation(prisma, siteVisitId);
   if (!visit) {
     throw new OperationsServiceError("Not found", "NOT_FOUND");
   }
@@ -52,11 +62,18 @@ export async function uploadSiteVisitFile(
   }
 
   const ext = extensionOf(input.fileName);
-  if (
-    !(SITE_VISIT_ALLOWED_EXTENSIONS as readonly string[]).includes(ext) ||
-    (input.mimeType && !SITE_VISIT_ALLOWED_MIMES.has(input.mimeType))
-  ) {
+  if (!(SITE_VISIT_ALLOWED_EXTENSIONS as readonly string[]).includes(ext)) {
     throw new OperationsServiceError("Invalid file type", "VALIDATION");
+  }
+
+  const providedMime = input.mimeType?.trim() || null;
+  const inferredMime = EXT_TO_MIME[ext] ?? null;
+  const effectiveMime = providedMime ?? inferredMime;
+  if (!effectiveMime || !SITE_VISIT_ALLOWED_MIMES.has(effectiveMime)) {
+    throw new OperationsServiceError("Invalid file MIME type", "VALIDATION");
+  }
+  if (providedMime && !SITE_VISIT_ALLOWED_MIMES.has(providedMime)) {
+    throw new OperationsServiceError("Invalid file MIME type", "VALIDATION");
   }
 
   const token = randomBytes(8).toString("hex");
@@ -72,7 +89,7 @@ export async function uploadSiteVisitFile(
           reportId: visit.report!.id,
           path: stored.relativePath,
           fileName: input.fileName.slice(0, 255),
-          mimeType: input.mimeType,
+          mimeType: providedMime ?? effectiveMime,
         },
       });
 
@@ -99,7 +116,7 @@ export async function removeSiteVisitFile(
   assertSiteVisitAccess(actor);
 
   return prisma.$transaction(async (tx) => {
-    const visit = await findSiteVisitById(tx, siteVisitId);
+    const visit = await findSiteVisitForMutation(tx, siteVisitId);
     if (!visit) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

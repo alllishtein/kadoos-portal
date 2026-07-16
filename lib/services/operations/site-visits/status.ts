@@ -1,5 +1,3 @@
-import type { SiteVisitStatus } from "@prisma/client";
-
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { siteVisitStatusSchema } from "@/lib/validations/operations";
@@ -8,35 +6,17 @@ import {
   assertInspectorCanAccessProject,
   assertSiteVisitAccess,
 } from "../permissions";
+import {
+  assertSiteVisitTransition,
+} from "../transitions";
 import { appendSiteVisitEvent } from "./events";
-import { findSiteVisitById, updateSiteVisitRecord } from "./repository";
+import {
+  findSiteVisitById,
+  findSiteVisitForMutation,
+  updateSiteVisitRecord,
+} from "./repository";
 
-const ALLOWED: Record<SiteVisitStatus, SiteVisitStatus[]> = {
-  SCHEDULED: ["IN_PROGRESS", "CANCELLED"],
-  IN_PROGRESS: ["REPORTED", "CANCELLED"],
-  REPORTED: ["CLOSED", "CANCELLED"],
-  CLOSED: [],
-  CANCELLED: [],
-};
-
-export function assertSiteVisitTransition(
-  from: SiteVisitStatus,
-  to: SiteVisitStatus,
-) {
-  if (from === to) {
-    throw new OperationsServiceError("Status unchanged", "VALIDATION");
-  }
-  if (!ALLOWED[from].includes(to)) {
-    throw new OperationsServiceError(
-      `Invalid transition ${from} → ${to}`,
-      "VALIDATION",
-    );
-  }
-}
-
-export function isSiteVisitTerminal(status: SiteVisitStatus): boolean {
-  return status === "CLOSED" || status === "CANCELLED";
-}
+export { assertSiteVisitTransition, isSiteVisitTerminal } from "../transitions";
 
 export async function transitionSiteVisitStatus(
   actor: Actor,
@@ -50,7 +30,7 @@ export async function transitionSiteVisitStatus(
   }
 
   return prisma.$transaction(async (tx) => {
-    const existing = await findSiteVisitById(tx, siteVisitId);
+    const existing = await findSiteVisitForMutation(tx, siteVisitId);
     if (!existing) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }

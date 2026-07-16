@@ -679,6 +679,7 @@ model FieldMission {
   scheduledAt  DateTime?
   departedAt   DateTime?
   returnedAt   DateTime?
+  completedAt  DateTime?
   notes        String?
   createdById  String
   createdBy    User               @relation("FieldMissionCreator", fields: [createdById], references: [id])
@@ -693,6 +694,7 @@ model FieldMission {
   @@index([createdById])
   @@index([status, scheduledAt])
   @@index([companyId])
+  @@index([completedAt])
 }
 
 model MissionParticipant {

@@ -41,6 +41,21 @@ export async function findSiteVisitById(db: DbClient, id: string) {
   });
 }
 
+/** Lightweight row for mutate/authorize paths (no timeline). */
+export async function findSiteVisitForMutation(db: DbClient, id: string) {
+  return db.siteVisit.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      status: true,
+      projectId: true,
+      visitedAt: true,
+      createdById: true,
+      report: { select: { id: true } },
+    },
+  });
+}
+
 export async function createSiteVisitRecord(
   db: DbClient,
   data: {

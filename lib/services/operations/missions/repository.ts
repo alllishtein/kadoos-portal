@@ -37,6 +37,21 @@ export async function findMissionById(db: DbClient, id: string) {
   });
 }
 
+/** Lightweight row for mutate/authorize paths (no timeline). */
+export async function findMissionForMutation(db: DbClient, id: string) {
+  return db.fieldMission.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      status: true,
+      departedAt: true,
+      returnedAt: true,
+      completedAt: true,
+      createdById: true,
+    },
+  });
+}
+
 export async function createMissionRecord(
   db: DbClient,
   data: {

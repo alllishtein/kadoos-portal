@@ -1,39 +1,19 @@
-import type { FieldMissionStatus } from "@prisma/client";
-
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { missionStatusSchema } from "@/lib/validations/operations";
 import { OperationsServiceError } from "../errors";
 import { assertMissionAccess } from "../permissions";
+import {
+  assertMissionTransition,
+} from "../transitions";
 import { appendMissionEvent } from "./events";
-import { findMissionById, updateMissionRecord } from "./repository";
+import {
+  findMissionById,
+  findMissionForMutation,
+  updateMissionRecord,
+} from "./repository";
 
-const ALLOWED: Record<FieldMissionStatus, FieldMissionStatus[]> = {
-  DRAFT: ["SCHEDULED", "CANCELLED"],
-  SCHEDULED: ["IN_PROGRESS", "CANCELLED"],
-  IN_PROGRESS: ["COMPLETED", "CANCELLED"],
-  COMPLETED: [],
-  CANCELLED: [],
-};
-
-export function assertMissionTransition(
-  from: FieldMissionStatus,
-  to: FieldMissionStatus,
-) {
-  if (from === to) {
-    throw new OperationsServiceError("Status unchanged", "VALIDATION");
-  }
-  if (!ALLOWED[from].includes(to)) {
-    throw new OperationsServiceError(
-      `Invalid transition ${from} → ${to}`,
-      "VALIDATION",
-    );
-  }
-}
-
-export function isMissionTerminal(status: FieldMissionStatus): boolean {
-  return status === "COMPLETED" || status === "CANCELLED";
-}
+export { assertMissionTransition, isMissionTerminal } from "../transitions";
 
 export async function transitionMissionStatus(
   actor: Actor,
@@ -47,7 +27,7 @@ export async function transitionMissionStatus(
   }
 
   return prisma.$transaction(async (tx) => {
-    const existing = await findMissionById(tx, missionId);
+    const existing = await findMissionForMutation(tx, missionId);
     if (!existing) {
       throw new OperationsServiceError("Not found", "NOT_FOUND");
     }
@@ -60,13 +40,20 @@ export async function transitionMissionStatus(
       status: typeof to;
       departedAt?: Date;
       returnedAt?: Date;
+      completedAt?: Date | null;
     } = { status: to };
 
     if (to === "IN_PROGRESS" && !existing.departedAt) {
       patch.departedAt = new Date();
     }
-    if (to === "COMPLETED" && !existing.returnedAt) {
-      patch.returnedAt = new Date();
+    if (to === "COMPLETED") {
+      if (!existing.returnedAt) {
+        patch.returnedAt = new Date();
+      }
+      patch.completedAt = new Date();
+    }
+    if (to === "CANCELLED") {
+      patch.completedAt = null;
     }
 
     await updateMissionRecord(tx, missionId, patch);
