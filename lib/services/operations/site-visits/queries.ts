@@ -44,28 +44,42 @@ export function buildSiteVisitWhere(
     where.participants = { some: { userId: filters.participantId } };
   }
 
+  const and: Prisma.SiteVisitWhereInput[] = [];
+
+  if (filters.q) {
+    and.push({
+      summary: { contains: filters.q, mode: "insensitive" },
+    });
+  }
+
   const from = parseDayBound(filters.dateFrom, false);
   const to = parseDayBound(filters.dateTo, true);
   if (from || to) {
-    where.OR = [
-      {
-        scheduledAt: {
-          ...(from ? { gte: from } : {}),
-          ...(to ? { lte: to } : {}),
-        },
-      },
-      {
-        AND: [
-          { scheduledAt: null },
-          {
-            createdAt: {
-              ...(from ? { gte: from } : {}),
-              ...(to ? { lte: to } : {}),
-            },
+    and.push({
+      OR: [
+        {
+          scheduledAt: {
+            ...(from ? { gte: from } : {}),
+            ...(to ? { lte: to } : {}),
           },
-        ],
-      },
-    ];
+        },
+        {
+          AND: [
+            { scheduledAt: null },
+            {
+              createdAt: {
+                ...(from ? { gte: from } : {}),
+                ...(to ? { lte: to } : {}),
+              },
+            },
+          ],
+        },
+      ],
+    });
+  }
+
+  if (and.length > 0) {
+    where.AND = and;
   }
 
   return where;

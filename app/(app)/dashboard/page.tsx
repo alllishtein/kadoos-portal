@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FinanceCountersStrip } from "@/components/financial/counters";
+import { OperationsCountersStrip } from "@/components/operations/counters/operations-counters";
 import { PipelineCounters } from "@/components/recruitment/admin/pipeline-counters";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -9,6 +10,11 @@ import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { auth } from "@/auth";
 import { getFinanceCounters } from "@/lib/services/financial/queries";
 import { canAccessFinance } from "@/lib/services/financial/permissions";
+import { getOperationsCounters } from "@/lib/services/operations/counters";
+import {
+  canAccessSiteVisits,
+  canManageMissions,
+} from "@/lib/services/operations/permissions";
 import { getRecruitmentCounters } from "@/lib/services/recruitment/review/counters";
 import { isReviewAdmin } from "@/lib/services/recruitment/review/permissions";
 
@@ -24,21 +30,34 @@ export default async function DashboardPage() {
   const showRecruitment =
     session?.user && isReviewAdmin(session.user.role);
   const showFinance = session?.user && canAccessFinance(session.user.role);
+  const showOps =
+    session?.user &&
+    (canManageMissions(session.user.role) ||
+      canAccessSiteVisits(session.user.role));
+  const showMissionCounters =
+    session?.user && canManageMissions(session.user.role);
 
-  const [recruitmentCounters, financeCounters] = await Promise.all([
-    showRecruitment
-      ? getRecruitmentCounters({
-          id: session!.user.id,
-          role: session!.user.role,
-        })
-      : Promise.resolve(null),
-    showFinance
-      ? getFinanceCounters({
-          id: session!.user.id,
-          role: session!.user.role,
-        })
-      : Promise.resolve(null),
-  ]);
+  const [recruitmentCounters, financeCounters, opsCounters] =
+    await Promise.all([
+      showRecruitment
+        ? getRecruitmentCounters({
+            id: session!.user.id,
+            role: session!.user.role,
+          })
+        : Promise.resolve(null),
+      showFinance
+        ? getFinanceCounters({
+            id: session!.user.id,
+            role: session!.user.role,
+          })
+        : Promise.resolve(null),
+      showOps
+        ? getOperationsCounters({
+            id: session!.user.id,
+            role: session!.user.role,
+          })
+        : Promise.resolve(null),
+    ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,9 +85,32 @@ export default async function DashboardPage() {
             <Badge code="B-01">تیکت‌ها — فعال</Badge>
             <Badge code="C-01">همکاری — فعال</Badge>
             <Badge code="D-01">مالی — فعال</Badge>
+            <Badge code="E-01">عملیات روزانه — فعال</Badge>
           </div>
         </div>
       </div>
+
+      {opsCounters ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ink">عملیات روزانه</h2>
+            <div className="flex gap-3 text-xs">
+              {showMissionCounters ? (
+                <Link href="/admin/missions" className="underline">
+                  مأموریت‌ها
+                </Link>
+              ) : null}
+              <Link href="/admin/site-visits" className="underline">
+                بازدیدها
+              </Link>
+            </div>
+          </div>
+          <OperationsCountersStrip
+            counters={opsCounters}
+            showMissions={Boolean(showMissionCounters)}
+          />
+        </section>
+      ) : null}
 
       {financeCounters ? (
         <section className="flex flex-col gap-3">

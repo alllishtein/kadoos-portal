@@ -31,6 +31,10 @@ export function buildMissionWhere(
     where.participants = { some: { userId: filters.participantId } };
   }
 
+  if (filters.q) {
+    where.notes = { contains: filters.q, mode: "insensitive" };
+  }
+
   const from = parseDayBound(filters.dateFrom, false);
   const to = parseDayBound(filters.dateTo, true);
   if (from || to) {

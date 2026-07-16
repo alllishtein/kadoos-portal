@@ -42,6 +42,7 @@ export const missionFilterSchema = z.object({
   agency: z.nativeEnum(MissionAgency).optional(),
   dateFrom: z.string().optional(),
   dateTo: z.string().optional(),
+  q: z.string().trim().max(100).optional(),
   skip: z.coerce.number().int().min(0).optional(),
   take: z.coerce.number().int().min(1).max(100).optional(),
 });
@@ -92,6 +93,7 @@ export const siteVisitFilterSchema = z.object({
   discipline: z.nativeEnum(VisitDiscipline).optional(),
   dateFrom: z.string().optional(),
   dateTo: z.string().optional(),
+  q: z.string().trim().max(100).optional(),
   skip: z.coerce.number().int().min(0).optional(),
   take: z.coerce.number().int().min(1).max(100).optional(),
 });

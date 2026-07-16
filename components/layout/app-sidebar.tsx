@@ -2,47 +2,80 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { Role } from "@prisma/client";
 
 import { cn } from "@/lib/utils/cn";
 
-const NAV_ITEMS = [
+type NavItem = {
+  href: string;
+  label: string;
+  code: string;
+  enabled: boolean;
+  roles?: Role[];
+};
+
+const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "داشبورد", code: "A-01", enabled: true },
   { href: "/tickets", label: "تیکت‌ها", code: "B-01", enabled: true },
   { href: "/admin/recruitment", label: "همکاری‌ها", code: "C-01", enabled: true },
   { href: "/admin/financial", label: "مالی", code: "D-01", enabled: true },
-  { href: "/admin/missions", label: "مأموریت‌ها", code: "E-01", enabled: false },
-  { href: "/admin/site-visits", label: "بازدید کارگاه", code: "F-01", enabled: false },
+  {
+    href: "/admin/missions",
+    label: "مأموریت‌ها",
+    code: "E-01",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER"],
+  },
+  {
+    href: "/admin/site-visits",
+    label: "بازدید کارگاه",
+    code: "F-01",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
+  },
   { href: "/admin/users", label: "کاربران", code: "G-01", enabled: false },
-] as const;
+];
 
-export function AppSidebar() {
+type Props = {
+  role: Role;
+};
+
+export function AppSidebar({ role }: Props) {
   const pathname = usePathname();
 
   return (
     <aside className="flex w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
       <div className="border-b border-ink/15 px-4 py-4">
         <p className="font-mono text-[10px] tracking-widest text-line" data-latin-nums="true">
-          // NAV
+          {"// NAV"}
         </p>
         <p className="text-sm font-bold text-ink">پورتال کادوس</p>
       </div>
       <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
         {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          if (!item.enabled) {
-            return (
-              <span
-                key={item.href}
-                className="flex min-w-fit items-center justify-between gap-2 px-3 py-2 text-sm text-ink-soft/60"
-                title="به‌زودی"
-              >
-                <span>{item.label}</span>
-                <span className="font-mono text-[10px]" data-latin-nums="true">
-                  {item.code}
+          const roleAllowed = !item.roles || item.roles.includes(role);
+          const visible = item.enabled && roleAllowed;
+          const active =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+          if (!visible) {
+            if (!item.enabled) {
+              return (
+                <span
+                  key={item.href}
+                  className="flex min-w-fit items-center justify-between gap-2 px-3 py-2 text-sm text-ink-soft/60"
+                  title="به‌زودی"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-[10px]" data-latin-nums="true">
+                    {item.code}
+                  </span>
                 </span>
-              </span>
-            );
+              );
+            }
+            return null;
           }
+
           return (
             <Link
               key={item.href}

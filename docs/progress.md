@@ -2,7 +2,7 @@
 
 > Last updated: 2026-07-16  
 > Repo: `kadoos-portal/`  
-> Branch: `main` (local work may be ahead of `origin` with uncommitted Ticket / Recruitment / Finance changes)
+> Latest Daily Ops commits: Phase 1–4 on `main`
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Authentication, CRM Core, Ticket System, Recruitment Module, Recruitment Review Workflow, Financial Module Phase 1 |
+| ✅ Completed | Foundation, Authentication, CRM Core, Ticket System, Recruitment Module, Recruitment Review Workflow, Financial Module Phase 1, **Daily Operations Module** |
 | 🚧 In Progress | *none* |
-| ❌ Planned | Daily Operations, Payroll, Notifications, Analytics, Exports |
+| ❌ Planned | Payroll, Notifications, Analytics, Exports, Calendar (ops) |
 
 ---
 
@@ -26,47 +26,28 @@
 - Env examples, private `storage/` gitignore
 
 ### Authentication
-- Auth.js v5 session
-- OTP request/verify APIs
-- SMS provider abstraction (console implementation)
-- Auto-create `EXTERNAL_USER` on first login
-- Login `callbackUrl` support (recruitment return)
+- Auth.js v5 session + OTP
+- Auto-create `EXTERNAL_USER`; login `callbackUrl`
 
 ### CRM Core
-- Models: `Company`, `Department`, `DepartmentOperator`, `Project`, `ProjectAssignment`
-- Seeded departments + operators wiring for ticket assignment
+- Company, Department, DepartmentOperator, Project, ProjectAssignment
 
 ### Ticket System
-- Services: create, list, detail, reply, status, reassign, round-robin
-- `TicketEvent` timeline
-- `TicketSource` (incl. recruitment handoff)
-- Server actions + APIs + UI: `/tickets`, `/tickets/new`, `/tickets/[id]`
-- Sidebar tickets enabled
+- Full CRUD UI + events + round-robin
 
-### Recruitment Module
-- Public cooperate flow: `/cooperate`, `/cooperate/[discipline]`, `/cooperate/thanks`
-- Draft CRUD + file upload (RESUME / CERTIFICATE) + submit
-- Private storage + authenticated downloads
-- Admin list/detail: `/admin/recruitment`, `/admin/recruitment/[id]`
-- Filters including ticket linkage fields where implemented
-- Idempotent ticket open from submission
-
-### Recruitment Review Workflow
-- Status pipeline (incl. `INTERVIEW`, `ARCHIVED`)
-- Reviewer assignment ACL (CRM if assignee; SUPER_ADMIN always)
-- `RecruitmentEvent`, `RecruitmentNote`, `RecruitmentInterview`
-- Notes editable (not deletable)
-- Pipeline UI + counters (My Reviews / Unassigned)
-- APIs under `/api/admin/recruitment/*`
+### Recruitment + Review
+- Public cooperate flow, admin review pipeline, notes, interviews, idempotent ticket handoff
 
 ### Financial Module Phase 1
-- Manual transactions only (`TransactionSource.MANUAL`)
-- CHECK ⇒ due date required; CASH ⇒ due date null
-- Sequential `transactionNumber` (`TRX-######`)
-- Void irreversible + `TransactionEvent` / notes / files
-- UI: `/admin/financial`, `/new`, `/[id]`
-- Reports: `/admin/financial-reports` (SUPER_ADMIN)
-- Dashboard finance counters (exclude voided)
+- Manual transactions, void, notes/files, SUPER_ADMIN reports
+
+### Daily Operations Module
+- `FieldMission` (+ participants, comments, events) — name retained
+- `SiteVisit` (+ participants, report, attachments, events)
+- Role `OPERATIONS_MANAGER`; inspector project-scoped visits
+- Services, APIs, server actions, admin UI, dashboard counters
+- Seed: ops manager `09120000001`, inspector `09120000002` → DEMO-001
+- **No** calendar, ticket/finance coupling, CRM ops access
 
 ---
 
@@ -80,13 +61,13 @@
 
 | Module | Notes |
 |--------|--------|
-| **Daily Operations** | Next recommended milestone — see `docs/implementation-plan.md` |
-| **Payroll** | After daily ops / finance maturity |
-| **Notifications** | Real SMS/email on ticket, recruitment, finance events |
-| **Analytics** | Broader than finance summary tables |
-| **Exports** | CSV/Excel/PDF — explicitly out of finance Phase 1 |
+| **Payroll** | After finance maturity |
+| **Notifications** | Real SMS/email |
+| **Analytics** | Beyond counter strips |
+| **Exports** | CSV/Excel/PDF |
+| **Ops calendar** | Deferred from Daily Ops |
 
-Also deferred: full public marketing pages, `/admin/users`, charts library polish, production SMS gateway wiring.
+Also deferred: `/admin/users`, full public marketing pages, production SMS gateway.
 
 ---
 
@@ -94,55 +75,31 @@ Also deferred: full public marketing pages, `/admin/users`, charts library polis
 
 | Migration | Purpose |
 |-----------|---------|
-| `20260715000116_initial` | Base schema (users, CRM stubs, tickets, recruitment base, finance base, field mission / site visit stubs) |
-| `20260715231557_crm_ticket_source_events_round_robin` | Ticket source, events, round-robin support |
-| `20260716040000_recruitment_status_files` | Recruitment statuses + files |
-| `20260716120000_recruitment_review_workflow` | Events, notes, interviews, review statuses |
-| `20260716170000_finance_phase1` | transactionNumber, source, void, projectId, files/notes/events |
-
-`npx prisma migrate status` → **Database schema is up to date** (5 migrations).
+| `20260715000116_initial` | Base schema |
+| `20260715231557_crm_ticket_source_events_round_robin` | Ticket source/events |
+| `20260716040000_recruitment_status_files` | Recruitment files/status |
+| `20260716120000_recruitment_review_workflow` | Review workflow |
+| `20260716170000_finance_phase1` | Finance Phase 1 |
+| `20260716190000_daily_operations` | Daily Operations |
 
 ---
 
-## Implemented Routes (high level)
+## Implemented Routes (ops)
 
 ### Pages
-- `/login`
-- `/dashboard`
-- `/tickets`, `/tickets/new`, `/tickets/[id]`
-- `/cooperate`, `/cooperate/[discipline]`, `/cooperate/thanks`
-- `/admin/recruitment`, `/admin/recruitment/[id]`, `/admin/recruitment/pipeline`
-- `/admin/financial`, `/admin/financial/new`, `/admin/financial/[id]`
-- `/admin/financial-reports`
+- `/admin/missions`, `/new`, `/[id]`
+- `/admin/site-visits`, `/new`, `/[id]`
 
-### APIs (representative)
-- `/api/auth/[...nextauth]`, `/api/auth/otp/request`, `/api/auth/otp/verify`
-- `/api/tickets`, `/api/tickets/[id]`, replies / status / reassign
-- `/api/recruitment/drafts/*`, `/api/recruitment/files/[fileId]`
-- `/api/admin/recruitment/*` (CRUD, status, reviewer, notes, interviews, open-ticket, counters)
-- `/api/admin/financial/*` (CRUD, void, notes, files, reports, counters)
+### APIs
+- `/api/admin/missions/**`
+- `/api/admin/site-visits/**` (incl. private file download)
 
-### Service layers
-- `lib/services/crm`
-- `lib/services/tickets`
-- `lib/services/recruitment` (+ `recruitment/review`)
-- `lib/services/financial`
-- `lib/providers/storage`
-
----
-
-## Known Gaps / Limitations
-
-- SMS is console-only; no production gateway wired
-- No ACCOUNTANT / CRM users in seed beyond SUPER_ADMIN (create manually)
-- Stub `FieldMission` / `SiteVisit*` models exist but **no Daily Ops UI/services**
-- No payroll, exports, notification jobs, or analytics module
-- Git: latest tagged commit message may still say “CRM Core”; Ticket/Recruitment/Finance often uncommitted locally — commit before handoff if needed
+### Services
+- `lib/services/operations/**`
 
 ---
 
 ## Recommended Next Step
 
-**Daily Operations Module** — full plan in `docs/implementation-plan.md`.  
-Context pack: `docs/handoff.md`.  
-Do not reverse architecture decisions in `docs/architecture-decisions.md`.
+Payroll, Notifications, or Ops Calendar — product choice.  
+Context: `docs/handoff.md`. ADRs: `docs/architecture-decisions.md`.

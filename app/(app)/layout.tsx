@@ -23,7 +23,7 @@ export default async function AppLayout({
     <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
       <SheetFrame sheetNo="APP" projectCode="KDS-PORTAL" className="mx-auto max-w-7xl">
         <div className="flex min-h-[calc(100vh-3rem)] flex-col md:flex-row">
-          <AppSidebar />
+          <AppSidebar role={role} />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader name={name} mobile={mobile} roleLabel={roleLabel} />
             <main className="flex-1 px-4 py-5 sm:px-6">{children}</main>
