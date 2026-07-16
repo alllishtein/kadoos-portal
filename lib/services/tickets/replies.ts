@@ -14,6 +14,7 @@ import {
   createTicketReplyRecord,
   findTicketById,
 } from "./repository";
+import { notifyTicketReply } from "./notify";
 
 export async function addTicketReply(
   actor: Actor,
@@ -25,12 +26,12 @@ export async function addTicketReply(
     throw new TicketServiceError("Invalid reply input", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
-    const ticket = await findTicketById(tx, ticketId);
-    if (!ticket) {
+  const ticket = await prisma.$transaction(async (tx) => {
+    const row = await findTicketById(tx, ticketId);
+    if (!row) {
       throw new TicketServiceError("Ticket not found", "NOT_FOUND");
     }
-    if (!(await canViewTicket(actor, ticket))) {
+    if (!(await canViewTicket(actor, row))) {
       throw new TicketServiceError("Forbidden", "FORBIDDEN");
     }
 
@@ -50,4 +51,9 @@ export async function addTicketReply(
 
     return findTicketById(tx, ticketId);
   });
+
+  if (ticket) {
+    notifyTicketReply(ticket, actor);
+  }
+  return ticket;
 }

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { notifyRecruitmentAssigned } from "@/lib/services/recruitment/notify";
 import { findSubmissionById } from "@/lib/services/recruitment/repository";
 import { appendRecruitmentEvent } from "./events";
 import { RecruitmentReviewError } from "./errors";
@@ -25,7 +26,7 @@ export async function assignReviewer(
     throw new RecruitmentReviewError("Invalid reviewer", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const submission = await findSubmissionById(tx, submissionId);
     if (!submission) {
       throw new RecruitmentReviewError("Not found", "NOT_FOUND");
@@ -51,7 +52,11 @@ export async function assignReviewer(
     }
 
     if (previousReviewerId === newReviewerId) {
-      return submission;
+      return {
+        submission,
+        notifyAssigned: false as const,
+        reviewerId: null as string | null,
+      };
     }
 
     await tx.cooperationSubmission.update({
@@ -69,8 +74,18 @@ export async function assignReviewer(
       },
     });
 
-    return findSubmissionById(tx, submissionId);
+    return {
+      submission: await findSubmissionById(tx, submissionId),
+      notifyAssigned: Boolean(newReviewerId),
+      reviewerId: newReviewerId,
+    };
   });
+
+  if (outcome.notifyAssigned && outcome.reviewerId && outcome.submission) {
+    notifyRecruitmentAssigned(outcome.submission, outcome.reviewerId, actor);
+  }
+
+  return outcome.submission;
 }
 
 export async function listEligibleReviewers() {

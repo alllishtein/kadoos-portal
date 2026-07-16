@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { notifyRecruitmentStatusChanged } from "@/lib/services/recruitment/notify";
 import { findSubmissionById } from "@/lib/services/recruitment/repository";
 import { findTicketBySubmissionId } from "@/lib/services/recruitment/repository";
 import { appendRecruitmentEvent } from "./events";
@@ -23,7 +24,7 @@ export async function changeSubmissionStatus(
     throw new RecruitmentReviewError("Invalid status", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const submission = await findSubmissionById(tx, submissionId);
     if (!submission) {
       throw new RecruitmentReviewError("Not found", "NOT_FOUND");
@@ -53,6 +54,21 @@ export async function changeSubmissionStatus(
       },
     });
 
-    return findSubmissionById(tx, submissionId);
+    return {
+      submission: await findSubmissionById(tx, submissionId),
+      from,
+      to,
+    };
   });
+
+  if (outcome.submission && outcome.from !== outcome.to) {
+    notifyRecruitmentStatusChanged(
+      outcome.submission,
+      outcome.from,
+      outcome.to,
+      actor,
+    );
+  }
+
+  return outcome.submission;
 }

@@ -42,6 +42,12 @@ import {
   isUserDepartmentOperator,
   updateTicketRecord,
 } from "./repository";
+import {
+  notifyTicketAssigned,
+  notifyTicketCreated,
+  notifyTicketReassigned,
+  notifyTicketStatusChanged,
+} from "./notify";
 
 export { TicketServiceError };
 
@@ -133,9 +139,13 @@ export async function createTicketInTransaction(
 }
 
 export async function createTicket(actor: Actor, raw: CreateTicketInput) {
-  return prisma.$transaction(async (tx) =>
+  const ticket = await prisma.$transaction(async (tx) =>
     createTicketInTransaction(tx, actor, raw),
   );
+  if (ticket) {
+    notifyTicketCreated(ticket, actor);
+  }
+  return ticket;
 }
 
 export async function listTickets(
@@ -171,7 +181,7 @@ export async function updateTicketStatus(
     throw new TicketServiceError("Invalid status input", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const ticket = await findTicketById(tx, ticketId);
     if (!ticket) {
       throw new TicketServiceError("Ticket not found", "NOT_FOUND");
@@ -206,8 +216,13 @@ export async function updateTicketStatus(
       ),
     });
 
-    return findTicketById(tx, ticketId);
+    return { ticket: await findTicketById(tx, ticketId), from, to };
   });
+
+  if (outcome.ticket) {
+    notifyTicketStatusChanged(outcome.ticket, outcome.from, outcome.to, actor);
+  }
+  return outcome.ticket;
 }
 
 export async function reassignTicket(
@@ -231,7 +246,7 @@ export async function reassignTicket(
     throw new TicketServiceError("Nothing to reassign", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const ticket = await findTicketById(tx, ticketId);
     if (!ticket) {
       throw new TicketServiceError("Ticket not found", "NOT_FOUND");
@@ -244,7 +259,7 @@ export async function reassignTicket(
     const previousDepartmentId = ticket.departmentId;
     const previousAssignedToId = ticket.assignedToId;
     let nextDepartmentId = previousDepartmentId;
-    let nextAssignedToId =
+    const nextAssignedToId =
       parsed.data.assignedToId !== undefined
         ? parsed.data.assignedToId
         : previousAssignedToId;
@@ -290,7 +305,9 @@ export async function reassignTicket(
       });
     }
 
-    if (nextAssignedToId !== previousAssignedToId) {
+    const assigneeChanged = nextAssignedToId !== previousAssignedToId;
+
+    if (assigneeChanged) {
       await appendAssignment(tx, {
         ticketId,
         actorId: actor.id,
@@ -300,6 +317,33 @@ export async function reassignTicket(
       });
     }
 
-    return findTicketById(tx, ticketId);
+    return {
+      ticket: await findTicketById(tx, ticketId),
+      assigneeChanged,
+      previousAssignedToId,
+      nextAssignedToId,
+    };
   });
+
+  if (
+    outcome.ticket &&
+    outcome.assigneeChanged &&
+    outcome.nextAssignedToId
+  ) {
+    if (outcome.previousAssignedToId == null) {
+      notifyTicketAssigned(
+        outcome.ticket,
+        outcome.nextAssignedToId,
+        actor,
+      );
+    } else {
+      notifyTicketReassigned(
+        outcome.ticket,
+        outcome.nextAssignedToId,
+        actor,
+      );
+    }
+  }
+
+  return outcome.ticket;
 }

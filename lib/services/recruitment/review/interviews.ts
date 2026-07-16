@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import {
+  notifyRecruitmentInterviewScheduled,
+  notifyRecruitmentStatusChanged,
+} from "@/lib/services/recruitment/notify";
 import { findSubmissionById } from "@/lib/services/recruitment/repository";
 import { appendRecruitmentEvent } from "./events";
 import { RecruitmentReviewError } from "./errors";
@@ -37,7 +41,7 @@ export async function scheduleInterview(
     throw new RecruitmentReviewError("Invalid interview", "VALIDATION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const submission = await findSubmissionById(tx, submissionId);
     if (!submission) {
       throw new RecruitmentReviewError("Not found", "NOT_FOUND");
@@ -68,6 +72,8 @@ export async function scheduleInterview(
       meta: { interviewId: interview.id, scheduledAt: scheduledAt.toISOString() },
     });
 
+    let autoStatus: { from: "UNDER_REVIEW"; to: "INTERVIEW" } | null = null;
+
     // First interview while UNDER_REVIEW → auto INTERVIEW (needs status permission)
     if (isFirst && submission.status === "UNDER_REVIEW") {
       assertCanChangeStatus(actor, submission.assignedReviewerId);
@@ -87,10 +93,33 @@ export async function scheduleInterview(
           interviewId: interview.id,
         },
       });
+      autoStatus = { from: "UNDER_REVIEW", to: "INTERVIEW" };
     }
 
-    return findSubmissionById(tx, submissionId);
+    return {
+      submission: await findSubmissionById(tx, submissionId),
+      scheduledAt,
+      autoStatus,
+    };
   });
+
+  if (outcome.submission) {
+    notifyRecruitmentInterviewScheduled(
+      outcome.submission,
+      outcome.scheduledAt,
+      actor,
+    );
+    if (outcome.autoStatus) {
+      notifyRecruitmentStatusChanged(
+        outcome.submission,
+        outcome.autoStatus.from,
+        outcome.autoStatus.to,
+        actor,
+      );
+    }
+  }
+
+  return outcome.submission;
 }
 
 export async function updateInterview(

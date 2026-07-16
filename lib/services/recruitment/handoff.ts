@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db/prisma";
 import { type Actor } from "@/lib/services/crm/visibility";
 import { findTicketBySubmissionId } from "@/lib/services/recruitment/repository";
 import { TicketServiceError } from "@/lib/services/tickets/errors";
+import { notifyTicketCreated } from "@/lib/services/tickets/notify";
 import { findCooperationSubmissionById } from "@/lib/services/tickets/repository";
 import { createTicketInTransaction } from "@/lib/services/tickets/tickets";
 
@@ -32,10 +33,10 @@ export async function openTicketFromSubmission(
     );
   }
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const existing = await findTicketBySubmissionId(tx, submissionId);
     if (existing) {
-      return existing;
+      return { ticket: existing, isNew: false as const };
     }
 
     const submission = await findCooperationSubmissionById(tx, submissionId);
@@ -56,7 +57,7 @@ export async function openTicketFromSubmission(
       .filter(Boolean)
       .join("\n");
 
-    return createTicketInTransaction(tx, actor, {
+    const ticket = await createTicketInTransaction(tx, actor, {
       subject,
       body,
       source: TicketSource.RECRUITMENT,
@@ -64,5 +65,13 @@ export async function openTicketFromSubmission(
       companyId: options?.companyId ?? null,
       cooperationSubmissionId: submission.id,
     });
+
+    return { ticket, isNew: true as const };
   });
+
+  if (result.isNew && result.ticket) {
+    notifyTicketCreated(result.ticket, actor);
+  }
+
+  return result.ticket;
 }

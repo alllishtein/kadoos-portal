@@ -5,11 +5,13 @@ import { DISCIPLINE_LABELS_FA } from "@/lib/constants/recruitment";
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { RecruitmentServiceError } from "@/lib/services/recruitment/errors";
+import { notifyRecruitmentSubmitted } from "@/lib/services/recruitment/notify";
 import {
   findSubmissionById,
   findTicketBySubmissionId,
   markSubmitted,
 } from "@/lib/services/recruitment/repository";
+import { notifyTicketCreated } from "@/lib/services/tickets/notify";
 import { createTicketInTransaction } from "@/lib/services/tickets/tickets";
 import { submitDraftSchema } from "@/lib/validations/recruitment";
 
@@ -23,7 +25,7 @@ function assertOwner(actor: Actor, userId: string | null) {
  * Finalize draft → SUBMITTED and ensure exactly one related ticket.
  */
 export async function submitDraft(actor: Actor, submissionId: string) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const submission = await findSubmissionById(tx, submissionId);
     if (!submission) {
       throw new RecruitmentServiceError("Not found", "NOT_FOUND");
@@ -35,7 +37,12 @@ export async function submitDraft(actor: Actor, submissionId: string) {
       const existingTicket = await findTicketBySubmissionId(tx, submissionId);
       if (existingTicket) {
         const fresh = await findSubmissionById(tx, submissionId);
-        return { submission: fresh!, ticket: existingTicket };
+        return {
+          submission: fresh!,
+          ticket: existingTicket,
+          notifySubmitted: false,
+          notifyTicketCreated: false,
+        };
       }
       throw new RecruitmentServiceError("Submission is immutable", "IMMUTABLE");
     }
@@ -71,7 +78,12 @@ export async function submitDraft(actor: Actor, submissionId: string) {
     const finalized = await markSubmitted(tx, submissionId);
 
     if (existingTicket) {
-      return { submission: finalized, ticket: existingTicket };
+      return {
+        submission: finalized,
+        ticket: existingTicket,
+        notifySubmitted: true,
+        notifyTicketCreated: false,
+      };
     }
 
     const subject = `پیگیری همکاری — ${parsed.data.fullName} (${DISCIPLINE_LABELS_FA[parsed.data.discipline]})`;
@@ -95,6 +107,20 @@ export async function submitDraft(actor: Actor, submissionId: string) {
       cooperationSubmissionId: submissionId,
     });
 
-    return { submission: finalized, ticket };
+    return {
+      submission: finalized,
+      ticket,
+      notifySubmitted: true,
+      notifyTicketCreated: true,
+    };
   });
+
+  if (result.notifySubmitted) {
+    notifyRecruitmentSubmitted(submissionId, actor);
+  }
+  if (result.notifyTicketCreated && result.ticket) {
+    notifyTicketCreated(result.ticket, actor);
+  }
+
+  return { submission: result.submission, ticket: result.ticket };
 }
