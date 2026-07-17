@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { loadActiveSessionUser } from "@/lib/auth/active-user";
 
 export class UnauthorizedError extends Error {
   constructor(message = "UNAUTHORIZED") {
@@ -11,9 +12,18 @@ export async function getSession() {
   return auth();
 }
 
+/**
+ * Returns the authenticated user with live DB role/isActive.
+ * Inactive or missing users are treated as unauthenticated.
+ */
 export async function getCurrentUser() {
   const session = await auth();
-  return session?.user ?? null;
+  if (!session?.user?.id) {
+    return null;
+  }
+
+  // Belt-and-suspenders: re-check DB even if JWT already refreshed via auth().
+  return loadActiveSessionUser(session.user.id);
 }
 
 export async function requireAuth() {

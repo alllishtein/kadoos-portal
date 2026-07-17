@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { Spinner } from "@/components/ui/spinner";
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "ورود",
@@ -21,9 +21,9 @@ function safeCallback(raw: string | undefined): string {
 }
 
 export default async function LoginPage({ searchParams }: PageProps) {
-  const session = await auth();
+  const user = await getCurrentUser();
   const params = await searchParams;
-  if (session?.user) {
+  if (user) {
     redirect(safeCallback(params.callbackUrl));
   }
 

@@ -1,0 +1,43 @@
+import { prisma } from "@/lib/db/prisma";
+import type { Actor } from "@/lib/services/crm/visibility";
+import { userPromoteSchema } from "@/lib/validations/users";
+import { UserAdminServiceError } from "./errors";
+import { assertUserAdminAccess } from "./permissions";
+import { findUserById, userDetailSelect } from "./repository";
+
+/** Promote an EXTERNAL_USER to an internal staff role. */
+export async function promoteExternalUser(
+  actor: Actor,
+  id: string,
+  raw: unknown,
+) {
+  assertUserAdminAccess(actor);
+  const parsed = userPromoteSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new UserAdminServiceError("Invalid input", "VALIDATION");
+  }
+
+  const { role: nextRole } = parsed.data;
+  const existing = await findUserById(prisma, id);
+  if (!existing) {
+    throw new UserAdminServiceError("User not found", "NOT_FOUND");
+  }
+  if (existing.role !== "EXTERNAL_USER") {
+    throw new UserAdminServiceError(
+      "Only EXTERNAL_USER can be promoted",
+      "CONFLICT",
+    );
+  }
+  if (!existing.isActive) {
+    throw new UserAdminServiceError(
+      "Cannot promote an inactive user",
+      "CONFLICT",
+    );
+  }
+
+  return prisma.user.update({
+    where: { id },
+    data: { role: nextRole },
+    select: userDetailSelect,
+  });
+}

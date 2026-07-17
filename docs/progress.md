@@ -6,7 +6,8 @@
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
-> **Dashboard & Insights: M1–M4 COMPLETE**
+> **Dashboard & Insights: M1–M4 COMPLETE**  
+> **User Administration: M1 COMPLETE** (services/APIs/session freshness; UI deferred)
 
 ---
 
@@ -14,9 +15,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4** |
-| 🚧 In Progress | — |
-| ❌ Planned | User admin, Search / audit, Finance enhancements, Public marketing, Observability |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1** |
+| 🚧 In Progress | User Admin M2–M4 (UI, polish, optional audit) |
+| ❌ Planned | Search / audit, Finance enhancements, Public marketing, Observability |
 
 ---
 
@@ -29,10 +30,34 @@
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
+| User Admin | **M1 complete**: SUPER_ADMIN APIs + zero-migration session freshness |
 
 ---
 
 ## ✅ Completed
+
+### User Administration M1 — Services, APIs, Session Freshness
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/user-admin-implementation-plan.md`
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| M1 | Services, REST APIs, SUPER_ADMIN ACL, session freshness | ✅ DONE |
+| M2 | Admin UI + sidebar | ❌ NOT STARTED |
+| M3 | Membership summaries polish + promote UX | ❌ NOT STARTED |
+| M4 | Optional UserEvent audit + ADR-026/docs closeout | ❌ NOT STARTED |
+
+Delivered in M1:
+
+- `lib/services/user-admin/**` — list/get/create/update/activate/deactivate/change-role/promote
+- REST under `/api/admin/users/**` (SUPER_ADMIN only)
+- Soft lifecycle via `User.isActive` (no hard delete, no migration)
+- Guards: self-deactivate, last active SUPER_ADMIN demote/deactivate, self-demote
+- Session freshness: JWT callback + `getCurrentUser` reload `role`/`isActive` from DB;
+  inactive users lose access immediately; middleware no longer traps deactivated
+  users in a `/login` bounce loop
+
+---
 
 ### Dashboard & Insights M1–M4
 **STATUS: COMPLETE · CODE WRITTEN: YES**  
@@ -116,6 +141,5 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**User Administration** — replace seed/database-only staff lifecycle and role
-management with an audited SUPER_ADMIN surface before adding broader search or
-public-site work.
+**User Administration M2** — SUPER_ADMIN UI at `/admin/users` + enable sidebar
+`G-01`, then M3 membership polish and M4 optional audit/ADR closeout.

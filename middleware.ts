@@ -29,17 +29,9 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  if (isLoggedIn && pathname === "/login") {
-    const callbackUrl = req.nextUrl.searchParams.get("callbackUrl");
-    const target =
-      callbackUrl &&
-      callbackUrl.startsWith("/") &&
-      !callbackUrl.startsWith("//")
-        ? callbackUrl
-        : "/dashboard";
-    return NextResponse.redirect(new URL(target, req.nextUrl));
-  }
-
+  // Do not bounce /login based on the edge JWT alone. Node `auth()` (with DB
+  // freshness) decides whether the session is still valid; bouncing here can
+  // trap deactivated users in a login↔dashboard redirect loop.
   if (!isLoggedIn && !isPublicPath(pathname)) {
     return NextResponse.redirect(new URL("/login", req.nextUrl));
   }

@@ -1,6 +1,6 @@
 # User Administration — Implementation Plan
 
-> **Status:** READY TO IMPLEMENT · CODE WRITTEN: NO  
+> **Status:** M1 COMPLETE · M2–M4 PENDING · CODE WRITTEN: M1 YES  
 > **Date:** 2026-07-17  
 > **Authority:** Fresh post–Dashboard audit; `docs/project-spec.md`, `docs/progress.md`,
 > `docs/implementation-plan.md`, `docs/handoff.md`, ADR-001…025  
@@ -229,7 +229,7 @@ Errors: `UNAUTHORIZED` / `FORBIDDEN` / `NOT_FOUND` / `VALIDATION` / `CONFLICT`
 | `POST` | `/api/admin/users` | Create staff user |
 | `GET` | `/api/admin/users/[id]` | Detail + membership/employee summaries |
 | `PATCH` | `/api/admin/users/[id]` | Update name/email/accountKind |
-| `POST` | `/api/admin/users/[id]/role` | Change role body `{ role }` |
+| `POST` | `/api/admin/users/[id]/change-role` | Change role body `{ role }` |
 | `POST` | `/api/admin/users/[id]/deactivate` | Soft deactivate |
 | `POST` | `/api/admin/users/[id]/activate` | Reactivate |
 | `POST` | `/api/admin/users/[id]/promote` | EXTERNAL → staff `{ role }` |
@@ -321,25 +321,32 @@ Enable existing item for **SUPER_ADMIN only**:
 
 ## 8. Milestone breakdown
 
-### M1 — Services, APIs, session freshness · CODE: NO
+### M1 — Services, APIs, session freshness · ✅ COMPLETE · CODE WRITTEN: YES
 
-**Deliver**
+**Delivered**
 
 - `lib/validations/users.ts`
-- `lib/services/user-admin/**` (list/get/create/update/role/lifecycle/promote)
-- `assertUserAdminAccess` (SUPER_ADMIN)
-- REST under `/api/admin/users/**` + thin `lib/api/users.ts` + actions stub or full
-- **Session freshness:** re-query `role` + `isActive` in JWT callback and/or
-  `requireAuth`; reject inactive users
-- Zero migration
+- `lib/services/user-admin/**` — `queries`, `create-user`, `update-user`,
+  `activate-user`, `deactivate-user`, `change-role`, `promote-external`,
+  plus `errors` / `permissions` / `repository`
+- `assertUserAdminAccess` (SUPER_ADMIN only)
+- REST under `/api/admin/users/**` + thin `lib/api/users.ts`
+- **Session freshness (zero migration):**
+  - `auth.ts` JWT callback reloads `role`/`isActive` via `loadActiveSessionUser`;
+    returns `null` when inactive (invalidates JWT on session access)
+  - `getCurrentUser` / `requireAuth` re-check DB (belt-and-suspenders)
+  - App layout + login use live user; middleware no longer bounces `/login` on
+    edge JWT alone (avoids deactivated redirect loop)
+- Guards: self-deactivate, self-demote SUPER_ADMIN, last active SUPER_ADMIN
+- No UI, no sidebar enablement, no `UserEvent`, no migration
 
 **Exit**
 
-- [ ] SUPER_ADMIN can create staff and change role via API
-- [ ] Inactive user cannot authenticate or use existing session
-- [ ] Role change reflected on next request without re-login
-- [ ] Last SUPER_ADMIN / self-lockout guards return CONFLICT
-- [ ] `tsc --noEmit` + scoped eslint
+- [x] SUPER_ADMIN can create staff and change role via API
+- [x] Inactive user cannot authenticate or use existing session
+- [x] Role change reflected on next request without re-login
+- [x] Last SUPER_ADMIN / self-lockout guards return CONFLICT
+- [x] `tsc --noEmit` + scoped eslint
 
 ### M2 — Admin UI + sidebar · CODE: NO
 
@@ -361,6 +368,7 @@ Enable existing item for **SUPER_ADMIN only**:
 **Deliver**
 
 - Detail membership summaries (operators, assignments, employee profile link)
+  — API detail already returns `_count` + employeeProfile; UI polish remains
 - Promote EXTERNAL flow in UI
 - Deactivate warnings with counts
 - Dashboard cache tag expiry on role/status change
@@ -423,10 +431,10 @@ additive migration candidate.
 
 ### READY or NOT READY
 
-**READY**
+**M1 COMPLETE / M2 READY**
 
-Implementation may start at M1 without schema work. Do not begin coding until
-this plan is explicitly approved for execution (per project process).
+M1 APIs and session freshness are shipped with zero migrations. Start M2 UI
+only after explicit approval.
 
 ---
 

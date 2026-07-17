@@ -4,7 +4,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
 
 export default async function AppLayout({
@@ -12,12 +12,12 @@ export default async function AppLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
-  if (!session?.user) {
+  const user = await getCurrentUser();
+  if (!user) {
     redirect("/login");
   }
 
-  const { name, mobile, role, id } = session.user;
+  const { name, mobile, role, id } = user;
   const roleLabel = ROLE_LABELS_FA[role] ?? role;
   const unreadCount = await getUnreadCountForRequest(id);
 

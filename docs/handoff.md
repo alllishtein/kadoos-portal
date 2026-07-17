@@ -2,7 +2,8 @@
 
 > Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`,
 > ADR-022/023/024/025, `payroll-p5-implementation-plan.md`,
-> `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`.
+> `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
+> `user-admin-implementation-plan.md`.
 
 **Last updated:** 2026-07-17  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
@@ -18,6 +19,29 @@
 | **Daily Operations P1–P5** | **COMPLETE** |
 | **CRM Admin M1–M4** | **COMPLETE** |
 | **Dashboard & Insights M1–M4** | **COMPLETE** |
+| **User Administration M1** | **COMPLETE** (APIs + session freshness; UI pending) |
+
+---
+
+## User Administration M1 — COMPLETE
+
+```
+lib/services/user-admin/*                  # SUPER_ADMIN user lifecycle services
+lib/validations/users.ts                   # Zod list/create/update/role/promote
+lib/api/users.ts                           # actor gate + error mapper
+lib/auth/active-user.ts                    # live DB role/isActive loader
+app/api/admin/users/**                     # REST list/create/detail/lifecycle
+auth.ts                                    # JWT callback refreshes from DB
+lib/auth/session.ts                        # getCurrentUser re-checks isActive
+middleware.ts                              # no /login bounce on edge JWT alone
+```
+
+M1 ships SUPER_ADMIN-only user list/create/update, activate/deactivate,
+change-role, and EXTERNAL→staff promote APIs. Soft `isActive` only; no
+migration. Session freshness reloads `role`/`isActive` from PostgreSQL on every
+Node `auth()` / `getCurrentUser()` so privilege changes apply immediately.
+Self-deactivate, self-demote from SUPER_ADMIN, and last-active-SUPER_ADMIN
+guards return CONFLICT. UI/sidebar remain M2.
 
 ---
 
@@ -146,7 +170,7 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **User Administration** — audited staff lifecycle and role management
+1. **User Administration M2–M4** — UI/sidebar, membership polish, optional audit
 2. Search & global audit
 3. Finance CSV / reporting enhancements
 4. Public marketing site
@@ -169,3 +193,6 @@ Dashboard M1–M4 requires no migration and is complete.
    not broaden domain ACL.
 9. Dashboard is complete; chart rendering, new widgets, or cache policy changes
    require explicit follow-on scope.
+10. User Admin M1 is complete; keep mutations SUPER_ADMIN-only. Do not skip
+    session freshness when touching auth. UI/sidebar are M2; UserEvent/ADR-026
+    are M4.
