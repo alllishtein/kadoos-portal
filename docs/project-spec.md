@@ -51,7 +51,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Recruitment** | Public drafts → OTP → files → submit; admin list/detail; private file storage |
 | **Recruitment Review** | Status workflow, assignee ACL, notes, interviews, counters, pipeline UI |
 | **Financial Phase 1** | Manual transactions, CHECK/CASH rules, void, notes/files, SUPER_ADMIN reports |
-| **Daily Operations** | `FieldMission` + site visits; participants, comments/reports, events, admin UI, counters; hardened (transitions SSoT, pagination, MIME allowlist, `completedAt`) |
+| **Daily Operations P1–P5** | Missions + site visits, participants, comments/reports, events, counters, Jalali calendar, operational reports and CSV |
 | **Notifications N1** | Cross-module platform: inbox, prefs, templates, bell; console providers |
 | **Notifications N2** | Ticket + recruitment emit hooks |
 | **Notifications N3** | Finance void + Daily Operations emits |
@@ -69,7 +69,6 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
-| **Ops calendar** | Calendar views for missions/visits |
 | **Public marketing** | Full home/about/contact port of static HTML |
 | **User admin UI** | `/admin/users` role management |
 
@@ -83,8 +82,8 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Performance | 82 |
 | Maintainability | 87 |
 
-Daily Operations Phases 1–4, Notifications N1–N4, and Payroll P1–P5 are
-shipped. Optional Notifications N4b remains deferred.
+Daily Operations P1–P5, Notifications N1–N4, and Payroll P1–P5 are shipped.
+Optional Notifications N4b remains deferred.
 
 ---
 
@@ -215,6 +214,10 @@ Always re-check in services; UI hiding is not security.
 - Mission status: DRAFT → SCHEDULED → IN_PROGRESS → COMPLETED; CANCELLED terminal; no reopen.
 - Site visit: SCHEDULED → IN_PROGRESS → REPORTED → CLOSED; report required for REPORTED; no reopen.
 - `completedAt` set when a mission reaches COMPLETED (used for monthly counters).
+- P5 calendar is read-only and uses UTC query bounds with Jalali presentation.
+- FIELD_INSPECTOR calendar/reports remain scoped to assigned projects; missions
+  remain hidden.
+- Operational CSV exports are SUPER_ADMIN / OPERATIONS_MANAGER only.
 
 **Notifications (N1–N4)**
 

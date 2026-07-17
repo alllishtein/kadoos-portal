@@ -2,13 +2,35 @@
 
 > Living status: `docs/progress.md`.  
 > **Notifications: COMPLETE.**  
-> **Payroll P1–P5: COMPLETE.**
+> **Payroll P1–P5: COMPLETE.**  
+> **Daily Operations P1–P5: COMPLETE.**
 
 ---
 
 # Notifications Module — SHIPPED
 
 N1–N4 complete. N4b deferred. See prior docs / ADR-018…021.
+
+---
+
+# Daily Operations Module — SHIPPED
+
+**Plan:** `docs/operations-p5-implementation-plan.md`  
+**ADR:** ADR-023 in `docs/architecture-decisions.md`
+
+| Phase | Status | Code written |
+|-------|--------|--------------|
+| P1–P4 Core missions + site visits | ✅ COMPLETE | YES |
+| P5 Calendar, reports and CSV | ✅ COMPLETE | YES |
+
+P5 delivers:
+
+- Permission-scoped Jalali month/list calendar
+- Project, inspector, status and event-kind filters
+- Unscheduled mission panel and event detail drawer
+- Mission/site-visit summary, overdue, project and inspector workload reports
+- Streaming UTF-8 BOM CSV exports for summary, overdue missions and workload
+- No schema migration and no cross-domain integration
 
 ---
 
@@ -155,10 +177,10 @@ Period summaries, department breakdown, employee payslips, CSV.
 
 ---
 
-# Other business milestones (after payroll track)
+# Other business milestones (after payroll and operations tracks)
 
-1. CRM enhancements  
-2. Cross-module analytics  
+1. Cross-module analytics  
+2. CRM enhancements  
 3. Search / audit  
 4. App-wide observability  
 

@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-16
+**Last updated:** 2026-07-17
 
 ---
 
@@ -207,6 +207,32 @@ is a capability via `EmployeeProfile`, not a Role. No full GL/ERP.
 **Why:** Structured pay without replacing Finance Phase 1 or bloating into accounting software.
 
 **Status:** Accepted (P1–P5 shipped 2026-07-17). Full text: `docs/architecture-decisions/ADR-022-payroll-domain-boundaries-and-ledger-bridge.md`.
+
+---
+
+## ADR-023 — Operations calendar feed and domain-owned reports
+
+**Decision:** Daily Operations P5 remains inside the operations bounded
+context. A unified read-only calendar feed maps `FieldMission` and `SiteVisit`
+rows without creating a new persistence model. UTC `scheduledAt` bounds are
+authoritative; dates are presented as Jalali. Null mission schedules appear in
+an explicit unscheduled panel. Operational summary, overdue, project, and
+inspector workload reports live under `lib/services/operations/reports/`.
+
+FIELD_INSPECTOR reads reuse assigned-project scope and never include missions.
+CSV exports are streaming UTF-8 BOM files and are limited to SUPER_ADMIN and
+OPERATIONS_MANAGER. No ticket, CRM, finance, notification, or dashboard
+integration is introduced.
+
+**Why:** The calendar and reports are projections over existing indexed
+operations data. Keeping them domain-owned avoids a premature cross-module
+Insights bus and preserves ADR-011 soft coupling.
+
+**Implications:** Calendar ranges are bounded; calendar v1 is read-only;
+overdue mission predicates are shared with dashboard counters; no schema
+migration is required. Cross-module charts remain a separate future module.
+
+**Status:** Accepted (Daily Operations P5 shipped 2026-07-17).
 
 ---
 

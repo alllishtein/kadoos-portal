@@ -3,7 +3,8 @@
 > Last updated: 2026-07-17  
 > Repo: `kadoos-portal/`  
 > **Notifications: COMPLETE (N1–N4)**  
-> **Payroll: P1–P5 COMPLETE**
+> **Payroll: P1–P5 COMPLETE**  
+> **Daily Operations: P1–P5 COMPLETE**
 
 ---
 
@@ -11,9 +12,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, Daily Ops, Notifications N1–N4, **Payroll P1–P5** |
+| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5** |
 | 🚧 In Progress | *none* |
-| ❌ Planned | CRM enhancements, Reporting, Search / audit, Observability |
+| ❌ Planned | CRM enhancements, cross-module Analytics, Search / audit, Observability |
 
 ---
 
@@ -23,10 +24,27 @@
 |--------|-------|
 | **Overall** | **97 / 100** |
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
+| Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 
 ---
 
 ## ✅ Completed
+
+### Daily Operations P1–P5
+COMPLETE — P5 adds a Jalali month/list calendar, unscheduled mission panel,
+permission-scoped operational reports, and three streaming CSV exports.
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Calendar services, range/project/inspector/status filters, ACL | ✅ DONE |
+| M2 | Month/list UI, filters, unscheduled panel, detail drawer | ✅ DONE |
+| M3 | Mission/visit summaries, overdue, project and inspector breakdowns | ✅ DONE |
+| M4 | Summary/overdue/workload UTF-8 BOM CSV + docs | ✅ DONE |
+
+No schema migration was required. Plan:
+`docs/operations-p5-implementation-plan.md`.
+
+---
 
 ### Payroll P1–P5
 COMPLETE (see prior sections / ADR-022)
@@ -52,5 +70,6 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-Payroll track is complete. Suggested next product milestones: CRM enhancements,
-cross-module analytics, search/audit, or app-wide observability.
+Daily Operations and Payroll tracks are complete. Suggested next product
+milestones: cross-module analytics, CRM enhancements, search/audit, or
+app-wide observability.

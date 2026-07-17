@@ -76,6 +76,20 @@ const NAV_ITEMS: NavItem[] = [
     roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
   },
   {
+    href: "/admin/operations/calendar",
+    label: "تقویم عملیات",
+    code: "E-05",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
+  },
+  {
+    href: "/admin/operations/reports",
+    label: "گزارش عملیات",
+    code: "E-06",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
+  },
+  {
     href: "/admin/notifications/templates",
     label: "قالب اعلان",
     code: "N-02",

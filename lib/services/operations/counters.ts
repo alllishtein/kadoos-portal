@@ -6,6 +6,7 @@ import {
   canManageMissions,
   listAssignedProjectIds,
 } from "./permissions";
+import { overdueMissionWhere } from "./reports/overdue";
 
 export type OperationsCounters = {
   activeMissions: number;
@@ -64,10 +65,7 @@ export async function getOperationsCounters(
           },
         }),
         prisma.fieldMission.count({
-          where: {
-            status: { in: ["SCHEDULED", "IN_PROGRESS"] },
-            scheduledAt: { lt: now },
-          },
+          where: overdueMissionWhere(now),
         }),
       ]);
 
