@@ -32,8 +32,8 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Talent / Recruitment** | Public cooperate forms, review pipeline, interviews, notes |
 | **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
-| **Payroll** *(planned)* | Compensation tied to staff / engineers |
-| **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b |
+| **Payroll** | Compensation, advances, periods (P1); runs→ledger (P2–P4 planned) |
+| **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b deferred |
 | **Insights** *(planned)* | Analytics dashboards, exports |
 
 ---
@@ -56,13 +56,15 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Notifications N2** | Ticket + recruitment emit hooks |
 | **Notifications N3** | Finance void + Daily Operations emits |
 | **Notifications N4** | SMS/SMTP providers + atomic dispatch worker |
+| **Payroll P1** | Employee profiles, compensation, advances, payroll periods; roles HR/Finance manager |
+| **Payroll P2** | Payroll engine: runs/lines/items, generate/adjust, admin UI, `PAYROLL_GENERATED` |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
+| **Payroll P3–P5** | Approval, ledger bridge, reports — see ADR-022 / implementation-plan |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
-| **Payroll** | Salary / fee tracking |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
 | **Ops calendar** | Calendar views for missions/visits |
@@ -91,8 +93,10 @@ Prisma enum `Role` (one role per user):
 
 | Role | Access (summary) |
 |------|------------------|
-| `SUPER_ADMIN` | Everything, including financial reports and all tickets/recruitment/ops |
-| `ACCOUNTANT` | Financial module create/edit/view; no tickets / recruitment / ops |
+| `SUPER_ADMIN` | Everything, including financial reports and all tickets/recruitment/ops/payroll |
+| `ACCOUNTANT` | Financial module + payroll periods/advances (not employee master by default) |
+| `FINANCE_MANAGER` | Finance + payroll approve/pay path (P3+); reports; P1: payroll access |
+| `HR_MANAGER` | Employee profiles, compensation; payroll generate path (P2+) |
 | `CRM_SUPPORT_AGENT` | Tickets (general dept), recruitment review (when assignee); **no** Daily Ops |
 | `DEPARTMENT_LEADER` | Tickets in own department / assigned to self |
 | `OPERATIONS_MANAGER` | Full Daily Ops (missions + site visits); no finance by default |
@@ -163,8 +167,9 @@ Details and rationale: `docs/architecture-decisions.md`.
 | Recruitment public draft/submit | Anyone after OTP for that draft |
 | Recruitment admin list/review | SUPER_ADMIN; CRM only if assignee (or unassigned pool per counters) |
 | Status changes on ARCHIVED | Read-only except SUPER_ADMIN where defined |
-| Finance CRUD | ACCOUNTANT + SUPER_ADMIN |
-| Finance reports | SUPER_ADMIN only |
+| Finance CRUD | ACCOUNTANT + SUPER_ADMIN + FINANCE_MANAGER |
+| Finance reports | SUPER_ADMIN + FINANCE_MANAGER |
+| Payroll admin | SUPER_ADMIN, HR_MANAGER, FINANCE_MANAGER, ACCOUNTANT (see payroll permissions) |
 | Void transaction | Irreversible; finance roles |
 | Field missions | SUPER_ADMIN + OPERATIONS_MANAGER |
 | Site visits | SUPER_ADMIN + OPERATIONS_MANAGER; FIELD_INSPECTOR for assigned projects |
@@ -217,6 +222,16 @@ Always re-check in services; UI hiding is not security.
 - Raw mobile/email resolved from `User` at dispatch only.
 - Emit-time channel flags are authoritative; dispatch does not re-check.
 - Delivery observability UI: N4b.
+
+---
+
+**Payroll (P1–P2 shipped; P3–P5 planned)**
+
+- Separate bounded context (ADR-022). Ledger bridge only on pay (P4).
+- P1: employee profiles, compensation, advances, periods.
+- P2: `PayrollRun` / lines / items; generate from compensation + advances; admin UI; manual tax/insurance components; Jalali `year`/`month` with UTC `startDate`/`endDate` authoritative for eligibility.
+- `EMPLOYEE` is a capability via `EmployeeProfile`, not a Role.
+- Still open for later phases: net vs gross ledger post (P4), aggregate vs per-employee txs (P4).
 
 ---
 

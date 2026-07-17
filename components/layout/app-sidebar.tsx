@@ -46,7 +46,14 @@ const NAV_ITEMS: NavItem[] = [
     label: "مالی",
     code: "D-01",
     enabled: true,
-    roles: ["SUPER_ADMIN", "ACCOUNTANT"],
+    roles: ["SUPER_ADMIN", "ACCOUNTANT", "FINANCE_MANAGER"],
+  },
+  {
+    href: "/admin/payroll",
+    label: "حقوق و دستمزد",
+    code: "P-00",
+    enabled: true,
+    roles: ["SUPER_ADMIN", "HR_MANAGER", "FINANCE_MANAGER", "ACCOUNTANT"],
   },
   {
     href: "/admin/missions",

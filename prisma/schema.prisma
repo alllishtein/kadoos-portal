@@ -17,6 +17,8 @@ enum Role {
   FIELD_INSPECTOR
   EXTERNAL_USER
   OPERATIONS_MANAGER
+  HR_MANAGER
+  FINANCE_MANAGER
 }
 
 /// Phase 2 prep — unused in Phase 1 UI
@@ -281,6 +283,7 @@ enum NotificationCategory {
   RECRUITMENT
   FINANCE
   OPERATIONS
+  PAYROLL
 }
 
 enum NotificationEventKey {
@@ -301,6 +304,58 @@ enum NotificationEventKey {
   SITE_VISIT_ASSIGNED
   SITE_VISIT_STATUS_CHANGED
   SITE_VISIT_REPORTED
+  PAYROLL_GENERATED
+}
+
+enum PayrollPeriodStatus {
+  OPEN
+  CLOSED
+}
+
+enum CompensationComponentType {
+  BASE_SALARY
+  ALLOWANCE
+  OVERTIME
+  BONUS
+  OTHER_EARNING
+  TAX
+  INSURANCE
+  OTHER_DEDUCTION
+}
+
+enum AdvanceStatus {
+  PENDING
+  DISBURSED
+  SETTLED
+  VOIDED
+}
+
+enum PayrollRunStatus {
+  DRAFT
+  GENERATED
+}
+
+enum PayrollRunEventType {
+  CREATED
+  GENERATED
+  REGENERATED
+  LINE_ADJUSTED
+  NOTES_UPDATED
+}
+
+enum PayrollLineItemKind {
+  EARNING
+  DEDUCTION
+  ADVANCE_RECOVERY
+  ADJUSTMENT
+}
+
+enum PayrollLineItemSource {
+  BASE_SALARY
+  COMPENSATION_COMPONENT
+  ADVANCE
+  MANUAL
+  EXTENSION_HOOK
 }
 
 // ─── Core identity & org ─────────────────────────────────────────────────────
@@ -345,6 +400,12 @@ model User {
   otpChallenges           OtpChallenge[]
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
+  employeeProfile         EmployeeProfile?
+  payrollPeriodsCreated   PayrollPeriod[]         @relation("PayrollPeriodCreator")
+  salaryAdvancesCreated   SalaryAdvance[]         @relation("SalaryAdvanceCreator")
+  compensationProfilesCreated CompensationProfile[] @relation("CompensationProfileCreator")
+  payrollRunsCreated      PayrollRun[]            @relation("PayrollRunCreator")
+  payrollRunEvents        PayrollRunEvent[]       @relation("PayrollRunEventActor")
 
   @@index([role])
 }
@@ -390,6 +451,7 @@ model Department {
 
   operators DepartmentOperator[]
   tickets   Ticket[]
+  employeeProfiles EmployeeProfile[]
 
   @@index([lastAssignedUserId])
 }
@@ -938,4 +1000,202 @@ model NotificationTemplate {
 
   @@unique([eventKey, channel, locale])
   @@index([eventKey])
+}
+
+// ─── Payroll (P1 Foundation) ─────────────────────────────────────────────────
+
+model EmployeeProfile {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeNumber    String    @unique
+  departmentId      String?
+  department        Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  hireDate          DateTime?
+  terminationDate   DateTime?
+  /// Display-only masked bank hint — never store raw IBAN in v1.
+  bankAccountMasked String?
+  isPayrollActive   Boolean   @default(true)
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  compensationProfiles CompensationProfile[]
+  advances             SalaryAdvance[]
+  payrollLines         PayrollLine[]
+
+  @@index([departmentId])
+  @@index([isPayrollActive])
+}
+
+model CompensationProfile {
+  id            String    @id @default(cuid())
+  employeeId    String
+  employee      EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  baseSalary    Decimal   @db.Decimal(18, 0)
+  currency      String    @default("IRR")
+  notes         String?
+  createdById   String?
+  createdBy     User?     @relation("CompensationProfileCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  components   CompensationComponent[]
+  payrollLines PayrollLine[]
+
+  @@index([employeeId, effectiveFrom])
+  @@index([createdById])
+}
+
+model CompensationComponent {
+  id                    String                    @id @default(cuid())
+  compensationProfileId String
+  profile               CompensationProfile       @relation(fields: [compensationProfileId], references: [id], onDelete: Cascade)
+  type                  CompensationComponentType
+  label                 String
+  amount                Decimal                   @db.Decimal(18, 0)
+  isTaxable             Boolean                   @default(true)
+  sortOrder             Int                       @default(0)
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+
+  @@index([compensationProfileId])
+}
+
+model SalaryAdvance {
+  id          String        @id @default(cuid())
+  employeeId  String
+  employee    EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  amount      Decimal       @db.Decimal(18, 0)
+  balance     Decimal       @db.Decimal(18, 0)
+  status      AdvanceStatus @default(PENDING)
+  issuedAt    DateTime?
+  notes       String?
+  createdById String?
+  createdBy   User?         @relation("SalaryAdvanceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([employeeId, status])
+  @@index([createdById])
+}
+
+model PayrollPeriod {
+  id          String              @id @default(cuid())
+  label       String
+  /// Jalali business calendar year (ADR-022). startDate/endDate are authoritative UTC bounds.
+  year        Int
+  month       Int
+  startDate   DateTime
+  endDate     DateTime
+  status      PayrollPeriodStatus @default(OPEN)
+  notes       String?
+  createdById String
+  createdBy   User                @relation("PayrollPeriodCreator", fields: [createdById], references: [id])
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  run PayrollRun?
+
+  @@unique([year, month])
+  @@index([status])
+  @@index([createdById])
+}
+
+// ─── Payroll (P2 Engine) ─────────────────────────────────────────────────────
+
+model PayrollRun {
+  id             String           @id @default(cuid())
+  runNumber      String           @unique
+  periodId       String           @unique
+  period         PayrollPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  status         PayrollRunStatus @default(DRAFT)
+  currency       String           @default("IRR")
+  employeeCount  Int              @default(0)
+  grossTotal     Decimal          @default(0) @db.Decimal(18, 0)
+  deductionTotal Decimal          @default(0) @db.Decimal(18, 0)
+  advanceTotal   Decimal          @default(0) @db.Decimal(18, 0)
+  netTotal       Decimal          @default(0) @db.Decimal(18, 0)
+  generatedAt    DateTime?
+  notes          String?
+  createdById    String
+  createdBy      User             @relation("PayrollRunCreator", fields: [createdById], references: [id])
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  lines  PayrollLine[]
+  events PayrollRunEvent[]
+
+  @@index([status])
+  @@index([createdById])
+  @@index([generatedAt])
+}
+
+model PayrollLine {
+  id                    String   @id @default(cuid())
+  runId                 String
+  run                   PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  employeeId            String
+  employee              EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  /// Snapshots frozen at generate / last regenerate
+  employeeNumber        String
+  employeeName          String?
+  departmentId          String?
+  compensationProfileId String?
+  compensationProfile   CompensationProfile? @relation(fields: [compensationProfileId], references: [id], onDelete: SetNull)
+  currency              String   @default("IRR")
+  baseSalary            Decimal  @db.Decimal(18, 0)
+  earningsTotal         Decimal  @db.Decimal(18, 0)
+  deductionsTotal       Decimal  @db.Decimal(18, 0)
+  advanceRecoveryTotal  Decimal  @db.Decimal(18, 0)
+  grossAmount           Decimal  @db.Decimal(18, 0)
+  netAmount             Decimal  @db.Decimal(18, 0)
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  items PayrollLineItem[]
+
+  @@unique([runId, employeeId])
+  @@index([employeeId])
+  @@index([runId])
+  @@index([compensationProfileId])
+}
+
+model PayrollLineItem {
+  id                String               @id @default(cuid())
+  lineId            String
+  line              PayrollLine          @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  kind              PayrollLineItemKind
+  source            PayrollLineItemSource
+  label             String
+  /// Non-ADJUSTMENT amounts are >= 0; ADJUSTMENT may be signed (validated in services).
+  amount            Decimal              @db.Decimal(18, 0)
+  isTaxable         Boolean              @default(false)
+  sortOrder         Int                  @default(0)
+  /// Soft provenance refs (no FK) — master data may change after snapshot
+  sourceComponentId String?
+  sourceAdvanceId   String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([lineId])
+  @@index([sourceAdvanceId])
+}
+
+model PayrollRunEvent {
+  id        String              @id @default(cuid())
+  runId     String
+  run       PayrollRun          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?               @relation("PayrollRunEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type      PayrollRunEventType
+  meta      Json?
+  createdAt DateTime            @default(now())
+
+  @@index([runId, createdAt])
+  @@index([type])
+  @@index([actorId])
 }

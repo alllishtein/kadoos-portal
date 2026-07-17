@@ -13,6 +13,7 @@ export const NOTIFICATION_CATEGORY_LABELS_FA: Record<
   RECRUITMENT: "همکاری",
   FINANCE: "مالی",
   OPERATIONS: "عملیات",
+  PAYROLL: "حقوق و دستمزد",
 };
 
 export const NOTIFICATION_CHANNEL_LABELS_FA: Record<
@@ -44,6 +45,7 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     SITE_VISIT_ASSIGNED: "اختصاص بازدید",
     SITE_VISIT_STATUS_CHANGED: "تغییر وضعیت بازدید",
     SITE_VISIT_REPORTED: "گزارش بازدید",
+    PAYROLL_GENERATED: "تولید حقوق",
   };
 
 /** Channels editable in user preferences UI (PUSH deferred). */
@@ -59,4 +61,5 @@ export const PREFERENCE_CATEGORIES: NotificationCategory[] = [
   "RECRUITMENT",
   "FINANCE",
   "OPERATIONS",
+  "PAYROLL",
 ];

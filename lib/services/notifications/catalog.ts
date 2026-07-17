@@ -155,4 +155,12 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "گزارش بازدید کارگاهی ثبت شد.",
       ["SMS"],
     ),
+    // Catalog entry required for enum completeness; emit via notifyPayrollGenerated (M3).
+    PAYROLL_GENERATED: entry(
+      "PAYROLL",
+      ["runNumber", "periodLabel", "employeeCount", "netTotal"],
+      "تولید حقوق",
+      "حقوق {{runNumber}} برای دوره {{periodLabel}} تولید شد ({{employeeCount}} نفر، خالص {{netTotal}}).",
+      ["EMAIL"],
+    ),
   };

@@ -221,6 +221,66 @@ async function main() {
     });
   }
 
+  const hrMobile = process.env.SEED_HR_MANAGER_MOBILE ?? "09120000003";
+  const hrName = process.env.SEED_HR_MANAGER_NAME ?? "مدیر منابع انسانی دمو";
+  const hrManager = await prisma.user.upsert({
+    where: { mobile: hrMobile },
+    update: { name: hrName, role: Role.HR_MANAGER, isActive: true },
+    create: {
+      mobile: hrMobile,
+      name: hrName,
+      role: Role.HR_MANAGER,
+      isActive: true,
+    },
+  });
+
+  const financeMobile =
+    process.env.SEED_FINANCE_MANAGER_MOBILE ?? "09120000004";
+  const financeName =
+    process.env.SEED_FINANCE_MANAGER_NAME ?? "مدیر مالی دمو";
+  const financeManager = await prisma.user.upsert({
+    where: { mobile: financeMobile },
+    update: {
+      name: financeName,
+      role: Role.FINANCE_MANAGER,
+      isActive: true,
+    },
+    create: {
+      mobile: financeMobile,
+      name: financeName,
+      role: Role.FINANCE_MANAGER,
+      isActive: true,
+    },
+  });
+
+  const payrollSeedUsers = [
+    { user: admin, employeeNumber: "EMP-ADMIN" },
+    { user: opsManager, employeeNumber: "EMP-OPS" },
+    { user: inspector, employeeNumber: "EMP-INSP" },
+    { user: hrManager, employeeNumber: "EMP-HR" },
+    { user: financeManager, employeeNumber: "EMP-FIN" },
+  ];
+
+  let employeeProfileCount = 0;
+  for (const row of payrollSeedUsers) {
+    await prisma.employeeProfile.upsert({
+      where: { userId: row.user.id },
+      update: {
+        employeeNumber: row.employeeNumber,
+        isPayrollActive: true,
+        departmentId: generalDepartment?.id ?? null,
+      },
+      create: {
+        userId: row.user.id,
+        employeeNumber: row.employeeNumber,
+        isPayrollActive: true,
+        departmentId: generalDepartment?.id ?? null,
+        hireDate: new Date("2024-01-01"),
+      },
+    });
+    employeeProfileCount += 1;
+  }
+
   let templateCount = 0;
   for (const eventKey of Object.keys(
     NOTIFICATION_CATALOG,
@@ -270,6 +330,9 @@ async function main() {
   console.log(`  - Super admin mobile: ${adminMobile}`);
   console.log(`  - Operations manager mobile: ${opsManagerMobile}`);
   console.log(`  - Field inspector mobile: ${inspectorMobile}`);
+  console.log(`  - HR manager mobile: ${hrMobile}`);
+  console.log(`  - Finance manager mobile: ${financeMobile}`);
+  console.log(`  - Employee profiles upserted: ${employeeProfileCount}`);
   console.log(`  - General department operator: ${adminMobile}`);
   console.log(`  - Demo project code: DEMO-001`);
   console.log(`  - Ops manager id: ${opsManager.id}`);

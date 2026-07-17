@@ -1,108 +1,165 @@
 # Implementation Plan — Status
 
-> **Notifications N1–N4: ✅ COMPLETE — production-ready.**  
-> **Next milestone: Payroll / accounting integration.**  
-> Living status: `docs/progress.md`.
+> Living status: `docs/progress.md`.  
+> **Notifications: COMPLETE.**  
+> **Payroll P1: COMPLETE.** **P2–P5: PLANNED (CODE WRITTEN: NO).**
 
 ---
 
 # Notifications Module — SHIPPED
 
-## Status: ✅ COMPLETE (N1–N4)
-
-| Phase | Status | Summary |
-|-------|--------|---------|
-| N1 | ✅ | Platform: schema, inbox, prefs, templates, bell |
-| N2 | ✅ | Tickets + recruitment emit hooks |
-| N3 | ✅ | Finance void + Daily Operations emit hooks |
-| N4 | ✅ | SMS/SMTP providers, dispatch worker, retry, recovery, cron + manual APIs |
-
-### N4 deliverables (shipped)
-- `lib/providers/sms/` — console + melipayamak
-- `lib/providers/email/smtp.ts` — nodemailer
-- `lib/services/notifications/dispatch/` — claim → send → finalize
-- `POST /api/admin/notifications/dispatch`
-- `POST /api/cron/notifications/dispatch`
-
-### Production verification (2026-07-16)
-- Backlog drain, concurrent dispatch (no duplicates), retry (transient + permanent), stale `SENDING` recovery
-- Masked destinations, cron/admin auth gates, sequential performance (≤1s / 100 rows local)
-- `tsc --noEmit` + eslint — pass
-
-### Production deployment checklist
-- [ ] `CRON_SECRET` + cron schedule
-- [ ] Melipayamak + SMTP credentials
-- [ ] One real SMS + one real email smoke test
-- [ ] Staff `email` populated for EMAIL recipients
-- [ ] Monitoring: FAILED, stale `SENDING`, `PENDING` depth, dispatch duration
+N1–N4 complete. N4b deferred. See prior docs / ADR-018…021.
 
 ---
 
-## N4b — DEFERRED (not scheduled)
+# Payroll Module — Bounded Context
 
-**Do not implement** until operational need demonstrated in staging/production-light:
+**ADR:** `docs/architecture-decisions/ADR-022-payroll-domain-boundaries-and-ledger-bridge.md`
 
-- Delivery admin dashboard
-- farazsms + ippanel SMS providers
-- FAILED-rate alerts / dead-letter export
-
-Collect real usage metrics first; revisit if ops cannot triage deliveries via DB/logs.
-
----
-
-# Next Business Milestones
-
-Engineering priority now shifts away from notifications.
-
-## 1. Payroll / accounting integration — RECOMMENDED NEXT
-
-**Goal:** Extend finance module beyond Phase 1 transaction ledger — payroll runs, employee compensation, or accounting exports (scope TBD with stakeholder).
-
-**Depends on:** Financial Phase 1 (shipped), role model (`ACCOUNTANT`, `SUPER_ADMIN`).
-
-**Out of scope until planned:** Full ERP; double-entry GL engine.
+| Phase | Status | Code written |
+|-------|--------|--------------|
+| P1 Foundation | ✅ COMPLETE | YES |
+| P2 Payroll Engine | ✅ COMPLETE | YES |
+| P3 Approval Workflow | PLANNED | NO |
+| P4 Accounting Integration | PLANNED | NO |
+| P5 Reporting & Exports | PLANNED | NO |
 
 ---
 
-## 2. CRM enhancements
+## P1 — Foundation ✅ COMPLETE (2026-07-17)
 
-Deeper customer/project workflows, contact history, assignment improvements.
+### Delivered
+- [x] Roles `HR_MANAGER`, `FINANCE_MANAGER`
+- [x] `EmployeeProfile`, `CompensationProfile`, `CompensationComponent`, `SalaryAdvance`, `PayrollPeriod`
+- [x] Services + APIs + admin UI
+- [x] Seed demo users/profiles
+- [x] Migration `20260717100000_payroll_p1_foundation`
+- [x] `tsc --noEmit` + eslint pass
 
----
-
-## 3. Reporting & analytics
-
-Cross-module dashboards (tickets, recruitment funnel, finance, ops), CSV/PDF exports.
-
----
-
-## 4. Search / audit capabilities
-
-Global search, unified activity timeline, audit trails for sensitive actions.
-
----
-
-## 5. Performance & observability
-
-App-wide metrics, structured logging, error tracking, query profiling — includes notification dispatch alerts from production checklist.
+### Exit criteria (met)
+- CRUD employee profiles  
+- Create/edit compensation with components  
+- Create/update advances (PENDING→DISBURSED/VOIDED/SETTLED)  
+- Create period; open/close  
+- No runs / no ledger posts  
 
 ---
 
-# Shipped Modules (reference)
+## P2 — Payroll Engine · STATUS: ✅ COMPLETE · CODE WRITTEN: YES (2026-07-17)
 
-| Module | Status |
-|--------|--------|
-| Foundation / Auth / CRM | ✅ |
-| Tickets | ✅ |
-| Recruitment (+ Review) | ✅ |
-| Financial Phase 1 | ✅ |
-| Daily Operations (+ hardening) | ✅ |
-| Notifications N1–N4 | ✅ |
+### Goal
+Generate `PayrollRun` + `PayrollLine` snapshots from active compensation and advances.
+
+### Dependencies
+- P1 complete ✅  
+- ADR-022 Q1/Q4/Q5 locked ✅ (Jalali keys; manual tax; active employees only)
+
+### Checklist
+- [x] Enums: `PayrollRunStatus`, `PayrollRunEventType` (+ line item enums)
+- [x] Models: `PayrollRun`, `PayrollLine`, `PayrollLineItem`, `PayrollRunEvent`
+- [x] `generatePayrollRun` service (snapshot; exclude inactive)
+- [x] Sequential `runNumber` (`PAY-000001`)
+- [x] Admin UI: create run, generate, line table, pre-lock adjust
+- [x] Notification `PAYROLL_GENERATED`
+- [x] Idempotent regenerate rules from DRAFT only
+
+### Acceptance criteria
+- [x] Active employees get lines with gross/net per rules  
+- [x] Totals match sum of lines  
+- [x] Cannot generate into CLOSED period  
+- [x] `tsc` + eslint pass  
+
+---
+
+## P3 — Approval Workflow · STATUS: PLANNED · CODE WRITTEN: NO
+
+### Goal
+`GENERATED → IN_REVIEW → APPROVED → LOCKED` (+ reject, void, reopen).
+
+### Dependencies
+- P2 complete
+
+### Checklist
+- [ ] Status transitions SSoT  
+- [ ] Approve/reject/lock/void/reopen services  
+- [ ] Timeline UI  
+- [ ] `PAYROLL_APPROVED` notify  
+- [ ] Lines immutable after LOCKED  
+
+### Risks
+- Skip-ahead status bugs  
+- Reopen vs audit clarity  
+
+### Acceptance criteria
+- [ ] Illegal transitions throw VALIDATION/CONFLICT  
+- [ ] Event log complete for each transition  
+- [ ] SUPER_ADMIN-only reopen  
+
+---
+
+## P4 — Accounting Integration · STATUS: PLANNED · CODE WRITTEN: NO
+
+### Goal
+`payPayrollRun` posts one aggregate `Transaction` (`source=PAYROLL`, `STAFF_SALARY`) idempotently.
+
+### Dependencies
+- P3 LOCKED status  
+- Finance Phase 1 void semantics (ADR-017)
+
+### Checklist
+- [ ] `TransactionSource.PAYROLL`  
+- [ ] `Transaction.payrollRunId` `@unique`  
+- [ ] `posting.ts` + pay action  
+- [ ] Void run voids linked transaction  
+- [ ] `PAYROLL_PAID` notify employees  
+
+### Risks
+- Double pay  
+- Net vs gross amount mismatch with finance reports  
+
+### Acceptance criteria
+- [ ] Second pay returns existing transaction  
+- [ ] Finance reports include payroll expenses  
+- [ ] Void chain works atomically  
+
+---
+
+## P5 — Reporting & Exports · STATUS: PLANNED · CODE WRITTEN: NO
+
+### Goal
+Period summaries, department breakdown, employee payslips, CSV.
+
+### Dependencies
+- P4 paid runs for payment history (summaries can start earlier on GENERATED+)
+
+### Checklist
+- [ ] Admin report pages  
+- [ ] `/payroll` self-service payslip (capability via `EmployeeProfile`)  
+- [ ] CSV export  
+- [ ] Advance outstanding register  
+
+### Risks
+- PII in exports  
+- Jalali display vs stored dates  
+
+### Acceptance criteria
+- [ ] Employee sees only own lines  
+- [ ] Monthly summary without spreadsheet  
+- [ ] Masked bank fields never expand to raw IBAN  
+
+---
+
+# Other business milestones (after payroll track)
+
+1. CRM enhancements  
+2. Cross-module analytics  
+3. Search / audit  
+4. App-wide observability  
 
 ---
 
 # Process
 
-1. Pick next milestone (default: **Payroll**).
-2. Draft phase plan in this file before coding.
-3. Update `progress.md` + `handoff.md` when phase ships.
+1. Complete phase exit criteria before starting the next.  
+2. Update `progress.md` + `handoff.md` when a phase ships.  
+3. No P2+ code until explicitly approved.

@@ -11,6 +11,8 @@ export const ROLE_LABELS_FA: Record<Role, string> = {
   FIELD_INSPECTOR: "ناظر کارگاهی",
   EXTERNAL_USER: "کاربر بیرونی (مهندس همکار)",
   OPERATIONS_MANAGER: "مدیر عملیات",
+  HR_MANAGER: "مدیر منابع انسانی",
+  FINANCE_MANAGER: "مدیر مالی",
 };
 
 export const STAFF_ROLES: Role[] = [
@@ -20,4 +22,6 @@ export const STAFF_ROLES: Role[] = [
   Role.DEPARTMENT_LEADER,
   Role.FIELD_INSPECTOR,
   Role.OPERATIONS_MANAGER,
+  Role.HR_MANAGER,
+  Role.FINANCE_MANAGER,
 ];

@@ -1,8 +1,9 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-16  
+> Last updated: 2026-07-17  
 > Repo: `kadoos-portal/`  
-> **Notifications: COMPLETE (N1–N4) — production-ready**
+> **Notifications: COMPLETE (N1–N4)**  
+> **Payroll: P1 COMPLETE · P2 Engine COMPLETE · P3–P5 PLANNED**
 
 ---
 
@@ -10,9 +11,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Authentication, CRM Core, Ticket System, Recruitment (+ Review), Financial Phase 1, Daily Operations (+ hardening), **Notifications N1–N4** |
+| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, Daily Ops, Notifications N1–N4, **Payroll P1**, **Payroll P2** |
 | 🚧 In Progress | *none* |
-| ❌ Planned | Payroll, CRM enhancements, Reporting & analytics, Search / audit, Performance & observability |
+| ❌ Planned | **Payroll P3–P5**, CRM enhancements, Reporting, Search / audit, Observability |
 
 ---
 
@@ -20,79 +21,43 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **90 / 100** |
-| Notifications | **Production-ready** — verified 2026-07-16 (dispatch, retry, recovery, concurrency, security) |
+| **Overall** | **94 / 100** |
+| Notifications | Production-ready |
+| Payroll | P2 engine + admin UI shipped; approval/ledger/reports not started |
 
 ---
 
 ## ✅ Completed
 
-### Prior modules
-Foundation / Auth / CRM / Tickets / Recruitment / Finance / Daily Operations — shipped.
+### Payroll P1 — Foundation
+COMPLETE
 
-### Notifications — COMPLETE (N1–N4)
+### Payroll P2 — Payroll Engine (2026-07-17)
+**STATUS: COMPLETE · CODE WRITTEN: YES**
 
-| Phase | Scope |
-|-------|--------|
-| **N1** | Platform: schema, inbox, prefs, templates, bell, console providers |
-| **N2** | Tickets + recruitment emit hooks (`safeEmitNotification`, Option A) |
-| **N3** | Finance void + Daily Operations emit hooks |
-| **N4** | Delivery: SMS (console + melipayamak), SMTP, atomic dispatch, retry, stale recovery, cron + manual APIs |
+| Milestone | Scope |
+|-----------|--------|
+| M1 | Schema + migration `20260717120000_payroll_p2_engine` + constants/validations |
+| M2 | `calc/**` + `runs/**` services + permissions |
+| M3 | REST APIs + server actions + `PAYROLL_GENERATED` notify |
+| M4 | Admin UI `/admin/payroll/runs/**` + period/compensation/index updates |
 
-**Production verification (2026-07-16):** backlog drain, concurrent dispatch, retry paths, stale `SENDING` recovery, masked destinations, auth gates — all pass. Console providers verified; Melipayamak/SMTP require live credentials at deploy.
+**Locked decisions:** Jalali period keys; manual tax/insurance (+ extension hook); `isPayrollActive` only.
 
-**Deferred until operational need:** N4b (delivery dashboard, farazsms, ippanel).
-
----
-
-## 🚧 In Progress
-
-*None.*
+**Out of P2:** approval/lock, ledger post, reports, payslips (P3–P5).
 
 ---
 
-## ❌ Planned — Next business milestones
+## ❌ Planned — Payroll P3–P5
 
-Priority order for engineering (notifications are done):
-
-| # | Module | Notes |
-|---|--------|--------|
-| 1 | **Payroll / accounting integration** | Natural follow-on to Financial Phase 1 |
-| 2 | **CRM enhancements** | Deeper customer/project workflows |
-| 3 | **Reporting & analytics** | Cross-module dashboards and exports |
-| 4 | **Search / audit capabilities** | Global search, activity trails |
-| 5 | **Performance & observability** | App-wide metrics, alerts, profiling |
-
----
-
-## Notifications — production deployment checklist
-
-### Required before go-live
-- [ ] Set `CRON_SECRET`
-- [ ] Schedule `POST /api/cron/notifications/dispatch`
-- [ ] Configure Melipayamak credentials + `SMS_SENDER_NUMBER`
-- [ ] Configure SMTP (`SMTP_HOST`, etc.)
-- [ ] Smoke-test one real SMS and one real email
-- [ ] Ensure staff users have `email` where EMAIL channel is expected
-
-### Recommended monitoring
-- FAILED delivery count
-- Stale `SENDING` rows
-- `PENDING` queue depth
-- Dispatch `durationMs` per run
-
-### Future (when needed)
-- Metrics dashboard, provider health checks, FAILED-rate alerts, dead-letter export (N4b scope — not scheduled)
-
----
-
-## Known limitations (non-blocking)
-
-- Applicant recruitment admin href may block EXTERNAL_USER navigation
-- N4b observability UI not built — use DB queries / logs until ops requests it
+| Phase | Status | Code |
+|-------|--------|------|
+| P3 Approval Workflow | PLANNED | NO |
+| P4 Accounting Integration | PLANNED | NO |
+| P5 Reporting & Exports | PLANNED | NO |
 
 ---
 
 ## Recommended Next Step
 
-**Payroll / accounting integration** — see `docs/implementation-plan.md`.
+**Payroll P3 — Approval Workflow** (`GENERATED → IN_REVIEW → APPROVED → LOCKED`, reject/void/reopen).

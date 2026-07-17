@@ -4,11 +4,15 @@ import type { Actor } from "@/lib/services/crm/visibility";
 import { FinancialServiceError } from "./errors";
 
 export function canAccessFinance(role: Role): boolean {
-  return role === "SUPER_ADMIN" || role === "ACCOUNTANT";
+  return (
+    role === "SUPER_ADMIN" ||
+    role === "ACCOUNTANT" ||
+    role === "FINANCE_MANAGER"
+  );
 }
 
 export function canAccessFinancialReports(role: Role): boolean {
-  return role === "SUPER_ADMIN";
+  return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
 }
 
 export function assertFinanceAccess(actor: Actor) {
