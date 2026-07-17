@@ -53,7 +53,8 @@ export type AuditEntityType =
   | "ProjectAssignment"
   | "DepartmentOperator"
   | "NotificationTemplate"
-  | "NotificationDispatch";
+  | "NotificationDispatch"
+  | "NotificationDelivery";
 
 export type AuditFeedItem = {
   id: string;
@@ -98,6 +99,9 @@ const NOTIFICATION_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
   TEMPLATE_ENABLED: "فعال‌سازی قالب/کانال",
   TEMPLATE_DISABLED: "غیرفعال‌سازی قالب/کانال",
   DISPATCH_TRIGGERED: "اجرای دستی ارسال اعلان",
+  DELIVERY_RETRIED: "تلاش مجدد تحویل اعلان",
+  DELIVERY_CANCELLED: "لغو تحویل اعلان",
+  DELIVERY_RECOVERED: "بازیابی تحویل گیرکرده",
 };
 
 const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
@@ -115,6 +119,7 @@ const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   DepartmentOperator: CRM_ADMIN_EVENT_LABELS_FA,
   NotificationTemplate: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
   NotificationDispatch: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
+  NotificationDelivery: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
 };
 
 const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
@@ -132,6 +137,7 @@ const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
   DepartmentOperator: "اپراتور دپارتمان",
   NotificationTemplate: "قالب اعلان",
   NotificationDispatch: "ارسال اعلان",
+  NotificationDelivery: "تحویل اعلان",
 };
 
 export function buildAuditSummary(
@@ -149,7 +155,8 @@ export function buildAuditSummary(
       typed === "ProjectAssignment" ||
       typed === "DepartmentOperator" ||
       typed === "NotificationTemplate" ||
-      typed === "NotificationDispatch"
+      typed === "NotificationDispatch" ||
+      typed === "NotificationDelivery"
     ) {
       return eventLabel;
     }
@@ -227,6 +234,8 @@ export function buildAuditHref(
       return "/admin/notifications/templates";
     case "NotificationDispatch":
       return "/admin/notifications/templates";
+    case "NotificationDelivery":
+      return `/admin/notifications/deliveries/${entityId}`;
     default:
       return "/admin/audit";
   }

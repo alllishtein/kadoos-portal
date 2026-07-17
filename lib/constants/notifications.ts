@@ -1,6 +1,7 @@
 import type {
   NotificationCategory,
   NotificationChannel,
+  NotificationDeliveryStatus,
   NotificationEventKey,
 } from "@prisma/client";
 
@@ -50,6 +51,20 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     PAYROLL_PAID: "پرداخت حقوق",
     PAYROLL_PAYSLIP_READY: "فیش حقوقی آماده",
   };
+
+export const NOTIFICATION_DELIVERY_STATUS_LABELS_FA: Record<
+  NotificationDeliveryStatus,
+  string
+> = {
+  PENDING: "در صف",
+  SENDING: "در حال ارسال",
+  SENT: "ارسال‌شده",
+  FAILED: "ناموفق",
+  SKIPPED: "ردشده",
+  CANCELLED: "لغوشده",
+};
+
+export const DELIVERY_ADMIN_CHANNELS = ["SMS", "EMAIL", "IN_APP"] as const;
 
 /** Channels editable in user preferences UI (PUSH deferred). */
 export const PREFERENCE_CHANNELS: NotificationChannel[] = [

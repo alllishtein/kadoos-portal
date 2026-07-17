@@ -17,7 +17,7 @@
 | Area | Status |
 |------|--------|
 | Notifications N1–N4 | COMPLETE |
-| **Notifications N4b** | **M1 COMPLETE** (M2–M4 pending) |
+| **Notifications N4b** | **M1–M3 COMPLETE** (M4 pending; CSV deferred) |
 | **Payroll P1–P5** | **COMPLETE** |
 | **Daily Operations P1–P5** | **COMPLETE** |
 | **CRM Admin M1–M4** | **COMPLETE** |
@@ -29,21 +29,38 @@
 
 ---
 
-## Notifications N4b M1 — Delivery Observability APIs · COMPLETE
+## Notifications N4b M1–M3 — Delivery Observability & Ops · M3 COMPLETE
 
 ```
-lib/services/notifications/deliveries/dto.ts
-lib/services/notifications/deliveries/repository.ts
-lib/services/notifications/deliveries/queries.ts
-lib/services/notifications/deliveries/summary.ts
-lib/services/notifications/deliveries/detail.ts
-lib/services/notifications/deliveries/scrub.ts
-lib/services/notifications/permissions.ts   # canViewNotificationDeliveries
-app/api/admin/notifications/deliveries/route.ts
-app/api/admin/notifications/deliveries/summary/route.ts
-app/api/admin/notifications/deliveries/[id]/route.ts
+lib/services/notifications/deliveries/*     # M1 reads + M3 operations.ts
+lib/services/notifications/dispatch/recover.ts  # shared stale-SENDING recovery
+app/api/admin/notifications/deliveries/**   # M1 GETs + M3 retry/cancel/recover
+app/(app)/admin/notifications/deliveries/page.tsx
+app/(app)/admin/notifications/deliveries/[id]/page.tsx
+components/notifications/deliveries-summary.tsx
+components/notifications/deliveries-filters.tsx
+components/notifications/deliveries-table.tsx
+components/notifications/delivery-status-badge.tsx
+components/notifications/delivery-header.tsx
+components/notifications/delivery-detail.tsx
+components/notifications/delivery-actions.tsx
+components/layout/app-sidebar.tsx           # N-03 SUPER_ADMIN only
 docs/notifications-n4b-implementation-plan.md
 ```
+
+**M3:** SUPER_ADMIN retry (FAILED→PENDING), cancel (PENDING→CANCELLED;
+idempotent on CANCELLED; never SENT/SENDING), and recover (shared dispatcher
+stale-SENDING primitive). Mutations are atomic with fail-closed
+`NOTIFICATIONS` AuditEvent rows. Detail Retry/Cancel + list Recover use
+confirm dialogs and `router.refresh()`. No CSV, no duplicate deliveries, no
+migration, claim/send path unchanged.
+
+**M2:** SUPER_ADMIN RSC pages reuse M1 `listDeliveries` / `getDeliverySummary` /
+`getDeliveryDetail`. List shows summary cards, GET filters (status, channel,
+provider, eventKey, templateId, date range, pageSize), paginated newest-first
+table with masked destinations. Detail shows timeline, synthetic attempt
+history, provider/channel/template, scrubbed error, allowlisted variables —
+never raw payload.
 
 **M1 contract:** SUPER_ADMIN-only read APIs over existing `NotificationDelivery`
 rows. List is paginated newest-first with status/channel/provider/eventKey|
@@ -51,7 +68,7 @@ templateId/date filters. Summary returns queue counters + rolling last24h/
 last7d. Detail returns masked destination, scrubbed `lastError`, allowlisted
 template variables, template metadata (SMS/sensitive bodyTemplate omitted),
 and synthetic attempt history (no per-attempt log table). Responses are
-private `no-store`. No retry/cancel/CSV/UI/provider changes/migration.
+private `no-store`.
 
 ---
 
@@ -350,11 +367,11 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **Notifications N4b M2** — admin deliveries UI over M1 APIs (explicit kickoff)
+1. **Notifications N4b M4** — optional second SMS provider + docs closeout
 2. **Global Search M3 is optional** — measure federation p95 first; indexing
    requires ADR amendment + kickoff
-3. Optional: chart rendering / public marketing; audit follow-ons only with
-   ADR amendment
+3. Optional: delivery CSV follow-on / chart rendering / public marketing;
+   audit follow-ons only with ADR amendment
 
 ---
 
@@ -391,7 +408,9 @@ Dashboard M1–M4 requires no migration and is complete.
     index. Exact priority must remain downstream of ACL-filtered adapters.
     Do not start M3 `SearchDocument`/FTS without measured need, ADR amendment,
     and an explicit kickoff.
-14. Notifications N4b M1 is complete. Delivery observability APIs are
+14. Notifications N4b M1–M3 are complete. Delivery observability and ops are
     SUPER_ADMIN-only; destinations stay masked; never return raw mobile/email,
-    provider secrets, or SMS bodies for sensitive categories. Do not add
-    retry/cancel/CSV/UI until M2/M3 kickoff. Do not change N1–N4 dispatch.
+    provider secrets, or SMS bodies for sensitive categories. Retry is
+    FAILED→PENDING only (preserve maxAttempts); cancel never touches SENT/
+    SENDING; recover reuses dispatcher stale-SENDING recovery. Do not add a
+    second SMS gateway until M4 kickoff. Do not change N1–N4 claim/send.

@@ -2,7 +2,7 @@
 
 > Last updated: 2026-07-17  
 > Repo: `kadoos-portal/`  
-> **Notifications: COMPLETE (N1–N4)** · **N4b M1 COMPLETE** (M2–M4 pending)  
+> **Notifications: COMPLETE (N1–N4)** · **N4b M1–M3 COMPLETE** (M4 pending; CSV deferred)  
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
@@ -18,9 +18,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b M1**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b M1–M3**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2** |
 | 🚧 In Progress | — |
-| ❌ Planned | **Notifications N4b M2–M4**, **Global Search M3 (optional)–M4**, charts, Public marketing |
+| ❌ Planned | **Notifications N4b M4**, optional delivery CSV, **Global Search M3 (optional)–M4**, charts, Public marketing |
 
 ---
 
@@ -37,22 +37,46 @@
 | Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
 | Search & Global Audit | **COMPLETE (M0–M4)**: ADR-028 hybrid ledger, dual-write, gap domains, profile activity, CSV export, retention ops entrypoint |
 | Global Search | **M0–M2 complete**: federated API, exact identifier priority, `/search`, Ctrl/Cmd+K palette |
-| Notifications N4b | **M1 complete**: SUPER_ADMIN delivery list/summary/detail APIs; no UI/mutations |
+| Notifications N4b | **M1–M3 complete**: delivery APIs, admin UI, retry/cancel/recover + audit |
 
 ---
 
 ## ✅ Completed
 
-### Notifications N4b M1 — Delivery Observability APIs
-**STATUS: M1 COMPLETE · CODE WRITTEN: YES**  
+### Notifications N4b M1–M3 — Delivery Observability & Ops
+**STATUS: M3 COMPLETE · CODE WRITTEN: YES**  
 **Plan:** `docs/notifications-n4b-implementation-plan.md`
 
 | Milestone | Scope | Status |
 |-----------|-------|--------|
 | M1 | Delivery read services + list/summary/detail APIs | ✅ DONE |
-| M2 | Admin deliveries UI | ❌ Not started |
-| M3 | Retry / cancel / recover + optional CSV | ❌ Not started |
+| M2 | Admin deliveries UI + sidebar | ✅ DONE |
+| M3 | Retry / cancel / recover + NOTIFICATIONS audit | ✅ DONE |
 | M4 | Optional second SMS gateway + docs closeout | ❌ Not started |
+
+#### M3 delivered
+
+- `retryDelivery`: FAILED → PENDING only; preserves attemptCount/maxAttempts;
+  sets `nextAttemptAt=now`; never creates duplicate rows
+- `cancelDelivery`: PENDING → CANCELLED; SENT/SENDING rejected; CANCELLED
+  idempotent no-op
+- `recoverDeliveries`: reuses dispatcher stale-SENDING recovery; one audit row
+  per recovered delivery
+- Routes: `POST .../deliveries/[id]/retry|cancel`, `POST .../deliveries/recover`
+- Server actions + detail Retry/Cancel UI + list Recover control
+- Fail-closed AuditEvent (`DELIVERY_RETRIED` / `DELIVERY_CANCELLED` /
+  `DELIVERY_RECOVERED`); CSV export deferred
+- No migration; existing claim/send path unchanged
+
+#### M2 delivered
+
+- `/admin/notifications/deliveries` — summary cards, filters, paginated table
+- `/admin/notifications/deliveries/[id]` — header, timeline, attempt history,
+  template, scrubbed error, allowlisted variables (no raw payload)
+- Components: `deliveries-summary`, `deliveries-filters`, `deliveries-table`,
+  `delivery-status-badge`, `delivery-header`, `delivery-detail`
+- Sidebar `N-03` «تحویل اعلان» for SUPER_ADMIN only
+- Reuses M1 services (RSC)
 
 #### M1 delivered
 
@@ -63,7 +87,7 @@
   cancelled/skipped/retryable + last24h/last7d
 - `GET /api/admin/notifications/deliveries/[id]` — masked destination, scrubbed
   errors, allowlisted variables, template metadata, synthetic attempt history
-- SUPER_ADMIN only; private `no-store`; no migration; no UI; dispatch unchanged
+- SUPER_ADMIN only; private `no-store`; no migration; dispatch unchanged
 
 ---
 
@@ -349,6 +373,7 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Notifications N4b M2** — admin deliveries UI over the M1 APIs (no migration).
-Do not start M3 mutations until M2 UX lands. Global Search M3 remains optional
-and blocked on measured need.
+**Notifications N4b M4** — optional second SMS provider behind the existing
+provider interface, then docs closeout. Delivery CSV remains an optional
+follow-on, not a blocker. Global Search M3 remains optional and blocked on
+measured need.

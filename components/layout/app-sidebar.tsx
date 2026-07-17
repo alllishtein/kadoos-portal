@@ -141,6 +141,13 @@ const NAV_ITEMS: NavItem[] = [
     roles: ["SUPER_ADMIN"],
   },
   {
+    href: "/admin/notifications/deliveries",
+    label: "تحویل اعلان",
+    code: "N-03",
+    enabled: true,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
     href: "/admin/users",
     label: "کاربران",
     code: "G-01",

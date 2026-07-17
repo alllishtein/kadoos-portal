@@ -4,6 +4,7 @@ export class NotificationServiceError extends Error {
     public readonly code:
       | "FORBIDDEN"
       | "NOT_FOUND"
+      | "CONFLICT"
       | "VALIDATION"
       | "UNAUTHORIZED",
   ) {
