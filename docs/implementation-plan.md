@@ -242,8 +242,9 @@ date semantics, and optional ledger export shortcuts.
 
 > Full ranking: `docs/finance-p2-implementation-plan.md` (2026-07-17 audit).
 
-1. **Search & Global Audit design** — ADR first; federated `*Event` reads or new bus
-2. User Administration M4 — optional `UserEvent` (defer into Search unless compliance requires now)
+1. **Search & Global Audit** — `docs/search-audit-implementation-plan.md`;
+   accept ADR-028 (Hybrid) before code
+2. User Administration M4 — fold into Search `USER_ADMIN` audit emissions
 3. Optional: Dashboard charts, Notifications N4b, public marketing
 
 ---

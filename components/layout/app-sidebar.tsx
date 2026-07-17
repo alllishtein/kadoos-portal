@@ -131,6 +131,13 @@ const NAV_ITEMS: NavItem[] = [
     enabled: true,
     roles: ["SUPER_ADMIN"],
   },
+  {
+    href: "/admin/audit",
+    label: "حسابرسی سراسری",
+    code: "AUD-01",
+    enabled: true,
+    roles: ["SUPER_ADMIN"],
+  },
 ];
 
 type Props = {

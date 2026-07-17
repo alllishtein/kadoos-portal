@@ -1,0 +1,29 @@
+import type { Role } from "@prisma/client";
+
+import type { Actor } from "@/lib/services/crm/visibility";
+
+export type AuditServiceErrorCode =
+  | "FORBIDDEN"
+  | "UNAUTHORIZED"
+  | "VALIDATION";
+
+export class AuditServiceError extends Error {
+  constructor(
+    message: string,
+    public readonly code: AuditServiceErrorCode,
+  ) {
+    super(message);
+    this.name = "AuditServiceError";
+  }
+}
+
+/** Global audit feed v1 is intentionally SUPER_ADMIN-only (ADR-028). */
+export function canAccessAuditAdmin(role: Role): boolean {
+  return role === "SUPER_ADMIN";
+}
+
+export function assertAuditAdmin(actor: Actor): void {
+  if (!canAccessAuditAdmin(actor.role)) {
+    throw new AuditServiceError("Forbidden", "FORBIDDEN");
+  }
+}

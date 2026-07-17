@@ -7,8 +7,9 @@
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
-> **User Administration: M1–M3 COMPLETE** (M4 optional audit pending)  
-> **Finance Phase 2: COMPLETE (M1–M4)**
+> **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
+> **Finance Phase 2: COMPLETE (M1–M4)**  
+> **Search & Global Audit: M0–M1 COMPLETE**
 
 ---
 
@@ -16,9 +17,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M1** |
 | 🚧 In Progress | — |
-| ❌ Planned | Search / audit, User Admin M4 (optional), N4b, charts, Public marketing |
+| ❌ Planned | **Search & Global Audit M2–M4**, User Admin M4 (folded into audit M3), N4b, charts, Public marketing |
 
 ---
 
@@ -33,10 +34,38 @@
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
 | Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
+| Search & Global Audit | **M0–M1 complete**: ADR-028 accepted; SUPER_ADMIN-only federated feed over seven existing event tables; no migration |
 
 ---
 
 ## ✅ Completed
+
+### Search & Global Audit M0–M1 — ADR + Federated Read
+**STATUS: M0–M1 COMPLETE · CODE WRITTEN: YES (M1 only)**  
+**Plan:** `docs/search-audit-implementation-plan.md`  
+**ADR:** `docs/architecture-decisions/ADR-028-search-audit-ledger.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M0 | Hybrid architecture, ACL, dual-write/retention/export decisions | ✅ DONE |
+| M1 | SUPER_ADMIN-only federated read API and `/admin/audit` UI | ✅ DONE |
+| M2 | `AuditEvent`, additive migration, atomic dual-write | ❌ NOT STARTED |
+| M3 | User/CRM/notification admin gaps and profile activity | ❌ NOT STARTED |
+| M4 | Export and retention controls | ❌ NOT STARTED |
+
+M1 merges `TicketEvent`, `RecruitmentEvent`, `TransactionEvent`,
+`MissionEvent`, `SiteVisitEvent`, `PayrollRunEvent`, and
+`PayrollAccessEvent` into one normalized, date-bounded feed. It supports
+module, actor, date, page, and page-size filters; source-entity links; private
+no-store API responses; and service-level SUPER_ADMIN authorization.
+
+M1 intentionally introduces no schema change, migration, `AuditEvent`,
+dual-write, export, detail page, free-text search, profile activity,
+notification events, User Admin events, or CRM Admin events. Existing domain
+timelines and writers are unchanged. The federated feed is transitional and
+cannot claim durable or historically complete audit coverage.
+
+---
 
 ### Finance Phase 2 M1–M4 — Reporting & CSV Exports
 **STATUS: COMPLETE · CODE WRITTEN: YES**
@@ -214,6 +243,7 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Search & Global Audit design** — write and approve a cross-domain ADR before
-implementation. Decide federated reads over existing `*Event` tables versus a
-new audit persistence model, including ACL, retention, and PII boundaries.
+**Search & Global Audit M2** — add the append-only `AuditEvent` ledger with an
+additive migration and atomic dual-write foundation exactly as accepted in
+ADR-028. M2 requires a separate explicit kickoff; do not add schema or write
+behavior under the completed M1 scope.

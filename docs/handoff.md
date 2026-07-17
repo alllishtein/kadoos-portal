@@ -3,7 +3,8 @@
 > Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`,
 > ADR-022/023/024/025, `payroll-p5-implementation-plan.md`,
 > `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
-> `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`.
+> `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`,
+> `search-audit-implementation-plan.md`.
 
 **Last updated:** 2026-07-17  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
@@ -19,8 +20,39 @@
 | **Daily Operations P1–P5** | **COMPLETE** |
 | **CRM Admin M1–M4** | **COMPLETE** |
 | **Dashboard & Insights M1–M4** | **COMPLETE** |
-| **User Administration M1–M3** | **COMPLETE** (M4 optional audit pending) |
+| **User Administration M1–M3** | **COMPLETE** (M4 audit folded into Search M3) |
 | **Finance Phase 2 M1–M4** | **COMPLETE** |
+| **Search & Global Audit M0–M1** | **COMPLETE** |
+
+---
+
+## Search & Global Audit M0–M1 — COMPLETE
+
+```
+lib/services/audit/                       # SUPER_ADMIN ACL + federated adapter
+app/api/admin/audit/route.ts              # private no-store GET feed
+app/(app)/admin/audit/page.tsx            # read-only global feed
+components/audit/*                        # filters, table, badges, pagination
+components/layout/app-sidebar.tsx         # SUPER_ADMIN-only audit navigation
+docs/architecture-decisions/ADR-028-search-audit-ledger.md
+```
+
+ADR-028 accepts the Hybrid architecture: domain `*Event` rows remain
+entity-timeline truth and a future `AuditEvent` becomes the durable global
+ledger. M1 adds no migration, schema model, writer, or dual-write behavior.
+
+The M1 feed is SUPER_ADMIN-only and federates the seven existing sources:
+Ticket, Recruitment, Transaction, Mission, Site Visit, Payroll Run, and
+Payroll Access events. It supports module, actor, UTC date, page, and page-size
+filters and links each row back to the existing source detail page. Responses
+are private `no-store`. Summaries are built from event types and never expose
+legacy `meta`.
+
+The feed is transitional: parent cascades, uneven indexes, and uncovered
+domains mean it is neither durable nor historically complete. Notification,
+User Admin, CRM Admin, and profile activity are intentionally absent.
+`AuditEvent` and dual-write start only in M2 after an explicit kickoff; gap
+domain emissions and profile activity follow in M3.
 
 ---
 
@@ -214,8 +246,10 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **Search & Global Audit design** — ADR before code
-2. User Administration M4 — optional `UserEvent` (prefer fold into Search)
+1. **Search & Global Audit M2** — additive `AuditEvent` migration and atomic
+   dual-write foundation per accepted ADR-028 (explicit kickoff required)
+2. Search M3 — User Admin / CRM Admin / notification-admin emissions and
+   staff profile activity
 3. N4b / chart rendering / public marketing (ops-pain prioritized)
 
 ---
@@ -237,8 +271,12 @@ Dashboard M1–M4 requires no migration and is complete.
 9. Dashboard is complete; chart rendering, new widgets, or cache policy changes
    require explicit follow-on scope.
 10. User Admin M1–M3 are complete; keep mutations SUPER_ADMIN-only. Do not skip
-    session freshness when touching auth. UserEvent/ADR-026 remain M4.
+    session freshness when touching auth. No standalone `UserEvent` or ADR-026;
+    lifecycle audit is folded into Search M3 `USER_ADMIN` emissions.
 11. Finance Phase 2 M1–M4 is complete. Preserve shared HTML/CSV filter semantics,
     finance-role export ACL, private no-store responses, and the no-migration
     boundary recorded in ADR-027.
-12. Search/audit requires a new ADR before implementation.
+12. Search & Global Audit M0–M1 are complete under accepted ADR-028. M1 remains
+    a SUPER_ADMIN-only, read-only federation over seven existing event tables.
+    Do not add migrations, `AuditEvent`, dual-write, manager feeds, exports,
+    profile activity, or gap-domain events until their approved milestone.
