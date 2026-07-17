@@ -5,6 +5,7 @@
 > **Payroll P1–P5: COMPLETE.**  
 > **Daily Operations P1–P5: COMPLETE.**  
 > **CRM Admin M1–M4: COMPLETE.**
+> **Finance Phase 2 M1–M4: COMPLETE.**
 
 ---
 
@@ -215,14 +216,35 @@ realtime transport, analytics database, or migration was introduced.
 
 ---
 
+# Finance Phase 2 — SHIPPED
+
+**Plan:** `docs/finance-p2-implementation-plan.md`
+**ADR:** ADR-027 in `docs/architecture-decisions.md`
+
+| Milestone | Status | Code written |
+|-----------|--------|--------------|
+| M1 Streaming CSV services and APIs | ✅ COMPLETE | YES |
+| M2 Shared HTML/CSV filters and aggregation | ✅ COMPLETE | YES |
+| M3 Filter-preserving export UI | ✅ COMPLETE | YES |
+| M4 Documentation and ADR closeout | ✅ COMPLETE | DOCS ONLY |
+
+Finance Phase 2 delivers filter-aligned HTML reports and Excel-compatible,
+UTF-8 BOM streaming CSV for transaction lines and monthly summaries. Finance
+roles, including ACCOUNTANT, can access reports and exports. No schema
+migration was required.
+
+Remaining debt: duplicated CSV helpers, in-memory export loading, pending-check
+date semantics, and optional ledger export shortcuts.
+
+---
+
 # Recommended next modules
 
 > Full ranking: `docs/finance-p2-implementation-plan.md` (2026-07-17 audit).
 
-1. **Finance Phase 2 M4** — docs/ADR closeout (M1–M3 shipped)
-2. Search & global audit — ADR first; federated `*Event` reads or new bus
-3. User Administration M4 — optional `UserEvent` (defer into Search unless compliance requires now)
-4. Optional: Dashboard charts, Notifications N4b, public marketing
+1. **Search & Global Audit design** — ADR first; federated `*Event` reads or new bus
+2. User Administration M4 — optional `UserEvent` (defer into Search unless compliance requires now)
+3. Optional: Dashboard charts, Notifications N4b, public marketing
 
 ---
 

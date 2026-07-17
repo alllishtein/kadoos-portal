@@ -30,7 +30,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **CRM / Organizations** | Companies, departments, projects, assignments |
 | **Support** | Tickets, replies, assignment, timeline events |
 | **Talent / Recruitment** | Public cooperate forms, review pipeline, interviews, notes |
-| **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
+| **Finance** | Manual/payroll ledger, void, notes/files, filtered HTML reports and streaming CSV |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
 | **Payroll** | Compensation, advances, approval/pay, ledger bridge, employee payslips, reports and CSV (P1–P5 shipped) |
 | **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b deferred |
@@ -51,7 +51,8 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Ticket System** | Create/list/detail, replies, status, reassign, round-robin, `TicketEvent` timeline |
 | **Recruitment** | Public drafts → OTP → files → submit; admin list/detail; private file storage |
 | **Recruitment Review** | Status workflow, assignee ACL, notes, interviews, counters, pipeline UI |
-| **Financial Phase 1** | Manual transactions, CHECK/CASH rules, void, notes/files, SUPER_ADMIN reports |
+| **Financial Phase 1** | Manual transactions, CHECK/CASH rules, void, notes/files |
+| **Finance Phase 2 M1–M4** | Shared report filters, Jalali HTML summaries, UTF-8 CSV exports, finance-role access |
 | **Daily Operations P1–P5** | Missions + site visits, participants, comments/reports, events, counters, Jalali calendar, operational reports and CSV |
 | **Notifications N1** | Cross-module platform: inbox, prefs, templates, bell; console providers |
 | **Notifications N2** | Ticket + recruitment emit hooks |
@@ -69,7 +70,6 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 
 | Module | Summary |
 |--------|---------|
-| **Finance Phase 2** | **Next recommended** — ledger/report UTF-8 CSV exports + date-range filters (see `docs/finance-p2-implementation-plan.md`) |
 | **Search & Global Audit** | Cross-domain event query / retention (ADR required first) |
 | **User Admin M4** | Optional append-only `UserEvent` lifecycle audit |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
@@ -87,9 +87,10 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Maintainability | 87 |
 
 Daily Operations P1–P5, Notifications N1–N4, Payroll P1–P5, CRM Admin
-M1–M4, Dashboard & Insights M1–M4, and User Administration M1–M3 are shipped.
-Highest-value remaining track: Finance Phase 2. Optional Notifications N4b
-and User Admin M4 remain deferred.
+M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, and Finance
+Phase 2 M1–M4 are shipped. The next recommended track is Search & Global Audit
+design (ADR before code). Optional Notifications N4b and User Admin M4 remain
+deferred.
 
 ---
 
@@ -174,7 +175,7 @@ Details and rationale: `docs/architecture-decisions.md`.
 | Recruitment admin list/review | SUPER_ADMIN; CRM only if assignee (or unassigned pool per counters) |
 | Status changes on ARCHIVED | Read-only except SUPER_ADMIN where defined |
 | Finance CRUD | ACCOUNTANT + SUPER_ADMIN + FINANCE_MANAGER |
-| Finance reports | SUPER_ADMIN + FINANCE_MANAGER |
+| Finance reports + CSV exports | SUPER_ADMIN + FINANCE_MANAGER + ACCOUNTANT |
 | Payroll admin | SUPER_ADMIN, HR_MANAGER, FINANCE_MANAGER, ACCOUNTANT (see payroll permissions) |
 | Organization admin | SUPER_ADMIN + HR_MANAGER |
 | Void transaction | Irreversible; finance roles |
@@ -215,14 +216,22 @@ Always re-check in services; UI hiding is not security.
 - Notes editable, not deletable; interviews recorded on submission.
 - Opening a ticket from a submission is idempotent.
 
-**Finance Phase 1**
+**Finance Phase 1–2**
 
 - `TransactionSource.MANUAL` for manual entries; `PAYROLL` is internal-only and linked uniquely to `PayrollRun`.
 - `CHECK` ⇒ due date required; `CASH` ⇒ due date null.
 - `transactionNumber` sequential (`TRX-000001` style).
 - Void is irreversible; voided rows excluded from dashboard counters.
 - No premature FKs to tickets/employees/missions.
-- No exports in Phase 1.
+- Phase 2 uses one bounded filter/aggregation pipeline for HTML and CSV:
+  `from`, `to`, `type`, `category`, `status`, and `source`.
+- Omitted dates preserve the rolling 12-month default; explicit ranges are
+  limited to 36 months. User-facing dates/months are Jalali.
+- `transactions.csv` and `financial-summary.csv` are authenticated, private
+  no-store, Excel-compatible UTF-8 BOM streams with CSV-injection mitigation.
+- Reports and exports are available to SUPER_ADMIN, FINANCE_MANAGER, and
+  ACCOUNTANT. Dashboard finance trends remain manager-only.
+- Finance Phase 2 required no schema migration.
 
 **Daily Operations**
 

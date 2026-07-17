@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-17 (ADR-025 finalized)
+**Last updated:** 2026-07-17 (ADR-027 finalized)
 
 ---
 
@@ -297,6 +297,41 @@ without changing these boundaries.
 
 **Status:** Accepted (Dashboard M1–M4 shipped 2026-07-17). Full text:
 `docs/architecture-decisions/ADR-025-dashboard-composition-and-caching.md`.
+
+---
+
+## ADR-027 — Finance report filtering, streaming CSV, and export access
+
+**Decision:** Finance Phase 2 uses one validated query pipeline
+(`parseFinanceReportQuery` / `buildFinanceReportWhere`) for HTML reports,
+transaction CSV, and summary CSV. Summary aggregation is shared through
+`aggregateFinanceReports`, so identical filters produce identical HTML and CSV
+totals.
+
+Supported filters are `from`, `to`, `type`, `category`, `status`, and `source`.
+Omitted dates retain the rolling 12-month default; explicit ranges are capped
+at 36 months and invalid/inverted ranges return validation errors. Month labels
+and displayed dates use the Jalali calendar.
+
+CSV downloads are authenticated, private `no-store`, Excel-compatible UTF-8
+BOM streams with quoted cells and formula-injection mitigation. Finance report
+and export access is granted to SUPER_ADMIN, FINANCE_MANAGER, and ACCOUNTANT
+and enforced in services. Dashboard finance trends remain separately gated to
+SUPER_ADMIN and FINANCE_MANAGER.
+
+**Why:** Finance reports and exports must not drift in filter semantics or
+totals. ACCOUNTANT requires the same report/export workflow used by finance
+managers, while private responses and service-level ACL prevent direct API
+access by unrelated roles.
+
+**Implications:** Finance Phase 2 adds no schema or migration. `Transaction`
+remains the source of truth, including read-only payroll-sourced entries.
+Remaining debt is explicit: CSV helper duplication, in-memory row loading
+before streaming, pending-check `createdAt` range semantics, and optional
+ledger export shortcuts. XLSX, background jobs, new reports, and dashboard
+changes are outside this decision.
+
+**Status:** Accepted (Finance Phase 2 M1–M4 shipped 2026-07-17).
 
 ---
 

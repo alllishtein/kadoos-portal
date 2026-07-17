@@ -1,14 +1,13 @@
 # Finance Phase 2 & Remaining-Modules Product Audit
 
-> **Status:** M1–M3 COMPLETE · M4 PENDING · CODE WRITTEN: M1–M3 YES  
+> **Status:** FINANCE PHASE 2 COMPLETE · M1–M4 COMPLETE
 > **Date:** 2026-07-17  
 > **Authority:** Full product audit after User Admin M1–M3; `docs/project-spec.md`,
 > `docs/progress.md`, `docs/implementation-plan.md`, `docs/handoff.md`,
 > `docs/architecture-decisions.md` (ADR-001…025)  
-> **Verdict:** Highest-value remaining module = **Finance Phase 2 (CSV exports &
-> reporting enhancements)**  
-> **Do not (M4):** Search/audit platform, N4b, marketing site, chart library,
-> UserEvent, schema rewrite, XLSX, new report types
+> **Result:** Shared HTML/CSV report filtering, streaming exports, and
+> finance-role report access shipped without a migration.
+> **Next:** Search & Global Audit design — ADR before code.
 
 ---
 
@@ -38,18 +37,16 @@ work is enhancement, export parity, platform search/audit, and optional polish.
 
 | Dimension | Assessment |
 |-----------|------------|
-| **1. Current status** | Phase 1 complete: CRUD, void, notes/files, counters, HTML reports at `/admin/financial-reports` (12-month aggregates, category/company/project breakdowns, pending checks). Payroll-sourced `Transaction` rows are read-only in UI. **No CSV/PDF export.** Spec explicitly deferred exports. |
-| **2. Missing capabilities** | (a) Filtered ledger line CSV; (b) report-bundle CSV (month / category / company / project); (c) pending-checks CSV; (d) optional date-range + source filter on reports beyond hard-coded 12 months; (e) ACCOUNTANT vs report-role export matrix mirroring payroll (reads vs exports). |
+| **1. Current status** | **COMPLETE.** Finance Phase 1 CRUD/void/files plus Phase 2 shared filters, HTML reports, `transactions.csv`, `financial-summary.csv`, and ACCOUNTANT report/export access. |
+| **2. Missing capabilities** | No required P2 scope remains. Optional debt is tracked in §3.6. |
 | **3. Dependencies** | Finance Phase 1 services ✅; payroll/ops UTF-8 BOM streaming CSV pattern ✅; `assertReportsAccess` / `canAccessFinance` ✅; no new domain models required. |
 | **4. Risks** | PII/amount leakage via over-broad export ACL; formula-injection in Excel (`=`); large date ranges OOM if non-streaming; voided/payroll rows included inconsistently; Jalali label vs UTC `createdAt` confusion. |
-| **5. Recommended order** | **Ship next (highest immediate value).** |
+| **5. Recommended order** | **Shipped.** Search & Global Audit design is next. |
 | **6. Suggested milestones** | See §3 (M1–M4). |
 | **7. Migrations** | **None** for core CSV. Optional later: `dueAt`/period close — out of P2. |
 
-**Why highest value:** Accountants and finance managers still re-key HTML reports
-into Excel while payroll and operations already stream CSV. Pattern is proven,
-scope is bounded, unblocks monthly bank/holding workflows, and closes an
-explicit Phase 1 product omission with near-zero architectural risk.
+**Outcome:** Accountants and finance managers can filter HTML reports and
+download matching Excel-compatible CSV without re-keying report data.
 
 ---
 
@@ -162,9 +159,8 @@ These remain **explicitly out of scope** until product re-opens Phase 2 vision.
 | 6 | Public marketing | Low (internal portal) | Medium | Later |
 | 7 | Observability epic | Overlaps N4b/infra | — | Not a product epic |
 
-**Decision:** Implement **Finance Phase 2** next. Do not start Search code until an
-ADR is accepted. Park User Admin M4 unless compliance insists on `UserEvent`
-before the Search track.
+**Decision:** Finance Phase 2 shipped. Do not start Search code until its ADR is
+accepted. Park User Admin M4 unless compliance requires `UserEvent` first.
 
 ---
 
@@ -186,7 +182,7 @@ before the Search track.
 - Changing void rules or PAYROLL posting
 - PDF statements
 
-### 3.3 ACL (M1–M3 locked)
+### 3.3 ACL (M1–M4 locked)
 
 | Action | Roles |
 |--------|-------|
@@ -247,23 +243,38 @@ download. Dashboard chart gate remains manager-only.
 
 **Exit (met):** Finance roles download CSVs from UI without API tools.
 
-#### M4 — Docs closeout · CODE: NO
+#### M4 — Docs closeout · DOCS ONLY · ✅ COMPLETE
 
-- Update `progress.md`, `handoff.md`, `implementation-plan.md`, `project-spec.md` (Phase 1 “no exports” → P2 shipped).
-- Short ADR-026 **or** amend finance notes in architecture-decisions index: export ACL + streaming CSV boundary.
-- Mark Finance P2 complete.
+- [x] Update `progress.md`, `handoff.md`, `implementation-plan.md`, and
+  `project-spec.md` (Phase 1 “no exports” → P2 shipped)
+- [x] ADR-027 records shared filtering, streaming CSV, and finance export ACL
+- [x] Mark Finance Phase 2 complete
+- [x] Record remaining technical debt
+- [x] No product code or migration
 
-**Exit:** Docs and readiness scores reflect export parity with payroll/ops.
+**Exit (met):** Docs reflect export parity with payroll/operations.
 
 ### 3.6 Risks & mitigations
 
 | Risk | Mitigation |
 |------|------------|
-| Large unscoped export | Require max range (e.g. 24 months) or stream + hard row cap with clear error |
+| Large unscoped export | Shared filter resolver defaults to 12 months and caps explicit ranges at 36 months |
 | Formula injection | Prefix `=`/`+`/`@` cells (payroll pattern) |
 | ACCOUNTANT export ACL drift vs payroll | Documented M1 product decision: finance exports use `assertFinanceAccess` |
 | Voided rows confuse bank reconcile | Default exclude voided; optional `includeVoided` |
 | Drift from HTML totals | Single query builder for HTML + CSV |
+
+### Remaining technical debt
+
+- CSV encoding/escaping helpers are duplicated across finance, payroll, and
+  operations.
+- Queries materialize matching rows in memory before the response stream emits
+  them; the HTTP response is streamed, but database reads are not cursor-based.
+- Pending checks inherit the report transaction `createdAt` range; a future
+  product decision may instead define pending-check visibility solely by due
+  date.
+- Direct export shortcuts on the ledger list are optional; the reports page is
+  the supported export entry point.
 
 ### 3.7 Migration requirements
 
@@ -282,8 +293,10 @@ download. Dashboard chart gate remains manager-only.
 - [x] Voided rows excluded by default (M1)
 - [x] PAYROLL-sourced expenses appear in ledger export as read-only facts (M1)
 - [x] Fixed 12-month hard-code removed; default window via shared resolver (M2)
-- [x] `tsc --noEmit` + scoped eslint pass (M1–M2)
-- [x] No Prisma migration in the P2 track (M1–M2)
+- [x] UI export links preserve active filters (M3)
+- [x] ACCOUNTANT can access reports and exports (M3)
+- [x] `tsc --noEmit` + scoped eslint pass (M1–M4)
+- [x] No Prisma migration in the P2 track
 
 ### 3.9 Implementation readiness
 
@@ -295,19 +308,19 @@ download. Dashboard chart gate remains manager-only.
 | UI mount points? | **YES** — filter form on reports; export links = M3 |
 | Migration to start? | **NO** |
 | Adjacent modules complete? | **YES** |
-| **M1–M3 complete?** | **YES** |
+| **M1–M4 complete?** | **YES — FINANCE PHASE 2 COMPLETE** |
 
 ### READY or NOT READY
 
-**M1–M3 COMPLETE / M4 READY** — docs and optional ADR for export ACL + streaming
-CSV boundary. No further product code required for P2.
+**COMPLETE** — no further product code or schema work is required for Finance
+Phase 2.
 
 ---
 
 ## 4. Suggested overall roadmap (post-audit)
 
 ```
-Now     → Finance P2 M1–M4 (this plan)
+Complete→ Finance P2 M1–M4
 Next    → Search & Global Audit ADR (+ optional federated v1)
 Optional→ User Admin M4 Option B only if compliance blocks Search wait
 Later   → Dashboard charts / N4b / marketing (priority by ops pain)
@@ -318,7 +331,7 @@ Never yet→ Spec §11 Phase 2 vision without new product approval
 
 ## 5. Process
 
-1. M1–M3 are shipped; do not start M4 until explicitly approved.
-2. M4 is docs/ADR closeout only (no product features).
-3. Update `progress.md` + `handoff.md` when M4 ships.
-4. Additive migrations only if a future finance period model is approved separately.
+1. Finance Phase 2 is closed; new finance scope requires a separately approved
+   phase or ADR amendment.
+2. Preserve shared HTML/CSV filter semantics and finance-role export ACL.
+3. Additive migrations only if a future finance period model is approved.

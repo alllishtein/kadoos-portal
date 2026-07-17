@@ -20,11 +20,11 @@
 | **CRM Admin M1–M4** | **COMPLETE** |
 | **Dashboard & Insights M1–M4** | **COMPLETE** |
 | **User Administration M1–M3** | **COMPLETE** (M4 optional audit pending) |
-| **Finance P2 M1–M3** | **COMPLETE** (M4 docs closeout pending) |
+| **Finance Phase 2 M1–M4** | **COMPLETE** |
 
 ---
 
-## Finance Phase 2 M1–M3 — COMPLETE
+## Finance Phase 2 M1–M4 — COMPLETE
 
 ```
 lib/services/financial/reports/filters.ts  # shared parse + where + range defaults
@@ -41,8 +41,15 @@ app/(app)/admin/financial-reports/page.tsx # filters + export links
 M1–M2 ship streaming CSV and a shared filter/aggregate pipeline. M3 adds
 Persian export links on the reports page that append the active query string
 to the existing export routes. Finance roles (including ACCOUNTANT) can open
-reports and export; dashboard finance trends remain manager-gated. No
-migration.---
+reports and export; dashboard finance trends remain manager-gated.
+
+M4 closes the module in docs and ADR-027. No migration was required. Remaining
+debt: CSV helpers are duplicated across finance/payroll/operations; export
+queries load rows in memory before the response stream consumes them; pending
+checks inherit the report `createdAt` range; ledger-list export shortcuts are
+optional.
+
+---
 
 ## User Administration M1–M3 — COMPLETE
 
@@ -207,9 +214,9 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **Finance Phase 2 M4** — docs/ADR closeout
-2. Search & global audit (ADR before code)
-3. User Administration M4 / N4b / charts / marketing (ops-pain prioritized)
+1. **Search & Global Audit design** — ADR before code
+2. User Administration M4 — optional `UserEvent` (prefer fold into Search)
+3. N4b / chart rendering / public marketing (ops-pain prioritized)
 
 ---
 
@@ -231,6 +238,7 @@ Dashboard M1–M4 requires no migration and is complete.
    require explicit follow-on scope.
 10. User Admin M1–M3 are complete; keep mutations SUPER_ADMIN-only. Do not skip
     session freshness when touching auth. UserEvent/ADR-026 remain M4.
-11. Finance P2 M1–M3 are complete (CSV APIs, shared filters, UI export links).
-    Finish with M4 docs/ADR closeout per `docs/finance-p2-implementation-plan.md`.
-    Search/audit requires a new ADR before implementation.
+11. Finance Phase 2 M1–M4 is complete. Preserve shared HTML/CSV filter semantics,
+    finance-role export ACL, private no-store responses, and the no-migration
+    boundary recorded in ADR-027.
+12. Search/audit requires a new ADR before implementation.

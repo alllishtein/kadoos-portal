@@ -8,7 +8,7 @@
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
 > **User Administration: M1–M3 COMPLETE** (M4 optional audit pending)  
-> **Finance P2: M1–M3 COMPLETE** (M4 docs/ADR closeout pending)
+> **Finance Phase 2: COMPLETE (M1–M4)**
 
 ---
 
@@ -16,8 +16,8 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Finance P2 M1–M3** |
-| 🚧 In Progress | **Finance P2 M4** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3** |
+| 🚧 In Progress | — |
 | ❌ Planned | Search / audit, User Admin M4 (optional), N4b, charts, Public marketing |
 
 ---
@@ -32,14 +32,14 @@
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
-| Finance P2 | **M1–M3 complete**: CSV APIs, shared filters, UI export links; M4 docs closeout pending |
+| Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
 
 ---
 
 ## ✅ Completed
 
-### Finance Phase 2 M1–M3 — CSV Exports, Shared Filters, UI Links
-**STATUS: M1–M3 COMPLETE · CODE WRITTEN: YES**  
+### Finance Phase 2 M1–M4 — Reporting & CSV Exports
+**STATUS: COMPLETE · CODE WRITTEN: YES**
 **Plan:** `docs/finance-p2-implementation-plan.md`
 
 | Milestone | Scope | Status |
@@ -47,7 +47,7 @@
 | M1 | CSV helpers, export services, streaming export APIs | ✅ DONE |
 | M2 | Shared HTML/CSV query builder, date-range defaults, report filters | ✅ DONE |
 | M3 | Admin UI export links (filter-preserving) | ✅ DONE |
-| M4 | Docs/ADR closeout for full P2 | ❌ NOT STARTED |
+| M4 | Docs + ADR-027 closeout | ✅ DONE |
 
 Delivered in M1:
 
@@ -79,6 +79,14 @@ Delivered in M3:
 - Ledger «گزارش‌ها» link visible to all finance roles
 - Dashboard finance-trend gate still `canAccessFinancialReports` (managers only)
 - No new APIs; no migration
+
+Delivered in M4:
+
+- Finance Phase 2 marked complete across living product docs
+- ADR-027 records shared filtering, streaming CSV, and finance export ACL
+- Remaining debt recorded: duplicated CSV helpers, in-memory export loading,
+  pending-check date semantics, and optional ledger export shortcuts
+- No product code or migration
 ---
 
 ### User Administration M1–M3 — Lifecycle, Admin UI, Membership Details
@@ -206,5 +214,6 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Finance Phase 2 M4** — docs/ADR closeout: mark Finance P2 complete in
-`project-spec` / `implementation-plan`, record export ACL boundary.
+**Search & Global Audit design** — write and approve a cross-domain ADR before
+implementation. Decide federated reads over existing `*Event` tables versus a
+new audit persistence model, including ACL, retention, and PII boundaries.
