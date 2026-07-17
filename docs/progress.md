@@ -7,7 +7,7 @@
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
-> **User Administration: M1 COMPLETE** (services/APIs/session freshness; UI deferred)
+> **User Administration: M1–M2 COMPLETE** (UI shipped; M3–M4 polish/audit pending)
 
 ---
 
@@ -15,8 +15,8 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1** |
-| 🚧 In Progress | User Admin M2–M4 (UI, polish, optional audit) |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M2** |
+| 🚧 In Progress | User Admin M3–M4 (membership polish, optional audit) |
 | ❌ Planned | Search / audit, Finance enhancements, Public marketing, Observability |
 
 ---
@@ -30,20 +30,20 @@
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
-| User Admin | **M1 complete**: SUPER_ADMIN APIs + zero-migration session freshness |
+| User Admin | **M1–M2 complete**: SUPER_ADMIN APIs + session freshness + `/admin/users` UI |
 
 ---
 
 ## ✅ Completed
 
-### User Administration M1 — Services, APIs, Session Freshness
-**STATUS: COMPLETE · CODE WRITTEN: YES**  
+### User Administration M1–M2 — Services, APIs, Session Freshness, Admin UI
+**STATUS: M1–M2 COMPLETE · CODE WRITTEN: YES**  
 **Plan:** `docs/user-admin-implementation-plan.md`
 
 | Milestone | Scope | Status |
 |-----------|--------|--------|
 | M1 | Services, REST APIs, SUPER_ADMIN ACL, session freshness | ✅ DONE |
-| M2 | Admin UI + sidebar | ❌ NOT STARTED |
+| M2 | Admin UI + sidebar G-01 | ✅ DONE |
 | M3 | Membership summaries polish + promote UX | ❌ NOT STARTED |
 | M4 | Optional UserEvent audit + ADR-026/docs closeout | ❌ NOT STARTED |
 
@@ -56,6 +56,15 @@ Delivered in M1:
 - Session freshness: JWT callback + `getCurrentUser` reload `role`/`isActive` from DB;
   inactive users lose access immediately; middleware no longer traps deactivated
   users in a `/login` bounce loop
+
+Delivered in M2:
+
+- Pages `/admin/users` and `/admin/users/[id]` (SUPER_ADMIN only)
+- Components under `components/users/*` (table, filters, form, header, dialogs)
+- Server actions `lib/actions/users.ts`
+- Sidebar `G-01` enabled for SUPER_ADMIN
+- Create via `?create=1`; role change / promote / activate-deactivate with Persian confirms
+- Read-only membership counters with deep-links to organizations/payroll
 
 ---
 
@@ -141,5 +150,5 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**User Administration M2** — SUPER_ADMIN UI at `/admin/users` + enable sidebar
-`G-01`, then M3 membership polish and M4 optional audit/ADR closeout.
+**User Administration M3** — membership surfacing polish, deactivate warning
+counts UX, dashboard cache expiry on role change; then M4 optional audit/ADR.

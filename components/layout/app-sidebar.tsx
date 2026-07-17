@@ -124,7 +124,13 @@ const NAV_ITEMS: NavItem[] = [
     enabled: true,
     roles: ["SUPER_ADMIN"],
   },
-  { href: "/admin/users", label: "کاربران", code: "G-01", enabled: false },
+  {
+    href: "/admin/users",
+    label: "کاربران",
+    code: "G-01",
+    enabled: true,
+    roles: ["SUPER_ADMIN"],
+  },
 ];
 
 type Props = {

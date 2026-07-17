@@ -1,6 +1,6 @@
 # User Administration — Implementation Plan
 
-> **Status:** M1 COMPLETE · M2–M4 PENDING · CODE WRITTEN: M1 YES  
+> **Status:** M1–M2 COMPLETE · M3–M4 PENDING · CODE WRITTEN: M1–M2 YES  
 > **Date:** 2026-07-17  
 > **Authority:** Fresh post–Dashboard audit; `docs/project-spec.md`, `docs/progress.md`,
 > `docs/implementation-plan.md`, `docs/handoff.md`, ADR-001…025  
@@ -348,30 +348,35 @@ Enable existing item for **SUPER_ADMIN only**:
 - [x] Last SUPER_ADMIN / self-lockout guards return CONFLICT
 - [x] `tsc --noEmit` + scoped eslint
 
-### M2 — Admin UI + sidebar · CODE: NO
+### M2 — Admin UI + sidebar · ✅ COMPLETE · CODE WRITTEN: YES
 
-**Deliver**
+**Delivered**
 
-- Pages `/admin/users`, `/admin/users/[id]`
-- Components under `components/users/*`
-- Enable sidebar `G-01` for SUPER_ADMIN
-- Persian confirmations for role/status mutations
+- Pages `/admin/users`, `/admin/users/[id]` (SUPER_ADMIN gate + redirect)
+- Components under `components/users/*` — filters, table, pagination, form,
+  header, detail panel, role/promote dialogs, role/status badges
+- Server actions `lib/actions/users.ts` (revalidate users paths + dashboard tag)
+- Sidebar `G-01` enabled for SUPER_ADMIN only
+- Create via `?create=1`; Persian confirms for role/status mutations
+- Warnings for self actions and SUPER_ADMIN lifecycle; membership counts
+  deep-link to organizations/payroll (read-only)
 
 **Exit**
 
-- [ ] Staff onboarded without seed/DB
-- [ ] List filters + pagination work
-- [ ] Non–SUPER_ADMIN cannot open UI (redirect) or call APIs (403)
+- [x] Staff onboarded without seed/DB
+- [x] List filters + pagination work
+- [x] Non–SUPER_ADMIN cannot open UI (redirect) or call APIs (403)
 
 ### M3 — Safety polish & membership surfacing · CODE: NO
 
 **Deliver**
 
 - Detail membership summaries (operators, assignments, employee profile link)
-  — API detail already returns `_count` + employeeProfile; UI polish remains
-- Promote EXTERNAL flow in UI
-- Deactivate warnings with counts
-- Dashboard cache tag expiry on role/status change
+  — API detail already returns `_count` + employeeProfile; richer operator/
+  project lists remain optional polish
+- Promote EXTERNAL flow in UI — shipped in M2; M3 can deepen confirm copy
+- Deactivate warnings with counts — basic counts in M2; expand if needed
+- Dashboard cache tag expiry on role/status change — already via actions
 - Manual smoke checklist pass
 
 **Exit**
@@ -431,10 +436,10 @@ additive migration candidate.
 
 ### READY or NOT READY
 
-**M1 COMPLETE / M2 READY**
+**M1–M2 COMPLETE / M3 READY**
 
-M1 APIs and session freshness are shipped with zero migrations. Start M2 UI
-only after explicit approval.
+Admin UI and sidebar are shipped. M3 is mostly polish over existing counters;
+M4 remains optional UserEvent/ADR-026.
 
 ---
 
