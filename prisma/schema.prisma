@@ -305,6 +305,7 @@ enum NotificationEventKey {
   SITE_VISIT_STATUS_CHANGED
   SITE_VISIT_REPORTED
   PAYROLL_GENERATED
+  PAYROLL_APPROVED
 }
 
 enum PayrollPeriodStatus {
@@ -333,6 +334,10 @@ enum AdvanceStatus {
 enum PayrollRunStatus {
   DRAFT
   GENERATED
+  IN_REVIEW
+  APPROVED
+  LOCKED
+  VOIDED
 }
 
 enum PayrollRunEventType {
@@ -341,6 +346,12 @@ enum PayrollRunEventType {
   REGENERATED
   LINE_ADJUSTED
   NOTES_UPDATED
+  SUBMITTED_FOR_REVIEW
+  APPROVED
+  REJECTED
+  LOCKED
+  VOIDED
+  REOPENED
 }
 
 enum PayrollLineItemKind {
@@ -406,6 +417,9 @@ model User {
   compensationProfilesCreated CompensationProfile[] @relation("CompensationProfileCreator")
   payrollRunsCreated      PayrollRun[]            @relation("PayrollRunCreator")
   payrollRunEvents        PayrollRunEvent[]       @relation("PayrollRunEventActor")
+  payrollRunsApproved     PayrollRun[]            @relation("PayrollRunApprover")
+  payrollRunsLocked       PayrollRun[]            @relation("PayrollRunLocker")
+  payrollRunsVoided       PayrollRun[]            @relation("PayrollRunVoider")
 
   @@index([role])
 }
@@ -1125,12 +1139,29 @@ model PayrollRun {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
+  // ─── P3 approval workflow (nullable; audit SSoT remains PayrollRunEvent) ───
+  submittedAt     DateTime?
+  approvedAt      DateTime?
+  approvedById    String?
+  approvedBy      User?            @relation("PayrollRunApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  lockedAt        DateTime?
+  lockedById      String?
+  lockedBy        User?            @relation("PayrollRunLocker", fields: [lockedById], references: [id], onDelete: SetNull)
+  voidedAt        DateTime?
+  voidedById      String?
+  voidedBy        User?            @relation("PayrollRunVoider", fields: [voidedById], references: [id], onDelete: SetNull)
+  rejectionReason String?
+  voidReason      String?
+
   lines  PayrollLine[]
   events PayrollRunEvent[]
 
   @@index([status])
   @@index([createdById])
   @@index([generatedAt])
+  @@index([approvedById])
+  @@index([lockedById])
+  @@index([voidedById])
 }
 
 model PayrollLine {

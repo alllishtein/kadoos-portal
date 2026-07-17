@@ -181,3 +181,15 @@ export const payrollLineItemUpdateSchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field required",
   });
+
+// ─── P3 approval workflow ─────────────────────────────────────────────────────
+
+/** Reject requires a reason (returns run to GENERATED). */
+export const payrollRunRejectSchema = z.object({
+  reason: z.string().trim().min(1).max(2000),
+});
+
+/** Void reason is optional. */
+export const payrollRunVoidSchema = z.object({
+  reason: z.string().trim().max(2000).nullable().optional(),
+});

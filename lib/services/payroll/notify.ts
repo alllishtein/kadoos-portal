@@ -59,3 +59,54 @@ export function notifyPayrollGenerated(
     });
   })().catch((err) => console.error("[payroll.notify.generated]", err));
 }
+
+async function listPayrollApprovedRecipientIds(
+  createdById: string,
+): Promise<string[]> {
+  const users = await prisma.user.findMany({
+    where: {
+      isActive: true,
+      OR: [
+        { role: { in: ["SUPER_ADMIN", "HR_MANAGER"] } },
+        { id: createdById },
+      ],
+    },
+    select: { id: true },
+  });
+  return users.map((u) => u.id);
+}
+
+/**
+ * Option A — call only after approve TX commits successfully.
+ * Recipients: SUPER_ADMIN, HR_MANAGER, run creator (exclude actor).
+ */
+export function notifyPayrollApproved(
+  run: PayrollRunNotifyShape & { createdById: string },
+  actor: Actor,
+) {
+  void (async () => {
+    const roleIds = await listPayrollApprovedRecipientIds(run.createdById);
+    const recipients = recipientIds(roleIds, actor.id);
+    if (recipients.length === 0) return;
+
+    safeEmitNotification({
+      recipientUserIds: recipients,
+      eventKey: "PAYROLL_APPROVED",
+      vars: {
+        runNumber: run.runNumber,
+        periodLabel: run.period.label,
+        employeeCount: String(run.employeeCount),
+        netTotal: String(run.netTotal),
+      },
+      entityType: "PayrollRun",
+      entityId: run.id,
+      href: runHref(run.id),
+      actorUserId: actor.id,
+      payload: {
+        runNumber: run.runNumber,
+        employeeCount: run.employeeCount,
+        netTotal: String(run.netTotal),
+      },
+    });
+  })().catch((err) => console.error("[payroll.notify.approved]", err));
+}

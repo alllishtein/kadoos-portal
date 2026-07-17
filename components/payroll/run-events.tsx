@@ -16,6 +16,13 @@ function formatMeta(meta: unknown): string | null {
   if (!meta || typeof meta !== "object") return null;
   const m = meta as Record<string, unknown>;
   const parts: string[] = [];
+
+  if (typeof m.reason === "string" && m.reason.trim()) {
+    parts.push(`دلیل: ${m.reason}`);
+  }
+  if (typeof m.from === "string" && typeof m.to === "string") {
+    parts.push(`${m.from} → ${m.to}`);
+  }
   if (typeof m.action === "string") parts.push(m.action);
   if (typeof m.skippedCount === "number" && m.skippedCount > 0) {
     parts.push(`ردشده: ${m.skippedCount}`);
@@ -33,6 +40,9 @@ function formatMeta(meta: unknown): string | null {
   }
   if (typeof m.employeeCount === "number") {
     parts.push(`کارمند: ${m.employeeCount}`);
+  }
+  if (typeof m.lineId === "string") {
+    parts.push(`خط: ${m.lineId.slice(0, 8)}…`);
   }
   return parts.length ? parts.join(" · ") : null;
 }
@@ -53,7 +63,10 @@ export function RunEvents({ events }: Props) {
                 className="border-s-2 border-line ps-3 text-sm"
               >
                 <p className="font-medium">
-                  <span className="font-mono text-xs text-ink-soft" data-latin-nums="true">
+                  <span
+                    className="font-mono text-xs text-ink-soft"
+                    data-latin-nums="true"
+                  >
                     {index + 1}.
                   </span>{" "}
                   {PAYROLL_RUN_EVENT_TYPE_LABELS_FA[event.type] ?? event.type}
@@ -61,9 +74,13 @@ export function RunEvents({ events }: Props) {
                 <p className="text-xs text-ink-soft">
                   {new Date(event.createdAt).toLocaleString("fa-IR")}
                   {event.actor?.name ? ` · ${event.actor.name}` : ""}
+                  {event.actor?.role ? ` (${event.actor.role})` : ""}
                 </p>
                 {metaText ? (
-                  <p className="mt-1 text-xs text-ink-soft" data-latin-nums="true">
+                  <p
+                    className="mt-1 text-xs text-ink-soft"
+                    data-latin-nums="true"
+                  >
                     {metaText}
                   </p>
                 ) : null}

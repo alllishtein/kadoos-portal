@@ -1,3 +1,4 @@
+import type { PayrollRunStatus } from "@prisma/client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,7 +27,7 @@ export default async function PayrollPeriodsPage() {
 
   const runsByPeriodId: Record<
     string,
-    { id: string; runNumber: string; status: "DRAFT" | "GENERATED" }
+    { id: string; runNumber: string; status: PayrollRunStatus }
   > = {};
   for (const run of runs.items) {
     runsByPeriodId[run.periodId] = {

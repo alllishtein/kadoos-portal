@@ -3,7 +3,7 @@
 > Last updated: 2026-07-17  
 > Repo: `kadoos-portal/`  
 > **Notifications: COMPLETE (N1–N4)**  
-> **Payroll: P1 COMPLETE · P2 Engine COMPLETE · P3–P5 PLANNED**
+> **Payroll: P1 COMPLETE · P2 Engine COMPLETE · P3 Approval COMPLETE · P4–P5 PLANNED**
 
 ---
 
@@ -11,9 +11,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, Daily Ops, Notifications N1–N4, **Payroll P1**, **Payroll P2** |
+| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, Daily Ops, Notifications N1–N4, **Payroll P1**, **Payroll P2**, **Payroll P3** |
 | 🚧 In Progress | *none* |
-| ❌ Planned | **Payroll P3–P5**, CRM enhancements, Reporting, Search / audit, Observability |
+| ❌ Planned | **Payroll P4–P5**, CRM enhancements, Reporting, Search / audit, Observability |
 
 ---
 
@@ -21,9 +21,9 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **94 / 100** |
+| **Overall** | **95 / 100** |
 | Notifications | Production-ready |
-| Payroll | P2 engine + admin UI shipped; approval/ledger/reports not started |
+| Payroll | P1–P3 shipped (foundation + engine + approval); ledger/reports not started |
 
 ---
 
@@ -44,15 +44,24 @@ COMPLETE
 
 **Locked decisions:** Jalali period keys; manual tax/insurance (+ extension hook); `isPayrollActive` only.
 
-**Out of P2:** approval/lock, ledger post, reports, payslips (P3–P5).
+### Payroll P3 — Approval Workflow (2026-07-17)
+**STATUS: COMPLETE · CODE WRITTEN: YES**
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| M1 | Schema + transitions SSoT + constants/validations | ✅ DONE |
+| M2 | Workflow services + immutability + `notifyPayrollApproved` | ✅ DONE |
+| M3 | REST APIs + server actions | ✅ DONE |
+| M4 | Admin UI workflow controls + timeline + status badges | ✅ DONE |
+
+Lifecycle: `GENERATED → IN_REVIEW → APPROVED → LOCKED` (+ reject → GENERATED, void, SUPER_ADMIN reopen). Lines immutable once ≥ `IN_REVIEW`. No ledger posting.
 
 ---
 
-## ❌ Planned — Payroll P3–P5
+## ❌ Planned — Payroll P4–P5
 
 | Phase | Status | Code |
 |-------|--------|------|
-| P3 Approval Workflow | PLANNED | NO |
 | P4 Accounting Integration | PLANNED | NO |
 | P5 Reporting & Exports | PLANNED | NO |
 
@@ -60,4 +69,4 @@ COMPLETE
 
 ## Recommended Next Step
 
-**Payroll P3 — Approval Workflow** (`GENERATED → IN_REVIEW → APPROVED → LOCKED`, reject/void/reopen).
+**Payroll P4 — Accounting Integration** (`payPayrollRun` → aggregate `Transaction` with `source=PAYROLL`, idempotent `payrollRunId`).

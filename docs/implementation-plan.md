@@ -2,7 +2,7 @@
 
 > Living status: `docs/progress.md`.  
 > **Notifications: COMPLETE.**  
-> **Payroll P1: COMPLETE.** **P2–P5: PLANNED (CODE WRITTEN: NO).**
+> **Payroll P1–P3: COMPLETE.** **P4–P5: PLANNED (CODE WRITTEN: NO).**
 
 ---
 
@@ -20,7 +20,7 @@ N1–N4 complete. N4b deferred. See prior docs / ADR-018…021.
 |-------|--------|--------------|
 | P1 Foundation | ✅ COMPLETE | YES |
 | P2 Payroll Engine | ✅ COMPLETE | YES |
-| P3 Approval Workflow | PLANNED | NO |
+| P3 Approval Workflow | ✅ COMPLETE | YES |
 | P4 Accounting Integration | PLANNED | NO |
 | P5 Reporting & Exports | PLANNED | NO |
 
@@ -71,29 +71,31 @@ Generate `PayrollRun` + `PayrollLine` snapshots from active compensation and adv
 
 ---
 
-## P3 — Approval Workflow · STATUS: PLANNED · CODE WRITTEN: NO
+## P3 — Approval Workflow · STATUS: COMPLETE · CODE WRITTEN: YES
 
 ### Goal
 `GENERATED → IN_REVIEW → APPROVED → LOCKED` (+ reject, void, reopen).
 
 ### Dependencies
-- P2 complete
+- P2 complete ✅
 
 ### Checklist
-- [ ] Status transitions SSoT  
-- [ ] Approve/reject/lock/void/reopen services  
-- [ ] Timeline UI  
-- [ ] `PAYROLL_APPROVED` notify  
-- [ ] Lines immutable after LOCKED  
+- [x] Status transitions SSoT (`runs/transitions.ts`)
+- [x] Approve/reject/lock/void/reopen services
+- [x] REST APIs + server actions
+- [x] Timeline UI (event types + reason/meta)
+- [x] `PAYROLL_APPROVED` notify
+- [x] Lines immutable once ≥ `IN_REVIEW` (service-enforced)
 
 ### Risks
-- Skip-ahead status bugs  
-- Reopen vs audit clarity  
+- Skip-ahead status bugs — mitigated by SSoT + `updateMany` guards  
+- Reopen vs audit clarity — events remain audit trail; reopen clears lock actor fields  
 
 ### Acceptance criteria
-- [ ] Illegal transitions throw VALIDATION/CONFLICT  
-- [ ] Event log complete for each transition  
-- [ ] SUPER_ADMIN-only reopen  
+- [x] Illegal transitions throw VALIDATION/CONFLICT  
+- [x] Event log complete for each transition  
+- [x] SUPER_ADMIN-only reopen  
+- [x] Admin UI workflow controls on run detail  
 
 ---
 

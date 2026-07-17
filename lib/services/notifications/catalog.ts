@@ -163,4 +163,11 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "حقوق {{runNumber}} برای دوره {{periodLabel}} تولید شد ({{employeeCount}} نفر، خالص {{netTotal}}).",
       ["EMAIL"],
     ),
+    PAYROLL_APPROVED: entry(
+      "PAYROLL",
+      ["runNumber", "periodLabel", "employeeCount", "netTotal"],
+      "تأیید حقوق",
+      "حقوق {{runNumber}} برای دوره {{periodLabel}} تأیید شد ({{employeeCount}} نفر، خالص {{netTotal}}).",
+      ["EMAIL"],
+    ),
   };

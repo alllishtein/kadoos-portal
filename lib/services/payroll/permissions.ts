@@ -52,6 +52,36 @@ export function canAdjustPayrollRun(role: Role): boolean {
   return canGeneratePayroll(role);
 }
 
+/** Submit for review — HR + admin. */
+export function canSubmitPayrollForReview(role: Role): boolean {
+  return role === "SUPER_ADMIN" || role === "HR_MANAGER";
+}
+
+/** Approve — Finance + admin. */
+export function canApprovePayroll(role: Role): boolean {
+  return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
+}
+
+/** Reject — Finance + admin. */
+export function canRejectPayroll(role: Role): boolean {
+  return canApprovePayroll(role);
+}
+
+/** Lock — Finance + admin. */
+export function canLockPayroll(role: Role): boolean {
+  return canApprovePayroll(role);
+}
+
+/** Void — Finance + admin. */
+export function canVoidPayroll(role: Role): boolean {
+  return canApprovePayroll(role);
+}
+
+/** Reopen locked run — SUPER_ADMIN only. */
+export function canReopenPayroll(role: Role): boolean {
+  return role === "SUPER_ADMIN";
+}
+
 export function assertPayrollAccess(actor: Actor) {
   if (!canAccessPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
@@ -90,6 +120,42 @@ export function assertGeneratePayroll(actor: Actor) {
 
 export function assertAdjustPayrollRun(actor: Actor) {
   if (!canAdjustPayrollRun(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertSubmitPayrollForReview(actor: Actor) {
+  if (!canSubmitPayrollForReview(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertApprovePayroll(actor: Actor) {
+  if (!canApprovePayroll(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertRejectPayroll(actor: Actor) {
+  if (!canRejectPayroll(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertLockPayroll(actor: Actor) {
+  if (!canLockPayroll(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertVoidPayroll(actor: Actor) {
+  if (!canVoidPayroll(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertReopenPayroll(actor: Actor) {
+  if (!canReopenPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }

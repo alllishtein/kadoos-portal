@@ -198,7 +198,7 @@
 
 ## ADR-022 — Payroll domain boundaries and ledger bridge
 
-**Decision:** Payroll is a separate bounded context. Master data and periods ship in P1; **runs/engine + admin UI in P2** (Jalali period keys; manual tax/insurance; `isPayrollActive` only); approval in P3; ledger bridge on pay in P4 (`TransactionSource.PAYROLL`, unique `payrollRunId`); reports in P5. `EMPLOYEE` is a capability via `EmployeeProfile`, not a Role. New roles: `HR_MANAGER`, `FINANCE_MANAGER`. No full GL/ERP.
+**Decision:** Payroll is a separate bounded context. Master data and periods ship in P1; **runs/engine + admin UI in P2** (Jalali period keys; manual tax/insurance; `isPayrollActive` only); **approval workflow in P3** (review → approve → lock → void/reopen); ledger bridge on pay in P4 (`TransactionSource.PAYROLL`, unique `payrollRunId`); reports in P5. `EMPLOYEE` is a capability via `EmployeeProfile`, not a Role. New roles: `HR_MANAGER`, `FINANCE_MANAGER`. No full GL/ERP.
 
 **Why:** Structured pay without replacing Finance Phase 1 or bloating into accounting software.
 

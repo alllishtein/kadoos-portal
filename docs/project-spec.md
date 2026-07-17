@@ -58,12 +58,13 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Notifications N4** | SMS/SMTP providers + atomic dispatch worker |
 | **Payroll P1** | Employee profiles, compensation, advances, payroll periods; roles HR/Finance manager |
 | **Payroll P2** | Payroll engine: runs/lines/items, generate/adjust, admin UI, `PAYROLL_GENERATED` |
+| **Payroll P3** | Approval workflow: `IN_REVIEW` → `APPROVED` → `LOCKED` (+ reject/void/reopen), immutable lines, `PAYROLL_APPROVED` |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Payroll P3–P5** | Approval, ledger bridge, reports — see ADR-022 / implementation-plan |
+| **Payroll P4–P5** | Ledger bridge (pay post), reports / payslips — see ADR-022 / implementation-plan |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |

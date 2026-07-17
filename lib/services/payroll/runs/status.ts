@@ -1,7 +1,16 @@
 import type { PayrollRunStatus } from "@prisma/client";
 
 import { PayrollServiceError } from "../errors";
+import {
+  assertPayrollRunTransition,
+  isPayrollRunLineImmutable,
+} from "./transitions";
 
+/**
+ * Generate / regenerate — DRAFT only.
+ * Do not use assertPayrollRunTransition(…, "GENERATED"): IN_REVIEW → GENERATED
+ * is the reject path and must not unlock generate.
+ */
 export function assertCanGenerate(status: PayrollRunStatus) {
   if (status !== "DRAFT") {
     throw new PayrollServiceError(
@@ -11,17 +20,17 @@ export function assertCanGenerate(status: PayrollRunStatus) {
   }
 }
 
+/** GENERATED → DRAFT (reset-to-draft). Forbidden once ≥ IN_REVIEW. */
 export function assertCanResetToDraft(status: PayrollRunStatus) {
-  if (status !== "GENERATED") {
-    throw new PayrollServiceError(
-      "Reset to draft requires GENERATED status",
-      "CONFLICT",
-    );
-  }
+  assertPayrollRunTransition(status, "DRAFT");
 }
 
+/**
+ * Manual line/item edits — only while lines are mutable
+ * (DRAFT | GENERATED; frozen once ≥ IN_REVIEW).
+ */
 export function assertCanAdjust(status: PayrollRunStatus) {
-  if (status !== "DRAFT" && status !== "GENERATED") {
+  if (isPayrollRunLineImmutable(status)) {
     throw new PayrollServiceError(
       "Adjust not allowed for this run status",
       "CONFLICT",
@@ -29,6 +38,7 @@ export function assertCanAdjust(status: PayrollRunStatus) {
   }
 }
 
+/** Regenerate is generate-from-DRAFT only. */
 export function assertCanRegenerate(status: PayrollRunStatus) {
   assertCanGenerate(status);
 }

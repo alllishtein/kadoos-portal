@@ -28,8 +28,14 @@ import {
 } from "@/lib/services/payroll/runs/adjust";
 import { createPayrollRun } from "@/lib/services/payroll/runs/create";
 import { generatePayrollRun } from "@/lib/services/payroll/runs/generate";
+import { approvePayrollRun } from "@/lib/services/payroll/runs/approve";
+import { lockPayrollRun } from "@/lib/services/payroll/runs/lock";
 import { regeneratePayrollRun } from "@/lib/services/payroll/runs/regenerate";
+import { rejectPayrollRun } from "@/lib/services/payroll/runs/reject";
+import { reopenPayrollRun } from "@/lib/services/payroll/runs/reopen";
 import { resetPayrollRunToDraft } from "@/lib/services/payroll/runs/reset-to-draft";
+import { submitForReview } from "@/lib/services/payroll/runs/submit-for-review";
+import { voidPayrollRun } from "@/lib/services/payroll/runs/void";
 
 export type PayrollActionResult =
   | { ok: true; data?: unknown }
@@ -232,6 +238,72 @@ export async function resetPayrollRunToDraftAction(runId: string) {
   try {
     const a = await actor();
     const data = await resetPayrollRunToDraft(a, runId);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function submitPayrollRunForReviewAction(runId: string) {
+  try {
+    const a = await actor();
+    const data = await submitForReview(a, runId);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function approvePayrollRunAction(runId: string) {
+  try {
+    const a = await actor();
+    const data = await approvePayrollRun(a, runId);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function rejectPayrollRunAction(runId: string, raw: unknown) {
+  try {
+    const a = await actor();
+    const data = await rejectPayrollRun(a, runId, raw);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function lockPayrollRunAction(runId: string) {
+  try {
+    const a = await actor();
+    const data = await lockPayrollRun(a, runId);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function voidPayrollRunAction(runId: string, raw?: unknown) {
+  try {
+    const a = await actor();
+    const data = await voidPayrollRun(a, runId, raw);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function reopenPayrollRunAction(runId: string) {
+  try {
+    const a = await actor();
+    const data = await reopenPayrollRun(a, runId);
     revalidateRun(runId);
     return { ok: true as const, data };
   } catch (error) {

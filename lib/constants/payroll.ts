@@ -39,6 +39,10 @@ export const ADVANCE_STATUS_LABELS_FA: Record<AdvanceStatus, string> = {
 export const PAYROLL_RUN_STATUS_LABELS_FA: Record<PayrollRunStatus, string> = {
   DRAFT: "پیش‌نویس",
   GENERATED: "تولیدشده",
+  IN_REVIEW: "در حال بررسی",
+  APPROVED: "تأییدشده",
+  LOCKED: "قفل‌شده",
+  VOIDED: "ابطال‌شده",
 };
 
 export const PAYROLL_LINE_ITEM_KIND_LABELS_FA: Record<
@@ -68,4 +72,10 @@ export const PAYROLL_RUN_EVENT_TYPE_LABELS_FA: Record<string, string> = {
   REGENERATED: "بازتولید / بازگشت به پیش‌نویس",
   LINE_ADJUSTED: "تعدیل ردیف",
   NOTES_UPDATED: "به‌روزرسانی یادداشت",
+  SUBMITTED_FOR_REVIEW: "ارسال برای بررسی",
+  APPROVED: "تأیید",
+  REJECTED: "رد",
+  LOCKED: "قفل",
+  VOIDED: "ابطال",
+  REOPENED: "بازگشایی",
 };

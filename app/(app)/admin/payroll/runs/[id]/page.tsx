@@ -13,6 +13,15 @@ import {
   canGeneratePayroll,
 } from "@/lib/services/payroll/permissions";
 import { getPayrollRun } from "@/lib/services/payroll/runs/queries";
+import {
+  canApprove,
+  canLock,
+  canReject,
+  canReopen,
+  canSubmitForReview,
+  canVoid,
+  isPayrollRunLineImmutable,
+} from "@/lib/services/payroll/runs/transitions";
 
 export const metadata: Metadata = { title: "جزئیات اجرای حقوق" };
 
@@ -42,8 +51,18 @@ export default async function PayrollRunDetailPage({ params }: PageProps) {
   const actor = { id: user.id, role: user.role };
   const run = await getPayrollRun(actor, id);
   const canManage = canGeneratePayroll(user.role);
-  const canAdjust = canAdjustPayrollRun(user.role);
+  const canAdjust =
+    canAdjustPayrollRun(user.role) && !isPayrollRunLineImmutable(run.status);
   const skippedCount = skippedCountFromEvents(run.events);
+
+  const workflow = {
+    canSubmit: canSubmitForReview(user.role, run.status),
+    canApprove: canApprove(user.role, run.status),
+    canReject: canReject(user.role, run.status),
+    canLock: canLock(user.role, run.status),
+    canVoid: canVoid(user.role, run.status),
+    canReopen: canReopen(user.role, run.status),
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,12 +85,13 @@ export default async function PayrollRunDetailPage({ params }: PageProps) {
       <RunHeader
         run={run}
         canManage={canManage}
+        workflow={workflow}
         skippedCount={skippedCount}
       />
 
       <LineDetailPanel
         runId={run.id}
-        canAdjust={canAdjust && (run.status === "DRAFT" || run.status === "GENERATED")}
+        canAdjust={canAdjust}
         lines={run.lines.map((line) => ({
           id: line.id,
           employeeNumber: line.employeeNumber,

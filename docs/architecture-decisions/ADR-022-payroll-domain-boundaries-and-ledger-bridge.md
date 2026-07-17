@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-07-17  
-**Code written:** P1 Foundation + **P2 Payroll Engine** (P3–P5 remain planned)
+**Code written:** P1 Foundation + P2 Payroll Engine + **P3 Approval Workflow** (P4–P5 remain planned)
 
 ---
 
@@ -27,7 +27,7 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 5. **Phased delivery:**
    - **P1 Foundation** — profiles, compensation, advances, periods ✅
    - **P2 Payroll Engine** — generate runs/lines + admin UI ✅
-   - **P3 Approval Workflow** — review → approve → lock → void/reopen
+   - **P3 Approval Workflow** — review → approve → lock → void/reopen ✅
    - **P4 Accounting Integration** — pay posts aggregate expense; idempotent `payrollRunId`
    - **P5 Reporting & Exports** — summaries, payslips, CSV
 
@@ -103,5 +103,18 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 - Services: calc + runs + notify
 - APIs + actions + admin UI under `/admin/payroll/runs`
 
-**Out (P3+):**
-- Approval/lock/void/reopen, ledger posting, reports, employee payslip self-service
+**Out (was P3+):** approval/lock/void/reopen → now P3; ledger posting, reports, payslips remain P4–P5
+
+---
+
+## P3 scope (shipped)
+
+**In:**
+- Statuses: `IN_REVIEW`, `APPROVED`, `LOCKED`, `VOIDED` (+ reject returns to `GENERATED`)
+- Events: `SUBMITTED_FOR_REVIEW`, `APPROVED`, `REJECTED`, `LOCKED`, `VOIDED`, `REOPENED`
+- Actor/timestamp fields on `PayrollRun`; `transitions.ts` SSoT
+- Workflow services + APIs/actions + run detail UI
+- Line immutability once ≥ `IN_REVIEW`; `PAYROLL_APPROVED` notify
+
+**Out (P4+):**
+- `TransactionSource.PAYROLL`, pay posting, reports, employee payslip self-service

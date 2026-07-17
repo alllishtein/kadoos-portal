@@ -1,11 +1,12 @@
 import Link from "next/link";
 
-import { PAYROLL_RUN_STATUS_LABELS_FA } from "@/lib/constants/payroll";
+import { RunStatusBadge } from "@/components/payroll/run-status-badge";
+import type { PayrollRunStatus } from "@prisma/client";
 
 type RunRow = {
   id: string;
   runNumber: string;
-  status: keyof typeof PAYROLL_RUN_STATUS_LABELS_FA;
+  status: PayrollRunStatus;
   employeeCount: number;
   netTotal: unknown;
   generatedAt: string | Date | null;
@@ -69,7 +70,7 @@ export function RunTable({ runs }: Props) {
                   </span>
                 </td>
                 <td className="px-3 py-2">
-                  {PAYROLL_RUN_STATUS_LABELS_FA[run.status]}
+                  <RunStatusBadge status={run.status} />
                 </td>
                 <td className="px-3 py-2 font-mono" data-latin-nums="true">
                   {run.employeeCount}
