@@ -3,7 +3,7 @@
 > Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`,
 > ADR-022/023/024/025, `payroll-p5-implementation-plan.md`,
 > `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
-> `user-admin-implementation-plan.md`.
+> `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`.
 
 **Last updated:** 2026-07-17  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
@@ -186,10 +186,10 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **User Administration M4 decision** — optional UserEvent/ADR-026
-2. Search & global audit
-3. Finance CSV / reporting enhancements
-4. Public marketing site
+1. **Finance Phase 2** — CSV exports & report filters (`docs/finance-p2-implementation-plan.md`)
+2. Search & global audit (ADR before code)
+3. User Administration M4 — optional UserEvent (prefer fold into Search)
+4. N4b / chart rendering / public marketing (ops-pain prioritized)
 
 ---
 
@@ -211,3 +211,6 @@ Dashboard M1–M4 requires no migration and is complete.
    require explicit follow-on scope.
 10. User Admin M1–M3 are complete; keep mutations SUPER_ADMIN-only. Do not skip
     session freshness when touching auth. UserEvent/ADR-026 remain M4.
+11. Next approved product track is Finance P2 per
+    `docs/finance-p2-implementation-plan.md`. No Finance P2 code until
+    explicitly approved. Search/audit requires a new ADR before implementation.

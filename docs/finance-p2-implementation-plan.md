@@ -1,0 +1,308 @@
+# Finance Phase 2 & Remaining-Modules Product Audit
+
+> **Status:** AUDIT COMPLETE · CODE WRITTEN: NO  
+> **Date:** 2026-07-17  
+> **Authority:** Full product audit after User Admin M1–M3; `docs/project-spec.md`,
+> `docs/progress.md`, `docs/implementation-plan.md`, `docs/handoff.md`,
+> `docs/architecture-decisions.md` (ADR-001…025)  
+> **Verdict:** Highest-value remaining module = **Finance Phase 2 (CSV exports &
+> reporting enhancements)**  
+> **Do not:** Search/audit platform in this track, N4b, marketing site, chart
+> library, UserEvent (User Admin M4), schema rewrite of Finance Phase 1
+
+---
+
+## 0. Platform snapshot (completed)
+
+| Module | Status |
+|--------|--------|
+| Authentication (OTP + Auth.js) | COMPLETE |
+| Recruitment + review | COMPLETE |
+| CRM / Ticketing | COMPLETE |
+| Daily Operations P1–P5 | COMPLETE |
+| Finance Phase 1 (manual ledger) | COMPLETE |
+| Payroll P1–P5 | COMPLETE |
+| Notifications N1–N4 | COMPLETE (N4b deferred) |
+| CRM Admin M1–M4 | COMPLETE |
+| Dashboard & Insights M1–M4 | COMPLETE |
+| User Administration M1–M3 | COMPLETE (M4 optional) |
+
+**Overall readiness (docs):** 97 / 100. Core internal-ops domains ship; remaining
+work is enhancement, export parity, platform search/audit, and optional polish.
+
+---
+
+## 1. Remaining areas — full audit
+
+### 1.1 Finance Phase 2 — CSV exports & reporting enhancements
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | Phase 1 complete: CRUD, void, notes/files, counters, HTML reports at `/admin/financial-reports` (12-month aggregates, category/company/project breakdowns, pending checks). Payroll-sourced `Transaction` rows are read-only in UI. **No CSV/PDF export.** Spec explicitly deferred exports. |
+| **2. Missing capabilities** | (a) Filtered ledger line CSV; (b) report-bundle CSV (month / category / company / project); (c) pending-checks CSV; (d) optional date-range + source filter on reports beyond hard-coded 12 months; (e) ACCOUNTANT vs report-role export matrix mirroring payroll (reads vs exports). |
+| **3. Dependencies** | Finance Phase 1 services ✅; payroll/ops UTF-8 BOM streaming CSV pattern ✅; `assertReportsAccess` / `canAccessFinance` ✅; no new domain models required. |
+| **4. Risks** | PII/amount leakage via over-broad export ACL; formula-injection in Excel (`=`); large date ranges OOM if non-streaming; voided/payroll rows included inconsistently; Jalali label vs UTC `createdAt` confusion. |
+| **5. Recommended order** | **Ship next (highest immediate value).** |
+| **6. Suggested milestones** | See §3 (M1–M4). |
+| **7. Migrations** | **None** for core CSV. Optional later: `dueAt`/period close — out of P2. |
+
+**Why highest value:** Accountants and finance managers still re-key HTML reports
+into Excel while payroll and operations already stream CSV. Pattern is proven,
+scope is bounded, unblocks monthly bank/holding workflows, and closes an
+explicit Phase 1 product omission with near-zero architectural risk.
+
+---
+
+### 1.2 Search & Global Audit
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | Domain `*Event` tables exist (ticket, recruitment, finance, ops, payroll run/access). Per-module list filters exist. **No** cross-domain search index, unified audit UI, or retention policy. CRM Admin and User Admin deferred mutation audit to this track. |
+| **2. Missing capabilities** | Global query across tickets/recruitment/ops/finance/users; actor/time filters; export of audit slices; optional `UserEvent` / org-membership events; retention/redaction rules. |
+| **3. Dependencies** | Stable domain event shapes ✅; User Admin M1–M3 ✅ (actors identifiable); Finance/ops/payroll exports as precedents. Needs **new ADR** before code. |
+| **4. Risks** | Premature indexing (Postgres full-text vs external); PII in search results; ACL widening across departments; performance on unindexed `meta` JSON; scope explosion into observability. |
+| **5. Recommended order** | **Second** — start ADR design after Finance P2 M1 (or in parallel as design-only). |
+| **6. Suggested milestones** | S1 ADR + entity catalog; S2 read API + SUPER_ADMIN UI for event fan-in; S3 optional UserEvent/org events; S4 retention + CSV. |
+| **7. Migrations** | **Likely yes** if unified `AuditEvent` or `UserEvent` / membership events; **maybe no** if v1 is a federated read over existing `*Event` tables only. |
+
+---
+
+### 1.3 User Administration M4 — lifecycle audit closeout
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | M1–M3 complete (CRUD, role/promote, soft `isActive`, session freshness, named memberships, serializable last-SUPER_ADMIN guards). Plan: `docs/user-admin-implementation-plan.md`. |
+| **2. Missing capabilities** | Optional append-only `UserEvent` timeline; ADR-026; docs mark User Admin fully complete. |
+| **3. Dependencies** | User Admin M1–M3 ✅; ADR-006 event pattern ✅. |
+| **4. Risks** | Duplicate effort if Search/Audit soon adds a global bus; over-building audit before retention policy. |
+| **5. Recommended order** | **Defer** unless compliance requires role-change history **before** Search. Prefer folding UserEvent into Search S3. |
+| **6. Suggested milestones** | Option A: docs-only closeout (zero migration). Option B: `UserEvent` + ADR-026 in one small milestone. |
+| **7. Migrations** | Option A: **no**. Option B: **yes** (additive `UserEvent` + enum). |
+
+---
+
+### 1.4 Notifications N4b — delivery admin dashboard
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | N1–N4 complete: inbox, prefs, emit hooks, SMS/SMTP providers, atomic `PENDING→SENDING→SENT/FAILED` dispatch, cron + manual SUPER_ADMIN trigger. |
+| **2. Missing capabilities** | Delivery queue UI (filter by status/channel/event); retry controls; gateway metrics; extra SMS gateways. |
+| **3. Dependencies** | Dispatch tables + `processDispatchBatch` ✅. |
+| **4. Risks** | Exposing masked vs raw destinations; unsafe manual re-send; ops dependency on cron misdiagnosed as product bug. |
+| **5. Recommended order** | **Later / optional** — only when production SMS failure rate justifies UI. |
+| **6. Suggested milestones** | N4b-1 queue list/detail; N4b-2 retry + stale recovery UX; N4b-3 optional second gateway. |
+| **7. Migrations** | **None** expected for dashboard over existing delivery rows. |
+
+---
+
+### 1.5 Advanced analytics / chart rendering
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | Dashboard M1–M4 ships role-composed KPIs, 45s cache, chart-ready DTOs, summary API. **No chart library / no rendered charts.** |
+| **2. Missing capabilities** | Client chart rendering; deeper cross-module trends; SLA-based ticket overdue (today: 7-day age proxy). |
+| **3. Dependencies** | ADR-025 DTOs ✅; domain report services ✅. |
+| **4. Risks** | Library lock-in; cache/ACL regressions; treating dashboard as analytics warehouse. |
+| **5. Recommended order** | **Optional follow-on** after Finance P2 (or after Search if exec charts are prioritized). |
+| **6. Suggested milestones** | A1 library spike + ADR amendment; A2 render existing DTOs; A3 optional ticket `dueAt` (migration). |
+| **7. Migrations** | Charts: **no**. True ticket SLA: **yes** (`dueAt` / SLA model). |
+
+---
+
+### 1.6 Public marketing site
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | Public surfaces: login + cooperate wizard only. Spec lists full home/about/contact port of static HTML as future. |
+| **2. Missing capabilities** | Marketing pages, brand landing, contact forms, SEO content. |
+| **3. Dependencies** | Design system tokens ✅; content/assets from prior WordPress/static site. |
+| **4. Risks** | Dilutes internal-ops focus; content ownership; bilingual/SEO scope creep. |
+| **5. Recommended order** | **Lowest internal-ops priority.** |
+| **6. Suggested milestones** | PM1 home; PM2 about/contact; PM3 SEO polish. |
+| **7. Migrations** | **None** (static/content routes). |
+
+---
+
+### 1.7 Observability (platform)
+
+| Dimension | Assessment |
+|-----------|------------|
+| **1. Current status** | Domain events + notification delivery states; scripted N4 verify tools; no APM/metrics dashboard called out as a product module. |
+| **2. Missing capabilities** | Structured error budgets, cron health, export of dispatch failure rates; overlap with N4b and Search. |
+| **3. Dependencies** | Hosting/ops choices outside app schema. |
+| **4. Risks** | Building an in-app “observability product” instead of using host metrics. |
+| **5. Recommended order** | Treat as **ops/infra + N4b**, not a separate product epic. |
+| **6. Suggested milestones** | Fold into N4b and deploy runbooks. |
+| **7. Migrations** | **None** for app-level dashboards over existing tables. |
+
+---
+
+### 1.8 Phase 2 vision (spec §11 — do not build yet)
+
+| Item | Notes |
+|------|-------|
+| Per-company ticket queues / ledgers | Holding-entity isolation — large ADR |
+| Project identification matrix | Case + zone + legal role → assignee |
+| Separate talent DB | Beyond cooperation submissions |
+| Multi-step registration wizard | Engineer vs owner/builder (`accountKind` unused) |
+
+These remain **explicitly out of scope** until product re-opens Phase 2 vision.
+
+---
+
+## 2. Ranking & recommendation
+
+| Rank | Area | Value | Effort | Ship now? |
+|------|------|-------|--------|-----------|
+| **1** | **Finance Phase 2 (CSV + report filters)** | **High** | **Low–Med** | **YES** |
+| 2 | Search & Global Audit | High (strategic) | High | Design ADR next |
+| 3 | User Admin M4 (optional) | Medium (compliance) | Low | Only if audit required now |
+| 4 | Dashboard chart rendering | Medium | Medium | Optional |
+| 5 | Notifications N4b | Medium when SMS fails | Medium | Optional |
+| 6 | Public marketing | Low (internal portal) | Medium | Later |
+| 7 | Observability epic | Overlaps N4b/infra | — | Not a product epic |
+
+**Decision:** Implement **Finance Phase 2** next. Do not start Search code until an
+ADR is accepted. Park User Admin M4 unless compliance insists on `UserEvent`
+before the Search track.
+
+---
+
+## 3. Finance Phase 2 — implementation plan
+
+### 3.1 Goals
+
+1. Accountants and finance report roles can download **Excel-compatible UTF-8 BOM CSV** for ledger lines and report aggregates without leaving the portal.
+2. Reuse payroll/ops streaming CSV helpers (BOM, cell escaping, formula injection guard).
+3. Preserve Finance Phase 1 void semantics and payroll-sourced row read-only rules.
+4. No schema migration; no double-entry GL; no ticket/mission hard FKs.
+
+### 3.2 Non-goals
+
+- Search / global audit
+- Chart library
+- Accounting periods / fiscal close
+- Per-company ledger isolation (Phase 2 vision)
+- Changing void rules or PAYROLL posting
+- PDF statements
+
+### 3.3 ACL (proposed)
+
+| Action | Roles |
+|--------|-------|
+| List/create/update/void finance | Existing: ACCOUNTANT, FINANCE_MANAGER, SUPER_ADMIN |
+| View HTML reports | Existing: SUPER_ADMIN, FINANCE_MANAGER |
+| **CSV exports** | SUPER_ADMIN, FINANCE_MANAGER (**exclude ACCOUNTANT**, matching payroll export pattern) |
+
+Rationale: ACCOUNTANT retains operational ledger access; bulk export remains a
+report-privileged surface (ADR-022 payroll precedent).
+
+### 3.4 Deliverables
+
+| Export | Contents | Filters |
+|--------|----------|---------|
+| Ledger lines | `transactionNumber`, type, source, categories, amount, payment method, check due, company, project, description, createdAt, voided flag | date range, type, source, company, project, voided include/exclude |
+| Summary by month | month, income, expense, net | same report window |
+| Breakdown | category / company / project totals | report window |
+| Pending checks | number, amount, due date, company | as-of date |
+
+### 3.5 Milestones
+
+#### M1 — Export services + streaming routes · CODE: NO
+
+- Extract or share CSV stream helpers (prefer thin finance-local copy or shared `lib/exports/csv.ts` if low-risk).
+- `lib/services/financial/reports/export.ts` — ledger + report CSVs.
+- Routes under `/api/admin/financial/reports/export/*`.
+- Zod filter schemas; `assertReportsAccess` + export role check.
+- Unit-level: formula escaping, voided exclusion default, PAYROLL rows included as ledger facts.
+
+**Exit:** SUPER_ADMIN can `GET` CSV with correct BOM; ACCOUNTANT receives 403 on export.
+
+#### M2 — Report filter enhancements · CODE: NO
+
+- Optional `from`/`to` (UTC bounds) replacing hard-coded rolling 12 months for both HTML and CSV.
+- Optional `source` filter (`MANUAL` / `PAYROLL` / all).
+- Keep default = last 12 months for backward-compatible HTML.
+
+**Exit:** Filtered HTML reports and CSV share the same query builder.
+
+#### M3 — Admin UI export links · CODE: NO
+
+- Export links on `/admin/financial-reports` and optionally filtered export from `/admin/financial` list.
+- Persian labels; blueprint styling consistent with payroll/ops export components.
+- Empty-result CSV still returns header row + BOM.
+
+**Exit:** Finance manager can download three CSVs from UI without API tools.
+
+#### M4 — Docs closeout · CODE: NO
+
+- Update `progress.md`, `handoff.md`, `implementation-plan.md`, `project-spec.md` (Phase 1 “no exports” → P2 shipped).
+- Short ADR-026 **or** amend finance notes in architecture-decisions index: export ACL + streaming CSV boundary.
+- Mark Finance P2 complete.
+
+**Exit:** Docs and readiness scores reflect export parity with payroll/ops.
+
+### 3.6 Risks & mitigations
+
+| Risk | Mitigation |
+|------|------------|
+| Large unscoped export | Require max range (e.g. 24 months) or stream + hard row cap with clear error |
+| Formula injection | Prefix `=`/`+`/`@` cells (payroll pattern) |
+| ACCOUNTANT over-export | Explicit export ACL; UI hide + service assert |
+| Voided rows confuse bank reconcile | Default exclude voided; optional `includeVoided` |
+| Drift from HTML totals | Single query builder for HTML + CSV |
+
+### 3.7 Migration requirements
+
+| Need | Required? |
+|------|-----------|
+| Core CSV exports | **No** |
+| Date-range report filters | **No** |
+| New indexes | **No** (existing `createdAt` / `checkDueDate` / `companyId` / `voidedAt` indexes suffice) |
+| Fiscal periods | Out of scope |
+
+### 3.8 Acceptance criteria
+
+- [ ] Ledger CSV streams UTF-8 BOM; Excel opens Persian headers correctly
+- [ ] Report CSVs match HTML aggregates for the same filters
+- [ ] ACCOUNTANT cannot export; SUPER_ADMIN / FINANCE_MANAGER can
+- [ ] Voided rows excluded by default
+- [ ] PAYROLL-sourced expenses appear in ledger export as read-only facts
+- [ ] `tsc --noEmit` + scoped eslint pass
+- [ ] No Prisma migration in the P2 track
+
+### 3.9 Implementation readiness
+
+| Question | Answer |
+|----------|--------|
+| Schema blockers? | **None** |
+| CSV pattern exists? | **YES** (payroll/ops) |
+| Report queries exist? | **YES** (`getFinanceReports`, `listTransactions`) |
+| UI mount points? | **YES** (`/admin/financial`, `/admin/financial-reports`) |
+| Migration to start? | **NO** |
+| Adjacent modules complete? | **YES** |
+
+### READY or NOT READY
+
+**READY** — Finance Phase 2 can start immediately with zero migration.
+
+---
+
+## 4. Suggested overall roadmap (post-audit)
+
+```
+Now     → Finance P2 M1–M4 (this plan)
+Next    → Search & Global Audit ADR (+ optional federated v1)
+Optional→ User Admin M4 Option B only if compliance blocks Search wait
+Later   → Dashboard charts / N4b / marketing (priority by ops pain)
+Never yet→ Spec §11 Phase 2 vision without new product approval
+```
+
+---
+
+## 5. Process
+
+1. Do not write Finance P2 code until this plan is explicitly approved.
+2. Complete M1 exit before M2 UI polish dependencies.
+3. Update `progress.md` + `handoff.md` when Finance P2 ships.
+4. Additive migrations only if a future finance period model is approved separately.

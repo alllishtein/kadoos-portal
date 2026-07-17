@@ -17,7 +17,7 @@
 |--------|--------|
 | ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3** |
 | 🚧 In Progress | — |
-| ❌ Planned | Search / audit, Finance enhancements, Public marketing, Observability |
+| ❌ Planned | **Finance P2 (CSV/reports)**, Search / audit, User Admin M4 (optional), N4b, charts, Public marketing |
 
 ---
 
@@ -161,5 +161,9 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Decide User Administration M4** — optional append-only `UserEvent` audit and
-ADR-026 closeout; otherwise proceed to Search / global audit.
+**Finance Phase 2 (CSV exports & reporting enhancements)** — highest-value
+remaining module per `docs/finance-p2-implementation-plan.md` (2026-07-17
+product audit). Zero migration; reuse payroll/ops streaming CSV pattern.
+
+Deferred after Finance P2: Search & Global Audit (ADR first); User Admin M4
+optional `UserEvent`; N4b; chart rendering; public marketing.

@@ -63,16 +63,18 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Payroll P4** | Accounting bridge: `LOCKED → PAID`, one aggregate `PAYROLL` / `STAFF_SALARY` transaction for `netTotal`, atomic paid-run void |
 | **Payroll P5** | Employee PAID-only portal, private cached PDF payslips, employee notification, report pages and UTF-8 CSV exports |
 | **Dashboard & Insights M1–M4** | Role registry, domain KPI composition, ticket/org aggregates, 45s isolated cache, chart-ready DTOs, summary API, accessible dashboard UI |
+| **User Administration M1–M3** | SUPER_ADMIN staff lifecycle: list/create/update, role/promote, soft `isActive`, session freshness, named membership details |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
+| **Finance Phase 2** | **Next recommended** — ledger/report UTF-8 CSV exports + date-range filters (see `docs/finance-p2-implementation-plan.md`) |
+| **Search & Global Audit** | Cross-domain event query / retention (ADR required first) |
+| **User Admin M4** | Optional append-only `UserEvent` lifecycle audit |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
-| **Advanced analytics** | Optional chart rendering and deeper cross-module analysis |
-| **Remaining exports** | Finance ledger CSV and other list/PDF exports still deferred (payroll/ops CSV already ship) |
+| **Advanced analytics** | Optional chart rendering over existing dashboard DTOs |
 | **Public marketing** | Full home/about/contact port of static HTML |
-| **User admin UI** | `/admin/users` role management |
 
 ### Readiness (as of 2026-07-17)
 
@@ -85,8 +87,9 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Maintainability | 87 |
 
 Daily Operations P1–P5, Notifications N1–N4, Payroll P1–P5, CRM Admin
-M1–M4, and Dashboard & Insights M1–M4 are shipped.
-Optional Notifications N4b remains deferred.
+M1–M4, Dashboard & Insights M1–M4, and User Administration M1–M3 are shipped.
+Highest-value remaining track: Finance Phase 2. Optional Notifications N4b
+and User Admin M4 remain deferred.
 
 ---
 
