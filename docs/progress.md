@@ -7,7 +7,7 @@
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
-> **User Administration: M1–M2 COMPLETE** (UI shipped; M3–M4 polish/audit pending)
+> **User Administration: M1–M3 COMPLETE** (M4 optional audit pending)
 
 ---
 
@@ -15,8 +15,8 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M2** |
-| 🚧 In Progress | User Admin M3–M4 (membership polish, optional audit) |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3** |
+| 🚧 In Progress | — |
 | ❌ Planned | Search / audit, Finance enhancements, Public marketing, Observability |
 
 ---
@@ -30,21 +30,21 @@
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
-| User Admin | **M1–M2 complete**: SUPER_ADMIN APIs + session freshness + `/admin/users` UI |
+| User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
 
 ---
 
 ## ✅ Completed
 
-### User Administration M1–M2 — Services, APIs, Session Freshness, Admin UI
-**STATUS: M1–M2 COMPLETE · CODE WRITTEN: YES**  
+### User Administration M1–M3 — Lifecycle, Admin UI, Membership Details
+**STATUS: M1–M3 COMPLETE · CODE WRITTEN: YES**  
 **Plan:** `docs/user-admin-implementation-plan.md`
 
 | Milestone | Scope | Status |
 |-----------|--------|--------|
 | M1 | Services, REST APIs, SUPER_ADMIN ACL, session freshness | ✅ DONE |
 | M2 | Admin UI + sidebar G-01 | ✅ DONE |
-| M3 | Membership summaries polish + promote UX | ❌ NOT STARTED |
+| M3 | Named membership details, safety UX, regression hardening | ✅ DONE |
 | M4 | Optional UserEvent audit + ADR-026/docs closeout | ❌ NOT STARTED |
 
 Delivered in M1:
@@ -65,6 +65,17 @@ Delivered in M2:
 - Sidebar `G-01` enabled for SUPER_ADMIN
 - Create via `?create=1`; role change / promote / activate-deactivate with Persian confirms
 - Read-only membership counters with deep-links to organizations/payroll
+
+Delivered in M3:
+
+- User detail now names each operator department and assigned project, including
+  active state, organization/company context, assignment date, and direct links
+- Employee capability summary adds hire/termination dates and payroll state
+- Role-change UX explains that memberships persist and access follows the new role
+- Dashboard cache expiry confirmed for role/status/promote mutations
+- Last-active-SUPER_ADMIN demotion/deactivation is now protected by serializable
+  transactions with conflict retry, closing the concurrent write-skew window
+- No migration and no new API route
 
 ---
 
@@ -150,5 +161,5 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**User Administration M3** — membership surfacing polish, deactivate warning
-counts UX, dashboard cache expiry on role change; then M4 optional audit/ADR.
+**Decide User Administration M4** — optional append-only `UserEvent` audit and
+ADR-026 closeout; otherwise proceed to Search / global audit.

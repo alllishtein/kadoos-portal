@@ -15,6 +15,8 @@ type Props = {
   currentRole: Role;
   userName: string;
   isSelf: boolean;
+  departmentOpsCount: number;
+  projectAssignsCount: number;
   open: boolean;
   onClose: () => void;
 };
@@ -24,6 +26,8 @@ export function RoleChangeDialog({
   currentRole,
   userName,
   isSelf,
+  departmentOpsCount,
+  projectAssignsCount,
   open,
   onClose,
 }: Props) {
@@ -79,6 +83,15 @@ export function RoleChangeDialog({
         {isSelf && currentRole === "SUPER_ADMIN" ? (
           <Alert tone="info" className="mt-3" title="هشدار">
             تنزل نقش مدیر ارشد خودتان مجاز نیست.
+          </Alert>
+        ) : null}
+
+        {departmentOpsCount > 0 || projectAssignsCount > 0 ? (
+          <Alert tone="info" className="mt-3" title="عضویت‌های موجود">
+            این کاربر {departmentOpsCount} عضویت اپراتوری و{" "}
+            {projectAssignsCount} تخصیص پروژه دارد. تغییر نقش این عضویت‌ها را
+            حذف نمی‌کند؛ اثر دسترسی همچنان توسط نقش جدید و قواعد هر ماژول
+            تعیین می‌شود.
           </Alert>
         ) : null}
 

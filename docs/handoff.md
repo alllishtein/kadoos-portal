@@ -19,11 +19,11 @@
 | **Daily Operations P1–P5** | **COMPLETE** |
 | **CRM Admin M1–M4** | **COMPLETE** |
 | **Dashboard & Insights M1–M4** | **COMPLETE** |
-| **User Administration M1–M2** | **COMPLETE** (UI + APIs; M3–M4 pending) |
+| **User Administration M1–M3** | **COMPLETE** (M4 optional audit pending) |
 
 ---
 
-## User Administration M1–M2 — COMPLETE
+## User Administration M1–M3 — COMPLETE
 
 ```
 lib/services/user-admin/*                  # SUPER_ADMIN user lifecycle services
@@ -49,7 +49,15 @@ guards return CONFLICT.
 
 M2 ships `/admin/users` list (filters, pagination, `?create=1`) and detail
 (profile edit, role/promote dialogs, activate/deactivate, read-only membership
-counters). Sidebar `G-01` is SUPER_ADMIN-only. No UserEvent audit yet (M4).
+counters). Sidebar `G-01` is SUPER_ADMIN-only.
+
+M3 expands the detail response/UI to named department-operator memberships and
+project assignments with status, dates, company context, and direct CRM Admin
+links. Employee capability shows payroll state and employment dates. Role-change
+warnings explain that memberships persist. User actions already expire the
+dashboard cache, and final-active-SUPER_ADMIN demotion/deactivation now runs in
+serializable transactions with conflict retry. No migration or new route.
+No UserEvent audit yet (M4).
 
 ---
 
@@ -178,7 +186,7 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **User Administration M3–M4** — membership polish, optional UserEvent/ADR-026
+1. **User Administration M4 decision** — optional UserEvent/ADR-026
 2. Search & global audit
 3. Finance CSV / reporting enhancements
 4. Public marketing site
@@ -201,5 +209,5 @@ Dashboard M1–M4 requires no migration and is complete.
    not broaden domain ACL.
 9. Dashboard is complete; chart rendering, new widgets, or cache policy changes
    require explicit follow-on scope.
-10. User Admin M1–M2 are complete; keep mutations SUPER_ADMIN-only. Do not skip
+10. User Admin M1–M3 are complete; keep mutations SUPER_ADMIN-only. Do not skip
     session freshness when touching auth. UserEvent/ADR-026 remain M4.

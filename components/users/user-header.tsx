@@ -195,6 +195,8 @@ export function UserHeader({ user, actorId }: Props) {
         currentRole={user.role}
         userName={displayName}
         isSelf={isSelf}
+        departmentOpsCount={user._count.departmentOps}
+        projectAssignsCount={user._count.projectAssigns}
         open={roleOpen}
         onClose={() => setRoleOpen(false)}
       />

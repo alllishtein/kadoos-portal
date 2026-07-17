@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "./errors";
@@ -7,6 +9,15 @@ import {
   findUserById,
   userDetailSelect,
 } from "./repository";
+
+function isTransactionConflict(error: unknown): boolean {
+  return Boolean(
+    error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "P2034",
+  );
+}
 
 export async function deactivateUser(actor: Actor, id: string) {
   assertUserAdminAccess(actor);
@@ -18,27 +29,47 @@ export async function deactivateUser(actor: Actor, id: string) {
     );
   }
 
-  const existing = await findUserById(prisma, id);
-  if (!existing) {
-    throw new UserAdminServiceError("User not found", "NOT_FOUND");
-  }
-  if (!existing.isActive) {
-    throw new UserAdminServiceError("User already inactive", "CONFLICT");
-  }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await prisma.$transaction(
+        async (tx) => {
+          const existing = await findUserById(tx, id);
+          if (!existing) {
+            throw new UserAdminServiceError("User not found", "NOT_FOUND");
+          }
+          if (!existing.isActive) {
+            throw new UserAdminServiceError(
+              "User already inactive",
+              "CONFLICT",
+            );
+          }
 
-  if (existing.role === "SUPER_ADMIN") {
-    const activeAdmins = await countActiveSuperAdmins(prisma);
-    if (activeAdmins <= 1) {
-      throw new UserAdminServiceError(
-        "Cannot deactivate the last active SUPER_ADMIN",
-        "CONFLICT",
+          if (existing.role === "SUPER_ADMIN") {
+            const activeAdmins = await countActiveSuperAdmins(tx);
+            if (activeAdmins <= 1) {
+              throw new UserAdminServiceError(
+                "Cannot deactivate the last active SUPER_ADMIN",
+                "CONFLICT",
+              );
+            }
+          }
+
+          return tx.user.update({
+            where: { id },
+            data: { isActive: false },
+            select: userDetailSelect,
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
+    } catch (error) {
+      if (isTransactionConflict(error) && attempt < 2) continue;
+      throw error;
     }
   }
 
-  return prisma.user.update({
-    where: { id },
-    data: { isActive: false },
-    select: userDetailSelect,
-  });
+  throw new UserAdminServiceError(
+    "User deactivation conflict",
+    "CONFLICT",
+  );
 }

@@ -21,9 +21,40 @@ export const userDetailSelect = {
       id: true,
       employeeNumber: true,
       isPayrollActive: true,
+      hireDate: true,
+      terminationDate: true,
       departmentId: true,
       department: { select: { id: true, nameFa: true, slug: true } },
     },
+  },
+  departmentOps: {
+    select: {
+      createdAt: true,
+      department: {
+        select: {
+          id: true,
+          nameFa: true,
+          slug: true,
+          isActive: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  },
+  projectAssigns: {
+    select: {
+      createdAt: true,
+      project: {
+        select: {
+          id: true,
+          name: true,
+          code: true,
+          isActive: true,
+          company: { select: { id: true, name: true } },
+        },
+      },
+    },
+    orderBy: { createdAt: "asc" },
   },
   _count: {
     select: {

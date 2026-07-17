@@ -1,6 +1,6 @@
 # User Administration — Implementation Plan
 
-> **Status:** M1–M2 COMPLETE · M3–M4 PENDING · CODE WRITTEN: M1–M2 YES  
+> **Status:** M1–M3 COMPLETE · M4 OPTIONAL · CODE WRITTEN: M1–M3 YES  
 > **Date:** 2026-07-17  
 > **Authority:** Fresh post–Dashboard audit; `docs/project-spec.md`, `docs/progress.md`,
 > `docs/implementation-plan.md`, `docs/handoff.md`, ADR-001…025  
@@ -367,23 +367,38 @@ Enable existing item for **SUPER_ADMIN only**:
 - [x] List filters + pagination work
 - [x] Non–SUPER_ADMIN cannot open UI (redirect) or call APIs (403)
 
-### M3 — Safety polish & membership surfacing · CODE: NO
+### M3 — Safety polish & membership surfacing · ✅ COMPLETE · CODE WRITTEN: YES
 
-**Deliver**
+**Audit findings**
 
-- Detail membership summaries (operators, assignments, employee profile link)
-  — API detail already returns `_count` + employeeProfile; richer operator/
-  project lists remain optional polish
-- Promote EXTERNAL flow in UI — shipped in M2; M3 can deepen confirm copy
-- Deactivate warnings with counts — basic counts in M2; expand if needed
-- Dashboard cache tag expiry on role/status change — already via actions
-- Manual smoke checklist pass
+- Already complete before M3: promote UI, self/last-admin warnings, count-based
+  deactivation warning, membership deep-links, and dashboard cache expiry from
+  every user mutation action
+- Missing: named operator/project memberships and richer employee capability
+  context
+- Regression risk found: last-active-SUPER_ADMIN count + mutation were separate
+  operations, allowing concurrent demotions/deactivations to race
+
+**Delivered**
+
+- Existing user detail query now returns named `DepartmentOperator` and
+  `ProjectAssignment` relations; no new route/API
+- Detail UI shows department/project names, active state, dates, project company
+  and direct organization links
+- Employee capability shows department, employee number, payroll state,
+  hire date and termination date
+- Role-change dialog explicitly warns that memberships persist after role change
+- Last-active-SUPER_ADMIN demotion/deactivation uses serializable transactions
+  with retry, matching the existing CRM Admin concurrency pattern
+- Session freshness code was not changed; dashboard cache expiry remains active
+- No migration
 
 **Exit**
 
-- [ ] Admin understands cleanup path without silent FK deletes
-- [ ] Promote path works end-to-end
-- [ ] No accidental ticket/ops ACL regressions
+- [x] Admin understands cleanup path without silent FK deletes
+- [x] Promote path remains available end-to-end
+- [x] Named membership details preserve ticket/operations ownership boundaries
+- [x] `tsc --noEmit` + scoped eslint pass
 
 ### M4 — Audit closeout + docs · CODE: NO
 
@@ -436,10 +451,11 @@ additive migration candidate.
 
 ### READY or NOT READY
 
-**M1–M2 COMPLETE / M3 READY**
+**M1–M3 COMPLETE / M4 OPTIONAL**
 
-Admin UI and sidebar are shipped. M3 is mostly polish over existing counters;
-M4 remains optional UserEvent/ADR-026.
+Core User Administration is usable and regression-hardened. M4 is worthwhile
+only if append-only actor/reason history is required before the broader
+Search / Audit platform.
 
 ---
 

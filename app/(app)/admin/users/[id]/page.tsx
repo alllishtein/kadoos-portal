@@ -55,8 +55,8 @@ export default async function UserDetailPage({ params }: PageProps) {
 
       <UserDetailPanel
         employeeProfile={user.employeeProfile}
-        departmentOpsCount={user._count.departmentOps}
-        projectAssignsCount={user._count.projectAssigns}
+        departmentOps={user.departmentOps}
+        projectAssigns={user.projectAssigns}
       />
 
       <section className="border border-ink/20 p-4">
