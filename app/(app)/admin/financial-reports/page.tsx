@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { FinanceExportLinks } from "@/components/financial/export-links";
 import { FinanceReportFilters } from "@/components/financial/report-filters";
 import { SectionHeader } from "@/components/ui/section-header";
 import {
@@ -9,7 +10,10 @@ import {
   INCOME_CATEGORY_LABELS_FA,
 } from "@/lib/constants/finance";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessFinancialReports } from "@/lib/services/financial/permissions";
+import {
+  canAccessFinance,
+  canExportFinance,
+} from "@/lib/services/financial/permissions";
 import { getFinanceReports } from "@/lib/services/financial/reports";
 import type { ExpenseCategory, IncomeCategory } from "@prisma/client";
 
@@ -25,7 +29,7 @@ function money(n: number) {
 
 export default async function FinancialReportsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessFinancialReports(user.role)) redirect("/admin/financial");
+  if (!canAccessFinance(user.role)) redirect("/admin/financial");
 
   const params = await searchParams;
   const filters = Object.fromEntries(
@@ -46,6 +50,16 @@ export default async function FinancialReportsPage({ searchParams }: PageProps) 
     source: filters.source ?? reports.filters.source,
   };
 
+  // Prefer URL params for export so default-range pages omit from/to (shared default).
+  const exportValues = {
+    from: filters.from,
+    to: filters.to,
+    type: filters.type,
+    category: filters.category,
+    status: filters.status,
+    source: filters.source,
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -55,7 +69,7 @@ export default async function FinancialReportsPage({ searchParams }: PageProps) 
           dwgNo="FIN-R1"
           description={
             reports.filters.isDefaultRange
-              ? "بازه پیش‌فرض: ۱۲ ماه اخیر. خروجی فایل در مرحله بعد."
+              ? "بازه پیش‌فرض: ۱۲ ماه اخیر. خروجی CSV با همان فیلترها."
               : `بازه ${reports.filters.from} تا ${reports.filters.to}`
           }
           className="border-b-0 pb-0"
@@ -69,6 +83,22 @@ export default async function FinancialReportsPage({ searchParams }: PageProps) 
       </div>
 
       <FinanceReportFilters values={formValues} />
+
+      {canExportFinance(user.role) ? (
+        <FinanceExportLinks
+          values={exportValues}
+          exports={[
+            {
+              path: "/api/admin/financial/reports/export/summary",
+              label: "خروجی خلاصه CSV",
+            },
+            {
+              path: "/api/admin/financial/reports/export/transactions",
+              label: "خروجی تراکنش‌ها CSV",
+            },
+          ]}
+        />
+      ) : null}
 
       <section className="border border-ink/20 p-4">
         <h2 className="font-mono text-[10px] text-ink-soft">{"// BY MONTH"}</h2>

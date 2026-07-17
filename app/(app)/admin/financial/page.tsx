@@ -14,7 +14,6 @@ import {
 } from "@/lib/services/financial/queries";
 import {
   canAccessFinance,
-  canAccessFinancialReports,
 } from "@/lib/services/financial/permissions";
 
 export const metadata: Metadata = { title: "مالی" };
@@ -59,14 +58,12 @@ export default async function FinancialListPage({ searchParams }: PageProps) {
           className="border-b-0 pb-0"
         />
         <div className="flex flex-wrap gap-2">
-          {canAccessFinancialReports(user.role) ? (
-            <Link
-              href="/admin/financial-reports"
-              className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
-            >
-              گزارش‌ها
-            </Link>
-          ) : null}
+          <Link
+            href="/admin/financial-reports"
+            className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
+          >
+            گزارش‌ها
+          </Link>
           <Link
             href="/admin/financial/new"
             className="border border-blueprint bg-blueprint px-3 py-2 text-sm text-paper"

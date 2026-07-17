@@ -1,15 +1,14 @@
 # Finance Phase 2 & Remaining-Modules Product Audit
 
-> **Status:** M1–M2 COMPLETE · M3–M4 PENDING · CODE WRITTEN: M1–M2 YES  
+> **Status:** M1–M3 COMPLETE · M4 PENDING · CODE WRITTEN: M1–M3 YES  
 > **Date:** 2026-07-17  
 > **Authority:** Full product audit after User Admin M1–M3; `docs/project-spec.md`,
 > `docs/progress.md`, `docs/implementation-plan.md`, `docs/handoff.md`,
 > `docs/architecture-decisions.md` (ADR-001…025)  
 > **Verdict:** Highest-value remaining module = **Finance Phase 2 (CSV exports &
 > reporting enhancements)**  
-> **Do not (remaining milestones):** Search/audit platform, N4b, marketing site,
-> chart library, UserEvent (User Admin M4), schema rewrite of Finance Phase 1,
-> UI export buttons until M3
+> **Do not (M4):** Search/audit platform, N4b, marketing site, chart library,
+> UserEvent, schema rewrite, XLSX, new report types
 
 ---
 
@@ -187,16 +186,16 @@ before the Search track.
 - Changing void rules or PAYROLL posting
 - PDF statements
 
-### 3.3 ACL (M1 locked)
+### 3.3 ACL (M1–M3 locked)
 
 | Action | Roles |
 |--------|-------|
 | List/create/update/void finance | ACCOUNTANT, FINANCE_MANAGER, SUPER_ADMIN |
-| View HTML reports | SUPER_ADMIN, FINANCE_MANAGER |
-| **CSV exports (M1)** | SUPER_ADMIN, FINANCE_MANAGER, **ACCOUNTANT** (`assertFinanceAccess`) |
+| HTML reports + CSV exports (P2) | ACCOUNTANT, FINANCE_MANAGER, SUPER_ADMIN (`canAccessFinance` / `canExportFinance`) |
+| Dashboard finance-trend widget | SUPER_ADMIN, FINANCE_MANAGER (`canAccessFinancialReports`) |
 
-M1 intentionally includes ACCOUNTANT on export (product decision for this
-phase). HTML report ACL is unchanged until M2/M3 revisit.
+M3 aligns HTML report page access with export ACL so ACCOUNTANT can filter and
+download. Dashboard chart gate remains manager-only.
 
 ### 3.4 Deliverables
 
@@ -236,13 +235,17 @@ phase). HTML report ACL is unchanged until M2/M3 revisit.
 
 **Exit (met):** Filtered HTML reports and CSV share the same query builder.
 
-#### M3 — Admin UI export links · CODE: NO
+#### M3 — Admin UI export links · CODE: YES · ✅ COMPLETE
 
-- Export links on `/admin/financial-reports` and optionally filtered export from `/admin/financial` list.
-- Persian labels; blueprint styling consistent with payroll/ops export components.
-- Empty-result CSV still returns header row + BOM.
+- [x] `FinanceExportLinks` (payroll/ops pattern) on `/admin/financial-reports`
+- [x] Links to existing export routes with active `from`/`to`/`type`/`category`/`status`/`source`
+- [x] Persian labels; wrap-friendly layout; no client-side CSV
+- [x] ACCOUNTANT can open reports page + see export links (`canAccessFinance` /
+  `canExportFinance`); API still `assertFinanceExportAccess`
+- [x] Ledger «گزارش‌ها» link shown to all finance roles
+- [x] No new APIs; no migration
 
-**Exit:** Finance manager can download CSVs from UI without API tools.
+**Exit (met):** Finance roles download CSVs from UI without API tools.
 
 #### M4 — Docs closeout · CODE: NO
 
@@ -292,12 +295,12 @@ phase). HTML report ACL is unchanged until M2/M3 revisit.
 | UI mount points? | **YES** — filter form on reports; export links = M3 |
 | Migration to start? | **NO** |
 | Adjacent modules complete? | **YES** |
-| **M1–M2 complete?** | **YES** |
+| **M1–M3 complete?** | **YES** |
 
 ### READY or NOT READY
 
-**M1–M2 COMPLETE / M3 READY** — add export download links that reuse the current
-report query string. No schema work.
+**M1–M3 COMPLETE / M4 READY** — docs and optional ADR for export ACL + streaming
+CSV boundary. No further product code required for P2.
 
 ---
 
@@ -315,7 +318,7 @@ Never yet→ Spec §11 Phase 2 vision without new product approval
 
 ## 5. Process
 
-1. M1–M2 are shipped; do not start M3 until explicitly approved.
-2. Complete M3 exit before M4 docs closeout.
-3. Update `progress.md` + `handoff.md` when each milestone ships.
+1. M1–M3 are shipped; do not start M4 until explicitly approved.
+2. M4 is docs/ADR closeout only (no product features).
+3. Update `progress.md` + `handoff.md` when M4 ships.
 4. Additive migrations only if a future finance period model is approved separately.

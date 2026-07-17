@@ -1,5 +1,5 @@
 import type { Actor } from "@/lib/services/crm/visibility";
-import { assertReportsAccess } from "../permissions";
+import { assertFinanceAccess } from "../permissions";
 import {
   aggregateFinanceReports,
   describeReportFilters,
@@ -44,7 +44,8 @@ export async function getFinanceReports(
   actor: Actor,
   rawFilters: unknown = {},
 ): Promise<FinanceReportBundle> {
-  assertReportsAccess(actor);
+  // P2 M3: ACCOUNTANT may view filtered reports to use the same export UX.
+  assertFinanceAccess(actor);
 
   const { filters, range, where } = parseFinanceReportQuery(rawFilters);
   const aggregates = await aggregateFinanceReports(where);
