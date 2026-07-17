@@ -4,12 +4,15 @@ import { notFound, redirect } from "next/navigation";
 
 import { TransactionForm } from "@/components/financial/transaction-form";
 import { TransactionPanels } from "@/components/financial/transaction-panels";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import {
   EXPENSE_CATEGORY_LABELS_FA,
   INCOME_CATEGORY_LABELS_FA,
   PAYMENT_METHOD_LABELS_FA,
+  TRANSACTION_SOURCE_LABELS_FA,
   TRANSACTION_TYPE_LABELS_FA,
 } from "@/lib/constants/finance";
 import { prisma } from "@/lib/db/prisma";
@@ -82,7 +85,34 @@ export default async function TransactionDetailPage({ params }: PageProps) {
         <span className="text-sm text-ink-soft">تومان</span>
       </p>
 
-      {!tx.voidedAt ? (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-ink-soft">منبع:</span>
+        <Badge
+          className={
+            tx.source === "PAYROLL"
+              ? "border-blueprint/40 bg-blueprint/10"
+              : undefined
+          }
+        >
+          {TRANSACTION_SOURCE_LABELS_FA[tx.source]}
+        </Badge>
+        {tx.payrollRunId ? (
+          <Link
+            href={`/admin/payroll/runs/${tx.payrollRunId}`}
+            className="text-sm text-blueprint underline-offset-2 hover:underline"
+          >
+            مشاهده اجرای حقوق
+          </Link>
+        ) : null}
+      </div>
+
+      {tx.source === "PAYROLL" ? (
+        <Alert tone="info" title="سند حقوق — فقط خواندنی">
+          ویرایش و ابطال این سند فقط از مسیر اجرای حقوق انجام می‌شود.
+        </Alert>
+      ) : null}
+
+      {!tx.voidedAt && tx.source !== "PAYROLL" ? (
         <TransactionForm
           mode="edit"
           transactionId={tx.id}
@@ -106,6 +136,7 @@ export default async function TransactionDetailPage({ params }: PageProps) {
       <TransactionPanels
         transactionId={tx.id}
         voided={Boolean(tx.voidedAt)}
+        readOnly={tx.source === "PAYROLL"}
         notes={tx.notes}
         files={tx.files}
         events={tx.events}

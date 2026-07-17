@@ -1,8 +1,11 @@
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { findTransactionById } from "@/lib/services/financial/repository";
+import { notifyTransactionVoided } from "@/lib/services/financial/notify";
 import { payrollRunVoidSchema } from "@/lib/validations/payroll";
 import { PayrollServiceError } from "../errors";
 import { assertVoidPayroll } from "../permissions";
+import { voidPayrollTransaction } from "./posting";
 import { payrollRunDetailInclude } from "./repository";
 import {
   assertPayrollRunTransition,
@@ -10,8 +13,8 @@ import {
 } from "./transitions";
 
 /**
- * LOCKED → VOIDED. FINANCE_MANAGER + SUPER_ADMIN.
- * No financial posting (P4).
+ * LOCKED → VOIDED (unpaid) or PAID → VOIDED (soft-voids linked ledger tx).
+ * FINANCE_MANAGER + SUPER_ADMIN.
  */
 export async function voidPayrollRun(
   actor: Actor,
@@ -26,6 +29,8 @@ export async function voidPayrollRun(
   }
   const voidReason = parsed.data.reason ?? null;
 
+  let voidedLedgerId: string | null = null;
+
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({
       where: { id: runId },
@@ -38,9 +43,19 @@ export async function voidPayrollRun(
     }
     assertPayrollRunTransition(run.status, "VOIDED");
 
+    const fromStatus = run.status;
     const now = new Date();
+
+    if (fromStatus === "PAID") {
+      const ledger = await voidPayrollTransaction(tx, {
+        payrollRunId: runId,
+        actorId: actor.id,
+      });
+      voidedLedgerId = ledger.id;
+    }
+
     const locked = await tx.payrollRun.updateMany({
-      where: { id: runId, status: "LOCKED" },
+      where: { id: runId, status: fromStatus },
       data: {
         status: "VOIDED",
         voidedAt: now,
@@ -51,7 +66,7 @@ export async function voidPayrollRun(
     });
     if (locked.count !== 1) {
       throw new PayrollServiceError(
-        "Run is not LOCKED or concurrent update",
+        "Run status changed concurrently",
         "CONFLICT",
       );
     }
@@ -62,13 +77,19 @@ export async function voidPayrollRun(
         actorId: actor.id,
         type: "VOIDED",
         meta: {
-          from: "LOCKED",
+          from: fromStatus,
           to: "VOIDED",
           ...(voidReason ? { reason: voidReason } : {}),
+          ...(voidedLedgerId ? { transactionId: voidedLedgerId } : {}),
         },
       },
     });
   });
+
+  if (voidedLedgerId) {
+    const ledger = await findTransactionById(prisma, voidedLedgerId);
+    if (ledger) notifyTransactionVoided(ledger, actor);
+  }
 
   const row = await prisma.payrollRun.findUnique({
     where: { id: runId },

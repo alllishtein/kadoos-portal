@@ -47,6 +47,7 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     SITE_VISIT_REPORTED: "گزارش بازدید",
     PAYROLL_GENERATED: "تولید حقوق",
     PAYROLL_APPROVED: "تأیید حقوق",
+    PAYROLL_PAID: "پرداخت حقوق",
   };
 
 /** Channels editable in user preferences UI (PUSH deferred). */

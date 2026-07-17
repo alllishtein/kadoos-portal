@@ -110,3 +110,34 @@ export function notifyPayrollApproved(
     });
   })().catch((err) => console.error("[payroll.notify.approved]", err));
 }
+
+/**
+ * Option A — call only after pay TX commits successfully.
+ * Recipients: SUPER_ADMIN, HR_MANAGER, FINANCE_MANAGER (exclude actor).
+ */
+export function notifyPayrollPaid(run: PayrollRunNotifyShape, actor: Actor) {
+  void (async () => {
+    const roleIds = await listPayrollNotifyRecipientIds();
+    const recipients = recipientIds(roleIds, actor.id);
+    if (recipients.length === 0) return;
+
+    const amount = String(run.netTotal);
+    safeEmitNotification({
+      recipientUserIds: recipients,
+      eventKey: "PAYROLL_PAID",
+      vars: {
+        runNumber: run.runNumber,
+        periodLabel: run.period.label,
+        amount,
+      },
+      entityType: "PayrollRun",
+      entityId: run.id,
+      href: runHref(run.id),
+      actorUserId: actor.id,
+      payload: {
+        runNumber: run.runNumber,
+        amount,
+      },
+    });
+  })().catch((err) => console.error("[payroll.notify.paid]", err));
+}

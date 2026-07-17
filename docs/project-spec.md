@@ -32,7 +32,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Talent / Recruitment** | Public cooperate forms, review pipeline, interviews, notes |
 | **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
-| **Payroll** | Compensation, advances, periods (P1); runs→ledger (P2–P4 planned) |
+| **Payroll** | Compensation, advances, periods, run approval, aggregate ledger posting (P1–P4 shipped) |
 | **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b deferred |
 | **Insights** *(planned)* | Analytics dashboards, exports |
 
@@ -59,12 +59,13 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Payroll P1** | Employee profiles, compensation, advances, payroll periods; roles HR/Finance manager |
 | **Payroll P2** | Payroll engine: runs/lines/items, generate/adjust, admin UI, `PAYROLL_GENERATED` |
 | **Payroll P3** | Approval workflow: `IN_REVIEW` → `APPROVED` → `LOCKED` (+ reject/void/reopen), immutable lines, `PAYROLL_APPROVED` |
+| **Payroll P4** | Accounting bridge: `LOCKED → PAID`, one aggregate `PAYROLL` / `STAFF_SALARY` transaction for `netTotal`, atomic paid-run void |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Payroll P4–P5** | Ledger bridge (pay post), reports / payslips — see ADR-022 / implementation-plan |
+| **Payroll P5** | Reports / payslips / exports — see ADR-022 / implementation-plan |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
@@ -200,7 +201,7 @@ Always re-check in services; UI hiding is not security.
 
 **Finance Phase 1**
 
-- `TransactionSource.MANUAL` only for now.
+- `TransactionSource.MANUAL` for manual entries; `PAYROLL` is internal-only and linked uniquely to `PayrollRun`.
 - `CHECK` ⇒ due date required; `CASH` ⇒ due date null.
 - `transactionNumber` sequential (`TRX-000001` style).
 - Void is irreversible; voided rows excluded from dashboard counters.
@@ -228,11 +229,11 @@ Always re-check in services; UI hiding is not security.
 
 **Payroll (P1–P2 shipped; P3–P5 planned)**
 
-- Separate bounded context (ADR-022). Ledger bridge only on pay (P4).
+- Separate bounded context (ADR-022). Ledger bridge posts one aggregate expense only on pay (P4 shipped).
 - P1: employee profiles, compensation, advances, periods.
 - P2: `PayrollRun` / lines / items; generate from compensation + advances; admin UI; manual tax/insurance components; Jalali `year`/`month` with UTC `startDate`/`endDate` authoritative for eligibility.
 - `EMPLOYEE` is a capability via `EmployeeProfile`, not a Role.
-- Still open for later phases: net vs gross ledger post (P4), aggregate vs per-employee txs (P4).
+- P4 locked: post `netTotal`; one aggregate transaction per run; soft-void through payroll workflow.
 
 ---
 

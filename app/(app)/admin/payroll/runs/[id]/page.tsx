@@ -16,6 +16,7 @@ import { getPayrollRun } from "@/lib/services/payroll/runs/queries";
 import {
   canApprove,
   canLock,
+  canPay,
   canReject,
   canReopen,
   canSubmitForReview,
@@ -60,6 +61,7 @@ export default async function PayrollRunDetailPage({ params }: PageProps) {
     canApprove: canApprove(user.role, run.status),
     canReject: canReject(user.role, run.status),
     canLock: canLock(user.role, run.status),
+    canPay: canPay(user.role, run.status),
     canVoid: canVoid(user.role, run.status),
     canReopen: canReopen(user.role, run.status),
   };

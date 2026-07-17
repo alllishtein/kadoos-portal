@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-07-17  
-**Code written:** P1 Foundation + P2 Payroll Engine + **P3 Approval Workflow** (P4–P5 remain planned)
+**Code written:** Payroll **P1–P4 COMPLETE** (P5 remains planned)
 
 ---
 
@@ -18,7 +18,7 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 
 1. **Payroll is a separate bounded context** under `lib/services/payroll/**`. It owns periods, employee payroll profiles, compensation master data, advances, runs/lines, and (later) posting.
 
-2. **Ledger bridge, not replacement:** Payroll posts to existing `Transaction` rows on **pay** only (P4). Until P4, no `TransactionSource.PAYROLL` and no `payrollRunId`.
+2. **Ledger bridge, not replacement:** Payroll posts one aggregate `Transaction` on **pay** only. P4 adds `TransactionSource.PAYROLL` and unique `payrollRunId`; finance cannot manually mutate or void these rows.
 
 3. **EMPLOYEE is a capability, not a Role:** Payslip self-service (P5) uses `EmployeeProfile` linked to any staff `User`. Roles: `HR_MANAGER`, `FINANCE_MANAGER`.
 
@@ -28,14 +28,14 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
    - **P1 Foundation** — profiles, compensation, advances, periods ✅
    - **P2 Payroll Engine** — generate runs/lines + admin UI ✅
    - **P3 Approval Workflow** — review → approve → lock → void/reopen ✅
-   - **P4 Accounting Integration** — pay posts aggregate expense; idempotent `payrollRunId`
+   - **P4 Accounting Integration** — pay posts aggregate expense; unique `payrollRunId` ✅
    - **P5 Reporting & Exports** — summaries, payslips, CSV
 
 6. **Additive migrations only.** No rewrite of Finance Phase 1.
 
-7. **Idempotent pay (P4):** `@unique` on `Transaction.payrollRunId`; one aggregate `STAFF_SALARY` expense per run (net cash out unless stakeholder changes).
+7. **Duplicate-safe pay (P4):** `@unique` on `Transaction.payrollRunId`; one aggregate `STAFF_SALARY` expense per run for `PayrollRun.netTotal`. A repeated pay fails with `CONFLICT`.
 
-8. **Void after pay:** Follow ADR-017 — void linked transaction(s); payroll run → `VOIDED`. Reopen does not un-void ledger.
+8. **Void after pay:** Follow ADR-017 — atomically soft-void the linked transaction and move payroll run to `VOIDED`. `PAID` and `VOIDED` cannot reopen.
 
 ### Decisions locked in P2 (formerly open questions)
 
@@ -45,12 +45,12 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 | Q4 | Tax/insurance automation? | **Manual deduction components** (`TAX`, `INSURANCE`, `OTHER_DEDUCTION`) + line adjustments + **no-op extension hook**. No Iranian statutory formulas in v1. |
 | Q5 | Contractors / external engineers? | **Excluded.** Only `EmployeeProfile.isPayrollActive === true` participates. |
 
-### Still open (P4+)
+### Decisions locked in P4
 
-| # | Question |
-|---|----------|
-| Q2 | Post **net** vs **gross** on pay? |
-| Q3 | Aggregate vs per-employee `Transaction` rows after P4 metrics? |
+| # | Question | Decision |
+|---|----------|----------|
+| Q2 | Post net vs gross? | **Net (`PayrollRun.netTotal`)**, representing aggregate cash out. |
+| Q3 | Aggregate vs per employee? | **One aggregate transaction per payroll run.** Employee detail remains in immutable `PayrollLine` snapshots. |
 
 ---
 
@@ -78,7 +78,7 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 - Advance balances not mutated on generate (settle in later phases)
 
 ### Implications for implementers
-- Do **not** alter `TransactionSource` until P4
+- `TransactionSource.PAYROLL` is internal-only; manual finance APIs remain `MANUAL`
 - Services authorize; UI hide is not security
 - P3 must extend `PayrollRunStatus` additively
 
@@ -116,5 +116,19 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 - Workflow services + APIs/actions + run detail UI
 - Line immutability once ≥ `IN_REVIEW`; `PAYROLL_APPROVED` notify
 
-**Out (P4+):**
-- `TransactionSource.PAYROLL`, pay posting, reports, employee payslip self-service
+**Out at P3:** accounting posting and reporting; posting is now shipped in P4.
+
+---
+
+## P4 scope (shipped)
+
+**In:**
+- `PayrollRunStatus.PAID`, `TransactionSource.PAYROLL`, unique `Transaction.payrollRunId`
+- One aggregate `EXPENSE` / `STAFF_SALARY` transaction for `netTotal`
+- Finance-only pay permission; `PAYROLL_PAID` notification
+- Atomic paid-run void with ADR-017 soft void
+- Partial unique index allowing a replacement run after `VOIDED`
+- Pay UI, paid actor/date, ledger link, and PAYROLL read-only finance UI
+
+**Out (P5):**
+- Reporting exports, per-employee payslips, employee self-service

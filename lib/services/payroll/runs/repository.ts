@@ -21,6 +21,16 @@ export const payrollRunListInclude = {
 
 export const payrollRunDetailInclude = {
   ...payrollRunListInclude,
+  paidBy: { select: { id: true, name: true, mobile: true } },
+  ledgerTransaction: {
+    select: {
+      id: true,
+      transactionNumber: true,
+      amount: true,
+      createdAt: true,
+      voidedAt: true,
+    },
+  },
   lines: {
     orderBy: { employeeNumber: "asc" as const },
     include: {

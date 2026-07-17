@@ -3,14 +3,15 @@ import type { PayrollRunStatus, Role } from "@prisma/client";
 import { PayrollServiceError } from "../errors";
 
 /**
- * Single source of truth for PayrollRun status transitions (P3 approval workflow).
- * Used by services (authoritative) and UI (button enablement only).
+ * Single source of truth for PayrollRun status transitions (P3 + P4).
  *
  * Lifecycle:
- *   DRAFT ⇄ GENERATED → IN_REVIEW → APPROVED → LOCKED → VOIDED
- *   IN_REVIEW → GENERATED (reject, sets rejectionReason)
- *   LOCKED → APPROVED (reopen, SUPER_ADMIN only)
- *   VOIDED is terminal.
+ *   DRAFT ⇄ GENERATED → IN_REVIEW → APPROVED → LOCKED → PAID → VOIDED
+ *   IN_REVIEW → GENERATED (reject)
+ *   LOCKED → APPROVED (reopen, SUPER_ADMIN, unpaid only)
+ *   LOCKED → VOIDED (void unpaid)
+ *   PAID → VOIDED (void paid — ledger soft-void in M2+)
+ *   VOIDED is terminal. Reopen forbidden after PAID.
  */
 export const PAYROLL_RUN_STATUS_TRANSITIONS: Record<
   PayrollRunStatus,
@@ -20,7 +21,8 @@ export const PAYROLL_RUN_STATUS_TRANSITIONS: Record<
   GENERATED: ["DRAFT", "IN_REVIEW"],
   IN_REVIEW: ["APPROVED", "GENERATED"],
   APPROVED: ["LOCKED"],
-  LOCKED: ["VOIDED", "APPROVED"],
+  LOCKED: ["PAID", "VOIDED", "APPROVED"],
+  PAID: ["VOIDED"],
   VOIDED: [],
 };
 
@@ -29,6 +31,7 @@ const IMMUTABLE_LINE_STATUSES: ReadonlySet<PayrollRunStatus> = new Set([
   "IN_REVIEW",
   "APPROVED",
   "LOCKED",
+  "PAID",
   "VOIDED",
 ]);
 
@@ -64,8 +67,7 @@ export function assertPayrollRunTransition(
 }
 
 // ─── Role-aware action guards ────────────────────────────────────────────────
-// Approval separation of duties:
-//   HR prepares & submits; Finance approves/locks/voids; SUPER_ADMIN reopens.
+// Approval: HR submits; Finance approves/locks/voids/pays; SUPER_ADMIN reopens unpaid.
 
 function isAdmin(role: Role): boolean {
   return role === "SUPER_ADMIN";
@@ -102,12 +104,17 @@ export function canLock(role: Role, status: PayrollRunStatus): boolean {
   return isFinancePath(role) && status === "APPROVED";
 }
 
-/** Finance + admin void a locked run (terminal). */
-export function canVoid(role: Role, status: PayrollRunStatus): boolean {
+/** Finance + admin pay a locked run (ledger post in M2+). */
+export function canPay(role: Role, status: PayrollRunStatus): boolean {
   return isFinancePath(role) && status === "LOCKED";
 }
 
-/** SUPER_ADMIN only reopens a locked run back to APPROVED. */
+/** Finance + admin void locked (unpaid) or paid run. */
+export function canVoid(role: Role, status: PayrollRunStatus): boolean {
+  return isFinancePath(role) && (status === "LOCKED" || status === "PAID");
+}
+
+/** SUPER_ADMIN only reopens an unpaid locked run back to APPROVED. */
 export function canReopen(role: Role, status: PayrollRunStatus): boolean {
   return isAdmin(role) && status === "LOCKED";
 }

@@ -30,6 +30,7 @@ import { createPayrollRun } from "@/lib/services/payroll/runs/create";
 import { generatePayrollRun } from "@/lib/services/payroll/runs/generate";
 import { approvePayrollRun } from "@/lib/services/payroll/runs/approve";
 import { lockPayrollRun } from "@/lib/services/payroll/runs/lock";
+import { payPayrollRun } from "@/lib/services/payroll/runs/pay";
 import { regeneratePayrollRun } from "@/lib/services/payroll/runs/regenerate";
 import { rejectPayrollRun } from "@/lib/services/payroll/runs/reject";
 import { reopenPayrollRun } from "@/lib/services/payroll/runs/reopen";
@@ -282,6 +283,17 @@ export async function lockPayrollRunAction(runId: string) {
   try {
     const a = await actor();
     const data = await lockPayrollRun(a, runId);
+    revalidateRun(runId);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function payPayrollRunAction(runId: string) {
+  try {
+    const a = await actor();
+    const data = await payPayrollRun(a, runId);
     revalidateRun(runId);
     return { ok: true as const, data };
   } catch (error) {

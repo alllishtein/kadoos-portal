@@ -79,7 +79,7 @@ function refineCategories(
 export const createTransactionSchema = z
   .object({
     type: z.nativeEnum(TransactionType),
-    source: z.nativeEnum(TransactionSource).default(TransactionSource.MANUAL),
+    source: z.literal(TransactionSource.MANUAL).default(TransactionSource.MANUAL),
     incomeCategory: z.nativeEnum(IncomeCategory).optional().nullable(),
     expenseCategory: z.nativeEnum(ExpenseCategory).optional().nullable(),
     amount: z.number().positive().max(1_000_000_000_000),

@@ -3,14 +3,17 @@ import type {
   ExpenseCategory,
   IncomeCategory,
   PaymentMethod,
+  TransactionSource,
   TransactionType,
 } from "@prisma/client";
 
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import {
   EXPENSE_CATEGORY_LABELS_FA,
   INCOME_CATEGORY_LABELS_FA,
   PAYMENT_METHOD_LABELS_FA,
+  TRANSACTION_SOURCE_LABELS_FA,
   TRANSACTION_TYPE_LABELS_FA,
 } from "@/lib/constants/finance";
 
@@ -18,6 +21,7 @@ export type TransactionRow = {
   id: string;
   transactionNumber: string;
   type: TransactionType;
+  source: TransactionSource;
   amount: unknown;
   paymentMethod: PaymentMethod;
   incomeCategory: IncomeCategory | null;
@@ -84,9 +88,14 @@ export function TransactionTable({ items }: Props) {
                 </td>
                 <td className="px-3 py-2">
                   {TRANSACTION_TYPE_LABELS_FA[row.type]}
-                  <p className="text-[10px] text-ink-soft">
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-ink-soft">
                     {PAYMENT_METHOD_LABELS_FA[row.paymentMethod]}
-                  </p>
+                    {row.source === "PAYROLL" ? (
+                      <Badge className="border-blueprint/40 bg-blueprint/10">
+                        {TRANSACTION_SOURCE_LABELS_FA[row.source]}
+                      </Badge>
+                    ) : null}
+                  </div>
                 </td>
                 <td className="px-3 py-2 font-mono" data-latin-nums="true">
                   {money(row.amount)}

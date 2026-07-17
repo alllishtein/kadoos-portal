@@ -2,7 +2,7 @@
 
 > Living status: `docs/progress.md`.  
 > **Notifications: COMPLETE.**  
-> **Payroll P1–P3: COMPLETE.** **P4–P5: PLANNED (CODE WRITTEN: NO).**
+> **Payroll P1–P4: COMPLETE.** **P5: PLANNED (CODE WRITTEN: NO).**
 
 ---
 
@@ -21,7 +21,7 @@ N1–N4 complete. N4b deferred. See prior docs / ADR-018…021.
 | P1 Foundation | ✅ COMPLETE | YES |
 | P2 Payroll Engine | ✅ COMPLETE | YES |
 | P3 Approval Workflow | ✅ COMPLETE | YES |
-| P4 Accounting Integration | PLANNED | NO |
+| P4 Accounting Integration | ✅ COMPLETE | YES |
 | P5 Reporting & Exports | PLANNED | NO |
 
 ---
@@ -99,7 +99,7 @@ Generate `PayrollRun` + `PayrollLine` snapshots from active compensation and adv
 
 ---
 
-## P4 — Accounting Integration · STATUS: PLANNED · CODE WRITTEN: NO
+## P4 — Accounting Integration · STATUS: COMPLETE · CODE WRITTEN: YES
 
 ### Goal
 `payPayrollRun` posts one aggregate `Transaction` (`source=PAYROLL`, `STAFF_SALARY`) idempotently.
@@ -109,20 +109,22 @@ Generate `PayrollRun` + `PayrollLine` snapshots from active compensation and adv
 - Finance Phase 1 void semantics (ADR-017)
 
 ### Checklist
-- [ ] `TransactionSource.PAYROLL`  
-- [ ] `Transaction.payrollRunId` `@unique`  
-- [ ] `posting.ts` + pay action  
-- [ ] Void run voids linked transaction  
-- [ ] `PAYROLL_PAID` notify employees  
+- [x] `TransactionSource.PAYROLL`  
+- [x] `Transaction.payrollRunId` `@unique`  
+- [x] `posting.ts` + pay action/API/UI  
+- [x] Void paid run soft-voids linked transaction atomically  
+- [x] `PAYROLL_PAID` notify payroll admin roles  
+- [x] Finance UI treats PAYROLL transactions as read-only  
 
 ### Risks
 - Double pay  
 - Net vs gross amount mismatch with finance reports  
 
 ### Acceptance criteria
-- [ ] Second pay returns existing transaction  
-- [ ] Finance reports include payroll expenses  
-- [ ] Void chain works atomically  
+- [x] Second pay fails with CONFLICT; no duplicate transaction  
+- [x] Finance aggregates include active payroll expenses  
+- [x] Void chain works atomically  
+- [x] Paid actor/date and ledger transaction visible on run detail  
 
 ---
 

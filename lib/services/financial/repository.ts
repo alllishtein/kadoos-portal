@@ -69,6 +69,7 @@ export type TransactionCreateData = {
   projectId: string | null;
   description: string | null;
   createdById: string;
+  payrollRunId?: string | null;
 };
 
 export async function createTransactionRecord(
@@ -90,6 +91,9 @@ export async function createTransactionRecord(
       projectId: data.projectId,
       description: data.description,
       createdById: data.createdById,
+      ...(data.payrollRunId != null
+        ? { payrollRunId: data.payrollRunId }
+        : {}),
     },
   });
 }

@@ -8,7 +8,10 @@ import {
   canReopen,
 } from "./transitions";
 
-/** LOCKED → APPROVED. SUPER_ADMIN only. */
+/**
+ * LOCKED → APPROVED. SUPER_ADMIN only.
+ * PAID / VOIDED reopen is forbidden (CONFLICT).
+ */
 export async function reopenPayrollRun(actor: Actor, runId: string) {
   assertReopenPayroll(actor);
 
@@ -18,6 +21,13 @@ export async function reopenPayrollRun(actor: Actor, runId: string) {
       select: { id: true, status: true },
     });
     if (!run) throw new PayrollServiceError("Not found", "NOT_FOUND");
+
+    if (run.status === "PAID" || run.status === "VOIDED") {
+      throw new PayrollServiceError(
+        "Cannot reopen a paid or voided payroll run",
+        "CONFLICT",
+      );
+    }
 
     if (!canReopen(actor.role, run.status)) {
       throw new PayrollServiceError("Forbidden for this status", "FORBIDDEN");

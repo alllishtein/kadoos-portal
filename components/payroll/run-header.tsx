@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -11,6 +12,7 @@ import {
   approvePayrollRunAction,
   generatePayrollRunAction,
   lockPayrollRunAction,
+  payPayrollRunAction,
   regeneratePayrollRunAction,
   rejectPayrollRunAction,
   reopenPayrollRunAction,
@@ -25,6 +27,7 @@ type WorkflowFlags = {
   canApprove: boolean;
   canReject: boolean;
   canLock: boolean;
+  canPay: boolean;
   canVoid: boolean;
   canReopen: boolean;
 };
@@ -41,8 +44,17 @@ type Props = {
     advanceTotal: unknown;
     netTotal: unknown;
     generatedAt: string | Date | null;
+    paidAt: string | Date | null;
+    paidBy: { name: string | null; mobile: string } | null;
     rejectionReason: string | null;
     voidReason: string | null;
+    ledgerTransaction: {
+      id: string;
+      transactionNumber: string;
+      amount: unknown;
+      createdAt: string | Date;
+      voidedAt: string | Date | null;
+    } | null;
     period: {
       label: string;
       year: number;
@@ -100,6 +112,7 @@ export function RunHeader({
     workflow.canApprove ||
     workflow.canReject ||
     workflow.canLock ||
+    workflow.canPay ||
     workflow.canVoid ||
     workflow.canReopen;
   const showActions = canManage || hasAnyWorkflow;
@@ -247,6 +260,23 @@ export function RunHeader({
               </Button>
             ) : null}
 
+            {workflow.canPay ? (
+              <Button
+                type="button"
+                loading={loading === "pay"}
+                disabled={busy}
+                onClick={() =>
+                  runAction("pay", () => payPayrollRunAction(run.id), {
+                    confirmMessage:
+                      "آیا از ثبت پرداخت حقوق این دوره اطمینان دارید؟",
+                    successMessage: "پرداخت حقوق ثبت شد.",
+                  })
+                }
+              >
+                پرداخت حقوق
+              </Button>
+            ) : null}
+
             {workflow.canVoid ? (
               <Button
                 type="button"
@@ -300,6 +330,12 @@ export function RunHeader({
       {run.status === "VOIDED" ? (
         <Alert tone="info">این اجرا ابطال شده و فقط قابل مشاهده است.</Alert>
       ) : null}
+      {run.status === "PAID" && run.paidAt ? (
+        <Alert tone="success" title="پرداخت ثبت شده">
+          تاریخ پرداخت: {new Date(run.paidAt).toLocaleString("fa-IR")} · ثبت
+          توسط {run.paidBy?.name ?? run.paidBy?.mobile ?? "—"}
+        </Alert>
+      ) : null}
       {skippedCount > 0 ? (
         <Alert tone="info">
           در آخرین تولید، {skippedCount.toLocaleString("fa-IR")} کارمند به‌دلیل
@@ -323,6 +359,40 @@ export function RunHeader({
           ? `تولید: ${new Date(run.generatedAt).toLocaleString("fa-IR")}`
           : "هنوز تولید نشده"}
       </p>
+
+      {run.ledgerTransaction ? (
+        <div className="border border-blueprint/30 bg-blueprint/5 p-3">
+          <p className="text-sm font-bold">سند مالی مرتبط</p>
+          <div className="mt-2 grid gap-2 text-xs text-ink-soft sm:grid-cols-4">
+            <div>
+              <span>شماره: </span>
+              <Link
+                href={`/admin/financial/${run.ledgerTransaction.id}`}
+                className="font-mono text-blueprint underline-offset-2 hover:underline"
+                data-latin-nums="true"
+              >
+                {run.ledgerTransaction.transactionNumber}
+              </Link>
+            </div>
+            <div>
+              مبلغ:{" "}
+              <span className="font-mono" data-latin-nums="true">
+                {money(run.ledgerTransaction.amount)}
+              </span>
+            </div>
+            <div>
+              ثبت:{" "}
+              {new Date(run.ledgerTransaction.createdAt).toLocaleString(
+                "fa-IR",
+              )}
+            </div>
+            <div>
+              وضعیت:{" "}
+              {run.ledgerTransaction.voidedAt ? "ابطال‌شده" : "فعال"}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <ReasonPrompt
         key={rejectOpen ? "reject-open" : "reject-closed"}
@@ -354,7 +424,11 @@ export function RunHeader({
         key={voidOpen ? "void-open" : "void-closed"}
         open={voidOpen}
         title="ابطال اجرای حقوق"
-        description="ابطال نهایی است و قابل بازگشت نیست (بدون ثبت سند مالی)."
+        description={
+          run.status === "PAID"
+            ? "ابطال نهایی است و سند مالی مرتبط نیز ابطال خواهد شد."
+            : "ابطال نهایی است و قابل بازگشت نیست."
+        }
         reasonRequired={false}
         reasonLabel="دلیل ابطال"
         confirmLabel="ابطال"

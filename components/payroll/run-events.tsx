@@ -44,6 +44,12 @@ function formatMeta(meta: unknown): string | null {
   if (typeof m.lineId === "string") {
     parts.push(`خط: ${m.lineId.slice(0, 8)}…`);
   }
+  if (typeof m.transactionNumber === "string") {
+    parts.push(`سند مالی: ${m.transactionNumber}`);
+  }
+  if (typeof m.amount === "string" || typeof m.amount === "number") {
+    parts.push(`مبلغ: ${Number(m.amount).toLocaleString("fa-IR")}`);
+  }
   return parts.length ? parts.join(" · ") : null;
 }
 

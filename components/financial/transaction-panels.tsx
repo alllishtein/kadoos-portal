@@ -39,6 +39,7 @@ type EventItem = {
 type Props = {
   transactionId: string;
   voided: boolean;
+  readOnly?: boolean;
   notes: Note[];
   files: FileItem[];
   events: EventItem[];
@@ -47,6 +48,7 @@ type Props = {
 export function TransactionPanels({
   transactionId,
   voided,
+  readOnly = false,
   notes,
   files,
   events,
@@ -57,6 +59,7 @@ export function TransactionPanels({
   const [editBody, setEditBody] = useState("");
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const editable = !voided && !readOnly;
 
   async function onAddNote(e: React.FormEvent) {
     e.preventDefault();
@@ -148,7 +151,7 @@ export function TransactionPanels({
     <div className="flex flex-col gap-6">
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      {!voided ? (
+      {editable ? (
         <div className="border border-signal/30 p-4">
           <p className="text-sm text-ink-soft">
             ابطال تراکنش برگشت‌ناپذیر است و از گزارش‌ها حذف می‌شود.
@@ -163,9 +166,14 @@ export function TransactionPanels({
             ابطال تراکنش
           </Button>
         </div>
-      ) : (
+      ) : voided ? (
         <Alert tone="error" title="ابطال‌شده">
           این تراکنش ابطال شده و فقط خواندنی است.
+        </Alert>
+      ) : (
+        <Alert tone="info" title="فقط خواندنی">
+          این سند از حقوق ایجاد شده است؛ تغییر یا ابطال آن فقط از مسیر اجرای
+          حقوق مجاز است.
         </Alert>
       )}
 
@@ -197,7 +205,7 @@ export function TransactionPanels({
               ) : (
                 <>
                   <p className="mt-1 whitespace-pre-wrap">{note.body}</p>
-                  {!voided ? (
+                  {editable ? (
                     <button
                       type="button"
                       className="mt-2 text-xs underline"
@@ -214,7 +222,7 @@ export function TransactionPanels({
             </li>
           ))}
         </ul>
-        {!voided ? (
+        {editable ? (
           <form onSubmit={onAddNote} className="mt-3 flex flex-col gap-2">
             <textarea
               className="border border-ink/25 bg-paper px-3 py-2 text-sm"
@@ -242,7 +250,7 @@ export function TransactionPanels({
               >
                 {file.fileName}
               </a>
-              {!voided ? (
+              {editable ? (
                 <button
                   type="button"
                   className="text-xs text-signal"
@@ -254,7 +262,7 @@ export function TransactionPanels({
             </li>
           ))}
         </ul>
-        {!voided ? (
+        {editable ? (
           <input
             type="file"
             className="mt-3 block w-full text-sm"

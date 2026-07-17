@@ -42,6 +42,7 @@ export const PAYROLL_RUN_STATUS_LABELS_FA: Record<PayrollRunStatus, string> = {
   IN_REVIEW: "در حال بررسی",
   APPROVED: "تأییدشده",
   LOCKED: "قفل‌شده",
+  PAID: "پرداخت‌شده",
   VOIDED: "ابطال‌شده",
 };
 
@@ -78,4 +79,5 @@ export const PAYROLL_RUN_EVENT_TYPE_LABELS_FA: Record<string, string> = {
   LOCKED: "قفل",
   VOIDED: "ابطال",
   REOPENED: "بازگشایی",
+  PAID: "پرداخت",
 };

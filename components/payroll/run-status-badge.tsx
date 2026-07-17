@@ -10,6 +10,7 @@ const STATUS_CLASS: Record<PayrollRunStatus, string> = {
   IN_REVIEW: "border-blueprint/40 bg-blueprint/10 text-ink",
   APPROVED: "border-blueprint/50 bg-blueprint/15 text-ink",
   LOCKED: "border-ink/40 bg-ink/5 text-ink",
+  PAID: "border-blueprint/60 bg-blueprint/20 text-ink",
   VOIDED: "border-signal/40 bg-signal/10 text-ink",
 };
 

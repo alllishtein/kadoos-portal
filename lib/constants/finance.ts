@@ -41,6 +41,7 @@ export const EXPENSE_CATEGORY_LABELS_FA: Record<ExpenseCategory, string> = {
 
 export const TRANSACTION_SOURCE_LABELS_FA: Record<TransactionSource, string> = {
   MANUAL: "دستی",
+  PAYROLL: "حقوق",
 };
 
 export const TRANSACTION_EVENT_LABELS_FA: Record<TransactionEventType, string> = {

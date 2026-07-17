@@ -170,4 +170,11 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "حقوق {{runNumber}} برای دوره {{periodLabel}} تأیید شد ({{employeeCount}} نفر، خالص {{netTotal}}).",
       ["EMAIL"],
     ),
+    PAYROLL_PAID: entry(
+      "PAYROLL",
+      ["runNumber", "periodLabel", "amount"],
+      "پرداخت حقوق",
+      "حقوق {{runNumber}} برای دوره {{periodLabel}} پرداخت شد (مبلغ {{amount}}).",
+      ["EMAIL"],
+    ),
   };

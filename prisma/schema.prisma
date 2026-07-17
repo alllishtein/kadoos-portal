@@ -181,6 +181,7 @@ enum ExpenseCategory {
 
 enum TransactionSource {
   MANUAL
+  PAYROLL
 }
 
 enum TransactionEventType {
@@ -306,6 +307,7 @@ enum NotificationEventKey {
   SITE_VISIT_REPORTED
   PAYROLL_GENERATED
   PAYROLL_APPROVED
+  PAYROLL_PAID
 }
 
 enum PayrollPeriodStatus {
@@ -337,6 +339,7 @@ enum PayrollRunStatus {
   IN_REVIEW
   APPROVED
   LOCKED
+  PAID
   VOIDED
 }
 
@@ -352,6 +355,7 @@ enum PayrollRunEventType {
   LOCKED
   VOIDED
   REOPENED
+  PAID
 }
 
 enum PayrollLineItemKind {
@@ -420,6 +424,7 @@ model User {
   payrollRunsApproved     PayrollRun[]            @relation("PayrollRunApprover")
   payrollRunsLocked       PayrollRun[]            @relation("PayrollRunLocker")
   payrollRunsVoided       PayrollRun[]            @relation("PayrollRunVoider")
+  payrollRunsPaid         PayrollRun[]            @relation("PayrollRunPayer")
 
   @@index([role])
 }
@@ -730,6 +735,9 @@ model Transaction {
   voidedAt          DateTime?
   voidedById        String?
   voidedBy          User?             @relation("TransactionVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  /// Set only by payroll pay posting (P4); unique ⇒ at most one ledger row per run.
+  payrollRunId      String?           @unique
+  payrollRun        PayrollRun?       @relation(fields: [payrollRunId], references: [id], onDelete: Restrict)
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -1111,7 +1119,7 @@ model PayrollPeriod {
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 
-  run PayrollRun?
+  runs PayrollRun[]
 
   @@unique([year, month])
   @@index([status])
@@ -1123,7 +1131,8 @@ model PayrollPeriod {
 model PayrollRun {
   id             String           @id @default(cuid())
   runNumber      String           @unique
-  periodId       String           @unique
+  /// One non-VOIDED run per period enforced by partial unique index in migration (P4).
+  periodId       String
   period         PayrollPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
   status         PayrollRunStatus @default(DRAFT)
   currency       String           @default("IRR")
@@ -1153,6 +1162,13 @@ model PayrollRun {
   rejectionReason String?
   voidReason      String?
 
+  // ─── P4 accounting (pay posting; ledger row via Transaction.payrollRunId) ───
+  paidAt   DateTime?
+  paidById String?
+  paidBy   User?        @relation("PayrollRunPayer", fields: [paidById], references: [id], onDelete: SetNull)
+  /// Inverse of Transaction.payrollRunId (at most one aggregate expense).
+  ledgerTransaction Transaction?
+
   lines  PayrollLine[]
   events PayrollRunEvent[]
 
@@ -1162,6 +1178,9 @@ model PayrollRun {
   @@index([approvedById])
   @@index([lockedById])
   @@index([voidedById])
+  @@index([periodId])
+  @@index([paidAt])
+  @@index([paidById])
 }
 
 model PayrollLine {

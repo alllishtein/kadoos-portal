@@ -82,6 +82,11 @@ export function canReopenPayroll(role: Role): boolean {
   return role === "SUPER_ADMIN";
 }
 
+/** Pay locked run (ledger post) — Finance + admin. */
+export function canPayPayrollRun(role: Role): boolean {
+  return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
+}
+
 export function assertPayrollAccess(actor: Actor) {
   if (!canAccessPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
@@ -156,6 +161,12 @@ export function assertVoidPayroll(actor: Actor) {
 
 export function assertReopenPayroll(actor: Actor) {
   if (!canReopenPayroll(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertPayPayrollRun(actor: Actor) {
+  if (!canPayPayrollRun(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }

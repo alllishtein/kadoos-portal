@@ -80,6 +80,16 @@ function assertNotVoided(voidedAt: Date | null) {
   }
 }
 
+/** Payroll-posted ledger rows are mutated only via payroll pay/void services. */
+function assertNotPayrollSourced(source: TransactionSource) {
+  if (source === TransactionSource.PAYROLL) {
+    throw new FinancialServiceError(
+      "Payroll transactions cannot be modified via finance API",
+      "FORBIDDEN",
+    );
+  }
+}
+
 export async function createTransaction(actor: Actor, raw: unknown) {
   assertFinanceAccess(actor);
   const parsed = createTransactionSchema.safeParse(raw);
@@ -100,7 +110,7 @@ export async function createTransaction(actor: Actor, raw: unknown) {
     const row = await createTransactionRecord(tx, {
       transactionNumber,
       type: input.type,
-      source: input.source ?? TransactionSource.MANUAL,
+      source: TransactionSource.MANUAL,
       incomeCategory:
         input.type === TransactionType.INCOME
           ? (input.incomeCategory ?? null)
@@ -161,6 +171,7 @@ export async function updateTransaction(
       throw new FinancialServiceError("Not found", "NOT_FOUND");
     }
     assertNotVoided(existing.voidedAt);
+    assertNotPayrollSourced(existing.source);
 
     const nextType = parsed.data.type ?? existing.type;
     const nextIncome =
@@ -252,6 +263,7 @@ export async function voidTransaction(actor: Actor, id: string) {
       throw new FinancialServiceError("Not found", "NOT_FOUND");
     }
     assertNotVoided(existing.voidedAt);
+    assertNotPayrollSourced(existing.source);
 
     await updateTransactionRecord(tx, id, {
       voidedAt: new Date(),
