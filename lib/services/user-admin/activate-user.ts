@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "./errors";
 import { assertUserAdminAccess } from "./permissions";
@@ -15,9 +16,22 @@ export async function activateUser(actor: Actor, id: string) {
     throw new UserAdminServiceError("User already active", "CONFLICT");
   }
 
-  return prisma.user.update({
-    where: { id },
-    data: { isActive: true },
-    select: userDetailSelect,
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.update({
+      where: { id },
+      data: { isActive: true },
+      select: userDetailSelect,
+    });
+
+    await appendGapAuditEvent(tx, {
+      module: "USER_ADMIN",
+      eventType: "USER_ACTIVATED",
+      entityType: "User",
+      entityId: user.id,
+      actorId: actor.id,
+      metadata: { role: user.role },
+    });
+
+    return user;
   });
 }

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { userPromoteSchema } from "@/lib/validations/users";
 import { UserAdminServiceError } from "./errors";
@@ -35,9 +36,25 @@ export async function promoteExternalUser(
     );
   }
 
-  return prisma.user.update({
-    where: { id },
-    data: { role: nextRole },
-    select: userDetailSelect,
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.update({
+      where: { id },
+      data: { role: nextRole },
+      select: userDetailSelect,
+    });
+
+    await appendGapAuditEvent(tx, {
+      module: "USER_ADMIN",
+      eventType: "USER_PROMOTED",
+      entityType: "User",
+      entityId: user.id,
+      actorId: actor.id,
+      metadata: {
+        fromRole: "EXTERNAL_USER",
+        toRole: nextRole,
+      },
+    });
+
+    return user;
   });
 }

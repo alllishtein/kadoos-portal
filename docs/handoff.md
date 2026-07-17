@@ -4,7 +4,8 @@
 > ADR-022/023/024/025, `payroll-p5-implementation-plan.md`,
 > `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
 > `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`,
-> `search-audit-implementation-plan.md`.
+> `search-audit-implementation-plan.md`,
+> `notifications-n4b-implementation-plan.md`.
 
 **Last updated:** 2026-07-17  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
@@ -16,25 +17,99 @@
 | Area | Status |
 |------|--------|
 | Notifications N1–N4 | COMPLETE |
+| **Notifications N4b** | **M1 COMPLETE** (M2–M4 pending) |
 | **Payroll P1–P5** | **COMPLETE** |
 | **Daily Operations P1–P5** | **COMPLETE** |
 | **CRM Admin M1–M4** | **COMPLETE** |
 | **Dashboard & Insights M1–M4** | **COMPLETE** |
 | **User Administration M1–M3** | **COMPLETE** (M4 audit folded into Search M3) |
 | **Finance Phase 2 M1–M4** | **COMPLETE** |
-| **Search & Global Audit M0–M2** | **COMPLETE** |
+| **Search & Global Audit M0–M4** | **COMPLETE** |
+| **Global Search & Discovery M0–M2** | **M2 COMPLETE** |
 
 ---
 
-## Search & Global Audit M0–M2 — COMPLETE
+## Notifications N4b M1 — Delivery Observability APIs · COMPLETE
+
+```
+lib/services/notifications/deliveries/dto.ts
+lib/services/notifications/deliveries/repository.ts
+lib/services/notifications/deliveries/queries.ts
+lib/services/notifications/deliveries/summary.ts
+lib/services/notifications/deliveries/detail.ts
+lib/services/notifications/deliveries/scrub.ts
+lib/services/notifications/permissions.ts   # canViewNotificationDeliveries
+app/api/admin/notifications/deliveries/route.ts
+app/api/admin/notifications/deliveries/summary/route.ts
+app/api/admin/notifications/deliveries/[id]/route.ts
+docs/notifications-n4b-implementation-plan.md
+```
+
+**M1 contract:** SUPER_ADMIN-only read APIs over existing `NotificationDelivery`
+rows. List is paginated newest-first with status/channel/provider/eventKey|
+templateId/date filters. Summary returns queue counters + rolling last24h/
+last7d. Detail returns masked destination, scrubbed `lastError`, allowlisted
+template variables, template metadata (SMS/sensitive bodyTemplate omitted),
+and synthetic attempt history (no per-attempt log table). Responses are
+private `no-store`. No retry/cancel/CSV/UI/provider changes/migration.
+
+---
+
+## Global Search & Discovery M0–M2 — M2 COMPLETE
+
+```
+lib/services/search/dto.ts
+lib/services/search/permissions.ts
+lib/services/search/registry.ts
+lib/services/search/service.ts
+lib/services/search/exact-resolvers.ts      # exact priority over ACL-filtered hits
+lib/services/search/adapters/{users,companies,projects,tickets,recruitment,
+  missions,site-visits,payroll,finance,audit}.ts
+app/api/search/route.ts                   # GET federated search (private no-store)
+app/(app)/search/{page,loading}.tsx       # RSC results page + route skeleton
+components/search/*                       # palette, dialog, grouped results, paging
+components/layout/app-header.tsx          # global Ctrl/Cmd+K entry
+lib/services/tickets/tickets.ts           # listTickets server-side q
+app/api/tickets/route.ts                  # optional q/status passthrough
+app/(app)/tickets/page.tsx                # uses server q (no client filter)
+docs/architecture-decisions/ADR-029-global-search-discovery.md
+docs/global-search-implementation-plan.md
+```
+
+**M1 contract:** `{ query, total, results[] }` with
+`{ id, type, title, subtitle, description, href, score }`.
+Adapters run in parallel under domain ACL; audit = SUPER_ADMIN only.
+
+**M2:** `/search` reuses the authenticated API with offset pagination and
+preserved query strings. The global palette is debounced and supports
+Ctrl/Cmd+K, Esc, arrows, and Enter. Exact matches use dedicated ACL-safe
+lookups before federation (`TRX-*`, `PAY-*`, employee number, project code,
+cuid) so they cannot miss the per-domain top-5 window. Mission/site-visit/
+company business-code formats were not invented because none exist. No
+migration / FTS / SearchDocument / cache / history / fuzzy ranking.
+
+---
+
+## Search & Global Audit M0–M4 — COMPLETE
 
 ```
 lib/services/audit/events.ts              # appendAuditEvent (actor snapshot + searchText)
+lib/services/audit/gap.ts                 # fail-closed gap-domain helper (M3)
+lib/services/audit/activity.ts            # staff actor-only profile activity
+lib/services/audit/range.ts               # shared interactive date windows
+lib/services/audit/export.ts              # SUPER_ADMIN CSV export (M4)
+lib/services/audit/retention.ts           # dry-run/execute AuditEvent purge (M4)
+lib/services/audit/csv.ts                 # BOM streaming helpers
 lib/services/audit/feed.ts                # prefer AuditEvent; federated fallback
 lib/services/audit/{dto,queries,permissions}.ts
 app/api/admin/audit/route.ts              # private no-store GET feed
-app/(app)/admin/audit/page.tsx            # ledger / federated messaging
+app/api/admin/audit/export/route.ts       # private no-store CSV export
+app/api/profile/activity/route.ts         # actor-only staff activity API
+app/(app)/admin/audit/page.tsx            # ledger / federated + export link
+app/(app)/profile/activity/page.tsx       # self activity UI (plain links)
 components/audit/*
+components/profile/*
+scripts/audit-retention.ts                # ops retention runbook entrypoint
 prisma/migrations/20260717210000_audit_event_ledger/
 docs/architecture-decisions/ADR-028-search-audit-ledger.md
 ```
@@ -52,13 +127,35 @@ ADR-028 Hybrid: domain `*Event` rows remain entity-timeline truth;
 - `payroll/runs/events` (`appendPayrollRunEvent` — all run writers)
 - `payroll/employee/access` (`recordPayslipViewed` / `Downloaded`)
 
+**M3 gap-domain writers** (same transaction as mutation, fail-closed):
+
+- `USER_ADMIN`: create / update / role / activate / deactivate / promote
+- `CRM_ADMIN`: company/project CRUD-deactivate, assignments, operators
+- `NOTIFICATIONS`: template upsert/patch (+ enable/disable) and manual
+  dispatch trigger (`DISPATCH_TRIGGERED` before batch)
+
+**Profile activity:** `/profile/activity` + `GET /api/profile/activity` for
+active staff; always filters `actorId = current user`; default 90 days; max
+366 days; module + pagination filters; `EXTERNAL_USER` forbidden; plain
+(non-admin) table links.
+
+**M4 export:** `GET /api/admin/audit/export` — SUPER_ADMIN; UTF-8 BOM stream;
+filters module/actorId/from/to/sensitivity; max 90 days and 10_000 rows;
+no raw metadata.
+
+**M4 retention:** `runAuditRetention` + `scripts/audit-retention.ts` —
+configurable months (`AUDIT_RETENTION_MONTHS`, default 36), dry-run by
+default, `--execute` deletes only expired `AuditEvent` rows; no cron; never
+touches domain `*Event` tables.
+
 **Feed strategy:** prefer `AuditEvent` when the table has any rows; fall back
 to the M1 federated seven-table merge only if the ledger is empty or
 `AUDIT_FEED_FEDERATED=1`. Pre-M2 history is not backfilled (`completeHistory:
 false`). Domain timelines are unchanged.
 
-**Deferred (M3+):** `USER_ADMIN`, `CRM_ADMIN`, `NOTIFICATIONS`, `SYSTEM`
-writers; profile activity; CSV export; detail page; free-text search UI.
+**Deferred follow-ons (not v1):** `SYSTEM` writers; detail page; free-text
+entity search; manager-scoped feeds; historical backfill; soft `archivedAt`
+column (M4 uses explicit hard-delete ops entrypoint instead).
 
 ---
 
@@ -123,7 +220,8 @@ links. Employee capability shows payroll state and employment dates. Role-change
 warnings explain that memberships persist. User actions already expire the
 dashboard cache, and final-active-SUPER_ADMIN demotion/deactivation now runs in
 serializable transactions with conflict retry. No migration or new route.
-No UserEvent audit yet (M4).
+User lifecycle audit shipped via Search M3 `USER_ADMIN` `AuditEvent` emissions
+(no standalone `UserEvent`).
 
 ---
 
@@ -252,16 +350,17 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **Search & Global Audit M3** — `USER_ADMIN` / `CRM_ADMIN` /
-   notification-admin emissions and staff `/profile/activity`
-2. Search M4 — CSV export + retention/archive controls
-3. N4b / chart rendering / public marketing (ops-pain prioritized)
+1. **Notifications N4b M2** — admin deliveries UI over M1 APIs (explicit kickoff)
+2. **Global Search M3 is optional** — measure federation p95 first; indexing
+   requires ADR amendment + kickoff
+3. Optional: chart rendering / public marketing; audit follow-ons only with
+   ADR amendment
 
 ---
 
 ## Rules
 
-1. Follow ADR-022/023/024/025/027/028 and the payroll/operations P5 plans.
+1. Follow ADR-022/023/024/025/027/028/029 and the payroll/operations P5 plans.
 2. Additive migrations only.
 3. Option A notifications.
 4. Commit only when asked.
@@ -277,12 +376,22 @@ Dashboard M1–M4 requires no migration and is complete.
    require explicit follow-on scope.
 10. User Admin M1–M3 are complete; keep mutations SUPER_ADMIN-only. Do not skip
     session freshness when touching auth. No standalone `UserEvent` or ADR-026;
-    lifecycle audit is folded into Search M3 `USER_ADMIN` emissions.
+    lifecycle audit is Search M3 `USER_ADMIN` emissions.
 11. Finance Phase 2 M1–M4 is complete. Preserve shared HTML/CSV filter semantics,
     finance-role export ACL, private no-store responses, and the no-migration
     boundary recorded in ADR-027.
-12. Search & Global Audit M0–M2 are complete under accepted ADR-028. Prefer
-    `AuditEvent` for the SUPER_ADMIN feed; keep dual-writes atomic with domain
-    events. Do not add User/CRM/notification emissions, profile activity,
-    exports, or detail pages until their approved milestone. Temporary
-    federated fallback: empty ledger or `AUDIT_FEED_FEDERATED=1`.
+12. Search & Global Audit M0–M4 (v1) is complete under accepted ADR-028. Prefer
+    `AuditEvent` for the SUPER_ADMIN feed, CSV export, and staff profile
+    activity; keep dual-writes / gap-domain writes atomic and fail-closed.
+    Retention deletes only via explicit ops entrypoint (dry-run default); never
+    cascade to domain `*Event` tables. Temporary federated fallback: empty
+    ledger or `AUDIT_FEED_FEDERATED=1`.
+13. Global Search M0–M2 is complete under accepted ADR-029. Federated adapters
+    own ACL; `AuditEvent` is activity-only (SUPER_ADMIN), never the entity
+    index. Exact priority must remain downstream of ACL-filtered adapters.
+    Do not start M3 `SearchDocument`/FTS without measured need, ADR amendment,
+    and an explicit kickoff.
+14. Notifications N4b M1 is complete. Delivery observability APIs are
+    SUPER_ADMIN-only; destinations stay masked; never return raw mobile/email,
+    provider secrets, or SMS bodies for sensitive categories. Do not add
+    retry/cancel/CSV/UI until M2/M3 kickoff. Do not change N1–N4 dispatch.

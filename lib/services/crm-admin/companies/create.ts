@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { companyCreateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
@@ -13,14 +14,27 @@ export async function createCompany(actor: Actor, raw: unknown) {
   }
 
   const data = parsed.data;
-  return prisma.company.create({
-    data: {
-      name: data.name,
-      nameEn: data.nameEn ?? null,
-      kind: data.kind,
-      sortOrder: data.sortOrder ?? 0,
-      isActive: true,
-    },
-    select: companyDetailSelect,
+  return prisma.$transaction(async (tx) => {
+    const company = await tx.company.create({
+      data: {
+        name: data.name,
+        nameEn: data.nameEn ?? null,
+        kind: data.kind,
+        sortOrder: data.sortOrder ?? 0,
+        isActive: true,
+      },
+      select: companyDetailSelect,
+    });
+
+    await appendGapAuditEvent(tx, {
+      module: "CRM_ADMIN",
+      eventType: "COMPANY_CREATED",
+      entityType: "Company",
+      entityId: company.id,
+      actorId: actor.id,
+      metadata: { kind: company.kind, name: company.name },
+    });
+
+    return company;
   });
 }

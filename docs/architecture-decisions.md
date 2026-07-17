@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-17 (Search & Global Audit M2 complete)
+**Last updated:** 2026-07-17 (ADR-029 Global Search M0 accepted)
 
 ---
 
@@ -356,20 +356,56 @@ fields `eventType`, `summary`, `searchText`, `metadata`, `occurredAt`. Dual-
 write covers the seven existing domain event append paths. SUPER_ADMIN feed
 prefers the ledger.
 
+M3 ships fail-closed gap-domain emissions for `USER_ADMIN`, `CRM_ADMIN`, and
+notification administration (`NOTIFICATIONS`), plus staff actor-only
+`/profile/activity` over `AuditEvent` (default 90 days, max 366 days).
+
+M4 ships SUPER_ADMIN streaming CSV export (`GET /api/admin/audit/export`)
+with ADR caps (90 days, 10_000 rows, private no-store, no raw metadata) and
+an explicit ops retention entrypoint that dry-runs by default and may delete
+only expired `AuditEvent` rows (configurable months; default 36). Domain
+`*Event` tables are never purged by retention. No cron. Soft `archivedAt`
+was not introduced. `SYSTEM` writers, detail pages, free-text entity search,
+manager-scoped feeds, and historical backfill remain deferred follow-ons.
+
 Global audit and export are `SUPER_ADMIN`-only in v1. Active non-external staff
-may receive actor-only self activity in M3; `EXTERNAL_USER` has no audit
-access. PII and payroll details are allowlisted and masked at write time,
-search excludes raw identifiers and free-form sensitive content, responses
-are private `no-store`, and CSV (M4) is capped at 90 days and 10,000 rows.
+may receive actor-only self activity; `EXTERNAL_USER` has no audit access. PII
+and payroll details are allowlisted and masked at write time, search excludes
+raw identifiers and free-form sensitive content, and responses are private
+`no-store`.
 
-Audit summary rows are retained indefinitely, become archive-eligible after
-36 months, and do not cascade with business parents. User Administration M4
-is folded into atomic `USER_ADMIN` `AuditEvent` emissions; no standalone
-`UserEvent` or ADR-026 is required. ADR-006 remains the domain-timeline
-decision, while ADR-028 owns global ledger/search responsibilities.
+Audit summary rows are retained until an authorized retention run deletes
+expired ledger rows. Deleting a business parent must not cascade to
+`AuditEvent`. User Administration M4 is folded into atomic `USER_ADMIN`
+`AuditEvent` emissions; no standalone `UserEvent` or ADR-026 is required.
+ADR-006 remains the domain-timeline decision, while ADR-028 owns global
+ledger/search responsibilities.
 
-**Status:** Accepted (Search & Global Audit M0–M2 complete 2026-07-17). Full
-text: `docs/architecture-decisions/ADR-028-search-audit-ledger.md`.
+**Status:** Accepted (Search & Global Audit M0–M4 / v1 COMPLETE 2026-07-17).
+Full text: `docs/architecture-decisions/ADR-028-search-audit-ledger.md`.
+
+---
+
+## ADR-029 — Global Search & Discovery architecture
+
+**Decision:** Global Search discovers **current-state** business objects via a
+**Hybrid** strategy: federated domain adapters for v1 (M1–M2), with an optional
+additive `SearchDocument` / Postgres FTS path only after measured need (M3).
+Remote engines (Elastic/OpenSearch/Meili) are out of v1.
+
+v1 domains: Users, Companies, Projects, Tickets (server-side `q` required),
+Recruitment, Missions, Site Visits, Payroll employees/runs, Financial
+Transactions, and SUPER_ADMIN-only **Audit Event** activity hits. Notifications
+inbox, file/OCR content, and reply/SMS corpora are excluded. `AuditEvent` is
+never the entity index and does not authorize entity access (ADR-028 boundary).
+
+ACL stays domain-owned in services. Client `types` filters only narrow.
+Ranking is deterministic (exact/prefix → starts-with → contains → recency →
+domain weights) with per-domain caps. Limits: `q` 2–100 chars, default 20 /
+max 50 hits, 5 per domain, private `no-store`. Normalized `SearchHit` DTO only.
+
+**Status:** Accepted (Global Search M0 2026-07-17). Full text:
+`docs/architecture-decisions/ADR-029-global-search-discovery.md`.
 
 ---
 

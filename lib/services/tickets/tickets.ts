@@ -1,4 +1,4 @@
-import { TicketSource } from "@prisma/client";
+import { TicketSource, type Prisma, type TicketStatus } from "@prisma/client";
 
 import { DEPARTMENT_SLUGS } from "@/lib/constants/departments";
 import { prisma } from "@/lib/db/prisma";
@@ -150,10 +150,37 @@ export async function createTicket(actor: Actor, raw: CreateTicketInput) {
 
 export async function listTickets(
   actor: Actor,
-  options?: { skip?: number; take?: number },
+  options?: {
+    skip?: number;
+    take?: number;
+    q?: string;
+    status?: TicketStatus;
+  },
 ) {
-  const where = await ticketWhereForRole(actor);
-  return findTickets(prisma, where, options);
+  const visibility = await ticketWhereForRole(actor);
+  const and: Prisma.TicketWhereInput[] = [visibility];
+
+  if (options?.status) {
+    and.push({ status: options.status });
+  }
+
+  const q = options?.q?.trim();
+  if (q) {
+    and.push({
+      OR: [
+        { subject: { contains: q, mode: "insensitive" } },
+        { id: { contains: q, mode: "insensitive" } },
+        { createdBy: { name: { contains: q, mode: "insensitive" } } },
+      ],
+    });
+  }
+
+  const where: Prisma.TicketWhereInput =
+    and.length === 1 ? and[0]! : { AND: and };
+  return findTickets(prisma, where, {
+    skip: options?.skip,
+    take: options?.take,
+  });
 }
 
 export async function getTicket(actor: Actor, ticketId: string) {

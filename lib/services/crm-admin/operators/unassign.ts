@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
@@ -71,6 +72,16 @@ export async function removeDepartmentOperator(
           await tx.departmentOperator.delete({
             where: { departmentId_userId: { departmentId, userId } },
           });
+
+          await appendGapAuditEvent(tx, {
+            module: "CRM_ADMIN",
+            eventType: "OPERATOR_REMOVED",
+            entityType: "DepartmentOperator",
+            entityId: `${departmentId}:${userId}`,
+            actorId: actor.id,
+            metadata: { departmentId, userId },
+          });
+
           return operator;
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },

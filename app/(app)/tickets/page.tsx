@@ -55,13 +55,10 @@ export default async function TicketsPage({ searchParams }: PageProps) {
     );
   }
 
-  const tickets = await listTickets(actor, { take: 50 });
-  const filtered = tickets.filter((ticket) => {
-    if (statusFilter !== "all" && ticket.status !== statusFilter) return false;
-    if (q && !ticket.subject.toLowerCase().includes(q.toLowerCase())) {
-      return false;
-    }
-    return true;
+  const tickets = await listTickets(actor, {
+    take: 50,
+    q: q || undefined,
+    status: statusFilter !== "all" ? statusFilter : undefined,
   });
 
   const canCreate = canCreateTicket(actor);
@@ -89,7 +86,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
       <TicketListFilters current={statusFilter} q={q || undefined} />
 
       <TicketList
-        tickets={filtered}
+        tickets={tickets}
         emptyMessage={
           q || statusFilter !== "all"
             ? "با این فیلتر نتیجه‌ای یافت نشد."

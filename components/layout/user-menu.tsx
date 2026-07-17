@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { logoutAction } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +20,12 @@ export function UserMenu({ name, mobile, roleLabel }: UserMenuProps) {
           {mobile}
         </p>
         <p className="text-[11px] text-ink-soft">{roleLabel}</p>
+        <Link
+          href="/profile/activity"
+          className="mt-1 inline-block text-[11px] text-ink underline-offset-2 hover:underline"
+        >
+          فعالیت‌های من
+        </Link>
       </div>
       <form action={logoutAction}>
         <Button type="submit" variant="secondary" size="sm">

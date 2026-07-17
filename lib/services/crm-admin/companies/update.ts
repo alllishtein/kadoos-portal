@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { companyUpdateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
@@ -27,14 +28,27 @@ export async function updateCompany(actor: Actor, id: string, raw: unknown) {
     throw new CrmAdminServiceError("No fields to update", "VALIDATION");
   }
 
-  return prisma.company.update({
-    where: { id },
-    data: {
-      ...(data.name !== undefined ? { name: data.name } : {}),
-      ...(data.nameEn !== undefined ? { nameEn: data.nameEn } : {}),
-      ...(data.kind !== undefined ? { kind: data.kind } : {}),
-      ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
-    },
-    select: companyDetailSelect,
+  return prisma.$transaction(async (tx) => {
+    const company = await tx.company.update({
+      where: { id },
+      data: {
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.nameEn !== undefined ? { nameEn: data.nameEn } : {}),
+        ...(data.kind !== undefined ? { kind: data.kind } : {}),
+        ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
+      },
+      select: companyDetailSelect,
+    });
+
+    await appendGapAuditEvent(tx, {
+      module: "CRM_ADMIN",
+      eventType: "COMPANY_UPDATED",
+      entityType: "Company",
+      entityId: company.id,
+      actorId: actor.id,
+      metadata: { fields: Object.keys(data) },
+    });
+
+    return company;
   });
 }

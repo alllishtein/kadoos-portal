@@ -242,10 +242,11 @@ date semantics, and optional ledger export shortcuts.
 
 > Full ranking: `docs/finance-p2-implementation-plan.md` (2026-07-17 audit).
 
-1. **Search & Global Audit M3** — `docs/search-audit-implementation-plan.md`;
-   USER_ADMIN / CRM_ADMIN / notification-admin emitters + `/profile/activity`
-2. Search M4 — CSV export + retention/archive
-3. Optional: Dashboard charts, Notifications N4b, public marketing
+1. **Global Search & Discovery M1** — ADR-029; federated `/api/search` (explicit
+   kickoff required; no migration)
+2. Optional: Dashboard charts, Notifications N4b, public marketing
+3. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
+   an explicit ADR amendment
 
 ---
 

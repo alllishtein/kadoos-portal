@@ -18,8 +18,21 @@ export async function GET(request: Request) {
     const skipRaw = searchParams.get("skip");
     const take = takeRaw ? Math.min(Number(takeRaw) || 50, 100) : 50;
     const skip = skipRaw ? Math.max(Number(skipRaw) || 0, 0) : 0;
+    const q = searchParams.get("q")?.trim() || undefined;
+    const statusRaw = searchParams.get("status");
+    const status =
+      statusRaw === "OPEN" ||
+      statusRaw === "PENDING" ||
+      statusRaw === "CLOSED"
+        ? statusRaw
+        : undefined;
 
-    const tickets = await listTickets(authResult.actor, { take, skip });
+    const tickets = await listTickets(authResult.actor, {
+      take,
+      skip,
+      q,
+      status,
+    });
     return NextResponse.json({ tickets });
   } catch (error) {
     return ticketErrorResponse(error);

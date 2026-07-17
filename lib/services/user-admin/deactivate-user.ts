@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "./errors";
 import { assertUserAdminAccess } from "./permissions";
@@ -54,11 +55,22 @@ export async function deactivateUser(actor: Actor, id: string) {
             }
           }
 
-          return tx.user.update({
+          const user = await tx.user.update({
             where: { id },
             data: { isActive: false },
             select: userDetailSelect,
           });
+
+          await appendGapAuditEvent(tx, {
+            module: "USER_ADMIN",
+            eventType: "USER_DEACTIVATED",
+            entityType: "User",
+            entityId: user.id,
+            actorId: actor.id,
+            metadata: { role: user.role },
+          });
+
+          return user;
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );

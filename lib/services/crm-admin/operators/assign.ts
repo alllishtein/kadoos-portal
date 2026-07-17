@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { STAFF_ROLES } from "@/lib/constants/roles";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { departmentOperatorCreateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
@@ -66,9 +67,22 @@ export async function assignDepartmentOperator(
   }
 
   try {
-    return await prisma.departmentOperator.create({
-      data: { departmentId, userId },
-      select: departmentOperatorSelect,
+    return await prisma.$transaction(async (tx) => {
+      const operator = await tx.departmentOperator.create({
+        data: { departmentId, userId },
+        select: departmentOperatorSelect,
+      });
+
+      await appendGapAuditEvent(tx, {
+        module: "CRM_ADMIN",
+        eventType: "OPERATOR_ASSIGNED",
+        entityType: "DepartmentOperator",
+        entityId: `${departmentId}:${userId}`,
+        actorId: actor.id,
+        metadata: { departmentId, userId },
+      });
+
+      return operator;
     });
   } catch (error) {
     if (isUniqueViolation(error)) {

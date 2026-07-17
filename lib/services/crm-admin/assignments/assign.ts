@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { projectAssignmentCreateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
@@ -65,11 +66,23 @@ export async function assignProjectMember(
   }
 
   try {
-    const assignment = await prisma.projectAssignment.create({
-      data: { projectId, userId },
-      select: assignmentSelect,
+    return await prisma.$transaction(async (tx) => {
+      const assignment = await tx.projectAssignment.create({
+        data: { projectId, userId },
+        select: assignmentSelect,
+      });
+
+      await appendGapAuditEvent(tx, {
+        module: "CRM_ADMIN",
+        eventType: "ASSIGNMENT_CREATED",
+        entityType: "ProjectAssignment",
+        entityId: `${projectId}:${userId}`,
+        actorId: actor.id,
+        metadata: { projectId, userId },
+      });
+
+      return { ...assignment, id: assignment.userId };
     });
-    return { ...assignment, id: assignment.userId };
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new CrmAdminServiceError(

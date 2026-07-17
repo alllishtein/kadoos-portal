@@ -2,14 +2,15 @@
 
 > Last updated: 2026-07-17  
 > Repo: `kadoos-portal/`  
-> **Notifications: COMPLETE (N1–N4)**  
+> **Notifications: COMPLETE (N1–N4)** · **N4b M1 COMPLETE** (M2–M4 pending)  
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
-> **Search & Global Audit: M0–M2 COMPLETE**
+> **Search & Global Audit: COMPLETE (M0–M4)**  
+> **Global Search & Discovery: M0–M2 COMPLETE** (M3 optional; M4 pending)
 
 ---
 
@@ -17,9 +18,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M2** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b M1**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2** |
 | 🚧 In Progress | — |
-| ❌ Planned | **Search & Global Audit M3–M4**, User Admin M4 (folded into audit M3), N4b, charts, Public marketing |
+| ❌ Planned | **Notifications N4b M2–M4**, **Global Search M3 (optional)–M4**, charts, Public marketing |
 
 ---
 
@@ -27,21 +28,90 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **98 / 100** |
+| **Overall** | **99 / 100** |
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
 | Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
-| Search & Global Audit | **M0–M2 complete**: ADR-028; federated M1; additive `AuditEvent` ledger + atomic dual-write; SUPER_ADMIN feed prefers ledger |
+| Search & Global Audit | **COMPLETE (M0–M4)**: ADR-028 hybrid ledger, dual-write, gap domains, profile activity, CSV export, retention ops entrypoint |
+| Global Search | **M0–M2 complete**: federated API, exact identifier priority, `/search`, Ctrl/Cmd+K palette |
+| Notifications N4b | **M1 complete**: SUPER_ADMIN delivery list/summary/detail APIs; no UI/mutations |
 
 ---
 
 ## ✅ Completed
 
-### Search & Global Audit M0–M2 — ADR + Federated Read + Ledger Dual-Write
-**STATUS: M0–M2 COMPLETE · CODE WRITTEN: YES**  
+### Notifications N4b M1 — Delivery Observability APIs
+**STATUS: M1 COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/notifications-n4b-implementation-plan.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Delivery read services + list/summary/detail APIs | ✅ DONE |
+| M2 | Admin deliveries UI | ❌ Not started |
+| M3 | Retry / cancel / recover + optional CSV | ❌ Not started |
+| M4 | Optional second SMS gateway + docs closeout | ❌ Not started |
+
+#### M1 delivered
+
+- `lib/services/notifications/deliveries/` — repository, queries, summary, detail, scrub
+- `GET /api/admin/notifications/deliveries` — paginated, newest first; filters:
+  status, channel, provider, eventKey/templateId, created date range
+- `GET /api/admin/notifications/deliveries/summary` — pending/sending/sent/failed/
+  cancelled/skipped/retryable + last24h/last7d
+- `GET /api/admin/notifications/deliveries/[id]` — masked destination, scrubbed
+  errors, allowlisted variables, template metadata, synthetic attempt history
+- SUPER_ADMIN only; private `no-store`; no migration; no UI; dispatch unchanged
+
+---
+
+### Global Search & Discovery M0–M2 — M2 COMPLETE
+**STATUS: M2 COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/global-search-implementation-plan.md`  
+**ADR:** `docs/architecture-decisions/ADR-029-global-search-discovery.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M0 | Hybrid architecture lock (federate first; optional FTS later) | ✅ DONE |
+| M1 | Federated `GET /api/search`, domain adapters, ticket server-side `q` | ✅ DONE |
+| M2 | Exact resolvers + `/search` + keyboard palette UX | ✅ DONE |
+| M3 | Optional `SearchDocument` / FTS (only if needed) | ❌ Not started |
+| M4 | Docs closeout | ❌ Not started |
+
+#### M1 delivered
+
+- `lib/services/search/` orchestrator + registry + ACL gates + 10 adapters
+  (users, companies, projects, tickets, recruitment, missions, site-visits,
+  payroll employees/runs, finance, audit activity).
+- `GET /api/search?q=&limit=&types=` — parallel fan-out, merge, normalize
+  scores, sort desc, limit; `Cache-Control: private, no-store`; no cache.
+- Ticket list/API `q` is Prisma server-side (subject, id, requester name);
+  tickets page no longer filters client-side.
+- Audit activity hits are SUPER_ADMIN-only; other domains reuse existing ACL.
+- No migration; no SearchDocument / FTS / Elastic / Meili.
+
+#### M2 delivered
+
+- Server-rendered `/search` page uses the authenticated `GET /api/search`
+  route, grouped Persian results, entity badges, empty/loading/error states,
+  query-preserving offset pagination, and RTL blueprint styling.
+- Reusable `components/search/*` palette opens with Ctrl+K / Cmd+K, closes
+  with Esc, supports arrow navigation + Enter, and performs one debounced API
+  request path with no client-side result filtering.
+- Exact identifier resolution uses dedicated ACL-safe lookups **before**
+  federated ranking (not a post-filter of the per-domain top-5 window):
+  `TRX-*`, `PAY-*`, employee numbers, project codes, and entity cuid values.
+  No `MIS-*`, `VIS-*`, or company-code format was invented because those
+  columns/formats do not exist.
+- Existing domain ACL remains authoritative; audit remains SUPER_ADMIN-only.
+- No migration, index, FTS, cache, history, fuzzy matching, or analytics.
+
+---
+
+### Search & Global Audit M0–M4 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
 **Plan:** `docs/search-audit-implementation-plan.md`  
 **ADR:** `docs/architecture-decisions/ADR-028-search-audit-ledger.md`
 
@@ -50,8 +120,8 @@
 | M0 | Hybrid architecture, ACL, dual-write/retention/export decisions | ✅ DONE |
 | M1 | SUPER_ADMIN-only federated read API and `/admin/audit` UI | ✅ DONE |
 | M2 | `AuditEvent`, additive migration, atomic dual-write, feed prefers ledger | ✅ DONE |
-| M3 | User/CRM/notification admin gaps and profile activity | ❌ NOT STARTED |
-| M4 | Export and retention controls | ❌ NOT STARTED |
+| M3 | User/CRM/notification admin gaps and profile activity | ✅ DONE |
+| M4 | CSV export + retention ops entrypoint + docs closeout | ✅ DONE |
 
 #### M2 delivered
 
@@ -70,11 +140,36 @@
   finance, missions, site visits, payroll runs, payroll access.
 - Feed prefers `AuditEvent`; falls back to M1 federation only when the
   ledger is empty or `AUDIT_FEED_FEDERATED=1`.
-- Domain entity timelines unchanged. No detail page, CSV export, free-text
-  UI, User/CRM/notification emissions, or profile activity in M2.
+- Domain entity timelines unchanged.
 
-Deferred modules (enum present, no writers yet): `USER_ADMIN`, `CRM_ADMIN`,
-`NOTIFICATIONS`, `SYSTEM`.
+#### M3 delivered
+
+- Fail-closed `USER_ADMIN` emissions: create, profile update, role change,
+  activate, deactivate, promote (no standalone `UserEvent`).
+- Fail-closed `CRM_ADMIN` emissions: company/project create/update/
+  deactivate, project assignment create/remove, department operator
+  assign/remove.
+- Fail-closed `NOTIFICATIONS` admin emissions: template create/update/
+  enable/disable and manual dispatch trigger. No `NotificationEvent`
+  table; inbox/delivery rows remain excluded.
+- Staff `/profile/activity` + `GET /api/profile/activity`: actor-only
+  `AuditEvent` reads, default 90 days, max 366 days, module filters,
+  pagination; `EXTERNAL_USER` denied; client `actorId` cannot widen scope.
+- Profile table uses `AuditTable linkMode="plain"` (no admin deep-links).
+
+#### M4 delivered
+
+- `GET /api/admin/audit/export` — SUPER_ADMIN streaming UTF-8 BOM CSV with
+  Persian headers; filters `module`, `actorId`, `from`, `to`, `sensitivity`;
+  max 90 days / 10_000 rows; private `no-store`; no raw metadata.
+- Admin audit page export link (ledger mode) preserves active filters.
+- `lib/services/audit/retention.ts` + `scripts/audit-retention.ts`:
+  configurable window (`AUDIT_RETENTION_MONTHS`, default 36), dry-run default,
+  execute deletes only `AuditEvent` rows older than cutoff; never touches
+  domain `*Event` tables; no cron.
+- Docs closeout: Search & Global Audit marked COMPLETE. Manager-scoped feeds,
+  detail page, free-text entity search, SYSTEM writers, and historical
+  backfill remain deferred follow-ons (not v1 blockers).
 
 ---
 
@@ -138,7 +233,7 @@ Delivered in M4:
 | M1 | Services, REST APIs, SUPER_ADMIN ACL, session freshness | ✅ DONE |
 | M2 | Admin UI + sidebar G-01 | ✅ DONE |
 | M3 | Named membership details, safety UX, regression hardening | ✅ DONE |
-| M4 | Optional UserEvent audit + ADR-026/docs closeout | ❌ NOT STARTED |
+| M4 | Optional UserEvent audit | ✅ FOLDED into Search M3 `USER_ADMIN` |
 
 Delivered in M1:
 
@@ -254,6 +349,6 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Search & Global Audit M3** — emit `USER_ADMIN`, `CRM_ADMIN`, and notification-
-admin `AuditEvent` rows; staff `/profile/activity`. Explicit kickoff required;
-do not start export/retention (M4) under M3 scope.
+**Notifications N4b M2** — admin deliveries UI over the M1 APIs (no migration).
+Do not start M3 mutations until M2 UX lands. Global Search M3 remains optional
+and blocked on measured need.

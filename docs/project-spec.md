@@ -64,14 +64,14 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Payroll P4** | Accounting bridge: `LOCKED → PAID`, one aggregate `PAYROLL` / `STAFF_SALARY` transaction for `netTotal`, atomic paid-run void |
 | **Payroll P5** | Employee PAID-only portal, private cached PDF payslips, employee notification, report pages and UTF-8 CSV exports |
 | **Dashboard & Insights M1–M4** | Role registry, domain KPI composition, ticket/org aggregates, 45s isolated cache, chart-ready DTOs, summary API, accessible dashboard UI |
-| **User Administration M1–M3** | SUPER_ADMIN staff lifecycle: list/create/update, role/promote, soft `isActive`, session freshness, named membership details |
+| **User Administration M1–M3** | SUPER_ADMIN staff lifecycle: list/create/update, role/promote, soft `isActive`, session freshness, named membership details; lifecycle audit via Search M3 `USER_ADMIN` |
+| **Search & Global Audit M0–M4** | Hybrid ledger, SUPER_ADMIN feed + CSV export, domain dual-write, gap-domain admin emissions, staff `/profile/activity`, retention ops entrypoint |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Search & Global Audit** | M0–M2 complete (ledger + dual-write); M3–M4 remaining |
-| **User Admin M4** | Folded into Search M3 `USER_ADMIN` emissions (no standalone UserEvent) |
+| **Global Search & Discovery** | ADR-029 M0 accepted; M1 federated entity search + SUPER_ADMIN audit activity (kickoff required) |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Advanced analytics** | Optional chart rendering over existing dashboard DTOs |
 | **Public marketing** | Full home/about/contact port of static HTML |
@@ -80,17 +80,16 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **98 / 100** |
-| Architecture | 90 |
-| Security | 85 |
+| **Overall** | **99 / 100** |
+| Architecture | 92 |
+| Security | 87 |
 | Performance | 82 |
-| Maintainability | 87 |
+| Maintainability | 88 |
 
 Daily Operations P1–P5, Notifications N1–N4, Payroll P1–P5, CRM Admin
 M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Finance
-Phase 2 M1–M4, and Search & Global Audit M0–M2 are shipped. Next: Search M3
-(gap-domain emissions + profile activity). Optional Notifications N4b and
-chart rendering remain deferred.
+Phase 2 M1–M4, and Search & Global Audit M0–M4 are shipped. Optional
+Notifications N4b and chart rendering remain deferred.
 
 ---
 

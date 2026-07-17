@@ -12,7 +12,16 @@ function formatOccurredAt(value: Date): string {
   }).format(value);
 }
 
-export function AuditTable({ items }: { items: AuditFeedItem[] }) {
+type Props = {
+  items: AuditFeedItem[];
+  /**
+   * `admin` keeps SUPER_ADMIN deep-links.
+   * `plain` is for staff profile activity — no /admin/* hrefs.
+   */
+  linkMode?: "admin" | "plain";
+};
+
+export function AuditTable({ items, linkMode = "admin" }: Props) {
   if (items.length === 0) {
     return (
       <Alert tone="info" title="رویدادی نیست">
@@ -20,6 +29,8 @@ export function AuditTable({ items }: { items: AuditFeedItem[] }) {
       </Alert>
     );
   }
+
+  const plain = linkMode === "plain";
 
   return (
     <div className="overflow-x-auto border border-ink/20">
@@ -57,12 +68,16 @@ export function AuditTable({ items }: { items: AuditFeedItem[] }) {
                 <AuditEventBadge module={item.module} />
               </td>
               <td className="px-3 py-3">
-                <Link
-                  href={item.href}
-                  className="font-medium underline-offset-2 hover:underline"
-                >
-                  {item.summary}
-                </Link>
+                {plain ? (
+                  <span className="font-medium">{item.summary}</span>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {item.summary}
+                  </Link>
+                )}
                 <p
                   className="mt-1 font-mono text-[10px] text-ink-soft"
                   data-latin-nums="true"
@@ -71,7 +86,7 @@ export function AuditTable({ items }: { items: AuditFeedItem[] }) {
                 </p>
               </td>
               <td className="px-3 py-3">
-                {item.actorId ? (
+                {!plain && item.actorId ? (
                   <Link
                     href={`/admin/users/${item.actorId}`}
                     className="underline-offset-2 hover:underline"
@@ -83,13 +98,22 @@ export function AuditTable({ items }: { items: AuditFeedItem[] }) {
                 )}
               </td>
               <td className="px-3 py-3">
-                <Link
-                  href={item.href}
-                  className="font-mono text-xs text-ink-soft underline-offset-2 hover:text-ink hover:underline"
-                  data-latin-nums="true"
-                >
-                  {item.entityType} · {item.entityId.slice(0, 10)}
-                </Link>
+                {plain ? (
+                  <span
+                    className="font-mono text-xs text-ink-soft"
+                    data-latin-nums="true"
+                  >
+                    {item.entityType} · {item.entityId.slice(0, 10)}
+                  </span>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className="font-mono text-xs text-ink-soft underline-offset-2 hover:text-ink hover:underline"
+                    data-latin-nums="true"
+                  >
+                    {item.entityType} · {item.entityId.slice(0, 10)}
+                  </Link>
+                )}
               </td>
             </tr>
           ))}

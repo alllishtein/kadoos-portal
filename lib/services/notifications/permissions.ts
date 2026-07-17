@@ -8,6 +8,11 @@ export function canRunNotificationDispatch(role: Role): boolean {
   return role === "SUPER_ADMIN";
 }
 
+/** N4b delivery observability (list / summary / detail). */
+export function canViewNotificationDeliveries(role: Role): boolean {
+  return role === "SUPER_ADMIN";
+}
+
 export function canAccessOwnNotifications(_role: Role): boolean {
   return true;
 }

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { projectCreateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
@@ -39,16 +40,32 @@ export async function createProject(actor: Actor, raw: unknown) {
   }
 
   try {
-    return await prisma.project.create({
-      data: {
-        name: data.name,
-        code: data.code ?? null,
-        caseNumber: data.caseNumber ?? null,
-        zone: data.zone ?? null,
-        companyId: data.companyId ?? null,
-        isActive: true,
-      },
-      select: projectDetailSelect,
+    return await prisma.$transaction(async (tx) => {
+      const project = await tx.project.create({
+        data: {
+          name: data.name,
+          code: data.code ?? null,
+          caseNumber: data.caseNumber ?? null,
+          zone: data.zone ?? null,
+          companyId: data.companyId ?? null,
+          isActive: true,
+        },
+        select: projectDetailSelect,
+      });
+
+      await appendGapAuditEvent(tx, {
+        module: "CRM_ADMIN",
+        eventType: "PROJECT_CREATED",
+        entityType: "Project",
+        entityId: project.id,
+        actorId: actor.id,
+        metadata: {
+          companyId: project.companyId,
+          code: project.code,
+        },
+      });
+
+      return project;
     });
   } catch (error) {
     if (isUniqueViolation(error)) {

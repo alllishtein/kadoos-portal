@@ -27,3 +27,17 @@ export function assertAuditAdmin(actor: Actor): void {
     throw new AuditServiceError("Forbidden", "FORBIDDEN");
   }
 }
+
+/**
+ * Profile activity is actor-only self history for active staff.
+ * EXTERNAL_USER has no audit access (ADR-028).
+ */
+export function canAccessProfileActivity(role: Role): boolean {
+  return role !== "EXTERNAL_USER";
+}
+
+export function assertProfileActivityAccess(actor: Actor): void {
+  if (!canAccessProfileActivity(actor.role)) {
+    throw new AuditServiceError("Forbidden", "FORBIDDEN");
+  }
+}

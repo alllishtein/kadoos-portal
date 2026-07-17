@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
@@ -38,9 +39,22 @@ export async function deactivateProject(actor: Actor, id: string) {
     );
   }
 
-  return prisma.project.update({
-    where: { id },
-    data: { isActive: false },
-    select: projectDetailSelect,
+  return prisma.$transaction(async (tx) => {
+    const project = await tx.project.update({
+      where: { id },
+      data: { isActive: false },
+      select: projectDetailSelect,
+    });
+
+    await appendGapAuditEvent(tx, {
+      module: "CRM_ADMIN",
+      eventType: "PROJECT_DEACTIVATED",
+      entityType: "Project",
+      entityId: project.id,
+      actorId: actor.id,
+      metadata: { companyId: project.companyId },
+    });
+
+    return project;
   });
 }

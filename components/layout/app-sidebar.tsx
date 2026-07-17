@@ -23,6 +23,22 @@ const NAV_ITEMS: NavItem[] = [
     enabled: true,
   },
   {
+    href: "/profile/activity",
+    label: "فعالیت‌های من",
+    code: "PRF-01",
+    enabled: true,
+    roles: [
+      "SUPER_ADMIN",
+      "ACCOUNTANT",
+      "CRM_SUPPORT_AGENT",
+      "DEPARTMENT_LEADER",
+      "FIELD_INSPECTOR",
+      "OPERATIONS_MANAGER",
+      "HR_MANAGER",
+      "FINANCE_MANAGER",
+    ],
+  },
+  {
     href: "/payroll",
     label: "فیش حقوقی من",
     code: "P-SELF",

@@ -1,13 +1,15 @@
 # Search & Global Audit — Implementation Plan
 
-> **Status:** M0–M2 COMPLETE · CODE WRITTEN: YES  
+> **Status:** COMPLETE (M0–M4) · CODE WRITTEN: YES  
 > **Date:** 2026-07-17  
 > **Authority:** Post–Finance P2 closeout; `docs/project-spec.md`, `docs/progress.md`,
 > `docs/implementation-plan.md`, `docs/handoff.md`, ADR-001…028  
 > **Depends on:** Existing domain `*Event` tables; Auth.js session freshness;
 > service-level RBAC; payroll/ops/finance CSV export patterns  
-> **Do not:** Start M3 without explicit approval; rewrite domain timelines;
-> adopt full event sourcing; expose non-SUPER_ADMIN roles to the v1 global feed
+> **Do not:** Rewrite domain timelines; adopt full event sourcing; expose
+> non-SUPER_ADMIN roles to the v1 global feed (staff may only see actor-only
+> `/profile/activity`); start manager-scoped feeds / detail / FTS without an
+> ADR amendment
 
 ---
 
@@ -16,9 +18,9 @@
 | Question | Answer |
 |----------|--------|
 | Recommended persistence | **Option C — Hybrid** (domain `*Event` stay entity SSoT; new append-only `AuditEvent` for global search) |
-| Migration required? | **Yes (additive)** for `AuditEvent` (+ enums). Federated-only M1 can start with **zero** migration as a read adapter. |
-| Ready to implement? | **M0–M2 COMPLETE.** M3 is ready for a separate explicit kickoff. |
-| Next order | M3 gap domains/profile activity → M4 export/retention |
+| Migration required? | **Yes (additive)** for `AuditEvent` (+ enums) in M2. M3–M4 required none. |
+| Ready to implement? | **COMPLETE.** Search & Global Audit v1 is shipped (M0–M4). |
+| Next order | Optional v1.1 manager feeds / FTS / detail / SYSTEM / backfill |
 
 **Why Hybrid:** Pure federation cannot cover User Admin / CRM Admin (no events today) and loses history when parents cascade-delete. A sole `AuditEvent` would duplicate or replace ADR-006 domain timelines. Hybrid keeps detail pages on domain events and adds a durable, indexed, searchable global ledger.
 
@@ -362,25 +364,49 @@ Delivered:
 **Exit:** New mutations appear in `AuditEvent`; admin UI reads ledger when
 populated; migration deployable; `tsc` + scoped eslint pass. ✅
 
-### M3 — Gap domains + profile activity · CODE (+ migration only if separate enums needed)
+### M3 — Gap domains + profile activity · CODE · ✅ COMPLETE
 
-- User Admin lifecycle → `USER_ADMIN` audits (closes User Admin M4 audit need).
-- CRM Admin company/project/assignment/operator → `CRM_ADMIN` audits.
-- Notification administration actions → `NOTIFICATIONS` audits; inbox and
-  delivery rows remain excluded as audit sources.
-- `/profile/activity` for staff self-view.
-- Optional limited backfill (e.g. last 90 days domain events).
+Delivered:
 
-**Exit:** Privileged identity/org changes are searchable; self activity works.
+- Fail-closed `USER_ADMIN` emissions from user-admin mutations (create,
+  profile update, role change, activate, deactivate, promote). Closes User
+  Admin M4 audit need without a `UserEvent` table.
+- Fail-closed `CRM_ADMIN` emissions for company/project create/update/
+  deactivate, project assignment create/remove, and department operator
+  assign/remove.
+- Fail-closed `NOTIFICATIONS` admin emissions for template create/update/
+  enable/disable and manual dispatch trigger. Inbox and delivery rows remain
+  excluded; no `NotificationEvent` table.
+- `/profile/activity` + `GET /api/profile/activity` for active staff: actor-
+  only `AuditEvent` reads, default 90-day window, max 366 days, module
+  filters, pagination; `EXTERNAL_USER` denied; client cannot request another
+  actor.
+- No migration, optional backfill, CSV, free-text UI, detail page, or SYSTEM
+  writers in M3.
 
-### M4 — Export, retention controls, docs closeout · CODE + DOCS
+**Exit:** Privileged identity/org/notification-admin changes are searchable;
+self activity works; `tsc` + scoped eslint pass. ✅
 
-- Streaming CSV export + caps.
-- Archive filter / `archivedAt` job stub or SUPER_ADMIN archive action.
-- Docs: progress, handoff, project-spec, ADR-028 status; mark Search & Global Audit v1 complete.
-- Decide module-scoped manager reads (v1.1) or keep SUPER_ADMIN-only.
+### M4 — Export, retention controls, docs closeout · CODE + DOCS · ✅ COMPLETE
 
-**Exit:** Export works; retention policy documented and enforceable; module COMPLETE for v1.
+Delivered:
+
+- `GET /api/admin/audit/export` — SUPER_ADMIN streaming UTF-8 BOM CSV with
+  Persian headers; filters `module`, `actorId`, `from`, `to`, `sensitivity`;
+  rejects ranges over 90 days and result sets over 10_000 rows; private
+  `no-store`; no raw metadata / unrestricted payload.
+- Admin `/admin/audit` export link (ledger mode) preserves active filters.
+- `runAuditRetention` service + `scripts/audit-retention.ts` ops entrypoint:
+  configurable retention months (`AUDIT_RETENTION_MONTHS`, default 36),
+  dry-run by default, `--execute` deletes only `AuditEvent` rows older than
+  the cutoff. Never touches domain `*Event` tables. No cron / background job.
+- Docs closeout across progress/handoff/project-spec/implementation-plan/
+  ADR-028 index. Global feed remains SUPER_ADMIN-only for v1 (manager-scoped
+  reads deferred to v1.1). Soft `archivedAt` was not added; M4 uses an
+  explicit ops hard-delete entrypoint for expired ledger rows.
+
+**Exit:** Export works; retention policy documented and enforceable; module
+COMPLETE for v1; `tsc` + scoped eslint pass. ✅
 
 ---
 
@@ -391,8 +417,8 @@ populated; migration deployable; `tsc` + scoped eslint pass. ✅
 | M0 | No | Docs/ADR |
 | M1 federated | **No** | Read adapter only |
 | M2 | **Yes (additive)** | `AuditEvent`, `AuditModule`, `AuditSensitivity` |
-| M3 | Maybe | Only if new enums/fields; prefer reuse |
-| M4 | No (unless archive columns deferred from M2) | Prefer ship `archivedAt` in M2 |
+| M3 | **No** | Reused existing enums/fields |
+| M4 | **No** | Export + retention service; no `archivedAt` column |
 
 **ADR-001:** additive only; never rewrite domain event history migrations.
 
@@ -429,15 +455,16 @@ populated; migration deployable; `tsc` + scoped eslint pass. ✅
 | Federated M1 status | **COMPLETE** — seven existing event tables, retained as fallback |
 | Schema for durable v1? | **COMPLETE** — `20260717210000_audit_event_ledger` |
 | Auth patterns ready? | Yes |
-| UI/API status | SUPER_ADMIN feed prefers ledger; federated fallback documented |
-| Domain event coverage complete? | **No** — User/CRM/notification gaps require M3 |
-| Dual-write for covered domains? | **Yes** — seven domain append paths |
-| **READY for M3?** | **YES architecturally; explicit kickoff required** |
+| UI/API status | SUPER_ADMIN feed + CSV export; staff profile activity on ledger |
+| Domain event coverage complete? | **Covered for v1 gap domains**; `SYSTEM` still deferred |
+| Dual-write for covered domains? | **Yes** — seven domain append paths + three gap modules |
+| Export / retention? | **COMPLETE** — CSV caps + ops retention entrypoint |
+| **Module status** | **COMPLETE (v1)** |
 
 ### READY or NOT READY
 
-**M0–M2 COMPLETE / M3 READY FOR EXPLICIT KICKOFF.** Ledger history before
-dual-write cutover remains incomplete until an explicit backfill.
+**SEARCH & GLOBAL AUDIT COMPLETE (M0–M4).** Ledger history before dual-write
+cutover remains incomplete until an explicit backfill (deferred).
 
 ---
 
@@ -447,12 +474,12 @@ dual-write cutover remains incomplete until an explicit backfill.
 1. ✅ Author + accept ADR-028 (Hybrid, ACL, retention, dual-write semantics)
 2. ✅ M1 — SUPER_ADMIN federated audit feed (zero migration)
 3. ✅ M2 — Migration + AuditEvent dual-write for existing domain appenders
-4. M3 — USER_ADMIN + CRM_ADMIN + notification-admin emitters + /profile/activity
-5. M4 — CSV export + archive policy + docs closeout
-6. Only then: optional v1.1 module-scoped manager reads / FTS
+4. ✅ M3 — USER_ADMIN + CRM_ADMIN + notification-admin emitters + /profile/activity
+5. ✅ M4 — CSV export + retention ops entrypoint + docs closeout
+6. Optional v1.1: module-scoped manager reads / FTS / detail / SYSTEM / backfill
 ```
 
-**Do not** begin step 4 until M3 is explicitly approved.
+**Do not** begin step 6 without an explicit ADR amendment / kickoff.
 
 ---
 

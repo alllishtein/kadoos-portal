@@ -1,4 +1,6 @@
+import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
 import { canRunNotificationDispatch } from "@/lib/services/notifications/permissions";
 import { dispatchBatchSchema } from "@/lib/validations/notifications";
@@ -20,6 +22,20 @@ export async function runDispatchAsAdmin(actor: Actor, raw: unknown) {
     batchSize: parsed.data.batchSize,
     channel: parsed.data.channel,
   };
+
+  // Fail-closed admin action: ledger the trigger before the batch runs.
+  await appendGapAuditEvent(prisma, {
+    module: "NOTIFICATIONS",
+    eventType: "DISPATCH_TRIGGERED",
+    entityType: "NotificationDispatch",
+    entityId: `manual:${actor.id}:${Date.now()}`,
+    actorId: actor.id,
+    metadata: {
+      batchSize: options.batchSize ?? null,
+      channel: options.channel ?? "ALL",
+      source: "ADMIN_API",
+    },
+  });
 
   return processDispatchBatch(options);
 }

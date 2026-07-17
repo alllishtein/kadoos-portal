@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { AuditExportLinks } from "@/components/audit/export-links";
 import { AuditFilters } from "@/components/audit/audit-filters";
 import { AuditPagination } from "@/components/audit/audit-pagination";
 import { AuditTable } from "@/components/audit/audit-table";
@@ -31,7 +32,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
       <SectionHeader
         eyebrow={
           feed.source === "ledger"
-            ? "GLOBAL AUDIT · LEDGER M2"
+            ? "GLOBAL AUDIT · LEDGER"
             : "GLOBAL AUDIT · FEDERATED FALLBACK"
         }
         title="حسابرسی سراسری"
@@ -54,6 +55,9 @@ export default async function AuditPage({ searchParams }: PageProps) {
       )}
 
       <AuditFilters values={feed.filters} />
+      {feed.source === "ledger" ? (
+        <AuditExportLinks values={feed.filters} />
+      ) : null}
       <AuditTable items={feed.items} />
       <AuditPagination total={feed.total} values={feed.filters} />
     </div>

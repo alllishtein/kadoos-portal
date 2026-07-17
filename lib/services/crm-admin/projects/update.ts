@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { projectUpdateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
@@ -54,18 +55,31 @@ export async function updateProject(actor: Actor, id: string, raw: unknown) {
   }
 
   try {
-    return await prisma.project.update({
-      where: { id },
-      data: {
-        ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.code !== undefined ? { code: data.code } : {}),
-        ...(data.caseNumber !== undefined
-          ? { caseNumber: data.caseNumber }
-          : {}),
-        ...(data.zone !== undefined ? { zone: data.zone } : {}),
-        ...(data.companyId !== undefined ? { companyId: data.companyId } : {}),
-      },
-      select: projectDetailSelect,
+    return await prisma.$transaction(async (tx) => {
+      const project = await tx.project.update({
+        where: { id },
+        data: {
+          ...(data.name !== undefined ? { name: data.name } : {}),
+          ...(data.code !== undefined ? { code: data.code } : {}),
+          ...(data.caseNumber !== undefined
+            ? { caseNumber: data.caseNumber }
+            : {}),
+          ...(data.zone !== undefined ? { zone: data.zone } : {}),
+          ...(data.companyId !== undefined ? { companyId: data.companyId } : {}),
+        },
+        select: projectDetailSelect,
+      });
+
+      await appendGapAuditEvent(tx, {
+        module: "CRM_ADMIN",
+        eventType: "PROJECT_UPDATED",
+        entityType: "Project",
+        entityId: project.id,
+        actorId: actor.id,
+        metadata: { fields: Object.keys(data) },
+      });
+
+      return project;
     });
   } catch (error) {
     if (isUniqueViolation(error)) {

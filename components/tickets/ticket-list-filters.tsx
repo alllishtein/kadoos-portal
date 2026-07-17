@@ -54,7 +54,7 @@ export function TicketListFilters({ current, q }: TicketListFiltersProps) {
           type="search"
           name="q"
           defaultValue={q ?? ""}
-          placeholder="جستجو در موضوع…"
+          placeholder="موضوع، شماره، یا درخواست‌کننده…"
           className="h-9 w-full min-w-[12rem] rounded-[var(--radius-sm)] border border-ink/25 bg-paper px-3 text-sm text-ink placeholder:text-ink-soft/70 focus-visible:outline-2 focus-visible:outline-line sm:w-56"
         />
         <button

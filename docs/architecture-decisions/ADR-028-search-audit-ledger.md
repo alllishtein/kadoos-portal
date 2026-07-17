@@ -261,10 +261,14 @@ M1 may start only when all of the following are true:
 
 ## Status
 
-**Accepted.** Search & Global Audit M0–M2 are complete: Hybrid ADR, federated
-M1 feed, additive `AuditEvent` ledger migration, and atomic dual-write for the
-seven existing domain event appenders. M2 field vocabulary uses
-`eventType` / `summary` / `metadata` / `occurredAt` and sensitivity
-`PUBLIC` \| `INTERNAL` \| `SENSITIVE`. Feed prefers the ledger; federated
-fallback remains for an empty ledger or `AUDIT_FEED_FEDERATED=1`. M3 gap-domain
-emissions and M4 export/retention still require separate explicit kickoffs.
+**Accepted.** Search & Global Audit M0–M4 (v1) are complete: Hybrid ADR,
+federated M1 feed, additive `AuditEvent` ledger migration, atomic dual-write
+for the seven existing domain event appenders, fail-closed gap-domain
+emissions for `USER_ADMIN` / `CRM_ADMIN` / notification administration, staff
+actor-only `/profile/activity`, SUPER_ADMIN CSV export with ADR caps, and an
+explicit dry-run/execute retention ops entrypoint that deletes only expired
+`AuditEvent` rows. M2 field vocabulary uses `eventType` / `summary` /
+`metadata` / `occurredAt` and sensitivity `PUBLIC` \| `INTERNAL` \|
+`SENSITIVE`. Feed prefers the ledger; federated fallback remains for an empty
+ledger or `AUDIT_FEED_FEDERATED=1`. Follow-ons (manager feeds, detail page,
+FTS, SYSTEM writers, backfill) require a separate ADR amendment.

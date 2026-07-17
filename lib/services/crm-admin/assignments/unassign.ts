@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
@@ -48,6 +49,16 @@ export async function unassignProjectMember(
         projectId_userId: { projectId, userId: assignmentId },
       },
     });
+
+    await appendGapAuditEvent(tx, {
+      module: "CRM_ADMIN",
+      eventType: "ASSIGNMENT_REMOVED",
+      entityType: "ProjectAssignment",
+      entityId: `${projectId}:${assignmentId}`,
+      actorId: actor.id,
+      metadata: { projectId, userId: assignmentId },
+    });
+
     return { ...assignment, id: assignment.userId };
   });
 }

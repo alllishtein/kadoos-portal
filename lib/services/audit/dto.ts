@@ -46,7 +46,14 @@ export type AuditEntityType =
   | "FieldMission"
   | "SiteVisit"
   | "PayrollRun"
-  | "PayrollLine";
+  | "PayrollLine"
+  | "User"
+  | "Company"
+  | "Project"
+  | "ProjectAssignment"
+  | "DepartmentOperator"
+  | "NotificationTemplate"
+  | "NotificationDispatch";
 
 export type AuditFeedItem = {
   id: string;
@@ -63,6 +70,36 @@ export type AuditFeedItem = {
 
 type EventLabelMap = Record<string, string>;
 
+const USER_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
+  USER_CREATED: "ایجاد کاربر",
+  USER_UPDATED: "به‌روزرسانی کاربر",
+  USER_ROLE_CHANGED: "تغییر نقش",
+  USER_ACTIVATED: "فعال‌سازی کاربر",
+  USER_DEACTIVATED: "غیرفعال‌سازی کاربر",
+  USER_PROMOTED: "ارتقا به پرسنل",
+};
+
+const CRM_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
+  COMPANY_CREATED: "ایجاد شرکت",
+  COMPANY_UPDATED: "به‌روزرسانی شرکت",
+  COMPANY_DEACTIVATED: "غیرفعال‌سازی شرکت",
+  PROJECT_CREATED: "ایجاد پروژه",
+  PROJECT_UPDATED: "به‌روزرسانی پروژه",
+  PROJECT_DEACTIVATED: "غیرفعال‌سازی پروژه",
+  ASSIGNMENT_CREATED: "افزودن عضو پروژه",
+  ASSIGNMENT_REMOVED: "حذف عضو پروژه",
+  OPERATOR_ASSIGNED: "افزودن اپراتور دپارتمان",
+  OPERATOR_REMOVED: "حذف اپراتور دپارتمان",
+};
+
+const NOTIFICATION_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
+  TEMPLATE_CREATED: "ایجاد قالب اعلان",
+  TEMPLATE_UPDATED: "به‌روزرسانی قالب اعلان",
+  TEMPLATE_ENABLED: "فعال‌سازی قالب/کانال",
+  TEMPLATE_DISABLED: "غیرفعال‌سازی قالب/کانال",
+  DISPATCH_TRIGGERED: "اجرای دستی ارسال اعلان",
+};
+
 const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   Ticket: TICKET_EVENT_TYPE_LABELS_FA,
   CooperationSubmission: RECRUITMENT_EVENT_LABELS_FA,
@@ -71,6 +108,13 @@ const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   SiteVisit: SITE_VISIT_EVENT_LABELS_FA,
   PayrollRun: PAYROLL_RUN_EVENT_TYPE_LABELS_FA,
   PayrollLine: PAYROLL_ACCESS_EVENT_TYPE_LABELS_FA,
+  User: USER_ADMIN_EVENT_LABELS_FA,
+  Company: CRM_ADMIN_EVENT_LABELS_FA,
+  Project: CRM_ADMIN_EVENT_LABELS_FA,
+  ProjectAssignment: CRM_ADMIN_EVENT_LABELS_FA,
+  DepartmentOperator: CRM_ADMIN_EVENT_LABELS_FA,
+  NotificationTemplate: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
+  NotificationDispatch: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
 };
 
 const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
@@ -81,6 +125,13 @@ const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
   SiteVisit: "بازدید کارگاه",
   PayrollRun: "اجرای حقوق",
   PayrollLine: "فیش حقوقی",
+  User: "کاربر",
+  Company: "شرکت",
+  Project: "پروژه",
+  ProjectAssignment: "عضویت پروژه",
+  DepartmentOperator: "اپراتور دپارتمان",
+  NotificationTemplate: "قالب اعلان",
+  NotificationDispatch: "ارسال اعلان",
 };
 
 export function buildAuditSummary(
@@ -90,6 +141,18 @@ export function buildAuditSummary(
   if (entityType in EVENT_LABELS) {
     const typed = entityType as AuditEntityType;
     const eventLabel = EVENT_LABELS[typed][eventType] ?? eventType;
+    // Gap-domain labels are already full Persian phrases.
+    if (
+      typed === "User" ||
+      typed === "Company" ||
+      typed === "Project" ||
+      typed === "ProjectAssignment" ||
+      typed === "DepartmentOperator" ||
+      typed === "NotificationTemplate" ||
+      typed === "NotificationDispatch"
+    ) {
+      return eventLabel;
+    }
     return `${eventLabel} ${ENTITY_LABELS_FA[typed]}`;
   }
   return eventType;
@@ -102,6 +165,21 @@ export function auditActorName(
   const name = actor?.name?.trim();
   if (name) return name;
   return actorId ? "کاربر حذف‌شده" : "سیستم";
+}
+
+function metadataString(
+  metadata: unknown,
+  key: string,
+): string | null {
+  if (
+    metadata &&
+    typeof metadata === "object" &&
+    !Array.isArray(metadata) &&
+    typeof (metadata as Record<string, unknown>)[key] === "string"
+  ) {
+    return (metadata as Record<string, string>)[key];
+  }
+  return null;
 }
 
 export function buildAuditHref(
@@ -123,15 +201,32 @@ export function buildAuditHref(
     case "PayrollRun":
       return `/admin/payroll/runs/${entityId}`;
     case "PayrollLine": {
-      const runId =
-        metadata &&
-        typeof metadata === "object" &&
-        !Array.isArray(metadata) &&
-        typeof (metadata as { runId?: unknown }).runId === "string"
-          ? (metadata as { runId: string }).runId
-          : null;
+      const runId = metadataString(metadata, "runId");
       return runId ? `/admin/payroll/runs/${runId}` : "/admin/payroll/runs";
     }
+    case "User":
+      return `/admin/users/${entityId}`;
+    case "Company":
+      return `/admin/organizations/companies/${entityId}`;
+    case "Project":
+      return `/admin/organizations/projects/${entityId}`;
+    case "ProjectAssignment": {
+      const projectId = metadataString(metadata, "projectId") ?? entityId.split(":")[0];
+      return projectId
+        ? `/admin/organizations/projects/${projectId}`
+        : "/admin/organizations/projects";
+    }
+    case "DepartmentOperator": {
+      const departmentId =
+        metadataString(metadata, "departmentId") ?? entityId.split(":")[0];
+      return departmentId
+        ? `/admin/organizations/departments/${departmentId}`
+        : "/admin/organizations/departments";
+    }
+    case "NotificationTemplate":
+      return "/admin/notifications/templates";
+    case "NotificationDispatch":
+      return "/admin/notifications/templates";
     default:
       return "/admin/audit";
   }

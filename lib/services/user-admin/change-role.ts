@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
+import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { userChangeRoleSchema } from "@/lib/validations/users";
 import { UserAdminServiceError } from "./errors";
@@ -81,11 +82,25 @@ export async function changeUserRole(
             }
           }
 
-          return tx.user.update({
+          const user = await tx.user.update({
             where: { id },
             data: { role: nextRole },
             select: userDetailSelect,
           });
+
+          await appendGapAuditEvent(tx, {
+            module: "USER_ADMIN",
+            eventType: "USER_ROLE_CHANGED",
+            entityType: "User",
+            entityId: user.id,
+            actorId: actor.id,
+            metadata: {
+              fromRole: existing.role,
+              toRole: nextRole,
+            },
+          });
+
+          return user;
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
