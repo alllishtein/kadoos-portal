@@ -1,6 +1,7 @@
 import type {
   AdvanceStatus,
   CompensationComponentType,
+  PayrollAccessEventType,
   PayrollLineItemKind,
   PayrollLineItemSource,
   PayrollPeriodStatus,
@@ -80,4 +81,12 @@ export const PAYROLL_RUN_EVENT_TYPE_LABELS_FA: Record<string, string> = {
   VOIDED: "ابطال",
   REOPENED: "بازگشایی",
   PAID: "پرداخت",
+};
+
+export const PAYROLL_ACCESS_EVENT_TYPE_LABELS_FA: Record<
+  PayrollAccessEventType,
+  string
+> = {
+  PAYSLIP_VIEWED: "مشاهده فیش",
+  PAYSLIP_DOWNLOADED: "دانلود فیش",
 };

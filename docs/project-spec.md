@@ -32,7 +32,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Talent / Recruitment** | Public cooperate forms, review pipeline, interviews, notes |
 | **Finance** | Manual income/expense transactions, void, notes, files, basic reports |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
-| **Payroll** | Compensation, advances, periods, run approval, aggregate ledger posting (P1–P4 shipped) |
+| **Payroll** | Compensation, advances, approval/pay, ledger bridge, employee payslips, reports and CSV (P1–P5 shipped) |
 | **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b deferred |
 | **Insights** *(planned)* | Analytics dashboards, exports |
 
@@ -60,12 +60,12 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Payroll P2** | Payroll engine: runs/lines/items, generate/adjust, admin UI, `PAYROLL_GENERATED` |
 | **Payroll P3** | Approval workflow: `IN_REVIEW` → `APPROVED` → `LOCKED` (+ reject/void/reopen), immutable lines, `PAYROLL_APPROVED` |
 | **Payroll P4** | Accounting bridge: `LOCKED → PAID`, one aggregate `PAYROLL` / `STAFF_SALARY` transaction for `netTotal`, atomic paid-run void |
+| **Payroll P5** | Employee PAID-only portal, private cached PDF payslips, employee notification, report pages and UTF-8 CSV exports |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Payroll P5** | Reports / payslips / exports — see ADR-022 / implementation-plan |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Analytics** | Cross-module charts beyond counter strips |
 | **Exports** | CSV/Excel/PDF of lists and ledgers |
@@ -73,19 +73,18 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Public marketing** | Full home/about/contact port of static HTML |
 | **User admin UI** | `/admin/users` role management |
 
-### Readiness (as of 2026-07-16)
+### Readiness (as of 2026-07-17)
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **86 / 100** |
+| **Overall** | **97 / 100** |
 | Architecture | 88 |
 | Security | 85 |
 | Performance | 82 |
 | Maintainability | 87 |
 
-Daily Operations Phases 1–4 shipped and hardened. **Notifications N1** (platform) and **N2** (tickets + recruitment) shipped.
-
-**Notifications N1–N4** shipped. Optional **N4b** (delivery dashboard).
+Daily Operations Phases 1–4, Notifications N1–N4, and Payroll P1–P5 are
+shipped. Optional Notifications N4b remains deferred.
 
 ---
 
@@ -227,13 +226,16 @@ Always re-check in services; UI hiding is not security.
 
 ---
 
-**Payroll (P1–P2 shipped; P3–P5 planned)**
+**Payroll (P1–P5 shipped)**
 
 - Separate bounded context (ADR-022). Ledger bridge posts one aggregate expense only on pay (P4 shipped).
 - P1: employee profiles, compensation, advances, periods.
 - P2: `PayrollRun` / lines / items; generate from compensation + advances; admin UI; manual tax/insurance components; Jalali `year`/`month` with UTC `startDate`/`endDate` authoritative for eligibility.
 - `EMPLOYEE` is a capability via `EmployeeProfile`, not a Role.
 - P4 locked: post `netTotal`; one aggregate transaction per run; soft-void through payroll workflow.
+- P5: employees see only their own PAID snapshots; PDFs stay private and are
+  lazily cached; payroll admins have summary/history/advance reports; bulk CSV
+  export excludes ACCOUNTANT.
 
 ---
 

@@ -308,6 +308,7 @@ enum NotificationEventKey {
   PAYROLL_GENERATED
   PAYROLL_APPROVED
   PAYROLL_PAID
+  PAYROLL_PAYSLIP_READY
 }
 
 enum PayrollPeriodStatus {
@@ -373,6 +374,12 @@ enum PayrollLineItemSource {
   EXTENSION_HOOK
 }
 
+/// P5 — light audit for payslip view/download.
+enum PayrollAccessEventType {
+  PAYSLIP_VIEWED
+  PAYSLIP_DOWNLOADED
+}
+
 // ─── Core identity & org ─────────────────────────────────────────────────────
 
 model User {
@@ -425,6 +432,8 @@ model User {
   payrollRunsLocked       PayrollRun[]            @relation("PayrollRunLocker")
   payrollRunsVoided       PayrollRun[]            @relation("PayrollRunVoider")
   payrollRunsPaid         PayrollRun[]            @relation("PayrollRunPayer")
+  payslipArtifactsGenerated PayslipArtifact[]     @relation("PayslipArtifactGenerator")
+  payrollAccessEvents       PayrollAccessEvent[]  @relation("PayrollAccessEventActor")
 
   @@index([role])
 }
@@ -1206,7 +1215,9 @@ model PayrollLine {
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
-  items PayrollLineItem[]
+  items             PayrollLineItem[]
+  payslipArtifact   PayslipArtifact?
+  accessEvents      PayrollAccessEvent[]
 
   @@unique([runId, employeeId])
   @@index([employeeId])
@@ -1248,4 +1259,42 @@ model PayrollRunEvent {
   @@index([runId, createdAt])
   @@index([type])
   @@index([actorId])
+}
+
+// ─── Payroll P5 — payslip artifacts + access audit ───────────────────────────
+
+/// Cached PDF for a paid payroll line (lazy-generated in later milestones).
+model PayslipArtifact {
+  id            String      @id @default(cuid())
+  lineId        String      @unique
+  line          PayrollLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  storagePath   String
+  fileName      String
+  mimeType      String      @default("application/pdf")
+  sizeBytes     Int
+  generatedAt   DateTime    @default(now())
+  /// Optional actor who triggered first generation (null = system).
+  generatedById String?
+  generatedBy   User?       @relation("PayslipArtifactGenerator", fields: [generatedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([generatedAt])
+  @@index([generatedById])
+}
+
+/// Light audit for employee/admin payslip access.
+model PayrollAccessEvent {
+  id        String                 @id @default(cuid())
+  lineId    String
+  line      PayrollLine            @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?                  @relation("PayrollAccessEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type      PayrollAccessEventType
+  meta      Json?
+  createdAt DateTime               @default(now())
+
+  @@index([lineId, createdAt])
+  @@index([actorId])
+  @@index([type])
 }

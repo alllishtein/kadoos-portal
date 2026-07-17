@@ -1,6 +1,6 @@
 # Kadoos Portal — AI / Developer Handoff
 
-> Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`, ADR-022, `payroll-p4-implementation-plan.md`.
+> Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`, ADR-022, `payroll-p5-implementation-plan.md`.
 
 **Last updated:** 2026-07-17  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
@@ -12,42 +12,40 @@
 | Area | Status |
 |------|--------|
 | Notifications N1–N4 | COMPLETE |
-| **Payroll P1–P4** | **COMPLETE** |
-| Payroll P5 | **PLANNED · CODE WRITTEN: NO** |
+| **Payroll P1–P5** | **COMPLETE** |
 
 ---
 
-## Payroll P4 — shipped
+## Payroll P5 — COMPLETE
 
 ```
-lib/services/payroll/runs/{posting,pay,void,reopen}.ts
-lib/services/payroll/notify.ts                 # notifyPayrollPaid
-app/api/admin/payroll/runs/[id]/pay/route.ts  # POST
-lib/actions/payroll.ts                         # payPayrollRunAction
-components/payroll/run-header.tsx              # pay control + paid/ledger details
-components/payroll/run-events.tsx              # PAID transaction metadata
-app/(app)/admin/financial/[id]/page.tsx         # PAYROLL read-only UI
-components/financial/transaction-{table,panels}.tsx
+lib/services/payroll/employee/*            # owner-only PAID self-service
+lib/services/payroll/pdf/*                 # PDF generation/cache/download/cleanup
+lib/services/payroll/notify-payslip.ts     # PAYROLL_PAYSLIP_READY
+lib/services/payroll/reports/*             # summary/history/advance/CSV
+app/(app)/admin/payroll/reports/*          # admin report pages
+app/api/admin/payroll/reports/*            # read + export APIs
 ```
 
-**Pay:** `LOCKED` → aggregate `PAYROLL`/`STAFF_SALARY` tx → `PAID`.  
-**Auth:** SUPER_ADMIN + FINANCE_MANAGER only (HR/ACCOUNTANT denied in service).  
-**Void paid / reopen guards:** already in services; existing void/reopen routes reuse them.
-
-**UI:** Pay appears only for SUPER_ADMIN / FINANCE_MANAGER on `LOCKED`; paid run shows actor/date and ledger link. PAYROLL finance rows are visibly read-only and cannot be edited/voided from Finance.
+P5 ships employee PAID-only payslips, cached private PDFs, view/download audit,
+employee notification, paid-void cleanup, admin summary/history/advance
+reports, and three UTF-8 BOM CSV exports.
 
 ---
 
-## Next coding milestone: P5 — Reporting & Exports
+## Next possible milestones (outside payroll)
 
-Plan P5 before coding: period/department summaries, employee payslips with capability-based access, CSV exports, and advance register.
+1. CRM enhancements
+2. Cross-module analytics
+3. Search / audit
+4. App-wide observability
 
 ---
 
 ## Rules
 
-1. Follow ADR-022 + `docs/payroll-p4-implementation-plan.md`.  
-2. Additive migrations only.  
-3. Option A notifications.  
-4. Commit only when asked.  
-5. Do not start P5 until P4 exit criteria pass.
+1. Follow ADR-022 + `docs/payroll-p5-implementation-plan.md`.
+2. Additive migrations only.
+3. Option A notifications.
+4. Commit only when asked.
+5. Payroll is complete; new payroll scope requires a new approved phase/ADR.

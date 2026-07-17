@@ -87,8 +87,34 @@ export function canPayPayrollRun(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
 }
 
+/** Payroll report reads follow the existing payroll admin read matrix. */
+export function canAccessPayrollReports(role: Role): boolean {
+  return canAccessPayroll(role);
+}
+
+/** Bulk salary exports exclude ACCOUNTANT by P5 locked decision. */
+export function canExportPayroll(role: Role): boolean {
+  return (
+    role === "SUPER_ADMIN" ||
+    role === "HR_MANAGER" ||
+    role === "FINANCE_MANAGER"
+  );
+}
+
 export function assertPayrollAccess(actor: Actor) {
   if (!canAccessPayroll(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertPayrollReportAccess(actor: Actor) {
+  if (!canAccessPayrollReports(actor.role)) {
+    throw new PayrollServiceError("Forbidden", "FORBIDDEN");
+  }
+}
+
+export function assertPayrollExportAccess(actor: Actor) {
+  if (!canExportPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }

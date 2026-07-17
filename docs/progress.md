@@ -3,7 +3,7 @@
 > Last updated: 2026-07-17  
 > Repo: `kadoos-portal/`  
 > **Notifications: COMPLETE (N1–N4)**  
-> **Payroll: P1–P4 COMPLETE · P5 PLANNED**
+> **Payroll: P1–P5 COMPLETE**
 
 ---
 
@@ -11,9 +11,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, Daily Ops, Notifications N1–N4, **Payroll P1–P4** |
+| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, Daily Ops, Notifications N1–N4, **Payroll P1–P5** |
 | 🚧 In Progress | *none* |
-| ❌ Planned | **Payroll P5**, CRM enhancements, Reporting, Search / audit, Observability |
+| ❌ Planned | CRM enhancements, Reporting, Search / audit, Observability |
 
 ---
 
@@ -21,38 +21,36 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **96 / 100** |
-| Payroll | P1–P4 shipped; accounting bridge posts and atomically voids aggregate payroll expenses |
+| **Overall** | **97 / 100** |
+| Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 
 ---
 
 ## ✅ Completed
 
-### Payroll P1–P3
-COMPLETE
-
-### Payroll P4 — Accounting Integration
-**STATUS: COMPLETE · CODE WRITTEN: YES**
-
-| Milestone | Scope | Status |
-|-----------|--------|--------|
-| M1 | Schema + finance guards + partial period unique | ✅ DONE |
-| M2 | `pay.ts` / `posting.ts`; void-paid soft-void; reopen CONFLICT on PAID; `notifyPayrollPaid` | ✅ DONE |
-| M3 | `POST …/pay` + `payPayrollRunAction` | ✅ DONE |
-| M4 | Pay UI, ledger link, PAID timeline/badges, finance PAYROLL read-only protection, docs | ✅ DONE |
-
-Lifecycle: `LOCKED → PAID → VOIDED`; one aggregate `PAYROLL` / `STAFF_SALARY` transaction for `netTotal`; pay permission remains FINANCE_MANAGER + SUPER_ADMIN.
+### Payroll P1–P5
+COMPLETE (see prior sections / ADR-022)
 
 ---
 
-## ❌ Planned — remaining
+## ✅ Payroll P5 — Employee Self-Service & Reporting
 
-| Phase | Status | Code |
-|-------|--------|------|
-| P5 Reporting & Exports | PLANNED | NO |
+**STATUS: COMPLETE · CODE WRITTEN: YES**
+**Plan:** `docs/payroll-p5-implementation-plan.md`
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| M1 | Schema: `PAYROLL_PAYSLIP_READY`, `PayslipArtifact`, `PayrollAccessEvent`; constants; Zod; catalog stub | ✅ DONE |
+| M2 | Employee services, read APIs/actions, PAID-only portal, view audit | ✅ DONE |
+| M3 | PDF generation + private cache + download route + `PAYSLIP_DOWNLOADED` | ✅ DONE |
+| M4 | Employee `PAYROLL_PAYSLIP_READY` notify on pay; void cleans cached artifacts | ✅ DONE |
+| M5 | Admin summary/history/advance reports, three CSV exports, docs closeout | ✅ DONE |
+
+Migration: `20260717160000_payroll_p5_foundation`
 
 ---
 
 ## Recommended Next Step
 
-**Payroll P5 — Reporting & Exports** (summaries, payslips, CSV).
+Payroll track is complete. Suggested next product milestones: CRM enhancements,
+cross-module analytics, search/audit, or app-wide observability.

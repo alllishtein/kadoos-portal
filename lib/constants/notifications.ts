@@ -48,6 +48,7 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     PAYROLL_GENERATED: "تولید حقوق",
     PAYROLL_APPROVED: "تأیید حقوق",
     PAYROLL_PAID: "پرداخت حقوق",
+    PAYROLL_PAYSLIP_READY: "فیش حقوقی آماده",
   };
 
 /** Channels editable in user preferences UI (PUSH deferred). */

@@ -23,6 +23,12 @@ const NAV_ITEMS: NavItem[] = [
     enabled: true,
   },
   {
+    href: "/payroll",
+    label: "فیش حقوقی من",
+    code: "P-SELF",
+    enabled: true,
+  },
+  {
     href: "/tickets",
     label: "تیکت‌ها",
     code: "B-01",

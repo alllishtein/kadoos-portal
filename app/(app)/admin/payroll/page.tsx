@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/admin/payroll/periods", label: "دوره‌های حقوق", code: "P-02" },
   { href: "/admin/payroll/advances", label: "مساعده‌ها", code: "P-03" },
   { href: "/admin/payroll/runs", label: "اجراهای حقوق", code: "P-04" },
+  { href: "/admin/payroll/reports", label: "گزارش‌ها و خروجی", code: "P-05" },
 ];
 
 export default async function PayrollIndexPage() {
@@ -25,9 +26,9 @@ export default async function PayrollIndexPage() {
         eyebrow="PAYROLL"
         title="حقوق و دستمزد"
         dwgNo="PAY-00"
-        description="فاز P2 — پروفایل، جبران خدمات، مساعده، دوره و تولید اجرای حقوق."
+        description="مدیریت کامل حقوق، پرداخت، فیش کارکنان، گزارش‌ها و خروجی‌ها."
       />
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
         {LINKS.map((link) => (
           <Link
             key={link.href}

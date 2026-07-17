@@ -177,4 +177,12 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "حقوق {{runNumber}} برای دوره {{periodLabel}} پرداخت شد (مبلغ {{amount}}).",
       ["EMAIL"],
     ),
+    // Emit via notifyPayrollPayslipReady after pay commits (P5 M4).
+    PAYROLL_PAYSLIP_READY: entry(
+      "PAYROLL",
+      ["periodLabel", "runNumber", "netAmount", "employeeName"],
+      "فیش حقوقی آماده",
+      "{{employeeName}} — فیش حقوقی دوره {{periodLabel}} ({{runNumber}}) آماده است — خالص {{netAmount}}.",
+      ["EMAIL"],
+    ),
   };

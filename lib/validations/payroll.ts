@@ -1,6 +1,7 @@
 import {
   AdvanceStatus,
   CompensationComponentType,
+  PayrollAccessEventType,
   PayrollLineItemKind,
   PayrollLineItemSource,
   PayrollPeriodStatus,
@@ -192,4 +193,83 @@ export const payrollRunRejectSchema = z.object({
 /** Void reason is optional. */
 export const payrollRunVoidSchema = z.object({
   reason: z.string().trim().max(2000).nullable().optional(),
+});
+
+// ─── P5 self-service / payslips (foundation schemas; services in later M) ─────
+
+/** Employee payslip list — only PAID lines are returned by services later. */
+export const myPayslipListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  year: z.coerce.number().int().min(1300).max(1500).optional(),
+  month: z.coerce.number().int().min(1).max(12).optional(),
+});
+
+export const payslipLineIdParamSchema = z.object({
+  lineId: z.string().cuid(),
+});
+
+/** Admin report: period summary query. */
+export const periodSummaryQuerySchema = z
+  .object({
+    periodId: z.string().cuid().optional(),
+    year: z.coerce.number().int().min(1300).max(1500).optional(),
+    month: z.coerce.number().int().min(1).max(12).optional(),
+  })
+  .refine(
+    (data) =>
+      Boolean(data.periodId) ||
+      (data.year != null && data.month != null),
+    { message: "periodId or year+month required" },
+  );
+
+/** Admin report: department breakdown. */
+export const departmentBreakdownQuerySchema = z
+  .object({
+    runId: z.string().cuid().optional(),
+    periodId: z.string().cuid().optional(),
+  })
+  .refine((data) => Boolean(data.runId) || Boolean(data.periodId), {
+    message: "runId or periodId required",
+  });
+
+export const advanceRegisterQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  departmentId: z.string().cuid().optional(),
+});
+
+const payrollReportFilters = z.object({
+  year: z.coerce.number().int().min(1300).max(1500).optional(),
+  month: z.coerce.number().int().min(1).max(12).optional(),
+  status: z.nativeEnum(PayrollRunStatus).optional(),
+  employeeId: z.string().cuid().optional(),
+});
+
+export const payrollSummaryReportQuerySchema = payrollReportFilters;
+
+export const payrollHistoryReportQuerySchema = payrollReportFilters.extend({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const payrollAdvanceReportQuerySchema = payrollReportFilters.extend({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+/** Metadata shape when creating a cached payslip PDF artifact. */
+export const payslipArtifactCreateSchema = z.object({
+  lineId: z.string().cuid(),
+  storagePath: z.string().trim().min(1).max(500),
+  fileName: z.string().trim().min(1).max(255),
+  mimeType: z.string().trim().min(1).max(100).default("application/pdf"),
+  sizeBytes: z.coerce.number().int().min(0).max(50_000_000),
+  generatedById: z.string().cuid().nullable().optional(),
+});
+
+export const payrollAccessEventCreateSchema = z.object({
+  lineId: z.string().cuid(),
+  type: z.nativeEnum(PayrollAccessEventType),
+  meta: z.record(z.string(), z.unknown()).nullable().optional(),
 });

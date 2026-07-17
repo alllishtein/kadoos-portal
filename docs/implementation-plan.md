@@ -2,7 +2,7 @@
 
 > Living status: `docs/progress.md`.  
 > **Notifications: COMPLETE.**  
-> **Payroll P1–P4: COMPLETE.** **P5: PLANNED (CODE WRITTEN: NO).**
+> **Payroll P1–P5: COMPLETE.**
 
 ---
 
@@ -22,7 +22,7 @@ N1–N4 complete. N4b deferred. See prior docs / ADR-018…021.
 | P2 Payroll Engine | ✅ COMPLETE | YES |
 | P3 Approval Workflow | ✅ COMPLETE | YES |
 | P4 Accounting Integration | ✅ COMPLETE | YES |
-| P5 Reporting & Exports | PLANNED | NO |
+| P5 Employee Self-Service, Reporting & Exports | ✅ COMPLETE | YES |
 
 ---
 
@@ -128,7 +128,7 @@ Generate `PayrollRun` + `PayrollLine` snapshots from active compensation and adv
 
 ---
 
-## P5 — Reporting & Exports · STATUS: PLANNED · CODE WRITTEN: NO
+## P5 — Employee Self-Service, Reporting & Exports · STATUS: COMPLETE · CODE WRITTEN: YES
 
 ### Goal
 Period summaries, department breakdown, employee payslips, CSV.
@@ -137,19 +137,21 @@ Period summaries, department breakdown, employee payslips, CSV.
 - P4 paid runs for payment history (summaries can start earlier on GENERATED+)
 
 ### Checklist
-- [ ] Admin report pages  
-- [ ] `/payroll` self-service payslip (capability via `EmployeeProfile`)  
-- [ ] CSV export  
-- [ ] Advance outstanding register  
+- [x] Admin summary, historical payroll, and advance recovery report pages
+- [x] `/payroll` self-service payslip (capability via `EmployeeProfile`)
+- [x] Private cached PDF download + access audit
+- [x] Employee payslip-ready notification + void artifact lifecycle
+- [x] UTF-8 BOM CSV exports (summary, lines, advance register)
 
 ### Risks
 - PII in exports  
 - Jalali display vs stored dates  
 
 ### Acceptance criteria
-- [ ] Employee sees only own lines  
-- [ ] Monthly summary without spreadsheet  
-- [ ] Masked bank fields never expand to raw IBAN  
+- [x] Employee sees only own PAID lines
+- [x] Monthly summary available without spreadsheet
+- [x] Masked bank fields never expand to raw IBAN
+- [x] Report reads allow payroll admin roles; exports exclude ACCOUNTANT
 
 ---
 

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { PayrollServiceError } from "../errors";
 import { notifyPayrollPaid } from "../notify";
+import { notifyPayrollPayslipReady } from "../notify-payslip";
 import { assertPayPayrollRun } from "../permissions";
 import { createPayrollTransaction } from "./posting";
 import { payrollRunDetailInclude } from "./repository";
@@ -87,5 +88,6 @@ export async function payPayrollRun(actor: Actor, runId: string) {
   if (!row) throw new PayrollServiceError("Not found", "NOT_FOUND");
 
   notifyPayrollPaid(row, actor);
+  notifyPayrollPayslipReady(runId, actor);
   return row;
 }

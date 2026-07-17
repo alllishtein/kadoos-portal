@@ -4,6 +4,7 @@ import { findTransactionById } from "@/lib/services/financial/repository";
 import { notifyTransactionVoided } from "@/lib/services/financial/notify";
 import { payrollRunVoidSchema } from "@/lib/validations/payroll";
 import { PayrollServiceError } from "../errors";
+import { cleanupRunPayslipArtifacts } from "../pdf/cleanup";
 import { assertVoidPayroll } from "../permissions";
 import { voidPayrollTransaction } from "./posting";
 import { payrollRunDetailInclude } from "./repository";
@@ -30,6 +31,7 @@ export async function voidPayrollRun(
   const voidReason = parsed.data.reason ?? null;
 
   let voidedLedgerId: string | null = null;
+  let voidedFromPaid = false;
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({
@@ -45,6 +47,7 @@ export async function voidPayrollRun(
 
     const fromStatus = run.status;
     const now = new Date();
+    voidedFromPaid = fromStatus === "PAID";
 
     if (fromStatus === "PAID") {
       const ledger = await voidPayrollTransaction(tx, {
@@ -89,6 +92,24 @@ export async function voidPayrollRun(
   if (voidedLedgerId) {
     const ledger = await findTransactionById(prisma, voidedLedgerId);
     if (ledger) notifyTransactionVoided(ledger, actor);
+  }
+
+  // Best-effort: never fail void if PDF cleanup errors.
+  if (voidedFromPaid) {
+    void cleanupRunPayslipArtifacts(runId)
+      .then((result) => {
+        if (result.failed > 0) {
+          console.warn(
+            `[payroll.void.payslip-cleanup] run ${runId}: ${result.failed}/${result.attempted} failed`,
+          );
+        }
+      })
+      .catch((error) => {
+        console.warn(
+          `[payroll.void.payslip-cleanup] run ${runId} cleanup error`,
+          error,
+        );
+      });
   }
 
   const row = await prisma.payrollRun.findUnique({

@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-07-17  
-**Code written:** Payroll **P1–P4 COMPLETE** (P5 remains planned)
+**Code written:** Payroll **P1–P5 COMPLETE**
 
 ---
 
@@ -29,7 +29,8 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
    - **P2 Payroll Engine** — generate runs/lines + admin UI ✅
    - **P3 Approval Workflow** — review → approve → lock → void/reopen ✅
    - **P4 Accounting Integration** — pay posts aggregate expense; unique `payrollRunId` ✅
-   - **P5 Reporting & Exports** — summaries, payslips, CSV
+   - **P5 Employee Self-Service & Reporting** — PAID-only portal, private PDF
+     payslips, employee notification, summaries, advance register, CSV ✅
 
 6. **Additive migrations only.** No rewrite of Finance Phase 1.
 
@@ -130,5 +131,22 @@ Notifications N1–N4 are complete; payroll emits follow Option A (`safeEmitNoti
 - Partial unique index allowing a replacement run after `VOIDED`
 - Pay UI, paid actor/date, ledger link, and PAYROLL read-only finance UI
 
-**Out (P5):**
+**Previously deferred to P5 (now shipped):**
 - Reporting exports, per-employee payslips, employee self-service
+
+---
+
+## P5 scope (shipped)
+
+**In:**
+- Employee capability via `EmployeeProfile.userId`; own `PAID` lines only
+- Payslip detail from immutable `PayrollLine` / `PayrollLineItem` snapshots
+- Private lazy PDF cache via `PayslipArtifact`; authenticated owner download
+- `PAYSLIP_VIEWED` / `PAYSLIP_DOWNLOADED` light audit
+- `PAYROLL_PAYSLIP_READY` Option-A notification after pay
+- Best-effort cached artifact deletion after paid-run void; access history kept
+- Admin payroll summary, historical run, and advance recovery reports
+- UTF-8 BOM CSV summary/line/advance exports; ACCOUNTANT read-only, no exports
+
+**Out after P5:** statutory tax engine, contractor payroll, XLSX, payment
+gateway/bank payout, advance balance mutation, full GL/ERP.
