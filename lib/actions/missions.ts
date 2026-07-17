@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { OperationsServiceError } from "@/lib/services/operations/errors";
 import {
   addMissionComment,
@@ -50,7 +51,7 @@ async function actor() {
 
 function revalidateMissions(id?: string) {
   revalidatePath("/admin/missions");
-  revalidatePath("/dashboard");
+  revalidateDashboardCache();
   if (id) revalidatePath(`/admin/missions/${id}`);
 }
 

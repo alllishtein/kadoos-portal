@@ -1,0 +1,97 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { CompanyKind } from "@prisma/client";
+
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { deactivateCompanyAction } from "@/lib/actions/organizations";
+import { COMPANY_KIND_LABELS_FA } from "@/lib/constants/organizations";
+
+type Props = {
+  company: {
+    id: string;
+    name: string;
+    nameEn: string | null;
+    kind: CompanyKind;
+    sortOrder: number;
+    isActive: boolean;
+    _count: { projects: number };
+  };
+};
+
+export function CompanyHeader({ company }: Props) {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const [loading, setLoading] = useState(false);
+
+  async function onDeactivate() {
+    if (
+      !window.confirm(
+        `شرکت «${company.name}» غیرفعال شود؟ این عمل فقط در صورت نبود پروژه فعال مجاز است.`,
+      )
+    ) {
+      return;
+    }
+    setLoading(true);
+    setError(undefined);
+    const result = await deactivateCompanyAction(company.id);
+    if (result && !result.ok) {
+      setError(result.message);
+      setLoading(false);
+      return;
+    }
+    router.refresh();
+    setLoading(false);
+  }
+
+  return (
+    <div className="flex flex-col gap-3 border border-ink/20 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-mono text-[10px] tracking-wider text-line">
+            COMPANY
+          </p>
+          <h2 className="mt-1 text-lg font-bold">{company.name}</h2>
+          {company.nameEn ? (
+            <p className="font-mono text-xs text-ink-soft">{company.nameEn}</p>
+          ) : null}
+        </div>
+        <Badge>{company.isActive ? "فعال" : "غیرفعال"}</Badge>
+      </div>
+      <dl className="grid gap-2 text-sm md:grid-cols-3">
+        <div>
+          <dt className="text-ink-soft">نوع</dt>
+          <dd>{COMPANY_KIND_LABELS_FA[company.kind]}</dd>
+        </div>
+        <div>
+          <dt className="text-ink-soft">تعداد پروژه</dt>
+          <dd className="font-mono" data-latin-nums="true">
+            {company._count.projects}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-ink-soft">ترتیب</dt>
+          <dd className="font-mono" data-latin-nums="true">
+            {company.sortOrder}
+          </dd>
+        </div>
+      </dl>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {company.isActive ? (
+        <div>
+          <Button
+            type="button"
+            variant="danger"
+            disabled={loading}
+            onClick={() => void onDeactivate()}
+          >
+            {loading ? "در حال غیرفعال‌سازی…" : "غیرفعال‌سازی شرکت"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -3,7 +3,8 @@
 > Living status: `docs/progress.md`.  
 > **Notifications: COMPLETE.**  
 > **Payroll P1–P5: COMPLETE.**  
-> **Daily Operations P1–P5: COMPLETE.**
+> **Daily Operations P1–P5: COMPLETE.**  
+> **CRM Admin M1–M4: COMPLETE.**
 
 ---
 
@@ -177,12 +178,49 @@ Period summaries, department breakdown, employee payslips, CSV.
 
 ---
 
-# Other business milestones (after payroll and operations tracks)
+# CRM Admin (Organizations) — SHIPPED
 
-1. Cross-module analytics  
-2. CRM enhancements  
-3. Search / audit  
-4. App-wide observability  
+**Plan:** `docs/crm-admin-implementation-plan.md`  
+**ADR:** ADR-024 in `docs/architecture-decisions.md`
+
+| Milestone | Status | Code written |
+|-----------|--------|--------------|
+| M1 Company/project services and APIs | ✅ COMPLETE | YES |
+| M2 Organization admin UI | ✅ COMPLETE | YES |
+| M3 Project assignments | ✅ COMPLETE | YES |
+| M4 Department operators + closeout | ✅ COMPLETE | YES |
+
+M4 preserves the existing ticket routing implementation and only administers
+its `DepartmentOperator` rows. The final-operator invariant is enforced in a
+serializable transaction. An additive migration adds `Department.isActive`.
+
+---
+
+# Dashboard & Insights — SHIPPED
+
+**Plan:** `docs/dashboard-implementation-plan.md`  
+**ADR:** `docs/architecture-decisions/ADR-025-dashboard-composition-and-caching.md`
+
+| Milestone | Status | Code written |
+|-----------|--------|--------------|
+| M1 Composition shell + existing widgets | ✅ COMPLETE | YES |
+| M2 Ticket + organization aggregates | ✅ COMPLETE | YES |
+| M3 Short cache + chart DTOs + summary API | ✅ COMPLETE | YES |
+| M4 Polish + accessibility + closeout | ✅ COMPLETE | YES |
+
+Dashboard v1 is role-composed and server-rendered. Its 45-second cache is
+user/role/month keyed, FIELD_INSPECTOR bypasses caching, and all sensitive
+loaders preserve domain ACL. Chart DTOs are transport-only; no chart library,
+realtime transport, analytics database, or migration was introduced.
+
+---
+
+# Recommended next modules
+
+1. **User Administration** — audited staff account and role lifecycle
+2. Search & global audit
+3. Finance CSV / reporting enhancements
+4. Public marketing site
 
 ---
 

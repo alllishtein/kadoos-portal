@@ -14,7 +14,7 @@
 - Public recruitment / cooperation applications with CRM review
 - Financial ledger (income / expense)
 - Daily field operations (missions & site visits)
-- Future payroll, notifications, analytics, and exports
+- Payroll, notifications, role-based dashboards, reporting, and exports
 
 Primary users: office staff (CRM, accountants, operations managers, department leads), field inspectors, and external cooperating engineers. Locale is **Persian (fa-IR), RTL**, with Jalali calendar for user-facing dates.
 
@@ -34,7 +34,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
 | **Payroll** | Compensation, advances, approval/pay, ledger bridge, employee payslips, reports and CSV (P1–P5 shipped) |
 | **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b deferred |
-| **Insights** *(planned)* | Analytics dashboards, exports |
+| **Dashboard & Insights** | Role-composed KPIs, chart-ready trends, summary API |
 
 ---
 
@@ -47,6 +47,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Foundation** | Next.js App Router, Prisma/PostgreSQL, seed, blueprint UI shell, sidebar |
 | **Authentication** | Auth.js v5 + OTP (SMS provider abstraction; console in dev) |
 | **CRM Core** | Company, Department, DepartmentOperator, Project, ProjectAssignment |
+| **CRM Admin M1–M4** | Company/project administration, project assignments, department operator administration |
 | **Ticket System** | Create/list/detail, replies, status, reassign, round-robin, `TicketEvent` timeline |
 | **Recruitment** | Public drafts → OTP → files → submit; admin list/detail; private file storage |
 | **Recruitment Review** | Status workflow, assignee ACL, notes, interviews, counters, pipeline UI |
@@ -61,14 +62,15 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Payroll P3** | Approval workflow: `IN_REVIEW` → `APPROVED` → `LOCKED` (+ reject/void/reopen), immutable lines, `PAYROLL_APPROVED` |
 | **Payroll P4** | Accounting bridge: `LOCKED → PAID`, one aggregate `PAYROLL` / `STAFF_SALARY` transaction for `netTotal`, atomic paid-run void |
 | **Payroll P5** | Employee PAID-only portal, private cached PDF payslips, employee notification, report pages and UTF-8 CSV exports |
+| **Dashboard & Insights M1–M4** | Role registry, domain KPI composition, ticket/org aggregates, 45s isolated cache, chart-ready DTOs, summary API, accessible dashboard UI |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
-| **Analytics** | Cross-module charts beyond counter strips |
-| **Exports** | CSV/Excel/PDF of lists and ledgers |
+| **Advanced analytics** | Optional chart rendering and deeper cross-module analysis |
+| **Remaining exports** | Finance ledger CSV and other list/PDF exports still deferred (payroll/ops CSV already ship) |
 | **Public marketing** | Full home/about/contact port of static HTML |
 | **User admin UI** | `/admin/users` role management |
 
@@ -82,7 +84,8 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Performance | 82 |
 | Maintainability | 87 |
 
-Daily Operations P1–P5, Notifications N1–N4, and Payroll P1–P5 are shipped.
+Daily Operations P1–P5, Notifications N1–N4, Payroll P1–P5, CRM Admin
+M1–M4, and Dashboard & Insights M1–M4 are shipped.
 Optional Notifications N4b remains deferred.
 
 ---
@@ -170,6 +173,7 @@ Details and rationale: `docs/architecture-decisions.md`.
 | Finance CRUD | ACCOUNTANT + SUPER_ADMIN + FINANCE_MANAGER |
 | Finance reports | SUPER_ADMIN + FINANCE_MANAGER |
 | Payroll admin | SUPER_ADMIN, HR_MANAGER, FINANCE_MANAGER, ACCOUNTANT (see payroll permissions) |
+| Organization admin | SUPER_ADMIN + HR_MANAGER |
 | Void transaction | Irreversible; finance roles |
 | Field missions | SUPER_ADMIN + OPERATIONS_MANAGER |
 | Site visits | SUPER_ADMIN + OPERATIONS_MANAGER; FIELD_INSPECTOR for assigned projects |
@@ -180,6 +184,17 @@ Always re-check in services; UI hiding is not security.
 ---
 
 ## 10. Important Business Rules (cross-module)
+
+**CRM / Organizations**
+
+- Company/project lifecycle uses soft deactivation; no hard-delete UI.
+- Project assignments grant existing FIELD_INSPECTOR project scope without
+  changing operations ACL.
+- Department operators remain the source for ticket round-robin and
+  unassigned-ticket notifications.
+- Operator administration accepts active staff only, rejects duplicates, and
+  never permits removing the final operator.
+- Organization admin services and APIs are SUPER_ADMIN / HR_MANAGER only.
 
 **Tickets**
 

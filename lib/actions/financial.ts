@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { FinancialServiceError } from "@/lib/services/financial/errors";
 import {
   deleteTransactionFile,
@@ -53,7 +54,7 @@ async function actor() {
 function revalidateFinance(id?: string) {
   revalidatePath("/admin/financial");
   revalidatePath("/admin/financial-reports");
-  revalidatePath("/dashboard");
+  revalidateDashboardCache();
   if (id) revalidatePath(`/admin/financial/${id}`);
 }
 

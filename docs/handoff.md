@@ -1,8 +1,8 @@
 # Kadoos Portal — AI / Developer Handoff
 
 > Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`,
-> ADR-022/023, `payroll-p5-implementation-plan.md`,
-> `operations-p5-implementation-plan.md`.
+> ADR-022/023/024/025, `payroll-p5-implementation-plan.md`,
+> `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`.
 
 **Last updated:** 2026-07-17  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
@@ -16,6 +16,8 @@
 | Notifications N1–N4 | COMPLETE |
 | **Payroll P1–P5** | **COMPLETE** |
 | **Daily Operations P1–P5** | **COMPLETE** |
+| **CRM Admin M1–M4** | **COMPLETE** |
+| **Dashboard & Insights M1–M4** | **COMPLETE** |
 
 ---
 
@@ -55,21 +57,115 @@ No migration was required.
 
 ---
 
-## Next possible milestones (outside payroll)
+## CRM Admin M1–M4 — COMPLETE
 
-1. Cross-module analytics
-2. CRM enhancements
-3. Search / audit
-4. App-wide observability
+```
+lib/services/crm-admin/companies/*         # list/get/create/update/deactivate
+lib/services/crm-admin/projects/*          # list/get/create/update/deactivate
+lib/services/crm-admin/assignments/*       # list by project/employee, assign/unassign
+lib/services/crm-admin/operators/*         # department/operator reads and add/remove
+lib/actions/organizations.ts               # server actions for UI
+components/organizations/*                 # tables, filters, forms, headers
+app/(app)/admin/organizations/**           # hub + companies/projects/departments
+app/api/admin/organizations/**             # organization REST APIs
+```
+
+M2 ships organizations admin UI: hub, company/project list+detail, create/edit,
+deactivate confirmations with CONFLICT messages, sidebar entries for
+SUPER_ADMIN/HR_MANAGER. M3 adds project assignment services/APIs and a
+project-detail member panel. Assignments accept active employee-profile users;
+duplicate adds and removal during that employee's IN_PROGRESS visit return
+CONFLICT. `ProjectAssignment.userId` is the route/UI assignment identifier
+because the model has a composite key. Operations ACL code is unchanged.
+
+M4 adds department/operator administration while leaving ticket assignment,
+round-robin, and visibility code unchanged. Active non-external users can be
+operators. Duplicate membership is a CONFLICT, and serializable removal
+prevents concurrent requests from deleting the final operator. Department
+`isActive` was added by migration
+`20260717181000_crm_admin_department_active` solely to enforce the M4 active
+department invariant. ADR-024 records the completed boundary.
+
+Verification: `tsc --noEmit` and CRM-Admin-scoped eslint pass. Repository-wide
+eslint still has pre-existing errors in layout header comments, notification
+effects/comments, recruitment wizard ref usage, and `SectionHeader`; these were
+not changed under M4-only scope.
+
+---
+
+## Dashboard & Insights M1–M4 — COMPLETE
+
+```
+lib/services/dashboard/permissions.ts      # delegates domain widget gates
+lib/services/dashboard/widgets.ts          # role → widget registry
+lib/services/dashboard/overview.ts         # concurrent composition + short TTL cache
+lib/services/dashboard/cache.ts            # TTL/tag helpers; inspector bypass
+lib/services/dashboard/charts.ts           # chart-ready DTOs (no render)
+lib/services/dashboard/payroll.ts          # existing-service payroll projection
+lib/services/dashboard/tickets.ts          # ACL-scoped ticket counts
+lib/services/dashboard/organizations.ts    # CRM-admin organization counts
+lib/api/dashboard.ts                       # summary API auth/error mapper
+app/api/dashboard/summary/route.ts         # GET role-aware JSON summary
+components/dashboard/*                     # section/card/domain overview UI
+app/(app)/dashboard/page.tsx                # registry-driven RSC dashboard
+app/(app)/dashboard/loading.tsx             # accessible route loading state
+```
+
+M1 preserves existing operations, finance and recruitment counters and adds
+payroll overview for SUPER_ADMIN, HR_MANAGER, FINANCE_MANAGER and ACCOUNTANT.
+FIELD_INSPECTOR receives only the existing assigned-project visit counter.
+HR_MANAGER does not receive recruitment data because the existing review ACL
+does not allow it.
+
+M2 adds ticket cards for SUPER_ADMIN and CRM_SUPPORT_AGENT. Every count is
+intersected with `ticketWhereForRole`; CRM agent counts therefore remain in
+the general-department scope. Because `Ticket` has no due date or SLA, the M2
+“overdue” KPI is an explicit proxy: non-closed tickets created more than seven
+days ago. Organization cards use direct count/group queries after
+`assertCrmAdminAccess`, so only SUPER_ADMIN and HR_MANAGER receive company,
+project, and distinct assigned-employee totals.
+
+M3 adds a 45-second `unstable_cache` composition layer keyed by
+`role + userId + Jalali month` (FIELD_INSPECTOR always bypasses). Chart-ready
+DTOs expose payroll/finance/ticket/operations series without a chart library
+or UI rendering. Finance trend series require finance **report** ACL, so
+ACCOUNTANT never receives them. `GET /api/dashboard/summary` reuses
+`getDashboardSummary` / `getDashboardOverview` with no duplicated queries.
+Mutations that already touched `/dashboard` now also expire the `dashboard`
+cache tag.
+
+M4 keeps the same widgets and data contracts. It adds semantic section/card
+headings, an access-summary definition list, screen-reader-friendly empty and
+loading states, reduced-motion-safe skeletons, visible keyboard focus, more
+consistent responsive card grids, and Persian section descriptions. ADR-025
+is finalized in
+`docs/architecture-decisions/ADR-025-dashboard-composition-and-caching.md`.
+Dashboard M1–M4 requires no migration and is complete.
+
+---
+
+## Recommended next modules
+
+1. **User Administration** — audited staff lifecycle and role management
+2. Search & global audit
+3. Finance CSV / reporting enhancements
+4. Public marketing site
 
 ---
 
 ## Rules
 
-1. Follow ADR-022/023 and the payroll/operations P5 plans.
+1. Follow ADR-022/023/024/025 and the payroll/operations P5 plans.
 2. Additive migrations only.
 3. Option A notifications.
 4. Commit only when asked.
 5. Payroll is complete; new payroll scope requires a new approved phase/ADR.
 6. Daily Operations is complete; do not add dashboard, finance, CRM, calendar
    sync, or background-job scope under P5.
+7. CRM Admin is complete; organization administration remains SUPER_ADMIN +
+   HR_MANAGER only. New CRM Admin scope requires explicit approval.
+8. Dashboard remains a composition layer over domain-owned services. Cache keys
+   must never share inspector-scoped payloads across users; summary API must
+   not broaden domain ACL.
+9. Dashboard is complete; chart rendering, new widgets, or cache policy changes
+   require explicit follow-on scope.

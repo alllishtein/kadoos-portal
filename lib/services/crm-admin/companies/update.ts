@@ -1,0 +1,40 @@
+import { prisma } from "@/lib/db/prisma";
+import type { Actor } from "@/lib/services/crm/visibility";
+import { companyUpdateSchema } from "@/lib/validations/organizations";
+import { CrmAdminServiceError } from "../errors";
+import { assertCrmAdminAccess } from "../permissions";
+import { companyDetailSelect, findCompanyById } from "./repository";
+
+export async function updateCompany(actor: Actor, id: string, raw: unknown) {
+  assertCrmAdminAccess(actor);
+  const parsed = companyUpdateSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new CrmAdminServiceError("Invalid input", "VALIDATION");
+  }
+
+  const existing = await findCompanyById(prisma, id);
+  if (!existing) {
+    throw new CrmAdminServiceError("Company not found", "NOT_FOUND");
+  }
+
+  const data = parsed.data;
+  if (
+    data.name === undefined &&
+    data.nameEn === undefined &&
+    data.kind === undefined &&
+    data.sortOrder === undefined
+  ) {
+    throw new CrmAdminServiceError("No fields to update", "VALIDATION");
+  }
+
+  return prisma.company.update({
+    where: { id },
+    data: {
+      ...(data.name !== undefined ? { name: data.name } : {}),
+      ...(data.nameEn !== undefined ? { nameEn: data.nameEn } : {}),
+      ...(data.kind !== undefined ? { kind: data.kind } : {}),
+      ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
+    },
+    select: companyDetailSelect,
+  });
+}

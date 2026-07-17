@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { OperationsServiceError } from "@/lib/services/operations/errors";
 import {
   removeSiteVisitFile,
@@ -51,7 +52,7 @@ async function actor() {
 
 function revalidateSiteVisits(id?: string) {
   revalidatePath("/admin/site-visits");
-  revalidatePath("/dashboard");
+  revalidateDashboardCache();
   if (id) revalidatePath(`/admin/site-visits/${id}`);
 }
 

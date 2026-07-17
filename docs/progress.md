@@ -4,7 +4,9 @@
 > Repo: `kadoos-portal/`  
 > **Notifications: COMPLETE (N1–N4)**  
 > **Payroll: P1–P5 COMPLETE**  
-> **Daily Operations: P1–P5 COMPLETE**
+> **Daily Operations: P1–P5 COMPLETE**  
+> **CRM Admin: M1–M4 COMPLETE**  
+> **Dashboard & Insights: M1–M4 COMPLETE**
 
 ---
 
@@ -12,9 +14,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, CRM, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5** |
-| 🚧 In Progress | *none* |
-| ❌ Planned | CRM enhancements, cross-module Analytics, Search / audit, Observability |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4** |
+| 🚧 In Progress | — |
+| ❌ Planned | User admin, Search / audit, Finance enhancements, Public marketing, Observability |
 
 ---
 
@@ -25,10 +27,54 @@
 | **Overall** | **97 / 100** |
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
+| CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
+| Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 
 ---
 
 ## ✅ Completed
+
+### Dashboard & Insights M1–M4
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/dashboard-implementation-plan.md`
+
+- Role → widget registry with domain permission cross-checks
+- RSC-first composition over existing operations, finance, payroll and
+  recruitment services
+- Payroll overview: latest period/run, active employees, gross/net and paid
+  state
+- FIELD_INSPECTOR remains assigned-project scoped; HR recruitment remains
+  hidden under the existing ACL
+- M2 adds ACL-scoped ticket counters for SUPER_ADMIN / CRM_SUPPORT_AGENT and
+  organization totals for SUPER_ADMIN / HR_MANAGER
+- Ticket “overdue” is explicitly a seven-day, non-closed age proxy because the
+  schema has no SLA or due-date field
+- M3 adds 45s `unstable_cache` composition (user-keyed; inspector bypass),
+  chart-ready DTOs (no library/render), and `GET /api/dashboard/summary`
+- M4 adds an accessible loading state, screen-reader empty state, semantic
+  sections/cards/access summary, visible keyboard focus, responsive card
+  consistency, and final Persian copy
+- ADR-025 records composition, cache isolation, API, and chart DTO boundaries
+- No migrations, no chart library, no realtime
+
+---
+
+### CRM Admin M1–M4 — Organizations
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/crm-admin-implementation-plan.md`
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| M1 | Company/project services, organizations APIs, soft-deactivate rules | ✅ DONE |
+| M2 | Admin UI hub + company/project pages + sidebar | ✅ DONE |
+| M3 | Project assignment services, APIs and project-detail UI | ✅ DONE |
+| M4 | Department operator services/APIs/UI + docs/ADR closeout | ✅ DONE |
+
+UI: `/admin/organizations/**`  
+Roles: SUPER_ADMIN, HR_MANAGER.
+Migration: `20260717181000_crm_admin_department_active`.
+
+---
 
 ### Daily Operations P1–P5
 COMPLETE — P5 adds a Jalali month/list calendar, unscheduled mission panel,
@@ -70,6 +116,6 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-Daily Operations and Payroll tracks are complete. Suggested next product
-milestones: cross-module analytics, CRM enhancements, search/audit, or
-app-wide observability.
+**User Administration** — replace seed/database-only staff lifecycle and role
+management with an audited SUPER_ADMIN surface before adding broader search or
+public-site work.

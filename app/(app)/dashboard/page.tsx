@@ -1,66 +1,32 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { FinanceCountersStrip } from "@/components/financial/counters";
-import { OperationsCountersStrip } from "@/components/operations/counters/operations-counters";
+import { DashboardSection } from "@/components/dashboard/dashboard-section";
+import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
+import { FinanceOverview } from "@/components/dashboard/finance-overview";
+import { OrganizationOverview } from "@/components/dashboard/organization-overview";
+import { OperationsOverview } from "@/components/dashboard/operations-overview";
+import { PayrollOverview } from "@/components/dashboard/payroll-overview";
+import { TicketOverview } from "@/components/dashboard/ticket-overview";
 import { PipelineCounters } from "@/components/recruitment/admin/pipeline-counters";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
+import { requireAuth } from "@/lib/auth/session";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
-import { auth } from "@/auth";
-import { getFinanceCounters } from "@/lib/services/financial/queries";
-import { canAccessFinance } from "@/lib/services/financial/permissions";
-import { getOperationsCounters } from "@/lib/services/operations/counters";
-import {
-  canAccessSiteVisits,
-  canManageMissions,
-} from "@/lib/services/operations/permissions";
-import { getRecruitmentCounters } from "@/lib/services/recruitment/review/counters";
-import { isReviewAdmin } from "@/lib/services/recruitment/review/permissions";
+import { getDashboardOverview } from "@/lib/services/dashboard/overview";
 
 export const metadata: Metadata = {
   title: "داشبورد",
 };
 
 export default async function DashboardPage() {
-  const session = await auth();
-  const role = session?.user?.role;
-  const roleLabel = role ? ROLE_LABELS_FA[role] : "—";
-
-  const showRecruitment =
-    session?.user && isReviewAdmin(session.user.role);
-  const showFinance = session?.user && canAccessFinance(session.user.role);
-  const showOps =
-    session?.user &&
-    (canManageMissions(session.user.role) ||
-      canAccessSiteVisits(session.user.role));
-  const showMissionCounters =
-    session?.user && canManageMissions(session.user.role);
-
-  const [recruitmentCounters, financeCounters, opsCounters] =
-    await Promise.all([
-      showRecruitment
-        ? getRecruitmentCounters({
-            id: session!.user.id,
-            role: session!.user.role,
-          })
-        : Promise.resolve(null),
-      showFinance
-        ? getFinanceCounters({
-            id: session!.user.id,
-            role: session!.user.role,
-          })
-        : Promise.resolve(null),
-      showOps
-        ? getOperationsCounters({
-            id: session!.user.id,
-            role: session!.user.role,
-          })
-        : Promise.resolve(null),
-    ]);
+  const user = await requireAuth();
+  const overview = await getDashboardOverview({
+    id: user.id,
+    role: user.role,
+  });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <SectionHeader
         eyebrow="DASHBOARD"
         title="داشبورد"
@@ -68,72 +34,147 @@ export default async function DashboardPage() {
         description="نمای کلی فضای کاری شما."
       />
 
-      <div className="grid grid-cols-1 border border-ink/20 md:grid-cols-2">
-        <div className="border-b border-ink/20 p-4 md:border-b-0 md:border-e">
-          <p className="font-mono text-[10px] tracking-wider text-ink-soft" data-latin-nums="true">
-            A-01
-          </p>
-          <p className="mt-1 text-sm text-ink-soft">نقش فعلی</p>
-          <p className="mt-2 text-base font-semibold text-ink">{roleLabel}</p>
-        </div>
-        <div className="p-4">
-          <p className="font-mono text-[10px] tracking-wider text-ink-soft" data-latin-nums="true">
-            A-02
-          </p>
-          <p className="mt-1 text-sm text-ink-soft">وضعیت ماژول‌ها</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Badge code="B-01">تیکت‌ها — فعال</Badge>
-            <Badge code="C-01">همکاری — فعال</Badge>
-            <Badge code="D-01">مالی — فعال</Badge>
-            <Badge code="E-01">عملیات روزانه — فعال</Badge>
+      <section aria-labelledby="dashboard-access-summary">
+        <h2 id="dashboard-access-summary" className="sr-only">
+          خلاصه دسترسی داشبورد
+        </h2>
+        <dl className="grid grid-cols-1 border border-ink/20 md:grid-cols-2">
+          <div className="border-b border-ink/20 p-4 md:border-b-0 md:border-e">
+            <dt className="text-sm text-ink-soft">
+              <span
+                className="mb-1 block font-mono text-[10px] tracking-wider"
+                data-latin-nums="true"
+                aria-hidden="true"
+              >
+                A-01
+              </span>
+              نقش فعلی
+            </dt>
+            <dd className="mt-2 text-base font-semibold text-ink">
+              {ROLE_LABELS_FA[user.role]}
+            </dd>
           </div>
-        </div>
-      </div>
+          <div className="p-4">
+            <dt className="text-sm text-ink-soft">
+              <span
+                className="mb-1 block font-mono text-[10px] tracking-wider"
+                data-latin-nums="true"
+                aria-hidden="true"
+              >
+                A-02
+              </span>
+              بخش‌های قابل مشاهده
+            </dt>
+            <dd className="mt-3">
+              {overview.widgets.length > 0 ? (
+                <ul
+                  aria-label="فهرست بخش‌های قابل مشاهده"
+                  className="flex flex-wrap gap-2"
+                >
+                  {overview.widgets.map((widget) => (
+                    <li key={widget.id}>
+                      <Badge>{widget.title}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-xs text-ink-soft">
+                  بخش مدیریتی فعالی نیست.
+                </span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
 
-      {opsCounters ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">عملیات روزانه</h2>
-            <div className="flex gap-3 text-xs">
-              {showMissionCounters ? (
-                <Link href="/admin/missions" className="underline">
-                  مأموریت‌ها
-                </Link>
-              ) : null}
-              <Link href="/admin/site-visits" className="underline">
-                بازدیدها
-              </Link>
-            </div>
-          </div>
-          <OperationsCountersStrip
-            counters={opsCounters}
-            showMissions={Boolean(showMissionCounters)}
-          />
-        </section>
-      ) : null}
+      {overview.widgets.map((widget) => {
+        if (widget.id === "organizations" && overview.organizations) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+            >
+              <OrganizationOverview overview={overview.organizations} />
+            </DashboardSection>
+          );
+        }
+        if (widget.id === "tickets" && overview.tickets) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+            >
+              <TicketOverview overview={overview.tickets} />
+            </DashboardSection>
+          );
+        }
+        if (widget.id === "operations" && overview.operations) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+            >
+              <OperationsOverview
+                counters={overview.operations.counters}
+                showMissions={overview.operations.showMissions}
+              />
+            </DashboardSection>
+          );
+        }
+        if (widget.id === "finance" && overview.finance) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+            >
+              <FinanceOverview counters={overview.finance} />
+            </DashboardSection>
+          );
+        }
+        if (widget.id === "payroll" && overview.payroll) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+            >
+              <PayrollOverview overview={overview.payroll} />
+            </DashboardSection>
+          );
+        }
+        if (widget.id === "recruitment" && overview.recruitment) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+            >
+              <div role="group" aria-label="شاخص‌های پایپ‌لاین جذب">
+                <PipelineCounters counters={overview.recruitment} />
+              </div>
+            </DashboardSection>
+          );
+        }
+        return null;
+      })}
 
-      {financeCounters ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">خلاصه مالی</h2>
-            <Link href="/admin/financial" className="text-xs underline">
-              دفتر مالی
-            </Link>
-          </div>
-          <FinanceCountersStrip counters={financeCounters} />
-        </section>
-      ) : null}
-
-      {recruitmentCounters ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">پایپ‌لاین جذب</h2>
-            <Link href="/admin/recruitment" className="text-xs underline">
-              مشاهده همه
-            </Link>
-          </div>
-          <PipelineCounters counters={recruitmentCounters} />
-        </section>
+      {overview.widgets.length === 0 ? (
+        <DashboardEmptyState
+          title="نمای مدیریتی فعالی نیست"
+          description="برای نقش فعلی شما هنوز شاخص مدیریتی اختصاصی تعریف نشده است."
+        />
       ) : null}
     </div>
   );

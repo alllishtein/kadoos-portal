@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { RecruitmentReviewError } from "@/lib/services/recruitment/review/errors";
 import { getRecruitmentCounters } from "@/lib/services/recruitment/review/counters";
 import {
@@ -48,7 +49,7 @@ function revalidateSubmission(id: string) {
   revalidatePath(`/admin/recruitment/${id}`);
   revalidatePath("/admin/recruitment");
   revalidatePath("/admin/recruitment/pipeline");
-  revalidatePath("/dashboard");
+  revalidateDashboardCache();
 }
 
 export async function changeStatusAction(submissionId: string, status: string) {

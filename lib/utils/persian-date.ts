@@ -54,7 +54,7 @@ export function getPersianMonthBounds(
   let first: Date | null = null;
   let next: Date | null = null;
 
-  for (let offset = 0; offset < 430; offset += 1) {
+  for (let offset = 0; offset < 500; offset += 1) {
     const candidate = new Date(searchFrom);
     candidate.setUTCDate(candidate.getUTCDate() + offset);
     const parts = getPersianDateParts(candidate);

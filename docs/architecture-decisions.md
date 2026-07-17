@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-17
+**Last updated:** 2026-07-17 (ADR-025 finalized)
 
 ---
 
@@ -54,7 +54,7 @@
 
 ## ADR-006 — Event tables for timelines and auditing
 
-**Decision:** Use append-oriented `*Event` models (`TicketEvent`, `RecruitmentEvent`, `TransactionEvent`, future Mission/SiteVisit events) for human-readable timelines and light audit.
+**Decision:** Use append-oriented `*Event` models (`TicketEvent`, `RecruitmentEvent`, `TransactionEvent`, `MissionEvent`, `SiteVisitEvent`, and later payroll access/run events) for human-readable timelines and light audit.
 
 **Why:** Operators need “what happened” on detail pages without adopting full event sourcing.
 
@@ -233,6 +233,70 @@ overdue mission predicates are shared with dashboard counters; no schema
 migration is required. Cross-module charts remain a separate future module.
 
 **Status:** Accepted (Daily Operations P5 shipped 2026-07-17).
+
+---
+
+## ADR-024 — Organization administration and routing membership
+
+**Decision:** Organization administration is a bounded admin surface under
+`lib/services/crm-admin/` and `/admin/organizations`. SUPER_ADMIN and
+HR_MANAGER are the only authorized roles. Companies and projects use guarded
+soft deactivation. Existing `ProjectAssignment` and `DepartmentOperator` join
+tables remain the sources of truth for operations project scope and ticket
+routing membership.
+
+Department operator administration accepts active, non-external staff and
+rejects duplicate membership. Removal runs in a serializable transaction with
+retry and cannot delete the final operator. M4 adds `Department.isActive` with
+an additive, default-true migration because the active-department assignment
+invariant was not representable in the prior schema.
+
+**Why:** Operations and ticket routing already consume these rows directly.
+Administering the existing records avoids seed/DB-only workflows without
+introducing a second routing or access model. Preserving at least one operator
+prevents new tickets from silently losing automatic assignment.
+
+**Implications:** Ticket auto-assignment, round-robin cursor handling,
+notification recipient resolution, and visibility rules are unchanged.
+Department CRUD, role/user administration, reactivation, bulk membership,
+notifications, and analytics remain separate future scope.
+
+**Status:** Accepted (CRM Admin M1–M4 shipped 2026-07-17).
+
+---
+
+## ADR-025 — Dashboard composition, short-TTL cache, and chart-ready DTOs
+
+**Decision:** Dashboard & Insights is a composition layer over domain-owned
+services (`lib/services/dashboard/`). Role → widget registry gates are
+cross-checked against existing domain permission helpers. M3 introduces:
+
+1. **Short-TTL composition cache** via `unstable_cache` (45s), tagged
+   `dashboard`, keyed by `role + userId + Jalali month`. FIELD_INSPECTOR
+   payloads always bypass the cache. Session/auth objects and permission
+   matrices are never cached as standalone payloads.
+2. **Chart-ready DTOs** (`labels` + `datasets`) for payroll, finance, ticket,
+   and operations trends. No chart library and no chart rendering in M3.
+   Finance trend requires finance **report** ACL (SUPER_ADMIN /
+   FINANCE_MANAGER), not mere finance counters access.
+3. **Optional summary API** `GET /api/dashboard/summary` returns the same
+   composed payload as the RSC page (`getDashboardSummary` alias). No
+   duplicated queries and no ACL widening.
+
+On-demand invalidation uses `revalidateTag("dashboard", { expire: 0 })` plus
+`revalidatePath("/dashboard")` from mutating domain actions.
+
+**Why:** Executive KPIs should reuse domain SSoT without a second analytics
+schema, while protecting per-user inspector scope and accountant report
+boundaries. Short TTL + tag expiry is enough before any chart-library lock-in.
+
+**Implications:** Chart library choice remains deferred. Long-lived caches,
+websockets, background KPI materialization, and analytics warehouses stay out
+of scope. M4 adds accessible loading/empty states and semantic UI polish
+without changing these boundaries.
+
+**Status:** Accepted (Dashboard M1–M4 shipped 2026-07-17). Full text:
+`docs/architecture-decisions/ADR-025-dashboard-composition-and-caching.md`.
 
 ---
 

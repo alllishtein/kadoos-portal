@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { createAdvance, updateAdvance } from "@/lib/services/payroll/advances";
 import {
   createCompensationProfile,
@@ -73,12 +74,14 @@ function revalidatePayroll(employeeId?: string) {
   revalidatePath("/admin/payroll/periods");
   revalidatePath("/admin/payroll/advances");
   revalidatePath("/admin/payroll/runs");
+  revalidateDashboardCache();
   if (employeeId) revalidatePath(`/admin/payroll/employees/${employeeId}`);
 }
 
 function revalidateRun(runId?: string) {
   revalidatePath("/admin/payroll");
   revalidatePath("/admin/payroll/runs");
+  revalidateDashboardCache();
   if (runId) revalidatePath(`/admin/payroll/runs/${runId}`);
 }
 

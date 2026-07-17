@@ -17,16 +17,16 @@ Read-only audit of docs + `prisma/schema.prisma` + `app/**` + `components/**` + 
 | Module | Classification | Notes |
 |--------|----------------|-------|
 | Authentication (OTP + Auth.js) | **COMPLETE** | Login, session, middleware auth-gate; no password-primary staff login |
-| CRM / Organizations | **IN PROGRESS** (data layer only) | `Company` / `Department` / `Project` / `ProjectAssignment` + seed; **no admin pages/APIs**; only `lib/services/crm/visibility.ts` |
+| CRM / Organizations | **COMPLETE** | CRM Admin M1–M4: companies, projects, assignments, department operators |
 | Recruitment | **COMPLETE** | Public draft/OTP/files/submit; admin list/pipeline/detail; notes/interviews/handoff |
 | CRM / Ticketing | **COMPLETE** | Create/list/detail, replies, status, reassign, round-robin, `TicketEvent` |
-| Daily Operations | **COMPLETE** (core) / **gaps remain** | Missions + site visits CRUD, workflow, counters, notifies; **no calendar, no ops reports/exports** |
+| Daily Operations | **COMPLETE** | Missions + site visits, calendar, reports, CSV |
 | Finance Phase 1 | **COMPLETE** | Manual ledger, void, notes/files, HTML reports; **no CSV/Excel export** |
 | Payroll P1–P5 | **COMPLETE** | Foundation → engine → approval → ledger bridge → self-service/PDF/CSV |
 | Notifications N1–N4 | **COMPLETE** | Platform + domain emits + async SMS/EMAIL dispatch; **N4b deferred** |
-| Dashboard / Analytics | **NOT STARTED** (as Insights module) | Role counter strips only; no charts/time-series/cross-module analytics |
+| Dashboard / Analytics | **COMPLETE** (M1–M4) | Role composition, KPIs, chart DTOs, summary API; chart rendering optional |
 | File management | **COMPLETE** (embedded) | Private storage + authenticated downloads per domain; no file browser |
-| Reporting | **PARTIAL** | Payroll CSV ✅; finance HTML-only; ops none; no global exports hub |
+| Reporting | **PARTIAL** | Payroll + ops CSV ✅; finance HTML-only; no global exports hub |
 | User admin (`/admin/users`) | **NOT STARTED** | Sidebar stub `enabled: false` (“به‌زودی”) |
 | Public marketing | **NOT STARTED** | Spec future only |
 | Search / audit / observability | **NOT STARTED** | Listed planned in `progress.md` |
@@ -373,8 +373,9 @@ Do not mix Insights/Dashboard chart work into these commits.
 | Implementation READY to start after plan approval? | **SHIPPED** |
 
 **Final status:** Daily Operations P5 is complete. No migration was required.
-Remaining product value is concentrated in **Insights/Dashboard**, then CRM/user
-admin and deferred N4b/finance exports.
+Dashboard M1–M4 and CRM Admin M1–M4 have since shipped. Remaining product value
+is concentrated in **User Administration**, then search/audit, finance CSV, and
+deferred N4b/public marketing. See `docs/progress.md` for living status.
 
 ### Shipped file map
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import {
   canCreateTicket,
   canMutateTicketStatus,
@@ -62,6 +63,7 @@ function mapError(error: unknown): TicketActionResult {
 
 function revalidateTicketPaths(ticketId?: string) {
   revalidatePath("/tickets");
+  revalidateDashboardCache();
   if (ticketId) {
     revalidatePath(`/tickets/${ticketId}`);
   }
