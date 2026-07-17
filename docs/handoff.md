@@ -20,27 +20,29 @@
 | **CRM Admin M1–M4** | **COMPLETE** |
 | **Dashboard & Insights M1–M4** | **COMPLETE** |
 | **User Administration M1–M3** | **COMPLETE** (M4 optional audit pending) |
-| **Finance P2 M1** | **COMPLETE** (M2–M4 pending) |
+| **Finance P2 M1–M2** | **COMPLETE** (M3–M4 pending) |
 
 ---
 
-## Finance Phase 2 M1 — COMPLETE
+## Finance Phase 2 M1–M2 — COMPLETE
 
 ```
+lib/services/financial/reports/filters.ts  # shared parse + where + range defaults
+lib/services/financial/reports/aggregate.ts# shared HTML/CSV month aggregates
 lib/services/financial/reports/csv.ts      # BOM + injection-safe streaming CSV
 lib/services/financial/reports/export.ts   # transactions + summary exports
-lib/services/financial/reports/bundle.ts   # existing getFinanceReports (moved)
-lib/services/financial/reports/index.ts    # package re-exports
-lib/validations/finance.ts                 # financeExportFilterSchema
-app/api/admin/financial/reports/export/**  # streaming CSV routes
+lib/services/financial/reports/bundle.ts   # getFinanceReports (filter-aware)
+components/financial/report-filters.tsx    # HTML report filter form (no CSV links yet)
+app/api/admin/financial/reports/**         # filtered JSON + streaming CSV routes
 ```
 
 M1 ships Excel-compatible UTF-8 BOM CSV downloads for ledger lines
 (`transactions.csv`) and Jalali monthly totals (`financial-summary.csv`).
-Filters reuse list semantics with aliases (`from`/`to`/`category`/`status`) and
-export-only `source`. Access is `assertFinanceAccess` (SUPER_ADMIN,
-FINANCE_MANAGER, ACCOUNTANT). No UI, no migration, no HTML report changes.
-
+M2 unifies HTML reports and CSV behind `parseFinanceReportQuery` /
+`aggregateFinanceReports`. Default window remains rolling 12 months when
+`from`/`to` are omitted; explicit ranges max out at 36 months. Export ACL is
+`assertFinanceAccess` (includes ACCOUNTANT). No export buttons yet (M3).
+No migration.
 ---
 
 ## User Administration M1–M3 — COMPLETE
@@ -206,8 +208,8 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **Finance Phase 2 M2** — HTML/CSV shared date-range + source filters
-2. Finance P2 M3 — admin UI export links
+1. **Finance Phase 2 M3** — admin UI export links
+2. Finance P2 M4 — docs/ADR closeout
 3. Search & global audit (ADR before code)
 4. User Administration M4 / N4b / charts / marketing (ops-pain prioritized)
 
@@ -231,6 +233,6 @@ Dashboard M1–M4 requires no migration and is complete.
    require explicit follow-on scope.
 10. User Admin M1–M3 are complete; keep mutations SUPER_ADMIN-only. Do not skip
     session freshness when touching auth. UserEvent/ADR-026 remain M4.
-11. Finance P2 M1 is complete (export APIs only). Continue with M2+ per
-    `docs/finance-p2-implementation-plan.md`. Export ACL is finance access
-    (includes ACCOUNTANT). Search/audit requires a new ADR before implementation.
+11. Finance P2 M1–M2 are complete (CSV APIs + shared HTML/CSV filters). Continue
+    with M3 UI export links per `docs/finance-p2-implementation-plan.md`.
+    Search/audit requires a new ADR before implementation.

@@ -8,7 +8,7 @@
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
 > **User Administration: M1–M3 COMPLETE** (M4 optional audit pending)  
-> **Finance P2: M1 COMPLETE** (CSV export services & APIs; M2–M4 pending)
+> **Finance P2: M1–M2 COMPLETE** (M3 UI export links; M4 docs closeout pending)
 
 ---
 
@@ -16,8 +16,8 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Finance P2 M1** |
-| 🚧 In Progress | **Finance P2 M2–M4** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Finance P2 M1–M2** |
+| 🚧 In Progress | **Finance P2 M3–M4** |
 | ❌ Planned | Search / audit, User Admin M4 (optional), N4b, charts, Public marketing |
 
 ---
@@ -32,20 +32,20 @@
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
-| Finance P2 | **M1 complete**: streaming `transactions.csv` + `financial-summary.csv` APIs; M2–M4 pending |
+| Finance P2 | **M1–M2 complete**: streaming CSV APIs + shared report filters/aggregation; M3–M4 pending |
 
 ---
 
 ## ✅ Completed
 
-### Finance Phase 2 M1 — CSV Export Services & APIs
-**STATUS: M1 COMPLETE · CODE WRITTEN: YES**  
+### Finance Phase 2 M1–M2 — CSV Exports & Shared Report Filters
+**STATUS: M1–M2 COMPLETE · CODE WRITTEN: YES**  
 **Plan:** `docs/finance-p2-implementation-plan.md`
 
 | Milestone | Scope | Status |
 |-----------|--------|--------|
 | M1 | CSV helpers, export services, streaming export APIs | ✅ DONE |
-| M2 | Shared HTML/CSV date-range + source filter enhancements | ❌ NOT STARTED |
+| M2 | Shared HTML/CSV query builder, date-range defaults, report filters | ✅ DONE |
 | M3 | Admin UI export links | ❌ NOT STARTED |
 | M4 | Docs/ADR closeout for full P2 | ❌ NOT STARTED |
 
@@ -61,6 +61,15 @@ Delivered in M1:
 - Jalali dates via `formatPersianDate` / Jalali month keys; private `no-store`
 - No migration; no UI
 
+Delivered in M2:
+
+- `lib/services/financial/reports/filters.ts` — shared `parseFinanceReportQuery` /
+  `buildFinanceReportWhere` (default 12-month window; max 36 months; invalid range → VALIDATION)
+- `lib/services/financial/reports/aggregate.ts` — shared HTML + summary CSV aggregates
+- HTML `/admin/financial-reports` accepts the same query filters; filter form (no export buttons)
+- Month buckets are Jalali for HTML and CSV; fixed hard-coded 12-month query removed
+- Reports API + `getFinanceReportsAction` pass through filters
+- No migration; dashboard still calls `getFinanceReports(actor)` (default range)
 ---
 
 ### User Administration M1–M3 — Lifecycle, Admin UI, Membership Details
@@ -188,6 +197,5 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Finance Phase 2 M2** — shared HTML/CSV date-range and source filter
-enhancements per `docs/finance-p2-implementation-plan.md`. M1 export APIs are
-shipped; no UI yet.
+**Finance Phase 2 M3** — admin UI export links on financial reports (and
+optionally the ledger list), reusing current filter query strings.

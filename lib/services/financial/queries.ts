@@ -19,6 +19,8 @@ function parseDayBound(value: string | undefined, endOfDay: boolean): Date | und
   return d;
 }
 
+export { parseDayBound };
+
 export function buildTransactionWhere(
   filters: FinancialFilters,
 ): Prisma.TransactionWhereInput {

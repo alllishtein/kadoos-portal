@@ -2,29 +2,49 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { FinanceReportFilters } from "@/components/financial/report-filters";
 import { SectionHeader } from "@/components/ui/section-header";
 import {
   EXPENSE_CATEGORY_LABELS_FA,
   INCOME_CATEGORY_LABELS_FA,
 } from "@/lib/constants/finance";
 import { requireAuth } from "@/lib/auth/session";
-import {
-  canAccessFinancialReports,
-} from "@/lib/services/financial/permissions";
+import { canAccessFinancialReports } from "@/lib/services/financial/permissions";
 import { getFinanceReports } from "@/lib/services/financial/reports";
 import type { ExpenseCategory, IncomeCategory } from "@prisma/client";
 
 export const metadata: Metadata = { title: "گزارش‌های مالی" };
 
+type PageProps = {
+  searchParams: Promise<Record<string, string | undefined>>;
+};
+
 function money(n: number) {
   return new Intl.NumberFormat("fa-IR").format(n);
 }
 
-export default async function FinancialReportsPage() {
+export default async function FinancialReportsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
   if (!canAccessFinancialReports(user.role)) redirect("/admin/financial");
 
-  const reports = await getFinanceReports({ id: user.id, role: user.role });
+  const params = await searchParams;
+  const filters = Object.fromEntries(
+    Object.entries(params).filter(([, v]) => v != null && v !== ""),
+  );
+
+  const reports = await getFinanceReports(
+    { id: user.id, role: user.role },
+    filters,
+  );
+
+  const formValues = {
+    from: filters.from ?? (reports.filters.isDefaultRange ? undefined : reports.filters.from),
+    to: filters.to ?? (reports.filters.isDefaultRange ? undefined : reports.filters.to),
+    type: filters.type ?? reports.filters.type,
+    category: filters.category ?? reports.filters.category,
+    status: filters.status ?? reports.filters.status,
+    source: filters.source ?? reports.filters.source,
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,7 +53,11 @@ export default async function FinancialReportsPage() {
           eyebrow="REPORTS"
           title="گزارش‌های مالی"
           dwgNo="FIN-R1"
-          description="فقط مدیر ارشد — بدون خروجی فایل در این نسخه."
+          description={
+            reports.filters.isDefaultRange
+              ? "بازه پیش‌فرض: ۱۲ ماه اخیر. خروجی فایل در مرحله بعد."
+              : `بازه ${reports.filters.from} تا ${reports.filters.to}`
+          }
           className="border-b-0 pb-0"
         />
         <Link
@@ -44,35 +68,45 @@ export default async function FinancialReportsPage() {
         </Link>
       </div>
 
+      <FinanceReportFilters values={formValues} />
+
       <section className="border border-ink/20 p-4">
         <h2 className="font-mono text-[10px] text-ink-soft">{"// BY MONTH"}</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm">
             <thead>
               <tr className="border-b border-ink/15 text-start text-xs text-ink-soft">
-                <th className="py-2">ماه</th>
+                <th className="py-2">ماه (جلالی)</th>
                 <th className="py-2">درآمد</th>
                 <th className="py-2">هزینه</th>
                 <th className="py-2">خالص</th>
               </tr>
             </thead>
             <tbody>
-              {reports.byMonth.map((row) => (
-                <tr key={row.month} className="border-b border-ink/10">
-                  <td className="py-2 font-mono" data-latin-nums="true">
-                    {row.month}
-                  </td>
-                  <td className="py-2" data-latin-nums="true">
-                    {money(row.income)}
-                  </td>
-                  <td className="py-2" data-latin-nums="true">
-                    {money(row.expense)}
-                  </td>
-                  <td className="py-2 font-medium" data-latin-nums="true">
-                    {money(row.income - row.expense)}
+              {reports.byMonth.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-3 text-ink-soft">
+                    تراکنشی در این بازه نیست.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                reports.byMonth.map((row) => (
+                  <tr key={row.month} className="border-b border-ink/10">
+                    <td className="py-2 font-mono" data-latin-nums="true">
+                      {row.month}
+                    </td>
+                    <td className="py-2" data-latin-nums="true">
+                      {money(row.income)}
+                    </td>
+                    <td className="py-2" data-latin-nums="true">
+                      {money(row.expense)}
+                    </td>
+                    <td className="py-2 font-medium" data-latin-nums="true">
+                      {money(row.income - row.expense)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -82,33 +116,41 @@ export default async function FinancialReportsPage() {
         <section className="border border-ink/20 p-4">
           <h2 className="font-mono text-[10px] text-ink-soft">{"// INCOME CAT"}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm">
-            {reports.byIncomeCategory.map((row) => (
-              <li key={row.category} className="flex justify-between gap-2">
-                <span>
-                  {INCOME_CATEGORY_LABELS_FA[row.category as IncomeCategory] ??
-                    row.category}
-                </span>
-                <span className="font-mono" data-latin-nums="true">
-                  {money(row.total)}
-                </span>
-              </li>
-            ))}
+            {reports.byIncomeCategory.length === 0 ? (
+              <li className="text-ink-soft">موردی نیست.</li>
+            ) : (
+              reports.byIncomeCategory.map((row) => (
+                <li key={row.category} className="flex justify-between gap-2">
+                  <span>
+                    {INCOME_CATEGORY_LABELS_FA[row.category as IncomeCategory] ??
+                      row.category}
+                  </span>
+                  <span className="font-mono" data-latin-nums="true">
+                    {money(row.total)}
+                  </span>
+                </li>
+              ))
+            )}
           </ul>
         </section>
         <section className="border border-ink/20 p-4">
           <h2 className="font-mono text-[10px] text-ink-soft">{"// EXPENSE CAT"}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm">
-            {reports.byExpenseCategory.map((row) => (
-              <li key={row.category} className="flex justify-between gap-2">
-                <span>
-                  {EXPENSE_CATEGORY_LABELS_FA[row.category as ExpenseCategory] ??
-                    row.category}
-                </span>
-                <span className="font-mono" data-latin-nums="true">
-                  {money(row.total)}
-                </span>
-              </li>
-            ))}
+            {reports.byExpenseCategory.length === 0 ? (
+              <li className="text-ink-soft">موردی نیست.</li>
+            ) : (
+              reports.byExpenseCategory.map((row) => (
+                <li key={row.category} className="flex justify-between gap-2">
+                  <span>
+                    {EXPENSE_CATEGORY_LABELS_FA[row.category as ExpenseCategory] ??
+                      row.category}
+                  </span>
+                  <span className="font-mono" data-latin-nums="true">
+                    {money(row.total)}
+                  </span>
+                </li>
+              ))
+            )}
           </ul>
         </section>
       </div>
@@ -116,17 +158,24 @@ export default async function FinancialReportsPage() {
       <section className="border border-ink/20 p-4">
         <h2 className="font-mono text-[10px] text-ink-soft">{"// BY COMPANY"}</h2>
         <ul className="mt-3 flex flex-col gap-2 text-sm">
-          {reports.byCompany.map((row) => (
-            <li
-              key={`${row.companyId ?? row.label}`}
-              className="flex flex-wrap justify-between gap-2 border-b border-ink/10 py-2"
-            >
-              <span>{row.label}</span>
-              <span className="font-mono text-xs text-ink-soft" data-latin-nums="true">
-                +{money(row.income)} / −{money(row.expense)}
-              </span>
-            </li>
-          ))}
+          {reports.byCompany.length === 0 ? (
+            <li className="text-ink-soft">موردی نیست.</li>
+          ) : (
+            reports.byCompany.map((row) => (
+              <li
+                key={`${row.companyId ?? row.label}`}
+                className="flex flex-wrap justify-between gap-2 border-b border-ink/10 py-2"
+              >
+                <span>{row.label}</span>
+                <span
+                  className="font-mono text-xs text-ink-soft"
+                  data-latin-nums="true"
+                >
+                  +{money(row.income)} / −{money(row.expense)}
+                </span>
+              </li>
+            ))
+          )}
         </ul>
       </section>
 
@@ -142,7 +191,10 @@ export default async function FinancialReportsPage() {
                 className="flex flex-wrap justify-between gap-2 border-b border-ink/10 py-2"
               >
                 <span>{row.label}</span>
-                <span className="font-mono text-xs text-ink-soft" data-latin-nums="true">
+                <span
+                  className="font-mono text-xs text-ink-soft"
+                  data-latin-nums="true"
+                >
                   +{money(row.income)} / −{money(row.expense)}
                 </span>
               </li>

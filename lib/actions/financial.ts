@@ -161,10 +161,10 @@ export async function getFinanceCountersAction() {
   }
 }
 
-export async function getFinanceReportsAction() {
+export async function getFinanceReportsAction(rawFilters?: unknown) {
   try {
     const a = await actor();
-    const data = await getFinanceReports(a);
+    const data = await getFinanceReports(a, rawFilters ?? {});
     return { ok: true as const, data };
   } catch (error) {
     return mapError(error);

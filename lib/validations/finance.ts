@@ -157,10 +157,10 @@ const incomeCategoryValues = new Set<string>(Object.values(IncomeCategory));
 const expenseCategoryValues = new Set<string>(Object.values(ExpenseCategory));
 
 /**
- * Export query params: aliases (`from`/`to`/`category`/`status`) map onto the
- * existing list-filter fields. `source` is export-only (same Transaction column).
+ * Shared report/export query params. Aliases (`from`/`to`/`category`/`status`)
+ * map onto list-filter fields; `source` is report-scoped.
  */
-export const financeExportFilterSchema = z
+export const financeReportFilterSchema = z
   .object({
     from: z.string().optional(),
     to: z.string().optional(),
@@ -226,6 +226,9 @@ export const financeExportFilterSchema = z
     };
   });
 
+/** @deprecated Prefer financeReportFilterSchema — same schema (M1 alias). */
+export const financeExportFilterSchema = financeReportFilterSchema;
+
 export const FINANCE_ALLOWED_EXTENSIONS = [
   "pdf",
   "doc",
@@ -248,4 +251,5 @@ export const FINANCE_FILE_MAX_BYTES = 10 * 1024 * 1024;
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
 export type FinancialFilters = z.infer<typeof financialFilterSchema>;
-export type FinanceExportFilters = z.infer<typeof financeExportFilterSchema>;
+export type FinanceReportFilters = z.infer<typeof financeReportFilterSchema>;
+export type FinanceExportFilters = FinanceReportFilters;

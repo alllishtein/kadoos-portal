@@ -1,5 +1,3 @@
-import type { Prisma } from "@prisma/client";
-
 import {
   EXPENSE_CATEGORY_LABELS_FA,
   INCOME_CATEGORY_LABELS_FA,
@@ -9,39 +7,14 @@ import {
 } from "@/lib/constants/finance";
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
-import { formatPersianDate, getPersianDateParts } from "@/lib/utils/persian-date";
-import {
-  financeExportFilterSchema,
-  type FinanceExportFilters,
-} from "@/lib/validations/finance";
-import { FinancialServiceError } from "../errors";
+import { formatPersianDate } from "@/lib/utils/persian-date";
 import { assertFinanceAccess } from "../permissions";
-import { buildTransactionWhere } from "../queries";
+import {
+  aggregateFinanceReports,
+  describeReportFilters,
+} from "./aggregate";
 import { createCsvStream } from "./csv";
-
-function parseExportFilters(raw: unknown): FinanceExportFilters {
-  const parsed = financeExportFilterSchema.safeParse(raw ?? {});
-  if (!parsed.success) {
-    throw new FinancialServiceError("Invalid export filters", "VALIDATION");
-  }
-  return parsed.data;
-}
-
-function buildExportWhere(
-  filters: FinanceExportFilters,
-): Prisma.TransactionWhereInput {
-  const where = buildTransactionWhere(filters);
-
-  if (filters.source) {
-    where.source = filters.source;
-  }
-
-  if (filters.status === "VOIDED") {
-    where.voidedAt = { not: null };
-  }
-
-  return where;
-}
+import { parseFinanceReportQuery } from "./filters";
 
 function categoryLabel(row: {
   type: "INCOME" | "EXPENSE";
@@ -57,18 +30,12 @@ function categoryLabel(row: {
   return "—";
 }
 
-function jalaliMonthKey(date: Date): string {
-  const { year, month } = getPersianDateParts(date);
-  return `${year}-${String(month).padStart(2, "0")}`;
-}
-
 export async function exportFinanceTransactionsCsv(
   actor: Actor,
   raw: unknown,
 ) {
   assertFinanceAccess(actor);
-  const filters = parseExportFilters(raw);
-  const where = buildExportWhere(filters);
+  const { where } = parseFinanceReportQuery(raw);
 
   const rows = await prisma.transaction.findMany({
     where,
@@ -134,54 +101,27 @@ export async function exportFinanceTransactionsCsv(
 
 export async function exportFinanceSummaryCsv(actor: Actor, raw: unknown) {
   assertFinanceAccess(actor);
-  const filters = parseExportFilters(raw);
-  const where = buildExportWhere(filters);
+  const { filters, range, where } = parseFinanceReportQuery(raw);
+  const aggregates = await aggregateFinanceReports(where);
+  const described = describeReportFilters(filters, range);
 
-  const rows = await prisma.transaction.findMany({
-    where,
-    orderBy: { createdAt: "asc" },
-    select: {
-      type: true,
-      amount: true,
-      createdAt: true,
-    },
-  });
-
-  const byMonth = new Map<string, { income: number; expense: number }>();
   let incomeTotal = 0;
   let expenseTotal = 0;
 
-  for (const row of rows) {
-    const amount = Number(row.amount);
-    const key = jalaliMonthKey(row.createdAt);
-    const bucket = byMonth.get(key) ?? { income: 0, expense: 0 };
-    if (row.type === "INCOME") {
-      bucket.income += amount;
-      incomeTotal += amount;
-    } else {
-      bucket.expense += amount;
-      expenseTotal += amount;
-    }
-    byMonth.set(key, bucket);
-  }
-
-  const months = [...byMonth.entries()].sort(([a], [b]) => a.localeCompare(b));
-
   function* csvRows(): Generator<unknown[]> {
     yield ["ماه (جلالی)", "درآمد", "هزینه", "خالص"];
-    for (const [month, totals] of months) {
-      yield [
-        month,
-        totals.income,
-        totals.expense,
-        totals.income - totals.expense,
-      ];
+    for (const row of aggregates.byMonth) {
+      incomeTotal += row.income;
+      expenseTotal += row.expense;
+      yield [row.month, row.income, row.expense, row.income - row.expense];
     }
     yield [];
     yield ["جمع کل درآمد", incomeTotal];
     yield ["جمع کل هزینه", expenseTotal];
     yield ["خالص کل", incomeTotal - expenseTotal];
-    yield ["تعداد تراکنش", rows.length];
+    yield ["تعداد تراکنش", aggregates.transactionCount];
+    yield ["بازه از", described.from];
+    yield ["بازه تا", described.to];
   }
 
   return {

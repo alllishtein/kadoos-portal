@@ -1,6 +1,6 @@
 # Finance Phase 2 & Remaining-Modules Product Audit
 
-> **Status:** M1 COMPLETE · M2–M4 PENDING · CODE WRITTEN: M1 YES  
+> **Status:** M1–M2 COMPLETE · M3–M4 PENDING · CODE WRITTEN: M1–M2 YES  
 > **Date:** 2026-07-17  
 > **Authority:** Full product audit after User Admin M1–M3; `docs/project-spec.md`,
 > `docs/progress.md`, `docs/implementation-plan.md`, `docs/handoff.md`,
@@ -9,7 +9,7 @@
 > reporting enhancements)**  
 > **Do not (remaining milestones):** Search/audit platform, N4b, marketing site,
 > chart library, UserEvent (User Admin M4), schema rewrite of Finance Phase 1,
-> HTML report changes / UI export buttons until M2/M3
+> UI export buttons until M3
 
 ---
 
@@ -223,13 +223,18 @@ phase). HTML report ACL is unchanged until M2/M3 revisit.
 
 **Exit (met):** Finance roles can `GET` CSV with correct BOM; HR/external forbidden.
 
-#### M2 — Report filter enhancements · CODE: NO
+#### M2 — Report filter enhancements · CODE: YES · ✅ COMPLETE
 
-- Optional `from`/`to` (UTC bounds) replacing hard-coded rolling 12 months for both HTML and CSV.
-- Optional `source` filter on HTML reports (export already accepts `source` in M1).
-- Keep default = last 12 months for backward-compatible HTML.
+- [x] Shared `parseFinanceReportQuery` / `buildFinanceReportWhere` for HTML + CSV
+- [x] Shared `aggregateFinanceReports` so monthly totals match
+- [x] Default rolling 12-month window when `from`/`to` omitted (backward compatible)
+- [x] Max range 36 months; invalid / inverted dates → VALIDATION
+- [x] HTML `/admin/financial-reports` filter form (`from`/`to`/`type`/`category`/`status`/`source`)
+- [x] Jalali month keys for HTML and summary CSV
+- [x] Reports JSON API accepts the same query string
+- [x] No export buttons (deferred to M3); no migration
 
-**Exit:** Filtered HTML reports and CSV share the same query builder.
+**Exit (met):** Filtered HTML reports and CSV share the same query builder.
 
 #### M3 — Admin UI export links · CODE: NO
 
@@ -269,12 +274,13 @@ phase). HTML report ACL is unchanged until M2/M3 revisit.
 ### 3.8 Acceptance criteria
 
 - [x] Ledger CSV streams UTF-8 BOM; Excel opens Persian headers correctly (M1)
-- [ ] Report CSVs match HTML aggregates for the same filters (M2 shared builder)
+- [x] Report CSVs match HTML aggregates for the same filters (M2 shared builder)
 - [x] Export ACL: SUPER_ADMIN / FINANCE_MANAGER / ACCOUNTANT; others 403 (M1)
 - [x] Voided rows excluded by default (M1)
 - [x] PAYROLL-sourced expenses appear in ledger export as read-only facts (M1)
-- [x] `tsc --noEmit` + scoped eslint pass (M1)
-- [x] No Prisma migration in the P2 track (M1)
+- [x] Fixed 12-month hard-code removed; default window via shared resolver (M2)
+- [x] `tsc --noEmit` + scoped eslint pass (M1–M2)
+- [x] No Prisma migration in the P2 track (M1–M2)
 
 ### 3.9 Implementation readiness
 
@@ -282,16 +288,16 @@ phase). HTML report ACL is unchanged until M2/M3 revisit.
 |----------|--------|
 | Schema blockers? | **None** |
 | CSV pattern exists? | **YES** (payroll/ops; finance M1 local copy) |
-| Report queries exist? | **YES** (`getFinanceReports`, `listTransactions`) |
-| UI mount points? | **YES** (`/admin/financial`, `/admin/financial-reports`) — M3 |
+| Report queries exist? | **YES** (shared filters + aggregate) |
+| UI mount points? | **YES** — filter form on reports; export links = M3 |
 | Migration to start? | **NO** |
 | Adjacent modules complete? | **YES** |
-| **M1 complete?** | **YES** |
+| **M1–M2 complete?** | **YES** |
 
 ### READY or NOT READY
 
-**M1 COMPLETE / M2 READY** — HTML report date-range + shared query builder next.
-Export APIs already accept `from`/`to`/`source`; M2 wires the same into HTML.
+**M1–M2 COMPLETE / M3 READY** — add export download links that reuse the current
+report query string. No schema work.
 
 ---
 
@@ -309,7 +315,7 @@ Never yet→ Spec §11 Phase 2 vision without new product approval
 
 ## 5. Process
 
-1. M1 is shipped; do not start M2 until explicitly approved.
-2. Complete M2 exit before M3 UI polish.
+1. M1–M2 are shipped; do not start M3 until explicitly approved.
+2. Complete M3 exit before M4 docs closeout.
 3. Update `progress.md` + `handoff.md` when each milestone ships.
 4. Additive migrations only if a future finance period model is approved separately.
