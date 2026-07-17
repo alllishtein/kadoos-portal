@@ -261,6 +261,10 @@ M1 may start only when all of the following are true:
 
 ## Status
 
-**Accepted.** Search & Global Audit M0 is complete. Implementation is ready for
-M1 only; M2 migrations and dual-write code require a separate explicit
-milestone kickoff.
+**Accepted.** Search & Global Audit M0–M2 are complete: Hybrid ADR, federated
+M1 feed, additive `AuditEvent` ledger migration, and atomic dual-write for the
+seven existing domain event appenders. M2 field vocabulary uses
+`eventType` / `summary` / `metadata` / `occurredAt` and sensitivity
+`PUBLIC` \| `INTERNAL` \| `SENSITIVE`. Feed prefers the ledger; federated
+fallback remains for an empty ledger or `AUDIT_FEED_FEDERATED=1`. M3 gap-domain
+emissions and M4 export/retention still require separate explicit kickoffs.

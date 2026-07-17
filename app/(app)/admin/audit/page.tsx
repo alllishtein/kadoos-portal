@@ -29,16 +29,29 @@ export default async function AuditPage({ searchParams }: PageProps) {
   return (
     <div className="flex flex-col gap-6">
       <SectionHeader
-        eyebrow="GLOBAL AUDIT · FEDERATED M1"
+        eyebrow={
+          feed.source === "ledger"
+            ? "GLOBAL AUDIT · LEDGER M2"
+            : "GLOBAL AUDIT · FEDERATED FALLBACK"
+        }
         title="حسابرسی سراسری"
         dwgNo="AUD-01"
         description={`${feed.total.toLocaleString("fa-IR")} رویداد در بازه انتخاب‌شده`}
       />
 
-      <Alert tone="info" title="نمای موقت فدرال">
-        این فهرست فقط رویدادهای موجود در جدول‌های دامنه را ترکیب می‌کند و
-        تاریخچه کامل یا ماندگار را تضمین نمی‌کند.
-      </Alert>
+      {feed.source === "ledger" ? (
+        <Alert tone="info" title="دفتر حسابرسی سراسری">
+          فهرست از جدول ماندگار AuditEvent خوانده می‌شود. تاریخچه پیش از
+          dual-write ممکن است ناقص باشد مگر آن‌که backfill جداگانه اجرا شده
+          باشد.
+        </Alert>
+      ) : (
+        <Alert tone="info" title="نمای موقت فدرال">
+          دفتر AuditEvent خالی است یا پرچم AUDIT_FEED_FEDERATED فعال است؛ این
+          فهرست رویدادهای جدول‌های دامنه را ترکیب می‌کند و تاریخچه کامل را
+          تضمین نمی‌کند.
+        </Alert>
+      )}
 
       <AuditFilters values={feed.filters} />
       <AuditTable items={feed.items} />

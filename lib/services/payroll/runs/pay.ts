@@ -6,6 +6,7 @@ import { notifyPayrollPayslipReady } from "../notify-payslip";
 import { assertPayPayrollRun } from "../permissions";
 import { createPayrollTransaction } from "./posting";
 import { payrollRunDetailInclude } from "./repository";
+import { appendPayrollRunEvent } from "./events";
 import {
   assertPayrollRunTransition,
   canPay,
@@ -55,8 +56,7 @@ export async function payPayrollRun(actor: Actor, runId: string) {
 
     const ledger = await createPayrollTransaction(tx, run, actor.id);
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "PAID",
@@ -67,8 +67,7 @@ export async function payPayrollRun(actor: Actor, runId: string) {
           transactionNumber: ledger.transactionNumber,
           amount: String(ledger.amount),
         },
-      },
-    });
+      });
   });
 
   const row = await prisma.payrollRun.findUnique({

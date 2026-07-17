@@ -4,6 +4,7 @@ import { payrollRunRejectSchema } from "@/lib/validations/payroll";
 import { PayrollServiceError } from "../errors";
 import { assertRejectPayroll } from "../permissions";
 import { payrollRunDetailInclude } from "./repository";
+import { appendPayrollRunEvent } from "./events";
 import {
   assertPayrollRunTransition,
   canReject,
@@ -51,8 +52,7 @@ export async function rejectPayrollRun(
       );
     }
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "REJECTED",
@@ -61,8 +61,7 @@ export async function rejectPayrollRun(
           to: "GENERATED",
           reason,
         },
-      },
-    });
+      });
   });
 
   const row = await prisma.payrollRun.findUnique({

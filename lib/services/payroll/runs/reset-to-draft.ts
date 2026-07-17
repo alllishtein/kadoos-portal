@@ -7,6 +7,7 @@ import {
   payrollRunDetailInclude,
 } from "./repository";
 import { assertCanResetToDraft } from "./status";
+import { appendPayrollRunEvent } from "./events";
 
 export async function resetPayrollRunToDraft(actor: Actor, runId: string) {
   assertGeneratePayroll(actor);
@@ -36,14 +37,12 @@ export async function resetPayrollRunToDraft(actor: Actor, runId: string) {
 
     await tx.payrollLine.deleteMany({ where: { runId } });
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "REGENERATED",
         meta: { action: "RESET_TO_DRAFT" },
-      },
-    });
+      });
   });
 
   const row = await prisma.payrollRun.findUnique({

@@ -13,6 +13,7 @@ import { PayrollServiceError } from "../errors";
 import { assertAdjustPayrollRun } from "../permissions";
 import { toDecimal } from "./repository";
 import { assertCanAdjust } from "./status";
+import { appendPayrollRunEvent } from "./events";
 
 function isEditableItem(item: {
   source: string;
@@ -118,14 +119,12 @@ export async function updatePayrollLineNotes(
       include: { items: { orderBy: { sortOrder: "asc" } } },
     });
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "NOTES_UPDATED",
         meta: { lineId },
-      },
-    });
+      });
 
     return updated;
   });
@@ -172,8 +171,7 @@ export async function addPayrollLineItem(
 
     await recomputeLineAndRun(tx, line.id, runId);
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "LINE_ADJUSTED",
@@ -182,8 +180,7 @@ export async function addPayrollLineItem(
           lineId,
           itemId: item.id,
         } satisfies Prisma.InputJsonValue,
-      },
-    });
+      });
 
     return tx.payrollLine.findUniqueOrThrow({
       where: { id: line.id },
@@ -243,8 +240,7 @@ export async function updatePayrollLineItem(
 
     await recomputeLineAndRun(tx, line.id, runId);
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "LINE_ADJUSTED",
@@ -253,8 +249,7 @@ export async function updatePayrollLineItem(
           lineId,
           itemId,
         } satisfies Prisma.InputJsonValue,
-      },
-    });
+      });
 
     return tx.payrollLine.findUniqueOrThrow({
       where: { id: line.id },
@@ -285,8 +280,7 @@ export async function deletePayrollLineItem(
     await tx.payrollLineItem.delete({ where: { id: itemId } });
     await recomputeLineAndRun(tx, line.id, runId);
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "LINE_ADJUSTED",
@@ -295,8 +289,7 @@ export async function deletePayrollLineItem(
           lineId,
           itemId,
         } satisfies Prisma.InputJsonValue,
-      },
-    });
+      });
 
     return tx.payrollLine.findUniqueOrThrow({
       where: { id: line.id },

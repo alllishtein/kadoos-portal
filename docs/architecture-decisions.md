@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-17 (ADR-028 accepted)
+**Last updated:** 2026-07-17 (Search & Global Audit M2 complete)
 
 ---
 
@@ -338,23 +338,29 @@ changes are outside this decision.
 ## ADR-028 — Search and global audit ledger
 
 **Decision:** Search & Global Audit uses a hybrid model. Existing domain
-`*Event` tables remain the source of truth for entity-local timelines; a
-future append-only `AuditEvent` is the parent-independent global ledger and
-search projection. Primary business rows remain current-state truth, so this
-is not event sourcing.
+`*Event` tables remain the source of truth for entity-local timelines; an
+append-only `AuditEvent` is the parent-independent global ledger and search
+projection. Primary business rows remain current-state truth, so this is not
+event sourcing.
 
-After the M2 cutover, domain/global dual-writes are synchronous and
-fail-closed in the same database transaction. Eventual consistency is limited
-to the M1 federated transition, labelled historical backfill, and explicit
-repair. `AuditEvent` owns the global feed, bounded exports, actor/profile
-activity, sanitized search, actor-at-time snapshots, and archival state.
+Domain/global dual-writes are synchronous and fail-closed in the same
+database transaction. Eventual consistency is limited to the M1 federated
+transition (empty ledger or `AUDIT_FEED_FEDERATED=1`), labelled historical
+backfill, and explicit repair. `AuditEvent` owns the global feed, bounded
+exports, actor/profile activity, sanitized search, actor-at-time snapshots,
+and archival state.
+
+M2 shipped additive migration `20260717210000_audit_event_ledger` with
+`AuditModule` / `AuditSensitivity` (`PUBLIC` \| `INTERNAL` \| `SENSITIVE`) and
+fields `eventType`, `summary`, `searchText`, `metadata`, `occurredAt`. Dual-
+write covers the seven existing domain event append paths. SUPER_ADMIN feed
+prefers the ledger.
 
 Global audit and export are `SUPER_ADMIN`-only in v1. Active non-external staff
 may receive actor-only self activity in M3; `EXTERNAL_USER` has no audit
 access. PII and payroll details are allowlisted and masked at write time,
 search excludes raw identifiers and free-form sensitive content, responses
-are private `no-store`, feed pagination uses a `(createdAt, id)` cursor, and
-CSV is capped at 90 days and 10,000 rows.
+are private `no-store`, and CSV (M4) is capped at 90 days and 10,000 rows.
 
 Audit summary rows are retained indefinitely, become archive-eligible after
 36 months, and do not cascade with business parents. User Administration M4
@@ -362,8 +368,8 @@ is folded into atomic `USER_ADMIN` `AuditEvent` emissions; no standalone
 `UserEvent` or ADR-026 is required. ADR-006 remains the domain-timeline
 decision, while ADR-028 owns global ledger/search responsibilities.
 
-**Status:** Accepted (Search & Global Audit M0 complete 2026-07-17). Full text:
-`docs/architecture-decisions/ADR-028-search-audit-ledger.md`.
+**Status:** Accepted (Search & Global Audit M0–M2 complete 2026-07-17). Full
+text: `docs/architecture-decisions/ADR-028-search-audit-ledger.md`.
 
 ---
 

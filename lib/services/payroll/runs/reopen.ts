@@ -3,6 +3,7 @@ import type { Actor } from "@/lib/services/crm/visibility";
 import { PayrollServiceError } from "../errors";
 import { assertReopenPayroll } from "../permissions";
 import { payrollRunDetailInclude } from "./repository";
+import { appendPayrollRunEvent } from "./events";
 import {
   assertPayrollRunTransition,
   canReopen,
@@ -51,14 +52,12 @@ export async function reopenPayrollRun(actor: Actor, runId: string) {
       );
     }
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "REOPENED",
         meta: { from: "LOCKED", to: "APPROVED" },
-      },
-    });
+      });
   });
 
   const row = await prisma.payrollRun.findUnique({

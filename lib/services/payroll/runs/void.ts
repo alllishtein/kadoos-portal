@@ -7,6 +7,7 @@ import { PayrollServiceError } from "../errors";
 import { cleanupRunPayslipArtifacts } from "../pdf/cleanup";
 import { assertVoidPayroll } from "../permissions";
 import { voidPayrollTransaction } from "./posting";
+import { appendPayrollRunEvent } from "./events";
 import { payrollRunDetailInclude } from "./repository";
 import {
   assertPayrollRunTransition,
@@ -74,17 +75,15 @@ export async function voidPayrollRun(
       );
     }
 
-    await tx.payrollRunEvent.create({
-      data: {
-        runId,
-        actorId: actor.id,
-        type: "VOIDED",
-        meta: {
-          from: fromStatus,
-          to: "VOIDED",
-          ...(voidReason ? { reason: voidReason } : {}),
-          ...(voidedLedgerId ? { transactionId: voidedLedgerId } : {}),
-        },
+    await appendPayrollRunEvent(tx, {
+      runId,
+      actorId: actor.id,
+      type: "VOIDED",
+      meta: {
+        from: fromStatus,
+        to: "VOIDED",
+        ...(voidReason ? { reason: voidReason } : {}),
+        ...(voidedLedgerId ? { transactionId: voidedLedgerId } : {}),
       },
     });
   });

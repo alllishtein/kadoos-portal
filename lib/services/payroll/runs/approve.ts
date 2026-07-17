@@ -4,6 +4,7 @@ import { PayrollServiceError } from "../errors";
 import { notifyPayrollApproved } from "../notify";
 import { assertApprovePayroll } from "../permissions";
 import { payrollRunDetailInclude } from "./repository";
+import { appendPayrollRunEvent } from "./events";
 import {
   assertPayrollRunTransition,
   canApprove,
@@ -42,14 +43,12 @@ export async function approvePayrollRun(actor: Actor, runId: string) {
       );
     }
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "APPROVED",
         meta: { from: "IN_REVIEW", to: "APPROVED" },
-      },
-    });
+      });
   });
 
   const row = await prisma.payrollRun.findUnique({

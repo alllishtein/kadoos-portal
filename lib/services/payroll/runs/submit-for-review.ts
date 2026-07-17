@@ -3,6 +3,7 @@ import type { Actor } from "@/lib/services/crm/visibility";
 import { PayrollServiceError } from "../errors";
 import { assertSubmitPayrollForReview } from "../permissions";
 import { payrollRunDetailInclude } from "./repository";
+import { appendPayrollRunEvent } from "./events";
 import {
   assertPayrollRunTransition,
   canSubmitForReview,
@@ -41,14 +42,12 @@ export async function submitForReview(actor: Actor, runId: string) {
       );
     }
 
-    await tx.payrollRunEvent.create({
-      data: {
+    await appendPayrollRunEvent(tx, {
         runId,
         actorId: actor.id,
         type: "SUBMITTED_FOR_REVIEW",
         meta: { from: "GENERATED", to: "IN_REVIEW" },
-      },
-    });
+      });
   });
 
   const row = await prisma.payrollRun.findUnique({

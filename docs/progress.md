@@ -9,7 +9,7 @@
 > **Dashboard & Insights: M1–M4 COMPLETE**  
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
-> **Search & Global Audit: M0–M1 COMPLETE**
+> **Search & Global Audit: M0–M2 COMPLETE**
 
 ---
 
@@ -17,9 +17,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M1** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M2** |
 | 🚧 In Progress | — |
-| ❌ Planned | **Search & Global Audit M2–M4**, User Admin M4 (folded into audit M3), N4b, charts, Public marketing |
+| ❌ Planned | **Search & Global Audit M3–M4**, User Admin M4 (folded into audit M3), N4b, charts, Public marketing |
 
 ---
 
@@ -27,21 +27,21 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **97 / 100** |
+| **Overall** | **98 / 100** |
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
 | Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
-| Search & Global Audit | **M0–M1 complete**: ADR-028 accepted; SUPER_ADMIN-only federated feed over seven existing event tables; no migration |
+| Search & Global Audit | **M0–M2 complete**: ADR-028; federated M1; additive `AuditEvent` ledger + atomic dual-write; SUPER_ADMIN feed prefers ledger |
 
 ---
 
 ## ✅ Completed
 
-### Search & Global Audit M0–M1 — ADR + Federated Read
-**STATUS: M0–M1 COMPLETE · CODE WRITTEN: YES (M1 only)**  
+### Search & Global Audit M0–M2 — ADR + Federated Read + Ledger Dual-Write
+**STATUS: M0–M2 COMPLETE · CODE WRITTEN: YES**  
 **Plan:** `docs/search-audit-implementation-plan.md`  
 **ADR:** `docs/architecture-decisions/ADR-028-search-audit-ledger.md`
 
@@ -49,21 +49,32 @@
 |-----------|-------|--------|
 | M0 | Hybrid architecture, ACL, dual-write/retention/export decisions | ✅ DONE |
 | M1 | SUPER_ADMIN-only federated read API and `/admin/audit` UI | ✅ DONE |
-| M2 | `AuditEvent`, additive migration, atomic dual-write | ❌ NOT STARTED |
+| M2 | `AuditEvent`, additive migration, atomic dual-write, feed prefers ledger | ✅ DONE |
 | M3 | User/CRM/notification admin gaps and profile activity | ❌ NOT STARTED |
 | M4 | Export and retention controls | ❌ NOT STARTED |
 
-M1 merges `TicketEvent`, `RecruitmentEvent`, `TransactionEvent`,
-`MissionEvent`, `SiteVisitEvent`, `PayrollRunEvent`, and
-`PayrollAccessEvent` into one normalized, date-bounded feed. It supports
-module, actor, date, page, and page-size filters; source-entity links; private
-no-store API responses; and service-level SUPER_ADMIN authorization.
+#### M2 delivered
 
-M1 intentionally introduces no schema change, migration, `AuditEvent`,
-dual-write, export, detail page, free-text search, profile activity,
-notification events, User Admin events, or CRM Admin events. Existing domain
-timelines and writers are unchanged. The federated feed is transitional and
-cannot claim durable or historically complete audit coverage.
+- Additive migration `20260717210000_audit_event_ledger`: enums
+  `AuditModule`, `AuditSensitivity`; model `AuditEvent` (no FK to domain
+  parents; nullable actor `onDelete: SetNull`).
+- Fields: `module`, `eventType`, `entityType`, `entityId`, `actorId?`,
+  `actorName?`, `occurredAt`, `summary`, `searchText?`, `metadata?`,
+  `sensitivity` (`PUBLIC` \| `INTERNAL` \| `SENSITIVE`), `createdAt`.
+- Indexes: `occurredAt`, `[actorId, occurredAt]`, `[module, occurredAt]`,
+  `[entityType, entityId, occurredAt]`, `[sensitivity, occurredAt]`.
+- `lib/services/audit/events.ts` → `appendAuditEvent` (actor snapshot,
+  summary, searchText).
+- Synchronous dual-write from existing domain appenders (same DB
+  transaction; failure rolls back domain event): tickets, recruitment,
+  finance, missions, site visits, payroll runs, payroll access.
+- Feed prefers `AuditEvent`; falls back to M1 federation only when the
+  ledger is empty or `AUDIT_FEED_FEDERATED=1`.
+- Domain entity timelines unchanged. No detail page, CSV export, free-text
+  UI, User/CRM/notification emissions, or profile activity in M2.
+
+Deferred modules (enum present, no writers yet): `USER_ADMIN`, `CRM_ADMIN`,
+`NOTIFICATIONS`, `SYSTEM`.
 
 ---
 
@@ -172,8 +183,8 @@ Delivered in M3:
   state
 - FIELD_INSPECTOR remains assigned-project scoped; HR recruitment remains
   hidden under the existing ACL
-- M2 adds ACL-scoped ticket counters for SUPER_ADMIN / CRM_SUPPORT_AGENT and
-  organization totals for SUPER_ADMIN / HR_MANAGER
+- M2 adds ACL-scoped ticket counters for SUPER_ADMIN / CRM_SUPPORT_AGENT
+  and organization totals for SUPER_ADMIN / HR_MANAGER
 - Ticket “overdue” is explicitly a seven-day, non-closed age proxy because the
   schema has no SLA or due-date field
 - M3 adds 45s `unstable_cache` composition (user-keyed; inspector bypass),
@@ -243,7 +254,6 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Search & Global Audit M2** — add the append-only `AuditEvent` ledger with an
-additive migration and atomic dual-write foundation exactly as accepted in
-ADR-028. M2 requires a separate explicit kickoff; do not add schema or write
-behavior under the completed M1 scope.
+**Search & Global Audit M3** — emit `USER_ADMIN`, `CRM_ADMIN`, and notification-
+admin `AuditEvent` rows; staff `/profile/activity`. Explicit kickoff required;
+do not start export/retention (M4) under M3 scope.

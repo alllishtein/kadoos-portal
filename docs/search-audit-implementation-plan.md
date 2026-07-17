@@ -1,12 +1,12 @@
 # Search & Global Audit — Implementation Plan
 
-> **Status:** M0–M1 COMPLETE · CODE WRITTEN: YES (M1 only)  
+> **Status:** M0–M2 COMPLETE · CODE WRITTEN: YES  
 > **Date:** 2026-07-17  
 > **Authority:** Post–Finance P2 closeout; `docs/project-spec.md`, `docs/progress.md`,
 > `docs/implementation-plan.md`, `docs/handoff.md`, ADR-001…028  
 > **Depends on:** Existing domain `*Event` tables; Auth.js session freshness;
 > service-level RBAC; payroll/ops/finance CSV export patterns  
-> **Do not:** Start M2 without explicit approval; rewrite domain timelines;
+> **Do not:** Start M3 without explicit approval; rewrite domain timelines;
 > adopt full event sourcing; expose non-SUPER_ADMIN roles to the v1 global feed
 
 ---
@@ -17,8 +17,8 @@
 |----------|--------|
 | Recommended persistence | **Option C — Hybrid** (domain `*Event` stay entity SSoT; new append-only `AuditEvent` for global search) |
 | Migration required? | **Yes (additive)** for `AuditEvent` (+ enums). Federated-only M1 can start with **zero** migration as a read adapter. |
-| Ready to implement? | **M0–M1 COMPLETE.** M2 is ready for a separate explicit kickoff. |
-| Next order | M2 `AuditEvent` + atomic dual-write → M3 gap domains/profile activity → M4 export/retention |
+| Ready to implement? | **M0–M2 COMPLETE.** M3 is ready for a separate explicit kickoff. |
+| Next order | M3 gap domains/profile activity → M4 export/retention |
 
 **Why Hybrid:** Pure federation cannot cover User Admin / CRM Admin (no events today) and loses history when parents cascade-delete. A sole `AuditEvent` would duplicate or replace ADR-006 domain timelines. Hybrid keeps detail pages on domain events and adds a durable, indexed, searchable global ledger.
 
@@ -341,14 +341,26 @@ a future ADR amendment.
 **Exit:** SUPER_ADMIN can browse a merged feed; `tsc` + scoped eslint pass; no
 migration or existing timeline change. ✅
 
-### M2 — `AuditEvent` + dual-write foundation · CODE + **MIGRATION**
+### M2 — `AuditEvent` + dual-write foundation · CODE + **MIGRATION** · ✅ COMPLETE
 
-- Additive migration for `AuditEvent` + enums.
-- Shared `appendAuditEvent` helper; wire highest-value domain append sites (tickets, finance, payroll run, ops, recruitment review).
-- Switch `/admin/audit` list to `AuditEvent` (federated becomes fallback/backfill only).
-- `/admin/audit/[id]` detail page.
+Delivered:
 
-**Exit:** New mutations appear in `AuditEvent`; admin UI reads ledger; migration deployable.
+- Additive migration `20260717210000_audit_event_ledger`: `AuditModule`,
+  `AuditSensitivity`, `AuditEvent` (soft entity refs; nullable actor FK with
+  `onDelete: SetNull`; no domain-parent cascades).
+- M2 field vocabulary (kickoff): `eventType`, `summary`, `searchText`,
+  `metadata`, `occurredAt`, sensitivity `PUBLIC` \| `INTERNAL` \| `SENSITIVE`
+  (simplified vs early ADR sketch `action`/`summaryFa`/`payload`/`PII`/`PAYROLL`).
+- `appendAuditEvent` + atomic dual-write from tickets, recruitment, finance,
+  missions, site visits, payroll run, and payroll access appenders.
+- `/admin/audit` list prefers `AuditEvent`; federated fallback only when the
+  ledger is empty or `AUDIT_FEED_FEDERATED=1`.
+- Intentionally deferred in M2: `/admin/audit/[id]` detail, CSV export,
+  free-text search UI, User/CRM/notification writers, profile activity,
+  historical backfill.
+
+**Exit:** New mutations appear in `AuditEvent`; admin UI reads ledger when
+populated; migration deployable; `tsc` + scoped eslint pass. ✅
 
 ### M3 — Gap domains + profile activity · CODE (+ migration only if separate enums needed)
 
@@ -414,17 +426,18 @@ migration or existing timeline change. ✅
 
 | Question | Answer |
 |----------|--------|
-| Federated M1 status | **COMPLETE** — seven existing event tables, no migration |
-| Schema for durable v1? | Accepted by ADR-028; additive M2 migration not started |
+| Federated M1 status | **COMPLETE** — seven existing event tables, retained as fallback |
+| Schema for durable v1? | **COMPLETE** — `20260717210000_audit_event_ledger` |
 | Auth patterns ready? | Yes |
-| UI/API status | M1 feed, filters, pagination, links, and GET API complete |
-| Domain event coverage complete? | **No** — User/CRM gaps require M3 |
-| **READY for M2?** | **YES architecturally; explicit kickoff required** |
+| UI/API status | SUPER_ADMIN feed prefers ledger; federated fallback documented |
+| Domain event coverage complete? | **No** — User/CRM/notification gaps require M3 |
+| Dual-write for covered domains? | **Yes** — seven domain append paths |
+| **READY for M3?** | **YES architecturally; explicit kickoff required** |
 
 ### READY or NOT READY
 
-**M0–M1 COMPLETE / M2 READY FOR EXPLICIT KICKOFF.** M1 remains transitional
-and must not be represented as durable or historically complete.
+**M0–M2 COMPLETE / M3 READY FOR EXPLICIT KICKOFF.** Ledger history before
+dual-write cutover remains incomplete until an explicit backfill.
 
 ---
 
@@ -433,13 +446,13 @@ and must not be represented as durable or historically complete.
 ```
 1. ✅ Author + accept ADR-028 (Hybrid, ACL, retention, dual-write semantics)
 2. ✅ M1 — SUPER_ADMIN federated audit feed (zero migration)
-3. M2 — Migration + AuditEvent dual-write for existing domain appenders
+3. ✅ M2 — Migration + AuditEvent dual-write for existing domain appenders
 4. M3 — USER_ADMIN + CRM_ADMIN + notification-admin emitters + /profile/activity
 5. M4 — CSV export + archive policy + docs closeout
 6. Only then: optional v1.1 module-scoped manager reads / FTS
 ```
 
-**Do not** begin step 3 until M2 is explicitly approved.
+**Do not** begin step 4 until M3 is explicitly approved.
 
 ---
 

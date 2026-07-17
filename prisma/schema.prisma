@@ -380,6 +380,26 @@ enum PayrollAccessEventType {
   PAYSLIP_DOWNLOADED
 }
 
+/// Global audit ledger modules (ADR-028 / Search M2).
+enum AuditModule {
+  TICKETS
+  RECRUITMENT
+  FINANCE
+  OPERATIONS
+  PAYROLL
+  USER_ADMIN
+  CRM_ADMIN
+  NOTIFICATIONS
+  SYSTEM
+}
+
+/// Global audit sensitivity classes (M2 simplified vocabulary).
+enum AuditSensitivity {
+  PUBLIC
+  INTERNAL
+  SENSITIVE
+}
+
 // ─── Core identity & org ─────────────────────────────────────────────────────
 
 model User {
@@ -434,6 +454,7 @@ model User {
   payrollRunsPaid         PayrollRun[]            @relation("PayrollRunPayer")
   payslipArtifactsGenerated PayslipArtifact[]     @relation("PayslipArtifactGenerator")
   payrollAccessEvents       PayrollAccessEvent[]  @relation("PayrollAccessEventActor")
+  auditEvents               AuditEvent[]          @relation("AuditEventActor")
 
   @@index([role])
 }
@@ -1298,4 +1319,31 @@ model PayrollAccessEvent {
   @@index([lineId, createdAt])
   @@index([actorId])
   @@index([type])
+}
+
+// ─── Search & Global Audit M2 — durable ledger ───────────────────────────────
+
+/// Append-only global audit ledger. Soft entity refs only — no cascade to
+/// domain parents. Domain `*Event` rows remain entity-timeline SSoT.
+model AuditEvent {
+  id          String           @id @default(cuid())
+  module      AuditModule
+  eventType   String
+  entityType  String
+  entityId    String
+  actorId     String?
+  actor       User?            @relation("AuditEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName   String?
+  occurredAt  DateTime
+  summary     String
+  searchText  String?
+  metadata    Json?
+  sensitivity AuditSensitivity @default(INTERNAL)
+  createdAt   DateTime         @default(now())
+
+  @@index([occurredAt])
+  @@index([actorId, occurredAt])
+  @@index([module, occurredAt])
+  @@index([entityType, entityId, occurredAt])
+  @@index([sensitivity, occurredAt])
 }

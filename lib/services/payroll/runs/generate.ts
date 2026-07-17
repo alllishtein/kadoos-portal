@@ -19,6 +19,7 @@ import {
   toDecimal,
 } from "./repository";
 import { assertCanGenerate } from "./status";
+import { appendPayrollRunEvent } from "./events";
 
 async function loadEligibleEmployees(
   db: DbClient,
@@ -270,8 +271,7 @@ export async function generatePayrollRunInTransaction(
     },
   });
 
-  await tx.payrollRunEvent.create({
-    data: {
+  await appendPayrollRunEvent(tx, {
       runId,
       actorId,
       type: "GENERATED",
@@ -282,8 +282,7 @@ export async function generatePayrollRunInTransaction(
         netTotal: runTotals.netTotal,
         periodId: run.periodId,
       } satisfies Prisma.InputJsonValue,
-    },
-  });
+    });
 
   return { skipped };
 }

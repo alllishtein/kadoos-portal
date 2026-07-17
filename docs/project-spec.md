@@ -70,8 +70,8 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 
 | Module | Summary |
 |--------|---------|
-| **Search & Global Audit** | Cross-domain event query / retention (ADR required first) |
-| **User Admin M4** | Optional append-only `UserEvent` lifecycle audit |
+| **Search & Global Audit** | M0–M2 complete (ledger + dual-write); M3–M4 remaining |
+| **User Admin M4** | Folded into Search M3 `USER_ADMIN` emissions (no standalone UserEvent) |
 | **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
 | **Advanced analytics** | Optional chart rendering over existing dashboard DTOs |
 | **Public marketing** | Full home/about/contact port of static HTML |
@@ -80,17 +80,17 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **97 / 100** |
-| Architecture | 88 |
+| **Overall** | **98 / 100** |
+| Architecture | 90 |
 | Security | 85 |
 | Performance | 82 |
 | Maintainability | 87 |
 
 Daily Operations P1–P5, Notifications N1–N4, Payroll P1–P5, CRM Admin
-M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, and Finance
-Phase 2 M1–M4 are shipped. The next recommended track is Search & Global Audit
-design (ADR before code). Optional Notifications N4b and User Admin M4 remain
-deferred.
+M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Finance
+Phase 2 M1–M4, and Search & Global Audit M0–M2 are shipped. Next: Search M3
+(gap-domain emissions + profile activity). Optional Notifications N4b and
+chart rendering remain deferred.
 
 ---
 
