@@ -219,7 +219,7 @@ realtime transport, analytics database, or migration was introduced.
 
 > Full ranking: `docs/finance-p2-implementation-plan.md` (2026-07-17 audit).
 
-1. **Finance Phase 2** — ledger/report CSV exports + date-range filters (READY, zero migration)
+1. **Finance Phase 2 M2–M4** — M1 CSV APIs shipped; next: shared HTML filters, UI links, closeout
 2. Search & global audit — ADR first; federated `*Event` reads or new bus
 3. User Administration M4 — optional `UserEvent` (defer into Search unless compliance requires now)
 4. Optional: Dashboard charts, Notifications N4b, public marketing

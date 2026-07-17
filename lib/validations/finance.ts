@@ -153,6 +153,79 @@ export const financialFilterSchema = z.object({
   take: z.coerce.number().int().min(1).max(100).optional(),
 });
 
+const incomeCategoryValues = new Set<string>(Object.values(IncomeCategory));
+const expenseCategoryValues = new Set<string>(Object.values(ExpenseCategory));
+
+/**
+ * Export query params: aliases (`from`/`to`/`category`/`status`) map onto the
+ * existing list-filter fields. `source` is export-only (same Transaction column).
+ */
+export const financeExportFilterSchema = z
+  .object({
+    from: z.string().optional(),
+    to: z.string().optional(),
+    createdFrom: z.string().optional(),
+    createdTo: z.string().optional(),
+    type: z.nativeEnum(TransactionType).optional(),
+    category: z.string().trim().optional(),
+    incomeCategory: z.nativeEnum(IncomeCategory).optional(),
+    expenseCategory: z.nativeEnum(ExpenseCategory).optional(),
+    status: z.enum(["ACTIVE", "VOIDED", "ALL"]).optional(),
+    includeVoided: z.enum(["true", "false"]).optional(),
+    source: z.nativeEnum(TransactionSource).optional(),
+    paymentMethod: z.nativeEnum(PaymentMethod).optional(),
+    companyId: z.string().cuid().optional(),
+    projectId: z.string().cuid().optional(),
+    checkDueFrom: z.string().optional(),
+    checkDueTo: z.string().optional(),
+    q: z.string().trim().max(100).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.category) return;
+    const ok =
+      incomeCategoryValues.has(data.category) ||
+      expenseCategoryValues.has(data.category);
+    if (!ok) {
+      ctx.addIssue({
+        code: "custom",
+        message: "INVALID_CATEGORY",
+        path: ["category"],
+      });
+    }
+  })
+  .transform((data) => {
+    let incomeCategory = data.incomeCategory;
+    let expenseCategory = data.expenseCategory;
+    if (data.category) {
+      if (incomeCategoryValues.has(data.category)) {
+        incomeCategory = data.category as IncomeCategory;
+      } else if (expenseCategoryValues.has(data.category)) {
+        expenseCategory = data.category as ExpenseCategory;
+      }
+    }
+
+    const status =
+      data.status ??
+      (data.includeVoided === "true" ? ("ALL" as const) : ("ACTIVE" as const));
+
+    return {
+      type: data.type,
+      incomeCategory,
+      expenseCategory,
+      paymentMethod: data.paymentMethod,
+      companyId: data.companyId,
+      projectId: data.projectId,
+      createdFrom: data.from ?? data.createdFrom,
+      createdTo: data.to ?? data.createdTo,
+      checkDueFrom: data.checkDueFrom,
+      checkDueTo: data.checkDueTo,
+      includeVoided: status === "ALL" || status === "VOIDED",
+      q: data.q,
+      source: data.source,
+      status,
+    };
+  });
+
 export const FINANCE_ALLOWED_EXTENSIONS = [
   "pdf",
   "doc",
@@ -175,3 +248,4 @@ export const FINANCE_FILE_MAX_BYTES = 10 * 1024 * 1024;
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
 export type FinancialFilters = z.infer<typeof financialFilterSchema>;
+export type FinanceExportFilters = z.infer<typeof financeExportFilterSchema>;

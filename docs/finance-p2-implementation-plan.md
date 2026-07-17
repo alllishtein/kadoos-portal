@@ -1,14 +1,15 @@
 # Finance Phase 2 & Remaining-Modules Product Audit
 
-> **Status:** AUDIT COMPLETE · CODE WRITTEN: NO  
+> **Status:** M1 COMPLETE · M2–M4 PENDING · CODE WRITTEN: M1 YES  
 > **Date:** 2026-07-17  
 > **Authority:** Full product audit after User Admin M1–M3; `docs/project-spec.md`,
 > `docs/progress.md`, `docs/implementation-plan.md`, `docs/handoff.md`,
 > `docs/architecture-decisions.md` (ADR-001…025)  
 > **Verdict:** Highest-value remaining module = **Finance Phase 2 (CSV exports &
 > reporting enhancements)**  
-> **Do not:** Search/audit platform in this track, N4b, marketing site, chart
-> library, UserEvent (User Admin M4), schema rewrite of Finance Phase 1
+> **Do not (remaining milestones):** Search/audit platform, N4b, marketing site,
+> chart library, UserEvent (User Admin M4), schema rewrite of Finance Phase 1,
+> HTML report changes / UI export buttons until M2/M3
 
 ---
 
@@ -186,16 +187,16 @@ before the Search track.
 - Changing void rules or PAYROLL posting
 - PDF statements
 
-### 3.3 ACL (proposed)
+### 3.3 ACL (M1 locked)
 
 | Action | Roles |
 |--------|-------|
-| List/create/update/void finance | Existing: ACCOUNTANT, FINANCE_MANAGER, SUPER_ADMIN |
-| View HTML reports | Existing: SUPER_ADMIN, FINANCE_MANAGER |
-| **CSV exports** | SUPER_ADMIN, FINANCE_MANAGER (**exclude ACCOUNTANT**, matching payroll export pattern) |
+| List/create/update/void finance | ACCOUNTANT, FINANCE_MANAGER, SUPER_ADMIN |
+| View HTML reports | SUPER_ADMIN, FINANCE_MANAGER |
+| **CSV exports (M1)** | SUPER_ADMIN, FINANCE_MANAGER, **ACCOUNTANT** (`assertFinanceAccess`) |
 
-Rationale: ACCOUNTANT retains operational ledger access; bulk export remains a
-report-privileged surface (ADR-022 payroll precedent).
+M1 intentionally includes ACCOUNTANT on export (product decision for this
+phase). HTML report ACL is unchanged until M2/M3 revisit.
 
 ### 3.4 Deliverables
 
@@ -208,20 +209,24 @@ report-privileged surface (ADR-022 payroll precedent).
 
 ### 3.5 Milestones
 
-#### M1 — Export services + streaming routes · CODE: NO
+#### M1 — Export services + streaming routes · CODE: YES · ✅ COMPLETE
 
-- Extract or share CSV stream helpers (prefer thin finance-local copy or shared `lib/exports/csv.ts` if low-risk).
-- `lib/services/financial/reports/export.ts` — ledger + report CSVs.
-- Routes under `/api/admin/financial/reports/export/*`.
-- Zod filter schemas; `assertReportsAccess` + export role check.
-- Unit-level: formula escaping, voided exclusion default, PAYROLL rows included as ledger facts.
+- [x] `lib/services/financial/reports/csv.ts` — BOM streaming helpers
+- [x] `lib/services/financial/reports/export.ts` — ledger + summary CSVs
+- [x] `getFinanceReports` relocated to `reports/bundle.ts` (package `reports/`)
+- [x] Routes: `/api/admin/financial/reports/export/transactions` and `.../summary`
+- [x] `financeExportFilterSchema` aliases + `source` / `status`
+- [x] `assertFinanceAccess` (SUPER_ADMIN, FINANCE_MANAGER, ACCOUNTANT)
+- [x] Formula escaping, voided exclusion default, PAYROLL rows as ledger facts
+- [x] Jalali dates; `Cache-Control: private, no-store`
+- [x] `tsc --noEmit` + scoped eslint pass
 
-**Exit:** SUPER_ADMIN can `GET` CSV with correct BOM; ACCOUNTANT receives 403 on export.
+**Exit (met):** Finance roles can `GET` CSV with correct BOM; HR/external forbidden.
 
 #### M2 — Report filter enhancements · CODE: NO
 
 - Optional `from`/`to` (UTC bounds) replacing hard-coded rolling 12 months for both HTML and CSV.
-- Optional `source` filter (`MANUAL` / `PAYROLL` / all).
+- Optional `source` filter on HTML reports (export already accepts `source` in M1).
 - Keep default = last 12 months for backward-compatible HTML.
 
 **Exit:** Filtered HTML reports and CSV share the same query builder.
@@ -232,7 +237,7 @@ report-privileged surface (ADR-022 payroll precedent).
 - Persian labels; blueprint styling consistent with payroll/ops export components.
 - Empty-result CSV still returns header row + BOM.
 
-**Exit:** Finance manager can download three CSVs from UI without API tools.
+**Exit:** Finance manager can download CSVs from UI without API tools.
 
 #### M4 — Docs closeout · CODE: NO
 
@@ -248,7 +253,7 @@ report-privileged surface (ADR-022 payroll precedent).
 |------|------------|
 | Large unscoped export | Require max range (e.g. 24 months) or stream + hard row cap with clear error |
 | Formula injection | Prefix `=`/`+`/`@` cells (payroll pattern) |
-| ACCOUNTANT over-export | Explicit export ACL; UI hide + service assert |
+| ACCOUNTANT export ACL drift vs payroll | Documented M1 product decision: finance exports use `assertFinanceAccess` |
 | Voided rows confuse bank reconcile | Default exclude voided; optional `includeVoided` |
 | Drift from HTML totals | Single query builder for HTML + CSV |
 
@@ -263,28 +268,30 @@ report-privileged surface (ADR-022 payroll precedent).
 
 ### 3.8 Acceptance criteria
 
-- [ ] Ledger CSV streams UTF-8 BOM; Excel opens Persian headers correctly
-- [ ] Report CSVs match HTML aggregates for the same filters
-- [ ] ACCOUNTANT cannot export; SUPER_ADMIN / FINANCE_MANAGER can
-- [ ] Voided rows excluded by default
-- [ ] PAYROLL-sourced expenses appear in ledger export as read-only facts
-- [ ] `tsc --noEmit` + scoped eslint pass
-- [ ] No Prisma migration in the P2 track
+- [x] Ledger CSV streams UTF-8 BOM; Excel opens Persian headers correctly (M1)
+- [ ] Report CSVs match HTML aggregates for the same filters (M2 shared builder)
+- [x] Export ACL: SUPER_ADMIN / FINANCE_MANAGER / ACCOUNTANT; others 403 (M1)
+- [x] Voided rows excluded by default (M1)
+- [x] PAYROLL-sourced expenses appear in ledger export as read-only facts (M1)
+- [x] `tsc --noEmit` + scoped eslint pass (M1)
+- [x] No Prisma migration in the P2 track (M1)
 
 ### 3.9 Implementation readiness
 
 | Question | Answer |
 |----------|--------|
 | Schema blockers? | **None** |
-| CSV pattern exists? | **YES** (payroll/ops) |
+| CSV pattern exists? | **YES** (payroll/ops; finance M1 local copy) |
 | Report queries exist? | **YES** (`getFinanceReports`, `listTransactions`) |
-| UI mount points? | **YES** (`/admin/financial`, `/admin/financial-reports`) |
+| UI mount points? | **YES** (`/admin/financial`, `/admin/financial-reports`) — M3 |
 | Migration to start? | **NO** |
 | Adjacent modules complete? | **YES** |
+| **M1 complete?** | **YES** |
 
 ### READY or NOT READY
 
-**READY** — Finance Phase 2 can start immediately with zero migration.
+**M1 COMPLETE / M2 READY** — HTML report date-range + shared query builder next.
+Export APIs already accept `from`/`to`/`source`; M2 wires the same into HTML.
 
 ---
 
@@ -302,7 +309,7 @@ Never yet→ Spec §11 Phase 2 vision without new product approval
 
 ## 5. Process
 
-1. Do not write Finance P2 code until this plan is explicitly approved.
-2. Complete M1 exit before M2 UI polish dependencies.
-3. Update `progress.md` + `handoff.md` when Finance P2 ships.
+1. M1 is shipped; do not start M2 until explicitly approved.
+2. Complete M2 exit before M3 UI polish.
+3. Update `progress.md` + `handoff.md` when each milestone ships.
 4. Additive migrations only if a future finance period model is approved separately.

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
-import { assertReportsAccess } from "./permissions";
+import { assertReportsAccess } from "../permissions";
 
 export type FinanceReportBundle = {
   byMonth: Array<{ month: string; income: number; expense: number }>;

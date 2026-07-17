@@ -7,7 +7,8 @@
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE**  
-> **User Administration: M1–M3 COMPLETE** (M4 optional audit pending)
+> **User Administration: M1–M3 COMPLETE** (M4 optional audit pending)  
+> **Finance P2: M1 COMPLETE** (CSV export services & APIs; M2–M4 pending)
 
 ---
 
@@ -15,9 +16,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3** |
-| 🚧 In Progress | — |
-| ❌ Planned | **Finance P2 (CSV/reports)**, Search / audit, User Admin M4 (optional), N4b, charts, Public marketing |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, Financial Phase 1, **Daily Ops P1–P5**, Notifications N1–N4, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Finance P2 M1** |
+| 🚧 In Progress | **Finance P2 M2–M4** |
+| ❌ Planned | Search / audit, User Admin M4 (optional), N4b, charts, Public marketing |
 
 ---
 
@@ -31,10 +32,36 @@
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
 | Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
+| Finance P2 | **M1 complete**: streaming `transactions.csv` + `financial-summary.csv` APIs; M2–M4 pending |
 
 ---
 
 ## ✅ Completed
+
+### Finance Phase 2 M1 — CSV Export Services & APIs
+**STATUS: M1 COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/finance-p2-implementation-plan.md`
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| M1 | CSV helpers, export services, streaming export APIs | ✅ DONE |
+| M2 | Shared HTML/CSV date-range + source filter enhancements | ❌ NOT STARTED |
+| M3 | Admin UI export links | ❌ NOT STARTED |
+| M4 | Docs/ADR closeout for full P2 | ❌ NOT STARTED |
+
+Delivered in M1:
+
+- `lib/services/financial/reports/csv.ts` — UTF-8 BOM streaming CSV (payroll/ops pattern)
+- `lib/services/financial/reports/export.ts` — `transactions.csv` + `financial-summary.csv`
+- Existing `getFinanceReports` moved to `reports/bundle.ts` (directory package)
+- Routes: `GET /api/admin/financial/reports/export/transactions` and `.../summary`
+- Filters: `from`/`to` (aliases of `createdFrom`/`createdTo`), `type`, `category`,
+  `status` (`ACTIVE`/`VOIDED`/`ALL`), `source`, plus existing list filter fields
+- ACL: `assertFinanceAccess` — SUPER_ADMIN, FINANCE_MANAGER, ACCOUNTANT
+- Jalali dates via `formatPersianDate` / Jalali month keys; private `no-store`
+- No migration; no UI
+
+---
 
 ### User Administration M1–M3 — Lifecycle, Admin UI, Membership Details
 **STATUS: M1–M3 COMPLETE · CODE WRITTEN: YES**  
@@ -161,9 +188,6 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ## Recommended Next Step
 
-**Finance Phase 2 (CSV exports & reporting enhancements)** — highest-value
-remaining module per `docs/finance-p2-implementation-plan.md` (2026-07-17
-product audit). Zero migration; reuse payroll/ops streaming CSV pattern.
-
-Deferred after Finance P2: Search & Global Audit (ADR first); User Admin M4
-optional `UserEvent`; N4b; chart rendering; public marketing.
+**Finance Phase 2 M2** — shared HTML/CSV date-range and source filter
+enhancements per `docs/finance-p2-implementation-plan.md`. M1 export APIs are
+shipped; no UI yet.
