@@ -1,19 +1,17 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { AboutPageView } from "@/components/website/about/about-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
 
 export const metadata = buildWebsiteMetadata({
   title: "درباره ما",
-  description: "درباره گروه مهندسی کادوس و مسیر حرفه‌ای ما.",
+  description:
+    "درباره گروه مهندسی کادوس — داستان شرکت، تاریخچه، ماموریت، چشم‌انداز، ارزش‌ها و فلسفهٔ مهندسی.",
   path: "/about",
 });
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="درباره ما"
-      description="درباره گروه مهندسی کادوس و مسیر حرفه‌ای ما."
-      code="ABT"
-      breadcrumbLabel="درباره ما"
-    />
-  );
+/**
+ * Website Sprint 3 — About page.
+ * Content: `lib/website/about-content` (CMS-ready static source).
+ */
+export default function AboutPage() {
+  return <AboutPageView />;
 }

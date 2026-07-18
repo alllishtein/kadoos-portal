@@ -1,19 +1,17 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { ServicesPageView } from "@/components/website/services/services-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
 
 export const metadata = buildWebsiteMetadata({
   title: "خدمات",
-  description: "معرفی خدمات مهندسی گروه کادوس.",
+  description:
+    "خدمات مهندسی گروه کادوس — EPC، ساخت صنعتی، عمران، مکانیک، برق، نفت و گاز، مدیریت پروژه و مشاوره.",
   path: "/services",
 });
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="خدمات"
-      description="معرفی خدمات مهندسی گروه کادوس."
-      code="SVC"
-      breadcrumbLabel="خدمات"
-    />
-  );
+/**
+ * Website Sprint 3 — Services index.
+ * Content: `lib/website/services-content` (CMS-ready; `/services/[slug]` later).
+ */
+export default function ServicesPage() {
+  return <ServicesPageView />;
 }
