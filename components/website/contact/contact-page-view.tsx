@@ -1,12 +1,13 @@
 import { ContactCard } from "@/components/website/contact-card";
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
+import { WebsiteContactForm } from "@/components/website/website-contact-form";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getContactContent } from "@/lib/services/website/contact-loader";
 
 /**
- * Contact page — CMS-driven via contact-loader (static fallback).
+ * Contact page — CMS content + public intake form → ERP Ticket.
  */
 export async function ContactPageView() {
   const {
@@ -34,18 +35,27 @@ export async function ContactPageView() {
             variant: "primary",
           },
           {
-            href: contactHero.secondaryCta.href,
-            label: contactHero.secondaryCta.label,
+            href: "/consultation",
+            label: "درخواست مشاوره مهندسی",
             variant: "signal",
           },
         ]}
       />
 
       <WebsiteSection
+        eyebrow="// INTAKE"
+        title="ارسال پیام"
+        description="پیام شما در سامانه پشتیبانی ثبت و به واحد مربوط ارجاع می‌شود."
+        tone="paper"
+      >
+        <WebsiteContactForm />
+      </WebsiteSection>
+
+      <WebsiteSection
         eyebrow="// OFFICE"
         title="اطلاعات دفتر"
-        description="آدرس و مشخصات دفتر مرکزی — مقادیر تحریریه‌ای تا تأیید نهایی."
-        tone="paper"
+        description="آدرس و مشخصات دفتر مرکزی."
+        tone="paper-dim"
       >
         <div className="border border-ink/15 bg-paper-dim p-6 sm:p-8">
           <h3 className="website-h3 text-ink">{contactOffice.name}</h3>
@@ -61,7 +71,7 @@ export async function ContactPageView() {
         eyebrow="// CHANNELS"
         title="راه‌های ارتباطی"
         description="تلفن، ایمیل و ورود به پرتال برای کاربران دارای دسترسی."
-        tone="paper-dim"
+        tone="paper"
       >
         <ul className="grid gap-4 sm:grid-cols-2">
           {contactMethods.map((method) => (
@@ -95,7 +105,7 @@ export async function ContactPageView() {
         eyebrow="// PATHWAYS"
         title="مسیرهای تماس"
         description="بسته به نیازتان مسیر مناسب را انتخاب کنید."
-        tone="paper"
+        tone="paper-dim"
       >
         <div className="grid gap-4 md:grid-cols-3">
           {contactCards.map((card) => (
@@ -108,7 +118,7 @@ export async function ContactPageView() {
         eyebrow="// HOURS"
         title="ساعات کاری"
         description="پاسخ‌گویی در ساعات اداری."
-        tone="paper-dim"
+        tone="paper"
       >
         <ul className="divide-y divide-ink/15 border border-ink/15 bg-paper">
           {contactHours.map((row) => (
@@ -129,7 +139,7 @@ export async function ContactPageView() {
         eyebrow={contactMap.eyebrow}
         title={contactMap.title}
         description={contactMap.description}
-        tone="paper"
+        tone="paper-dim"
       >
         <div
           className="flex min-h-64 items-center justify-center border border-dashed border-ink/25 bg-paper-dim px-6 py-16 text-center"

@@ -8,13 +8,19 @@ import { cn } from "@/lib/utils/cn";
 const WEBSITE_ADMIN_NAV = [
   { href: "/admin/website", label: "داشبورد", code: "W-00" },
   { href: "/admin/website/pages", label: "صفحات", code: "W-01" },
+  { href: "/admin/website/landing", label: "فرود", code: "W-14" },
   { href: "/admin/website/blog", label: "وبلاگ", code: "W-02" },
   { href: "/admin/website/news", label: "اخبار", code: "W-03" },
   { href: "/admin/website/media", label: "رسانه", code: "W-04" },
   { href: "/admin/website/menus", label: "منوها", code: "W-05" },
   { href: "/admin/website/seo", label: "سئو", code: "W-06" },
+  { href: "/admin/website/seo-console", label: "کنسول سئو", code: "W-15" },
   { href: "/admin/website/settings", label: "تنظیمات", code: "W-07" },
   { href: "/admin/website/forms", label: "فرم‌ها", code: "W-08" },
+  { href: "/admin/website/leads", label: "سرنخ", code: "W-12" },
+  { href: "/admin/website/campaigns", label: "کمپین", code: "W-13" },
+  { href: "/admin/website/newsletter", label: "خبرنامه", code: "W-10" },
+  { href: "/admin/website/analytics", label: "تحلیل", code: "W-11" },
   { href: "/admin/website/redirects", label: "ریدایرکت", code: "W-09" },
 ] as const;
 

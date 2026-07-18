@@ -11,6 +11,8 @@ const vazirmatn = Vazirmatn({
   weight: ["400", "500", "600", "700"],
   variable: "--font-vazirmatn",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -19,6 +21,8 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {

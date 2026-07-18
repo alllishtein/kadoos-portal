@@ -8,10 +8,16 @@ import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getHomeContent } from "@/lib/services/website/homepage-loader";
 import {
+  resolveOrganizationExtras,
+  resolvePageCustomJsonLd,
+} from "@/lib/services/website/seo-loader";
+import { getPersonalizedHomeBlocks } from "@/lib/services/website/personalization";
+import {
   buildOrganizationJsonLd,
   buildWebSiteJsonLd,
 } from "@/lib/website/seo";
 
+import { WebsitePersonalizationBand } from "@/components/website/website-personalization-band";
 import { HomeFaqAccordion } from "./home-faq-accordion";
 import { HomeHeroBlueprintArt } from "./home-hero-blueprint-art";
 import { HomeStatsGrid } from "./home-stats-grid";
@@ -20,22 +26,49 @@ import { HomeStatsGrid } from "./home-stats-grid";
  * Full Home page composition — CMS-driven via homepage-loader (static fallback).
  */
 export async function HomePageView() {
-  const {
-    hero: homeHero,
-    intro: homeIntro,
-    stats: homeStats,
-    services: homeServices,
-    projects: homeProjects,
-    whyItems: homeWhyItems,
-    recruitment: homeRecruitment,
-    news: homeNews,
-    faqPreview: homeFaqPreview,
-    finalCta: homeFinalCta,
-  } = await getHomeContent();
+  const [
+    {
+      hero: homeHero,
+      intro: homeIntro,
+      stats: homeStats,
+      services: homeServices,
+      projects: homeProjects,
+      whyItems: homeWhyItems,
+      recruitment: homeRecruitment,
+      news: homeNews,
+      faqPreview: homeFaqPreview,
+      finalCta: homeFinalCta,
+    },
+    org,
+    customJsonLd,
+    personalization,
+  ] = await Promise.all([
+    getHomeContent(),
+    resolveOrganizationExtras(),
+    resolvePageCustomJsonLd("home"),
+    getPersonalizedHomeBlocks(),
+  ]);
+
+  const jsonLd: Record<string, unknown>[] = [
+    buildOrganizationJsonLd({
+      logoUrl: org.logoUrl,
+      sameAs: org.sameAs,
+      email: org.email,
+      telephone: org.telephone,
+    }),
+    buildWebSiteJsonLd(),
+  ];
+  if (customJsonLd) {
+    if (Array.isArray(customJsonLd)) {
+      jsonLd.push(...customJsonLd);
+    } else {
+      jsonLd.push(customJsonLd);
+    }
+  }
 
   return (
     <>
-      <WebsiteJsonLd data={[buildOrganizationJsonLd(), buildWebSiteJsonLd()]} />
+      <WebsiteJsonLd data={jsonLd} />
       {/* 1. Hero */}
       <WebsiteHero
         brandFirst
@@ -57,6 +90,8 @@ export async function HomePageView() {
           },
         ]}
       />
+
+      <WebsitePersonalizationBand initial={personalization} />
 
       {/* 2. Company introduction */}
       <WebsiteSection

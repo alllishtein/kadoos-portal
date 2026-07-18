@@ -11,6 +11,7 @@ const FA: Record<string, string> = {
   CONFLICT: "تداخل داده (مثلاً اسلاگ تکراری).",
   INVALID_STATE: "وضعیت نامعتبر است.",
   UNAUTHORIZED: "لطفاً دوباره وارد شوید.",
+  RATE_LIMITED: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.",
   INTERNAL: "خطای سرور.",
 };
 
@@ -42,7 +43,9 @@ export function websiteErrorResponse(error: unknown): NextResponse {
           ? 403
           : error.code === "CONFLICT"
             ? 409
-            : 400;
+            : error.code === "RATE_LIMITED"
+              ? 429
+              : 400;
     return NextResponse.json(
       { error: error.code, message: FA[error.code] ?? FA.INTERNAL },
       { status },

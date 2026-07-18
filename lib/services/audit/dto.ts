@@ -64,7 +64,9 @@ export type AuditEntityType =
   | "WebsiteSetting"
   | "WebsiteForm"
   | "WebsiteFormSubmission"
-  | "WebsiteRedirect";
+  | "WebsiteRedirect"
+  | "WebsiteLead"
+  | "WebsiteCampaign";
 
 export type AuditFeedItem = {
   id: string;
@@ -139,6 +141,11 @@ const WEBSITE_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
   FORM_SUBMISSION_UPDATED: "به‌روزرسانی ارسال فرم",
   FORM_SUBMISSION_DELETED: "حذف ارسال فرم",
   BOOTSTRAPPED: "راه‌اندازی اولیه محتوای وب‌سایت",
+  LEAD_CREATED: "ایجاد سرنخ وب‌سایت",
+  LEAD_UPDATED: "به‌روزرسانی سرنخ وب‌سایت",
+  CAMPAIGN_UPSERTED: "ثبت/به‌روزرسانی کمپین وب‌سایت",
+  CAMPAIGN_DELETED: "حذف کمپین وب‌سایت",
+  REVISION_RESTORED: "بازیابی نسخه وب‌سایت",
 };
 
 const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
@@ -165,6 +172,8 @@ const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   WebsiteForm: WEBSITE_ADMIN_EVENT_LABELS_FA,
   WebsiteFormSubmission: WEBSITE_ADMIN_EVENT_LABELS_FA,
   WebsiteRedirect: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteLead: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteCampaign: WEBSITE_ADMIN_EVENT_LABELS_FA,
 };
 
 const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
@@ -191,6 +200,8 @@ const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
   WebsiteForm: "فرم وب‌سایت",
   WebsiteFormSubmission: "ارسال فرم وب‌سایت",
   WebsiteRedirect: "ریدایرکت وب‌سایت",
+  WebsiteLead: "سرنخ وب‌سایت",
+  WebsiteCampaign: "کمپین وب‌سایت",
 };
 
 export function buildAuditSummary(
@@ -217,7 +228,9 @@ export function buildAuditSummary(
       typed === "WebsiteSetting" ||
       typed === "WebsiteForm" ||
       typed === "WebsiteFormSubmission" ||
-      typed === "WebsiteRedirect"
+      typed === "WebsiteRedirect" ||
+      typed === "WebsiteLead" ||
+      typed === "WebsiteCampaign"
     ) {
       return eventLabel;
     }
@@ -312,6 +325,10 @@ export function buildAuditHref(
       return "/admin/website/forms";
     case "WebsiteRedirect":
       return "/admin/website/redirects";
+    case "WebsiteLead":
+      return "/admin/website/leads";
+    case "WebsiteCampaign":
+      return "/admin/website/campaigns";
     default:
       return "/admin/audit";
   }

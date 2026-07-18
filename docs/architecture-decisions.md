@@ -450,6 +450,18 @@ max 50 hits, 5 per domain, private `no-store`. Normalized `SearchHit` DTO only.
 
 ---
 
+## ADR-033 — Website marketing automation (leads, campaigns, landings)
+
+**Decision:** Marketing automation extends the **Website** bounded context only. `WebsiteLead` is the marketing CRM entity (status funnel + source + soft `ticketId` / `formSubmissionId` links — **no Ticket FK**). `WebsiteCampaign` stores UTM fields and attributes leads/landings. Landing pages are `WebsitePage` rows with additive `pageKind=LANDING`, served at `/lp/:slug` via existing section JSON (hero/sections/CTA) — not a separate page-builder engine. CTA tracking continues through `WebsiteAnalyticsEvent` (`cta_click` + metadata). Newsletter double opt-in / unsubscribe stay Website-owned with ESP send as a **log placeholder** (no Notifications architecture change). SEO Search Console (`WebsiteSeoIssue`, `WebsiteNotFoundHit`) and personalization (first-party `localStorage` visit counter + server recommendations) remain anonymous/marketing-scoped. Optional ERP Ticket creation continues exclusively via existing `createTicketInTransaction` intake.
+
+**Why:** Sprint 13 requires a complete marketing platform without redesigning ERP CRM, Payroll, Finance, Notifications, or the CMS publish/fallback model (ADR-030/031/032).
+
+**Implications:** Additive Prisma migration only; SUPER_ADMIN CMS ACL unchanged; public routes allowlisted (`/lp/*`, newsletter confirm/unsubscribe); charts/counters derive from Website analytics + lead services — not the ERP Dashboard.
+
+**Status:** Accepted (Website Sprint 13 — 2026-07-19).
+
+---
+
 ## How to amend
 
 1. Add `ADR-0xx — Title` with Decision / Why / Implications / Status (`Proposed` | `Accepted` | `Superseded by ADR-0yy`).  

@@ -10,6 +10,10 @@ import {
   updateWebsiteFormSubmission,
 } from "@/lib/services/website/forms/mutations";
 import {
+  softDeleteWebsiteNewsletterSubscriber,
+  updateWebsiteNewsletterSubscriber,
+} from "@/lib/services/website/newsletter";
+import {
   registerWebsiteMedia,
   softDeleteWebsiteMedia,
   uploadWebsiteMedia,
@@ -37,6 +41,21 @@ import {
   upsertWebsiteSeo,
   upsertWebsiteSetting,
 } from "@/lib/services/website/settings/mutations";
+import { restoreWebsiteRevision } from "@/lib/services/website/revisions/mutations";
+import { listWebsiteRevisions } from "@/lib/services/website/revisions/queries";
+import {
+  createWebsiteLead,
+  updateWebsiteLead,
+} from "@/lib/services/website/leads";
+import {
+  softDeleteWebsiteCampaign,
+  upsertWebsiteCampaign,
+} from "@/lib/services/website/campaigns";
+import {
+  resolveWebsiteSeoIssue,
+  runWebsiteSeoScan,
+} from "@/lib/services/website/seo-console";
+import { websiteLog } from "@/lib/website/log";
 
 type ActionResult<T = unknown> =
   | { ok: true; data: T }
@@ -53,6 +72,7 @@ function mapError(error: unknown): ActionResult {
       VALIDATION: "ورودی نامعتبر است.",
       CONFLICT: "تداخل داده (مثلاً اسلاگ تکراری).",
       INVALID_STATE: "وضعیت نامعتبر است.",
+      RATE_LIMITED: "تعداد درخواست بیش از حد مجاز است.",
     };
     return {
       ok: false,
@@ -61,6 +81,9 @@ function mapError(error: unknown): ActionResult {
     };
   }
   console.error("[website-action]", error);
+  websiteLog("error", "action.failed", {
+    message: error instanceof Error ? error.message : "unknown",
+  });
   return { ok: false, code: "INTERNAL", message: "خطای داخلی رخ داد." };
 }
 
@@ -387,6 +410,127 @@ export async function deleteWebsiteFormSubmissionAction(
   try {
     const data = await softDeleteWebsiteFormSubmission(await actor(), id);
     revalidatePath("/admin/website/forms");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function updateWebsiteNewsletterSubscriberAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await updateWebsiteNewsletterSubscriber(await actor(), raw);
+    revalidatePath("/admin/website/newsletter");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteNewsletterSubscriberAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteNewsletterSubscriber(await actor(), id);
+    revalidatePath("/admin/website/newsletter");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function listWebsiteRevisionsAction(
+  input: { postId?: string; pageId?: string; take?: number },
+): Promise<ActionResult> {
+  try {
+    const data = await listWebsiteRevisions(await actor(), input);
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function restoreWebsiteRevisionAction(
+  revisionId: string,
+): Promise<ActionResult> {
+  try {
+    const data = await restoreWebsiteRevision(await actor(), revisionId);
+    revalidateContentPaths();
+    revalidatePath("/admin/website/pages");
+    revalidatePath("/admin/website/blog");
+    revalidatePath("/admin/website/news");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function createWebsiteLeadAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await createWebsiteLead(await actor(), raw);
+    revalidatePath("/admin/website/leads");
+    revalidatePath("/admin/website/analytics");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function updateWebsiteLeadAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await updateWebsiteLead(await actor(), raw);
+    revalidatePath("/admin/website/leads");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteCampaignAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteCampaign(await actor(), raw);
+    revalidatePath("/admin/website/campaigns");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteCampaignAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteCampaign(await actor(), id);
+    revalidatePath("/admin/website/campaigns");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function runWebsiteSeoScanAction(): Promise<ActionResult> {
+  try {
+    const data = await runWebsiteSeoScan(await actor());
+    revalidatePath("/admin/website/seo-console");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function resolveWebsiteSeoIssueAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await resolveWebsiteSeoIssue(await actor(), id);
+    revalidatePath("/admin/website/seo-console");
     return { ok: true, data };
   } catch (error) {
     return mapError(error);

@@ -1,5 +1,6 @@
 import { WebsiteButton } from "@/components/website/website-button";
 import { WebsiteCard } from "@/components/website/website-card";
+import { WebsiteImage } from "@/components/website/website-image";
 import type { CertificateItem } from "@/lib/website/certificates-content";
 import { cn } from "@/lib/utils/cn";
 
@@ -17,16 +18,19 @@ export function CertificateCard({ item, className }: CertificateCardProps) {
     <article data-certificate-slug={item.slug} className={cn("flex h-full flex-col", className)}>
       <WebsiteCard variant="outlined" className="flex h-full flex-col">
         <div
-          className="mb-4 flex aspect-[4/3] items-center justify-center overflow-hidden border border-dashed border-ink/20 bg-paper-dim"
+          className="relative mb-4 flex aspect-[4/3] items-center justify-center overflow-hidden border border-dashed border-ink/20 bg-paper-dim"
           aria-hidden={!item.previewImageUrl}
         >
           {item.previewImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- CMS media via API route
-            <img
-              src={item.previewImageUrl}
-              alt={item.thumbnailLabel}
-              className="h-full w-full object-cover"
-            />
+            <div className="relative h-full w-full">
+              <WebsiteImage
+                src={item.previewImageUrl}
+                alt={item.thumbnailLabel}
+                fill
+                className="object-cover"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            </div>
           ) : (
             <div className="text-center">
               <p className="website-eyebrow text-ink-soft" data-latin-nums="true">

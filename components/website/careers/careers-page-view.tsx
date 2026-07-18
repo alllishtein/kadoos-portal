@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CareerBenefitCard } from "@/components/website/career-benefit-card";
 import { RecruitmentTimeline } from "@/components/website/recruitment-timeline";
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
@@ -107,6 +109,16 @@ export async function CareersPageView() {
         tone="blueprint-animated"
         size="lg"
       >
+        <div className="mb-6 border border-paper/20 bg-paper/5 p-4 text-paper">
+          <p className="website-small">
+            مسیر رسمی همکاری همان فرم موجود{" "}
+            <Link href="/cooperate" className="underline underline-offset-2">
+              /cooperate
+            </Link>{" "}
+            است. برای ادامه ممکن است ورود با OTP لازم باشد — فرم استخدام در این
+            صفحه تکرار نشده است.
+          </p>
+        </div>
         <WebsiteCtaGroup surface="dark" items={[...careersFinalCta.ctas]} />
       </WebsiteSection>
 

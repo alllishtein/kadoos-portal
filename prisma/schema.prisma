@@ -438,6 +438,47 @@ enum WebsiteFormSubmissionStatus {
   ARCHIVED
 }
 
+/// Marketing page classification (Sprint 13). SYSTEM = brochure routes; LANDING = /lp/:slug.
+enum WebsitePageKind {
+  SYSTEM
+  LANDING
+}
+
+enum WebsiteLeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+  SPAM
+}
+
+enum WebsiteLeadSource {
+  CONTACT
+  CONSULTATION
+  NEWSLETTER
+  LANDING_PAGE
+  CAMPAIGN
+  MANUAL
+}
+
+enum WebsiteCampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum WebsiteSeoIssueKind {
+  MISSING_META
+  DUPLICATE_TITLE
+  MISSING_ALT
+  BROKEN_LINK
+  NOT_FOUND_404
+  OTHER
+}
+
 /// Global audit sensitivity classes (M2 simplified vocabulary).
 enum AuditSensitivity {
   PUBLIC
@@ -1403,6 +1444,8 @@ model WebsitePage {
   id          String               @id @default(cuid())
   slug        String               @unique
   title       String
+  /// SYSTEM = existing brochure pages; LANDING = campaign landing pages (/lp/:slug).
+  pageKind    WebsitePageKind      @default(SYSTEM)
   status      WebsitePublishStatus @default(DRAFT)
   /// Reserved for multi-language without redesign (default fa).
   locale      String               @default("fa")
@@ -1410,16 +1453,22 @@ model WebsitePage {
   scheduledAt DateTime?
   deletedAt   DateTime?
   sortOrder   Int                  @default(0)
+  /// Optional campaign attribution for landing pages.
+  campaignId  String?
+  campaign    WebsiteCampaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt
 
   sections  WebsiteSection[]
   seo       WebsiteSeo?
   revisions WebsiteRevision[]
+  leads     WebsiteLead[]
 
   @@index([status, sortOrder])
   @@index([deletedAt])
   @@index([locale, status])
+  @@index([pageKind, status])
+  @@index([campaignId])
 }
 
 model WebsiteSection {
@@ -1655,9 +1704,15 @@ model WebsiteForm {
   slug        String          @unique
   title       String
   description String?
-  /// Field definitions JSON.
+  /// Field definitions JSON (type, label, required, options, conditional, validation).
   fields      Json
   isActive    Boolean         @default(true)
+  /// Optional thank-you path after submit (marketing only).
+  thankYouPath String?
+  /// Placeholder for future outbound webhook (not dispatched in Sprint 13).
+  webhookUrl  String?
+  /// When true, CONTACT/INQUIRY-style forms may create ERP Ticket via intake.
+  createTicket Boolean        @default(false)
   deletedAt   DateTime?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -1676,6 +1731,8 @@ model WebsiteFormSubmission {
   locale    String                       @default("fa")
   /// Submitted field values (JSON). Never store secrets / payment data.
   payload   Json
+  /// Linked ERP ticket id when intake created a Ticket (no FK — Website isolation).
+  ticketId  String?
   ipHash    String?
   userAgent String?
   deletedAt DateTime?
@@ -1684,6 +1741,50 @@ model WebsiteFormSubmission {
 
   @@index([formId, status, createdAt])
   @@index([deletedAt])
+  @@index([ticketId])
+}
+
+/// CMS newsletter list — marketing only; future ESP integrations reserved.
+model WebsiteNewsletterSubscriber {
+  id              String    @id @default(cuid())
+  email           String
+  name            String?
+  locale          String    @default("fa")
+  isActive        Boolean   @default(true)
+  /// Marketing page / form source (not ERP).
+  source          String?
+  /// Audience segment key (e.g. engineers, clients).
+  segment         String?
+  /// Double opt-in: null until confirmed.
+  confirmToken    String?   @unique
+  confirmedAt     DateTime?
+  unsubscribedAt  DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([email])
+  @@index([isActive, deletedAt])
+  @@index([createdAt])
+  @@index([segment, isActive])
+  @@index([confirmedAt])
+}
+
+/// First-party website analytics (no Google dependency).
+model WebsiteAnalyticsEvent {
+  id          String   @id @default(cuid())
+  /// page_view | cta_click | form_submit | search | funnel_step
+  eventType   String
+  path        String?
+  label       String?
+  metadata    Json?
+  sessionHash String?
+  ipHash      String?
+  occurredAt  DateTime @default(now())
+
+  @@index([eventType, occurredAt])
+  @@index([path, occurredAt])
+  @@index([sessionHash, occurredAt])
 }
 
 /// Snapshot history for pages/posts (rollback foundation).
@@ -1700,4 +1801,96 @@ model WebsiteRevision {
 
   @@index([pageId, createdAt])
   @@index([postId, createdAt])
+}
+
+// ─── Website marketing automation (Sprint 13) — still Website BC only ────────
+
+/// Campaign with UTM attribution for landing pages and leads.
+model WebsiteCampaign {
+  id           String                @id @default(cuid())
+  slug         String                @unique
+  title        String
+  description  String?
+  status       WebsiteCampaignStatus @default(DRAFT)
+  utmSource    String?
+  utmMedium    String?
+  utmCampaign  String?
+  utmTerm      String?
+  utmContent   String?
+  startsAt     DateTime?
+  endsAt       DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  pages WebsitePage[]
+  leads WebsiteLead[]
+
+  @@index([status, deletedAt])
+  @@index([utmCampaign])
+}
+
+/// Marketing lead — Website-owned; optional ticketId string (no Ticket FK).
+model WebsiteLead {
+  id               String            @id @default(cuid())
+  status           WebsiteLeadStatus @default(NEW)
+  source           WebsiteLeadSource
+  name             String?
+  email            String?
+  phone            String?
+  company          String?
+  message          String?
+  /// Marketing / UTM / form extras (never secrets).
+  metadata         Json?
+  campaignId       String?
+  campaign         WebsiteCampaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  pageId           String?
+  page             WebsitePage?      @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  /// Soft link to WebsiteFormSubmission (no cascade FK required).
+  formSubmissionId String?
+  /// Soft link to ERP Ticket id when intake created one (Website isolation).
+  ticketId         String?
+  sessionHash      String?
+  ipHash           String?
+  deletedAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([source, createdAt])
+  @@index([campaignId, createdAt])
+  @@index([email])
+  @@index([deletedAt])
+  @@index([ticketId])
+  @@index([formSubmissionId])
+}
+
+/// SEO / Search Console style findings (admin scan + 404 monitor).
+model WebsiteSeoIssue {
+  id         String              @id @default(cuid())
+  kind       WebsiteSeoIssueKind
+  severity   String              @default("warn")
+  path       String?
+  message    String
+  metadata   Json?
+  resolvedAt DateTime?
+  occurredAt DateTime            @default(now())
+  createdAt  DateTime            @default(now())
+
+  @@index([kind, resolvedAt])
+  @@index([path])
+  @@index([occurredAt])
+}
+
+/// Aggregated anonymous 404 hits for marketing paths.
+model WebsiteNotFoundHit {
+  id         String   @id @default(cuid())
+  path       String   @unique
+  hitCount   Int      @default(1)
+  referrer   String?
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([lastSeenAt])
+  @@index([hitCount])
 }

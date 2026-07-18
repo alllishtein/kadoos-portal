@@ -20,12 +20,15 @@ import {
   WebsitePageSectionsEditor,
   type PageSectionRow,
 } from "@/components/website-admin/website-page-sections-editor";
+import { WebsiteRevisionHistory } from "@/components/website-admin/website-revision-history";
+import { WebsiteUnsavedGuard } from "@/components/website-admin/website-unsaved-guard";
 
 export type PageRow = {
   id: string;
   slug: string;
   title: string;
   status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
+  pageKind: "SYSTEM" | "LANDING";
   sortOrder: number;
   sectionCount: number;
   publishedAt: string | null;
@@ -91,6 +94,7 @@ export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
       const result = await upsertWebsitePageAction({
         slug: page.slug,
         title: page.title,
+        pageKind: page.pageKind,
         status: nextStatus,
         sortOrder: page.sortOrder,
       });
@@ -109,6 +113,7 @@ export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
     const result = await upsertWebsitePageAction({
       slug,
       title: `${page.title} (کپی)`,
+      pageKind: page.pageKind,
       status: "DRAFT",
       sortOrder: page.sortOrder + 1,
     });
@@ -302,11 +307,17 @@ export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
                         بخش‌ها
                       </button>
                       <Link
-                        href={previewPath(page.slug)}
+                        href={
+                          page.status === "PUBLISHED"
+                            ? previewPath(page.slug)
+                            : `/admin/website/preview/page/${page.id}`
+                        }
                         target="_blank"
                         className="text-ink-soft underline-offset-2 hover:underline"
                       >
-                        پیش‌نمایش
+                        {page.status === "PUBLISHED"
+                          ? "پیش‌نمایش"
+                          : "پیش‌نمایش پیش‌نویس"}
                       </Link>
                       <button
                         type="button"
@@ -364,76 +375,109 @@ function PageEditorForm({
 }) {
   const { toast } = useCmsToast();
   const [pending, startTransition] = useTransition();
+  const [dirty, setDirty] = useState(false);
 
   return (
-    <form
-      className="grid gap-3 border border-ink/20 bg-paper p-4 sm:grid-cols-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        startTransition(async () => {
+    <div className="flex flex-col gap-4">
+      <WebsiteUnsavedGuard dirty={dirty} />
+      <form
+        className="grid gap-3 border border-ink/20 bg-paper p-4 sm:grid-cols-2"
+        onInput={() => setDirty(true)}
+        onChange={() => setDirty(true)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          startTransition(async () => {
           const result = await upsertWebsitePageAction({
             slug: String(form.get("slug") ?? "").trim(),
             title: String(form.get("title") ?? "").trim(),
+            pageKind: String(form.get("pageKind") ?? "SYSTEM"),
             status: String(form.get("status") ?? "DRAFT"),
             sortOrder: Number(form.get("sortOrder") ?? 0),
           });
-          if (!result.ok) {
-            toast(result.message, "error");
-            return;
-          }
-          onSaved();
-        });
-      }}
-    >
-      <h3 className="sm:col-span-2 text-sm font-semibold text-ink">
-        {mode === "create" ? "ایجاد صفحه" : "ویرایش صفحه"}
-      </h3>
-      <label className="flex flex-col gap-1 text-sm">
-        عنوان
-        <Input name="title" required defaultValue={initial?.title} />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        اسلاگ
-        <Input
-          name="slug"
-          required
-          defaultValue={initial?.slug}
-          pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-          dir="ltr"
-          readOnly={mode === "edit"}
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        وضعیت
-        <select
-          name="status"
-          defaultValue={initial?.status ?? "DRAFT"}
-          className="h-11 border border-ink/25 bg-paper px-3"
-        >
-          <option value="DRAFT">پیش‌نویس</option>
-          <option value="SCHEDULED">زمان‌بندی</option>
-          <option value="PUBLISHED">منتشر</option>
-          <option value="ARCHIVED">بایگانی</option>
-        </select>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        ترتیب
-        <Input
-          name="sortOrder"
-          type="number"
-          min={0}
-          defaultValue={initial?.sortOrder ?? 0}
-        />
-      </label>
-      <div className="sm:col-span-2 flex gap-2">
-        <Button type="submit" loading={pending}>
-          ذخیره
-        </Button>
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          انصراف
-        </Button>
-      </div>
-    </form>
+            if (!result.ok) {
+              toast(result.message, "error");
+              return;
+            }
+            setDirty(false);
+            onSaved();
+          });
+        }}
+      >
+        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-ink">
+            {mode === "create" ? "ایجاد صفحه" : "ویرایش صفحه"}
+          </h3>
+          {mode === "edit" && initial ? (
+            <Link
+              href={`/admin/website/preview/page/${initial.id}`}
+              target="_blank"
+              className="text-sm text-blueprint underline-offset-2 hover:underline"
+            >
+              پیش‌نمایش پیش‌نویس
+            </Link>
+          ) : null}
+        </div>
+        <label className="flex flex-col gap-1 text-sm">
+          عنوان
+          <Input name="title" required defaultValue={initial?.title} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          اسلاگ
+          <Input
+            name="slug"
+            required
+            defaultValue={initial?.slug}
+            pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+            dir="ltr"
+            readOnly={mode === "edit"}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          نوع صفحه
+          <select
+            name="pageKind"
+            defaultValue={initial?.pageKind ?? "SYSTEM"}
+            className="h-11 border border-ink/25 bg-paper px-3"
+          >
+            <option value="SYSTEM">سیستمی</option>
+            <option value="LANDING">فرود (Landing)</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          وضعیت
+          <select
+            name="status"
+            defaultValue={initial?.status ?? "DRAFT"}
+            className="h-11 border border-ink/25 bg-paper px-3"
+          >
+            <option value="DRAFT">پیش‌نویس</option>
+            <option value="SCHEDULED">زمان‌بندی</option>
+            <option value="PUBLISHED">منتشر</option>
+            <option value="ARCHIVED">بایگانی</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          ترتیب
+          <Input
+            name="sortOrder"
+            type="number"
+            min={0}
+            defaultValue={initial?.sortOrder ?? 0}
+          />
+        </label>
+        <div className="sm:col-span-2 flex gap-2">
+          <Button type="submit" loading={pending}>
+            ذخیره
+          </Button>
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            انصراف
+          </Button>
+        </div>
+      </form>
+      {mode === "edit" && initial?.id ? (
+        <WebsiteRevisionHistory pageId={initial.id} />
+      ) : null}
+    </div>
   );
 }

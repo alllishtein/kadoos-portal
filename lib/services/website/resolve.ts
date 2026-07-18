@@ -29,6 +29,7 @@ export type PublishedPageWithSections = {
     robotsIndex: boolean;
     robotsFollow: boolean;
     jsonLd: Prisma.JsonValue | null;
+    sitemapInclude: boolean;
   } | null;
 };
 

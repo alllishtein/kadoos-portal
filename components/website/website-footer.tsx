@@ -8,6 +8,7 @@ import {
 } from "@/lib/website/nav";
 import { websiteConversionCta } from "@/lib/website/cta-content";
 
+import { WebsiteNewsletterForm } from "./website-newsletter-form";
 import { WebsiteButton } from "./website-button";
 import { WebsiteContainer } from "./website-container";
 
@@ -19,21 +20,21 @@ function FooterColumn({
   links: { href: string; label: string }[];
 }) {
   return (
-    <div>
+    <nav aria-label={title}>
       <p className="mb-3 text-sm font-semibold text-ink">{title}</p>
       <ul className="space-y-2">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="website-small text-ink-soft hover:text-ink"
+              className="website-small text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
             >
               {link.label}
             </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   );
 }
 
@@ -63,7 +64,11 @@ export function WebsiteFooter({
   );
 
   return (
-    <footer className="mt-auto border-t border-ink/15 bg-paper-dim">
+    <footer
+      className="mt-auto border-t border-ink/15 bg-paper-dim"
+      role="contentinfo"
+      aria-label="پاورقی وب‌سایت"
+    >
       <div className="border-b border-ink/10 bg-blueprint text-paper">
         <WebsiteContainer className="flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl">
@@ -86,6 +91,13 @@ export function WebsiteFooter({
               {websiteConversionCta.cooperate.primary.label}
             </WebsiteButton>
             <WebsiteButton
+              href="/consultation"
+              variant="primary"
+              surface="dark"
+            >
+              درخواست مشاوره مهندسی
+            </WebsiteButton>
+            <WebsiteButton
               href={websiteConversionCta.contact.primary.href}
               variant="secondary"
               surface="dark"
@@ -95,6 +107,23 @@ export function WebsiteFooter({
           </div>
         </WebsiteContainer>
       </div>
+
+      <WebsiteContainer className="border-b border-ink/10 py-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-md">
+            <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
+              {"// NEWSLETTER"}
+            </p>
+            <p className="website-h3 mt-2 text-ink">خبرنامه عمومی</p>
+            <p className="website-small mt-2 text-ink-soft">
+              عضویت در فهرست خبرنامه — ارسال‌های آینده از پنل وب‌سایت مدیریت می‌شوند.
+            </p>
+          </div>
+          <div className="w-full max-w-lg rounded-[var(--radius-sm)] bg-blueprint p-4">
+            <WebsiteNewsletterForm source="/footer" />
+          </div>
+        </div>
+      </WebsiteContainer>
 
       <WebsiteContainer className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>

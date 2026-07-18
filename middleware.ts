@@ -14,6 +14,11 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
+  // Public health probe for load balancers (no session required).
+  if (pathname === "/api/health") {
+    return NextResponse.next();
+  }
+
   // Do not bounce /login based on the edge JWT alone. Node `auth()` (with DB
   // freshness) decides whether the session is still valid; bouncing here can
   // trap deactivated users in a login↔dashboard redirect loop.

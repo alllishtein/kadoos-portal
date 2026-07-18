@@ -10,6 +10,8 @@ import {
 } from "@/lib/website/gallery-content";
 import { cn } from "@/lib/utils/cn";
 
+import { WebsiteImage } from "./website-image";
+
 type GalleryGridProps = {
   items: GalleryItem[];
   categories: GalleryCategoryFilter[];
@@ -64,12 +66,15 @@ export function GalleryGrid({ items, categories }: GalleryGridProps) {
             <li key={item.id} data-gallery-slug={item.slug}>
               <figure className="border border-ink/15 bg-paper">
                 {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- CMS media via API route
-                  <img
-                    src={item.imageUrl}
-                    alt={item.alt}
-                    className="aspect-[4/3] w-full border-b border-ink/10 object-cover"
-                  />
+                  <div className="relative aspect-[4/3] w-full border-b border-ink/10">
+                    <WebsiteImage
+                      src={item.imageUrl}
+                      alt={item.alt}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  </div>
                 ) : (
                   <div
                     className="flex aspect-[4/3] items-center justify-center border-b border-ink/10 bg-paper-dim"

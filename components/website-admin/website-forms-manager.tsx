@@ -13,6 +13,7 @@ import {
 import {
   deleteWebsiteFormSubmissionAction,
   updateWebsiteFormSubmissionAction,
+  upsertWebsiteFormAction,
 } from "@/lib/actions/website";
 import { csvRow } from "@/lib/utils/csv-stream";
 
@@ -76,16 +77,114 @@ export function WebsiteFormsManager({
       <section className="grid gap-3 md:grid-cols-2">
         {forms.map((form) => (
           <article key={form.id} className="border border-ink/15 p-4">
-            <p className="font-medium text-ink">{form.title}</p>
-            <p className="mt-1 font-mono text-xs text-ink-soft" data-latin-nums="true">
-              {form.kind} · /{form.slug} · {form.isActive ? "فعال" : "غیرفعال"}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-medium text-ink">{form.title}</p>
+                <p className="mt-1 font-mono text-xs text-ink-soft" data-latin-nums="true">
+                  {form.kind} · /{form.slug} · {form.isActive ? "فعال" : "غیرفعال"}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="text-sm text-blueprint underline-offset-2 hover:underline"
+                disabled={pending}
+                onClick={() =>
+                  startTransition(async () => {
+                    const result = await upsertWebsiteFormAction({
+                      id: form.id,
+                      kind: form.kind as
+                        | "CONTACT"
+                        | "NEWSLETTER"
+                        | "INQUIRY"
+                        | "CUSTOM",
+                      slug: form.slug,
+                      title: form.title,
+                      fields: [],
+                      isActive: !form.isActive,
+                    });
+                    if (!result.ok) {
+                      toast(result.message, "error");
+                      return;
+                    }
+                    toast(form.isActive ? "فرم غیرفعال شد." : "فرم فعال شد.");
+                    router.refresh();
+                  })
+                }
+              >
+                {form.isActive ? "غیرفعال کردن" : "فعال کردن"}
+              </button>
+            </div>
           </article>
         ))}
         {forms.length === 0 ? (
           <CmsEmptyState title="فرمی تعریف نشده است" />
         ) : null}
       </section>
+
+      <form
+        className="grid gap-3 border border-ink/15 p-4 sm:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          startTransition(async () => {
+            const result = await upsertWebsiteFormAction({
+              kind: String(form.get("kind") ?? "CUSTOM"),
+              slug: String(form.get("slug") ?? "").trim(),
+              title: String(form.get("title") ?? "").trim(),
+              description: String(form.get("description") ?? "").trim() || null,
+              fields: [],
+              isActive: form.get("isActive") === "on",
+            });
+            if (!result.ok) {
+              toast(result.message, "error");
+              return;
+            }
+            toast("فرم ذخیره شد.");
+            event.currentTarget.reset();
+            router.refresh();
+          });
+        }}
+      >
+        <h2 className="sm:col-span-2 text-sm font-semibold text-ink">
+          ایجاد / به‌روزرسانی فرم
+        </h2>
+        <label className="flex flex-col gap-1 text-sm">
+          عنوان
+          <input name="title" required className="h-11 border border-ink/25 px-3" />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          اسلاگ
+          <input
+            name="slug"
+            required
+            pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+            dir="ltr"
+            className="h-11 border border-ink/25 px-3"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          نوع
+          <select name="kind" className="h-11 border border-ink/25 px-3" defaultValue="CUSTOM">
+            <option value="CONTACT">CONTACT</option>
+            <option value="INQUIRY">INQUIRY</option>
+            <option value="NEWSLETTER">NEWSLETTER</option>
+            <option value="CUSTOM">CUSTOM</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          توضیح
+          <input name="description" className="h-11 border border-ink/25 px-3" />
+        </label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" name="isActive" defaultChecked />
+          فعال
+        </label>
+        <div className="sm:col-span-2">
+          <Button type="submit" loading={pending} size="sm">
+            ذخیره فرم
+          </Button>
+        </div>
+      </form>
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

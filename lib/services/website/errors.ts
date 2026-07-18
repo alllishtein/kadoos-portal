@@ -3,7 +3,8 @@ export type WebsiteErrorCode =
   | "NOT_FOUND"
   | "VALIDATION"
   | "CONFLICT"
-  | "INVALID_STATE";
+  | "INVALID_STATE"
+  | "RATE_LIMITED";
 
 export class WebsiteServiceError extends Error {
   readonly code: WebsiteErrorCode;

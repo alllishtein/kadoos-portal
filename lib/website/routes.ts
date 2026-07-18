@@ -17,6 +17,7 @@ export const MARKETING_PATHS = [
   "/gallery",
   "/downloads",
   "/site-search",
+  "/consultation",
   "/privacy",
   "/terms",
 ] as const;
@@ -26,6 +27,8 @@ export const MARKETING_PREFIXES = [
   "/projects/",
   "/blog/",
   "/news/",
+  "/lp/",
+  "/newsletter/",
 ] as const;
 
 export function isMarketingPath(pathname: string): boolean {
@@ -47,6 +50,26 @@ export function isWebsitePublicPath(pathname: string): boolean {
     return true;
   }
   if (pathname.startsWith("/api/auth")) {
+    return true;
+  }
+  // Public Website CMS media + intake APIs (anonymous)
+  if (pathname.startsWith("/api/website/")) {
+    return true;
+  }
+  if (pathname === "/api/health") {
+    return true;
+  }
+  if (pathname === "/consultation") {
+    return true;
+  }
+  if (pathname.startsWith("/lp/")) {
+    return true;
+  }
+  if (
+    pathname === "/newsletter/confirm" ||
+    pathname === "/newsletter/unsubscribe" ||
+    pathname.startsWith("/newsletter/")
+  ) {
     return true;
   }
   return false;

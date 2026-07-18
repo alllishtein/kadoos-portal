@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { WebsiteMaintenanceToggle } from "@/components/website-admin/website-maintenance-toggle";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { getWebsiteSettingJson } from "@/lib/services/website/resolve";
 import { listWebsiteSettings } from "@/lib/services/website/settings/mutations";
 
 export const metadata: Metadata = { title: "تنظیمات — CMS" };
@@ -12,7 +14,13 @@ export default async function WebsiteSettingsAdminPage() {
   const user = await requireAuth();
   if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
 
-  const settings = await listWebsiteSettings({ id: user.id, role: user.role });
+  const [settings, maintenance] = await Promise.all([
+    listWebsiteSettings({ id: user.id, role: user.role }),
+    getWebsiteSettingJson<{ enabled?: boolean; message?: string }>(
+      "maintenanceMode",
+      { enabled: false, message: "" },
+    ),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -20,7 +28,15 @@ export default async function WebsiteSettingsAdminPage() {
         eyebrow="SETTINGS"
         title="تنظیمات وب‌سایت"
         dwgNo="W-07"
-        description="نام شرکت، سئوی پیش‌فرض، شبکه‌های اجتماعی، آنالیتیکس و اطلاعات تماس — key/value JSON."
+        description="نام شرکت، سئوی پیش‌فرض، شبکه‌های اجتماعی، آنالیتیکس، اطلاعات تماس و حالت نگهداری."
+      />
+
+      <WebsiteMaintenanceToggle
+        initialEnabled={Boolean(maintenance.enabled)}
+        initialMessage={
+          maintenance.message?.trim() ||
+          "وب‌سایت موقتاً در حال به‌روزرسانی است. لطفاً کمی بعد مراجعه کنید."
+        }
       />
 
       <div className="overflow-x-auto border border-ink/15">

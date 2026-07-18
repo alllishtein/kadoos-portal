@@ -141,14 +141,18 @@ export function WebsitePostsManager({
                       </Link>
                       <Link
                         href={
-                          kind === "BLOG"
-                            ? `/blog/${item.slug}`
-                            : `/news/${item.slug}`
+                          item.status === "PUBLISHED"
+                            ? kind === "BLOG"
+                              ? `/blog/${item.slug}`
+                              : `/news/${item.slug}`
+                            : `/admin/website/preview/post/${item.id}`
                         }
                         target="_blank"
                         className="text-ink-soft underline-offset-2 hover:underline"
                       >
-                        پیش‌نمایش
+                        {item.status === "PUBLISHED"
+                          ? "پیش‌نمایش"
+                          : "پیش‌نمایش پیش‌نویس"}
                       </Link>
                       {item.status !== "PUBLISHED" ? (
                         <button

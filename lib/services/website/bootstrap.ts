@@ -110,15 +110,65 @@ export async function bootstrapWebsiteCms(actor: Actor) {
         kind: "CONTACT",
         slug: "contact",
         title: "فرم تماس",
-        description: "معماری فرم — ارسال در اسپرینت بعدی",
+        description: "پیام عمومی بازدیدکنندگان — ایجاد تیکت پشتیبانی",
         fields: [
           { name: "name", label: "نام", type: "text", required: true },
-          { name: "mobile", label: "موبایل", type: "tel", required: true },
+          { name: "phone", label: "تلفن", type: "tel", required: true },
+          { name: "email", label: "ایمیل", type: "email", required: false },
+          { name: "department", label: "واحد", type: "select", required: true },
           { name: "message", label: "پیام", type: "textarea", required: true },
         ],
-        isActive: false,
+        isActive: true,
       },
-      update: {},
+      update: {
+        title: "فرم تماس",
+        description: "پیام عمومی بازدیدکنندگان — ایجاد تیکت پشتیبانی",
+        isActive: true,
+      },
+    });
+
+    await tx.websiteForm.upsert({
+      where: { slug: "consultation" },
+      create: {
+        kind: "INQUIRY",
+        slug: "consultation",
+        title: "مشاوره مهندسی",
+        description: "درخواست مشاوره — ایجاد تیکت پشتیبانی",
+        fields: [
+          { name: "name", label: "نام", type: "text", required: true },
+          { name: "phone", label: "تلفن", type: "tel", required: true },
+          { name: "service", label: "خدمت", type: "select", required: true },
+          { name: "projectType", label: "نوع پروژه", type: "text", required: true },
+          { name: "budgetRange", label: "بودجه", type: "select", required: true },
+          {
+            name: "preferredCallback",
+            label: "زمان تماس",
+            type: "select",
+            required: true,
+          },
+        ],
+        isActive: true,
+      },
+      update: {
+        title: "مشاوره مهندسی",
+        isActive: true,
+      },
+    });
+
+    await tx.websiteForm.upsert({
+      where: { slug: "newsletter" },
+      create: {
+        kind: "NEWSLETTER",
+        slug: "newsletter",
+        title: "خبرنامه",
+        description: "عضویت خبرنامه — بدون تیکت ERP",
+        fields: [
+          { name: "email", label: "ایمیل", type: "email", required: true },
+          { name: "name", label: "نام", type: "text", required: false },
+        ],
+        isActive: true,
+      },
+      update: { isActive: true },
     });
 
     let seededSections = 0;

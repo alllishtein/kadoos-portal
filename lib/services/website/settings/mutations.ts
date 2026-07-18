@@ -291,6 +291,9 @@ export async function upsertWebsiteForm(actor: Actor, raw: unknown) {
             description: data.description ?? null,
             fields: data.fields as Prisma.InputJsonValue,
             isActive: data.isActive,
+            thankYouPath: data.thankYouPath ?? null,
+            webhookUrl: data.webhookUrl || null,
+            createTicket: data.createTicket,
             deletedAt: null,
           },
         })
@@ -303,6 +306,9 @@ export async function upsertWebsiteForm(actor: Actor, raw: unknown) {
             description: data.description ?? null,
             fields: data.fields as Prisma.InputJsonValue,
             isActive: data.isActive,
+            thankYouPath: data.thankYouPath ?? null,
+            webhookUrl: data.webhookUrl || null,
+            createTicket: data.createTicket,
           },
           update: {
             kind: data.kind,
@@ -310,6 +316,9 @@ export async function upsertWebsiteForm(actor: Actor, raw: unknown) {
             description: data.description ?? null,
             fields: data.fields as Prisma.InputJsonValue,
             isActive: data.isActive,
+            thankYouPath: data.thankYouPath ?? null,
+            webhookUrl: data.webhookUrl || null,
+            createTicket: data.createTicket,
             deletedAt: null,
           },
         });

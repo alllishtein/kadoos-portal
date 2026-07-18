@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-18  
+> Last updated: 2026-07-19  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
@@ -15,7 +15,7 @@
 > **Production readiness audit: 2026-07-18** (stabilization pass; no new features)  
 > **Production hardening: 2026-07-18** — OTP console restored; v1.0.0  
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
-> **Website CMS Sprints 6–10: COMPLETE** (2026-07-18) — foundation → public CMS migration
+> **Website CMS Sprints 6–13: COMPLETE** (2026-07-19) — foundation → production readiness → marketing automation
 
 ---
 
@@ -23,9 +23,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–10** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–13** |
 | 🚧 In Progress | — |
-| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, charts, optional delivery CSV, Future Phase 2 vision, Website Sprint 11+ polish |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, charts, optional delivery CSV, Future Phase 2 vision |
 
 ---
 

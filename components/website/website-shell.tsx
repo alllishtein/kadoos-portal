@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { getWebsiteMaintenanceState } from "@/lib/services/website/maintenance";
 import {
   getPublicFooterMenus,
   getPublicNavigation,
 } from "@/lib/services/website/menu-loader";
 
+import { WebsiteAnalyticsBeacon } from "./website-analytics-beacon";
 import { WebsiteFooter } from "./website-footer";
 import { WebsiteHeader } from "./website-header";
+import { WebsiteMaintenanceView } from "./website-maintenance-view";
+import { WebsiteSkipLink } from "./website-skip-link";
 
 type WebsiteShellProps = {
   children: ReactNode;
@@ -19,13 +24,21 @@ type WebsiteShellProps = {
  */
 export async function WebsiteShell({ children }: WebsiteShellProps) {
   const user = await getCurrentUser();
-  const [nav, footer] = await Promise.all([
+  const bypassMaintenance =
+    user != null && canAccessWebsiteCms(user.role);
+
+  const [nav, footer, maintenance] = await Promise.all([
     getPublicNavigation(),
     getPublicFooterMenus(),
+    getWebsiteMaintenanceState(),
   ]);
+
+  const showMaintenance = maintenance.enabled && !bypassMaintenance;
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <WebsiteSkipLink />
+      {!showMaintenance ? <WebsiteAnalyticsBeacon /> : null}
       <WebsiteHeader
         user={
           user
@@ -38,15 +51,23 @@ export async function WebsiteShell({ children }: WebsiteShellProps) {
         primaryNav={nav.primary}
         moreNav={nav.more}
       />
-      <main className="flex-1">{children}</main>
-      <WebsiteFooter
-        companyName={footer.companyName}
-        copyright={footer.copyright}
-        companyLinks={footer.company}
-        contentLinks={footer.content}
-        connectLinks={footer.connect}
-        socialLinks={footer.socialLinks}
-      />
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {showMaintenance ? (
+          <WebsiteMaintenanceView message={maintenance.message} />
+        ) : (
+          children
+        )}
+      </main>
+      {!showMaintenance ? (
+        <WebsiteFooter
+          companyName={footer.companyName}
+          copyright={footer.copyright}
+          companyLinks={footer.company}
+          contentLinks={footer.content}
+          connectLinks={footer.connect}
+          socialLinks={footer.socialLinks}
+        />
+      ) : null}
     </div>
   );
 }

@@ -2,11 +2,16 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteFaq } from "@/components/website/website-faq";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getFaqContent } from "@/lib/services/website/faq-loader";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+} from "@/lib/website/seo";
 
 /**
- * Grouped FAQ page — CMS-driven via faq-loader (static fallback).
+ * Grouped FAQ page — CMS-driven + FAQPage JSON-LD.
  */
 export async function FaqPageView() {
   const {
@@ -15,8 +20,21 @@ export async function FaqPageView() {
     finalCta: faqFinalCta,
   } = await getFaqContent();
 
+  const faqLdItems = faqCategories.flatMap((category) =>
+    category.items.map((item) => ({
+      question: item.question,
+      answer: item.answer,
+    })),
+  );
+
   return (
     <>
+      <WebsiteJsonLd
+        data={[
+          buildBreadcrumbJsonLd([{ name: "پرسش‌های متداول", path: "/faq" }]),
+          buildFaqPageJsonLd(faqLdItems),
+        ]}
+      />
       <WebsiteBreadcrumb code="FAQ" items={[{ label: "پرسش‌های متداول" }]} />
 
       <WebsiteHero

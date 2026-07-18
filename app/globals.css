@@ -3,7 +3,7 @@
 /* ── Blueprint design tokens (spec §8) ───────────────────────────────────── */
 :root {
   --ink: #14212b;
-  --ink-soft: #4b5963;
+  --ink-soft: #3f4e58;
   --blueprint: #0f2c40;
   --blueprint-deep: #0a1f2e;
   --line: #5fafc4;
@@ -231,6 +231,44 @@ body {
 
 .website-faq-details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* Skip link — visible on keyboard focus only */
+.website-skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 0;
+  z-index: 100;
+  transform: translateY(-120%);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.website-skip-link:focus,
+.website-skip-link:focus-visible {
+  transform: translateY(0.75rem);
+  outline: 2px solid var(--line);
+  outline-offset: 2px;
+}
+
+/* Visible keyboard focus for marketing chrome */
+.website-focusable:focus-visible,
+.website-nav-link:focus-visible,
+.website-header a:focus-visible,
+.website-header button:focus-visible,
+footer a:focus-visible,
+footer button:focus-visible,
+main input:focus-visible,
+main textarea:focus-visible,
+main select:focus-visible,
+main button:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: 2px;
 }
 
 /* Sticky header compact state */

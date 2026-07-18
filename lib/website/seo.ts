@@ -18,6 +18,11 @@ export type WebsitePageMetaInput = {
   tags?: string[];
   /** Absolute or site-relative image paths */
   images?: string[];
+  /** Optional CMS social overrides */
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
 };
 
 export type WebsiteBreadcrumbJsonLdItem = {
@@ -62,12 +67,37 @@ export function buildWebsiteMetadata({
   authors,
   tags,
   images,
+  ogTitle,
+  ogDescription,
+  twitterTitle,
+  twitterDescription,
 }: WebsitePageMetaInput): Metadata {
   const canonicalPath = path ?? undefined;
   const canonicalUrl = canonicalPath ? toAbsoluteUrl(canonicalPath) : undefined;
   const ogImages = (images?.length ? images : undefined)?.map((src) => ({
     url: toAbsoluteUrl(src),
   }));
+
+  const resolvedOgTitle = (ogTitle?.trim() || `${title} | ${SITE_NAME}`).slice(
+    0,
+    120,
+  );
+  const resolvedOgDescription = (
+    ogDescription?.trim() ||
+    description ||
+    DEFAULT_DESCRIPTION
+  ).slice(0, 300);
+  const resolvedTwitterTitle = (
+    twitterTitle?.trim() ||
+    ogTitle?.trim() ||
+    `${title} | ${SITE_NAME}`
+  ).slice(0, 120);
+  const resolvedTwitterDescription = (
+    twitterDescription?.trim() ||
+    ogDescription?.trim() ||
+    description ||
+    DEFAULT_DESCRIPTION
+  ).slice(0, 300);
 
   return {
     title,
@@ -77,8 +107,8 @@ export function buildWebsiteMetadata({
       ? { index: false, follow: false }
       : { index: true, follow: true },
     openGraph: {
-      title: `${title} | ${SITE_NAME}`,
-      description,
+      title: resolvedOgTitle,
+      description: resolvedOgDescription,
       locale: "fa_IR",
       type: type === "article" ? "article" : "website",
       siteName: SITE_NAME,
@@ -95,62 +125,13 @@ export function buildWebsiteMetadata({
     },
     twitter: {
       card: ogImages?.length ? "summary_large_image" : "summary",
-      title: `${title} | ${SITE_NAME}`,
-      description,
+      title: resolvedTwitterTitle,
+      description: resolvedTwitterDescription,
       site: TWITTER_HANDLE,
       images: ogImages?.map((image) =>
         typeof image.url === "string" ? image.url : String(image.url),
       ),
     },
-  };
-}
-
-export function buildOrganizationJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE_NAME,
-    url: getWebsiteOrigin(),
-    description: DEFAULT_DESCRIPTION,
-    inLanguage: "fa-IR",
-  };
-}
-
-export function buildWebSiteJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: getWebsiteOrigin(),
-    inLanguage: "fa-IR",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${toAbsoluteUrl("/site-search")}?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
-  };
-}
-
-export function buildBreadcrumbJsonLd(items: WebsiteBreadcrumbJsonLdItem[]) {
-  const elements = [
-    { name: "خانه", path: "/" },
-    ...items,
-  ];
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: elements.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      ...(item.path
-        ? { item: toAbsoluteUrl(item.path) }
-        : {}),
-    })),
   };
 }
 
@@ -161,6 +142,7 @@ export function buildArticleJsonLd(input: {
   publishDateIso: string;
   author: string;
   tags?: string[];
+  image?: string | null;
 }) {
   return {
     "@context": "https://schema.org",
@@ -176,10 +158,89 @@ export function buildArticleJsonLd(input: {
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,
+      url: getWebsiteOrigin(),
     },
     mainEntityOfPage: toAbsoluteUrl(input.path),
     inLanguage: "fa-IR",
     keywords: input.tags?.join(", "),
+    ...(input.image ? { image: [toAbsoluteUrl(input.image)] } : {}),
+  };
+}
+
+export function buildFaqPageJsonLd(
+  items: { question: string; answer: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+export function buildOrganizationJsonLd(input?: {
+  logoUrl?: string | null;
+  sameAs?: string[];
+  email?: string | null;
+  telephone?: string | null;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: getWebsiteOrigin(),
+    description: DEFAULT_DESCRIPTION,
+    inLanguage: "fa-IR",
+    ...(input?.logoUrl ? { logo: toAbsoluteUrl(input.logoUrl) } : {}),
+    ...(input?.sameAs?.length ? { sameAs: input.sameAs } : {}),
+    ...(input?.email ? { email: input.email } : {}),
+    ...(input?.telephone ? { telephone: input.telephone } : {}),
+  };
+}
+
+export function buildWebSiteJsonLd(input?: {
+  searchPath?: string;
+}) {
+  const searchPath = input?.searchPath ?? "/site-search";
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: getWebsiteOrigin(),
+    inLanguage: "fa-IR",
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+    },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${toAbsoluteUrl(searchPath)}?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+export function buildBreadcrumbJsonLd(items: WebsiteBreadcrumbJsonLdItem[]) {
+  const elements = [{ name: "خانه", path: "/" }, ...items];
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: elements.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      ...(item.path ? { item: toAbsoluteUrl(item.path) } : {}),
+    })),
   };
 }
 
@@ -199,6 +260,7 @@ export function getWebsiteSitemapEntries(): {
     { path: "/news", changeFrequency: "weekly", priority: 0.8 },
     { path: "/faq", changeFrequency: "monthly", priority: 0.7 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/consultation", changeFrequency: "monthly", priority: 0.85 },
     { path: "/certificates", changeFrequency: "monthly", priority: 0.6 },
     { path: "/gallery", changeFrequency: "monthly", priority: 0.6 },
     { path: "/downloads", changeFrequency: "monthly", priority: 0.6 },

@@ -7,6 +7,7 @@ import {
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
+import { recordWebsiteAnalyticsEvent } from "@/lib/services/website/analytics";
 import { websiteConversionCta } from "@/lib/website/cta-content";
 import {
   buildBreadcrumbJsonLd,
@@ -23,6 +24,18 @@ type SiteSearchPageViewProps = {
  */
 export async function SiteSearchPageView({ query }: SiteSearchPageViewProps) {
   const result = await searchWebsiteContent(query);
+  if (query.trim()) {
+    try {
+      await recordWebsiteAnalyticsEvent({
+        eventType: "search",
+        path: "/site-search",
+        label: query.trim().slice(0, 80),
+        metadata: { total: result.total },
+      });
+    } catch {
+      // ignore analytics failures
+    }
+  }
 
   return (
     <>

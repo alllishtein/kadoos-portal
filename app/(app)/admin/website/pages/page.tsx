@@ -29,6 +29,7 @@ export default async function WebsitePagesAdminPage() {
           slug: page.slug,
           title: page.title,
           status: page.status,
+          pageKind: page.pageKind,
           sortOrder: page.sortOrder,
           sectionCount: page.sections.length,
           publishedAt: page.publishedAt?.toISOString() ?? null,

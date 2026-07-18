@@ -1,33 +1,43 @@
 import { cn } from "@/lib/utils/cn";
 
+import { WebsiteImage } from "./website-image";
+
 type WebsiteCoverPlaceholderProps = {
   label: string;
   code?: string;
   className?: string;
-  /** CMS media URL — when set, renders image instead of placeholder */
+  /** CMS media URL — when set, renders optimized image instead of placeholder */
   imageUrl?: string | null;
+  priority?: boolean;
 };
 
 /**
- * Editorial cover placeholder until CMS public media is wired.
+ * Editorial cover — next/image when CMS media is present, else blueprint placeholder.
  */
 export function WebsiteCoverPlaceholder({
   label,
   code,
   className,
   imageUrl,
+  priority = false,
 }: WebsiteCoverPlaceholderProps) {
   if (imageUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- CMS media served via API route
-      <img
-        src={imageUrl}
-        alt={label}
+      <div
         className={cn(
-          "aspect-[16/9] w-full border border-ink/15 object-cover",
+          "relative aspect-[16/9] w-full overflow-hidden border border-ink/15",
           className,
         )}
-      />
+      >
+        <WebsiteImage
+          src={imageUrl}
+          alt={label}
+          fill
+          priority={priority}
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 960px"
+        />
+      </div>
     );
   }
 

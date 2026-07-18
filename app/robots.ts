@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { isWebsiteMaintenanceEnvEnabled } from "@/lib/website/maintenance-env";
 import { getWebsiteOrigin, toAbsoluteUrl } from "@/lib/website/seo";
 
 /**
@@ -12,6 +13,14 @@ export default function robots(): MetadataRoute.Robots {
     host = new URL(origin).host;
   } catch {
     host = undefined;
+  }
+
+  if (isWebsiteMaintenanceEnvEnabled()) {
+    return {
+      rules: [{ userAgent: "*", disallow: "/" }],
+      sitemap: toAbsoluteUrl("/sitemap.xml"),
+      host,
+    };
   }
 
   return {
@@ -28,6 +37,7 @@ export default function robots(): MetadataRoute.Robots {
           "/payroll",
           "/profile/",
           "/search",
+          "/login",
         ],
       },
     ],

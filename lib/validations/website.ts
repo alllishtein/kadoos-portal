@@ -58,9 +58,11 @@ export const websitePostPublishSchema = z.object({
 export const websitePageUpsertSchema = z.object({
   slug: websiteSlugSchema,
   title: z.string().trim().min(1).max(200),
+  pageKind: z.enum(["SYSTEM", "LANDING"]).default("SYSTEM"),
   status: websitePublishStatusSchema.default("DRAFT"),
   locale: websiteLocaleSchema,
   sortOrder: z.number().int().min(0).default(0),
+  campaignId: z.string().cuid().optional().nullable(),
   publishedAt: z.coerce.date().optional().nullable(),
   scheduledAt: z.coerce.date().optional().nullable(),
 });
@@ -139,6 +141,9 @@ export const websiteFormUpsertSchema = z.object({
   description: z.string().trim().max(1000).optional().nullable(),
   fields: z.array(z.record(z.string(), z.unknown())).default([]),
   isActive: z.boolean().default(true),
+  thankYouPath: z.string().trim().max(300).optional().nullable(),
+  webhookUrl: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
+  createTicket: z.boolean().default(false),
 });
 
 export const websiteFormSubmissionStatusSchema = z.enum([
