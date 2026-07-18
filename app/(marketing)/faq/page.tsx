@@ -1,19 +1,16 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { FaqPageView } from "@/components/website/faq/faq-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
 
 export const metadata = buildWebsiteMetadata({
   title: "پرسش‌های متداول",
-  description: "پاسخ به پرسش‌های رایج بازدیدکنندگان.",
+  description:
+    "پرسش‌های متداول گروه مهندسی کادوس درباره شرکت، خدمات، همکاری، پروژه‌ها و موارد عمومی.",
   path: "/faq",
 });
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="پرسش‌های متداول"
-      description="پاسخ به پرسش‌های رایج بازدیدکنندگان."
-      code="FAQ"
-      breadcrumbLabel="پرسش‌های متداول"
-    />
-  );
+/**
+ * Website Sprint 4 — FAQ grouped accordion.
+ */
+export default function FaqPage() {
+  return <FaqPageView />;
 }

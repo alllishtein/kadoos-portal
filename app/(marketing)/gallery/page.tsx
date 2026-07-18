@@ -1,19 +1,16 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { GalleryPageView } from "@/components/website/gallery/gallery-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
 
 export const metadata = buildWebsiteMetadata({
   title: "گالری",
-  description: "تصاویر پروژه‌ها و فضای کاری.",
+  description:
+    "گالری مهندسی گروه کادوس — تصاویر پروژه‌ها، ساخت، تیم و رویدادها.",
   path: "/gallery",
 });
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="گالری"
-      description="تصاویر پروژه‌ها و فضای کاری."
-      code="GAL"
-      breadcrumbLabel="گالری"
-    />
-  );
+/**
+ * Website Sprint 4 — Engineering gallery.
+ */
+export default function GalleryPage() {
+  return <GalleryPageView />;
 }

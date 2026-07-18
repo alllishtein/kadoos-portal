@@ -1,19 +1,16 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { DownloadsPageView } from "@/components/website/downloads/downloads-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
 
 export const metadata = buildWebsiteMetadata({
   title: "دانلودها",
-  description: "فایل‌ها و مدارک قابل دریافت عمومی.",
+  description:
+    "دانلودهای عمومی گروه مهندسی کادوس — پروفایل شرکت، کاتالوگ، گواهینامه، بروشور و اسناد.",
   path: "/downloads",
 });
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="دانلودها"
-      description="فایل‌ها و مدارک قابل دریافت عمومی."
-      code="DL"
-      breadcrumbLabel="دانلودها"
-    />
-  );
+/**
+ * Website Sprint 4 — Public downloads (cards only; no storage).
+ */
+export default function DownloadsPage() {
+  return <DownloadsPageView />;
 }

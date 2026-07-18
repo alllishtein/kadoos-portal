@@ -1,0 +1,160 @@
+import { ContactCard } from "@/components/website/contact-card";
+import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
+import { WebsiteCtaGroup } from "@/components/website/website-hero";
+import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteSection } from "@/components/website/website-section";
+import {
+  contactCards,
+  contactFinalCta,
+  contactHero,
+  contactHours,
+  contactMap,
+  contactMethods,
+  contactOffice,
+} from "@/lib/website/contact-content";
+
+/**
+ * Contact page — office info + methods. No backend form in Sprint 4.
+ */
+export function ContactPageView() {
+  return (
+    <>
+      <WebsiteBreadcrumb code="CNT" items={[{ label: "تماس" }]} />
+
+      <WebsiteHero
+        eyebrow={contactHero.eyebrow}
+        title={contactHero.title}
+        description={contactHero.description}
+        ctas={[
+          {
+            href: contactHero.primaryCta.href,
+            label: contactHero.primaryCta.label,
+            variant: "primary",
+          },
+          {
+            href: contactHero.secondaryCta.href,
+            label: contactHero.secondaryCta.label,
+            variant: "signal",
+          },
+        ]}
+      />
+
+      <WebsiteSection
+        eyebrow="// OFFICE"
+        title="اطلاعات دفتر"
+        description="آدرس و مشخصات دفتر مرکزی — مقادیر تحریریه‌ای تا تأیید نهایی."
+        tone="paper"
+      >
+        <div className="border border-ink/15 bg-paper-dim p-6 sm:p-8">
+          <h3 className="website-h3 text-ink">{contactOffice.name}</h3>
+          <p className="website-body mt-3 text-ink-soft">{contactOffice.address}</p>
+          <p className="website-small mt-2 text-ink-soft">{contactOffice.city}</p>
+          {contactOffice.postalHint ? (
+            <p className="website-caption mt-4 text-ink-soft">{contactOffice.postalHint}</p>
+          ) : null}
+        </div>
+      </WebsiteSection>
+
+      <WebsiteSection
+        eyebrow="// CHANNELS"
+        title="راه‌های ارتباطی"
+        description="تلفن، ایمیل و ورود به پرتال برای کاربران دارای دسترسی."
+        tone="paper-dim"
+      >
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {contactMethods.map((method) => (
+            <li key={method.id} className="border border-ink/15 bg-paper p-5">
+              <p className="website-eyebrow mb-2" data-latin-nums="true">
+                {`// ${method.code}`}
+              </p>
+              <h3 className="website-h3 text-ink">{method.label}</h3>
+              {method.href ? (
+                <a
+                  href={method.href}
+                  className="website-body mt-2 inline-block text-blueprint underline-offset-2 hover:underline"
+                  data-latin-nums="true"
+                >
+                  {method.value}
+                </a>
+              ) : (
+                <p className="website-body mt-2 text-ink" data-latin-nums="true">
+                  {method.value}
+                </p>
+              )}
+              {method.note ? (
+                <p className="website-caption mt-2 text-ink-soft">{method.note}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </WebsiteSection>
+
+      <WebsiteSection
+        eyebrow="// PATHWAYS"
+        title="مسیرهای تماس"
+        description="بسته به نیازتان مسیر مناسب را انتخاب کنید."
+        tone="paper"
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          {contactCards.map((card) => (
+            <ContactCard key={card.id} item={card} />
+          ))}
+        </div>
+      </WebsiteSection>
+
+      <WebsiteSection
+        eyebrow="// HOURS"
+        title="ساعات کاری"
+        description="پاسخ‌گویی در ساعات اداری."
+        tone="paper-dim"
+      >
+        <ul className="divide-y divide-ink/15 border border-ink/15 bg-paper">
+          {contactHours.map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5"
+            >
+              <span className="website-body text-ink">{row.days}</span>
+              <span className="website-small font-mono text-ink-soft" data-latin-nums="true">
+                {row.hours}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </WebsiteSection>
+
+      <WebsiteSection
+        eyebrow={contactMap.eyebrow}
+        title={contactMap.title}
+        description={contactMap.description}
+        tone="paper"
+      >
+        <div
+          className="flex min-h-64 items-center justify-center border border-dashed border-ink/25 bg-paper-dim px-6 py-16 text-center"
+          role="img"
+          aria-label={contactMap.placeholderHint}
+        >
+          <div>
+            <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
+              {"// MAP PLACEHOLDER"}
+            </p>
+            <p className="website-h3 mt-3 text-ink">{contactMap.placeholderLabel}</p>
+            <p className="website-small mt-2 max-w-md text-ink-soft">
+              {contactMap.placeholderHint}
+            </p>
+          </div>
+        </div>
+      </WebsiteSection>
+
+      <WebsiteSection
+        eyebrow={contactFinalCta.eyebrow}
+        title={contactFinalCta.title}
+        description={contactFinalCta.description}
+        tone="blueprint-animated"
+        size="lg"
+      >
+        <WebsiteCtaGroup surface="dark" items={[...contactFinalCta.ctas]} />
+      </WebsiteSection>
+    </>
+  );
+}

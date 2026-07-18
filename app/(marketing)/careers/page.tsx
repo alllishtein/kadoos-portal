@@ -1,19 +1,16 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { CareersPageView } from "@/components/website/careers/careers-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
 
 export const metadata = buildWebsiteMetadata({
   title: "فرصت‌های همکاری",
-  description: "همکاری با گروه مهندسی کادوس — پیش‌درآمد مسیر درخواست.",
+  description:
+    "همکاری با گروه مهندسی کادوس — فرهنگ سازمانی، مزایا، فرآیند جذب و شروع درخواست از مسیر رسمی همکاری.",
   path: "/careers",
 });
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="فرصت‌های همکاری"
-      description="همکاری با گروه مهندسی کادوس — پیش‌درآمد مسیر درخواست."
-      code="CAR"
-      breadcrumbLabel="فرصت‌های همکاری"
-    />
-  );
+/**
+ * Website Sprint 4 — Careers hub (talent marketing → `/cooperate`).
+ */
+export default function CareersPage() {
+  return <CareersPageView />;
 }

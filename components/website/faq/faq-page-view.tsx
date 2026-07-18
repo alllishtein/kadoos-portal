@@ -1,0 +1,61 @@
+import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
+import { WebsiteCtaGroup } from "@/components/website/website-hero";
+import { WebsiteFaq } from "@/components/website/website-faq";
+import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteSection } from "@/components/website/website-section";
+import {
+  faqCategories,
+  faqFinalCta,
+  faqHero,
+} from "@/lib/website/faq-content";
+
+/**
+ * Grouped FAQ page — accessible native disclosures.
+ */
+export function FaqPageView() {
+  return (
+    <>
+      <WebsiteBreadcrumb code="FAQ" items={[{ label: "پرسش‌های متداول" }]} />
+
+      <WebsiteHero
+        eyebrow={faqHero.eyebrow}
+        title={faqHero.title}
+        description={faqHero.description}
+        ctas={[
+          {
+            href: faqHero.primaryCta.href,
+            label: faqHero.primaryCta.label,
+            variant: "primary",
+          },
+          {
+            href: faqHero.secondaryCta.href,
+            label: faqHero.secondaryCta.label,
+            variant: "signal",
+          },
+        ]}
+      />
+
+      {faqCategories.map((category, index) => (
+        <WebsiteSection
+          key={category.id}
+          eyebrow={`// ${category.code}`}
+          title={category.title}
+          description={category.description}
+          tone={index % 2 === 0 ? "paper" : "paper-dim"}
+        >
+          <WebsiteFaq items={category.items} idPrefix={category.id} />
+        </WebsiteSection>
+      ))}
+
+      <WebsiteSection
+        eyebrow={faqFinalCta.eyebrow}
+        title={faqFinalCta.title}
+        description={faqFinalCta.description}
+        tone="blueprint-animated"
+        size="lg"
+      >
+        <WebsiteCtaGroup surface="dark" items={[...faqFinalCta.ctas]} />
+      </WebsiteSection>
+    </>
+  );
+}
