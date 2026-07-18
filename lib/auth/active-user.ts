@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Role } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
@@ -12,29 +13,32 @@ export type ActiveSessionUser = {
 /**
  * Live DB identity used for session freshness (zero-migration).
  * Returns null when the user is missing or inactive.
+ *
+ * React `cache` dedupes identical lookups within a single server request
+ * (JWT callback + getCurrentUser + layout/page guards).
  */
-export async function loadActiveSessionUser(
-  userId: string,
-): Promise<ActiveSessionUser | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      mobile: true,
-      role: true,
-      name: true,
-      isActive: true,
-    },
-  });
+export const loadActiveSessionUser = cache(
+  async (userId: string): Promise<ActiveSessionUser | null> => {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        mobile: true,
+        role: true,
+        name: true,
+        isActive: true,
+      },
+    });
 
-  if (!user || !user.isActive) {
-    return null;
-  }
+    if (!user || !user.isActive) {
+      return null;
+    }
 
-  return {
-    id: user.id,
-    mobile: user.mobile,
-    role: user.role,
-    name: user.name,
-  };
-}
+    return {
+      id: user.id,
+      mobile: user.mobile,
+      role: user.role,
+      name: user.name,
+    };
+  },
+);

@@ -16,6 +16,29 @@
   --hairline: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   --hairline-strong: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
 
+  /* Website extensions (ADR-015 + design sprint §5.2) */
+  --section-y-sm: 3.5rem;
+  --section-y: 5rem;
+  --section-y-lg: 7rem;
+  --content-max: 65ch;
+  --site-max: 72rem; /* 1152px */
+  --site-max-wide: 80rem; /* 1280px */
+  --hero-min: min(88vh, 52rem);
+  --motion-fast: 180ms;
+  --motion-med: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography scale (website) */
+  --text-display: clamp(2.25rem, 4vw + 1rem, 3.5rem);
+  --text-h1: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+  --text-h2: clamp(1.375rem, 1vw + 1rem, 1.875rem);
+  --text-h3: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.75rem;
+  --leading-display: 1.15;
+  --leading-body: 1.75;
+
   /* Tailwind default breakpoints (documented for the team)
      sm: 640px | md: 768px | lg: 1024px | xl: 1280px | 2xl: 1536px */
 }
@@ -78,6 +101,150 @@ body {
 
 .blueprint-grid-animated {
   animation: blueprint-drift 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-grid-animated {
+    animation: none;
+  }
+}
+
+/* Website atmosphere panels */
+.website-blueprint-panel {
+  background-color: var(--blueprint-deep);
+  color: var(--paper);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 14%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.website-blueprint-panel-animated {
+  animation: blueprint-drift 36s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website-blueprint-panel-animated {
+    animation: none;
+  }
+}
+
+/* Marketing type utilities */
+.website-display {
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.website-h1 {
+  font-size: var(--text-h1);
+  line-height: var(--leading-display);
+  font-weight: 700;
+}
+
+.website-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.website-h3 {
+  font-size: var(--text-h3);
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.website-body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.website-small {
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.website-caption {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.website-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--line);
+}
+
+/* Section reveal (opt-in) */
+@keyframes website-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.website-reveal {
+  animation: website-reveal var(--motion-med) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website-reveal {
+    animation: none;
+  }
+}
+
+/* Nav underline grow */
+.website-nav-link {
+  position: relative;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.website-nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.2rem;
+  height: 1px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.website-nav-link:hover::after,
+.website-nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* FAQ disclosure: hide default marker consistently */
+.website-faq-details > summary {
+  list-style: none;
+}
+
+.website-faq-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Sticky header compact state */
+.website-header {
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    padding-block var(--motion-fast) var(--ease-out);
+}
+
+.website-header[data-scrolled="true"] {
+  background-color: color-mix(in srgb, var(--paper) 92%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+  backdrop-filter: blur(8px);
 }
 
 /* Ruler tick edges for sheet frame */

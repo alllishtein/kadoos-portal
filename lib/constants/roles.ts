@@ -1,7 +1,4 @@
-import { Role } from "@prisma/client";
-import { z } from "zod";
-
-export const roleSchema = z.nativeEnum(Role);
+import type { Role } from "@prisma/client";
 
 export const ROLE_LABELS_FA: Record<Role, string> = {
   SUPER_ADMIN: "مدیر ارشد",
@@ -16,12 +13,18 @@ export const ROLE_LABELS_FA: Record<Role, string> = {
 };
 
 export const STAFF_ROLES: Role[] = [
-  Role.SUPER_ADMIN,
-  Role.ACCOUNTANT,
-  Role.CRM_SUPPORT_AGENT,
-  Role.DEPARTMENT_LEADER,
-  Role.FIELD_INSPECTOR,
-  Role.OPERATIONS_MANAGER,
-  Role.HR_MANAGER,
-  Role.FINANCE_MANAGER,
+  "SUPER_ADMIN",
+  "ACCOUNTANT",
+  "CRM_SUPPORT_AGENT",
+  "DEPARTMENT_LEADER",
+  "FIELD_INSPECTOR",
+  "OPERATIONS_MANAGER",
+  "HR_MANAGER",
+  "FINANCE_MANAGER",
 ];
+
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
+export function isStaffRole(role: Role): role is StaffRole {
+  return STAFF_ROLES.includes(role);
+}

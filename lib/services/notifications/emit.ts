@@ -13,7 +13,10 @@ import {
   isSmsNotificationsEnabled,
 } from "@/lib/services/notifications/flags";
 import { maskEmail, maskMobile } from "@/lib/services/notifications/mask";
-import { isChannelEnabled } from "@/lib/services/notifications/preferences";
+import {
+  isChannelEnabledFromMap,
+  loadChannelPreferenceMap,
+} from "@/lib/services/notifications/preferences";
 import { renderTemplate } from "@/lib/services/notifications/render";
 import { emitNotificationSchema } from "@/lib/validations/notifications";
 
@@ -74,20 +77,22 @@ export async function emitNotification(raw: EmitNotificationInput | unknown) {
   ).filter((c) => c !== "PUSH");
 
   const uniqueIds = [...new Set(input.recipientUserIds)];
-  const users = await prisma.user.findMany({
-    where: { id: { in: uniqueIds } },
-    select: { id: true, mobile: true, email: true },
-  });
+  const [users, templates, prefMap] = await Promise.all([
+    prisma.user.findMany({
+      where: { id: { in: uniqueIds } },
+      select: { id: true, mobile: true, email: true },
+    }),
+    prisma.notificationTemplate.findMany({
+      where: {
+        eventKey: input.eventKey,
+        locale: "fa",
+        isActive: true,
+        channel: { in: channels },
+      },
+    }),
+    loadChannelPreferenceMap(uniqueIds, catalog.category, channels),
+  ]);
   const userMap = new Map(users.map((u) => [u.id, u]));
-
-  const templates = await prisma.notificationTemplate.findMany({
-    where: {
-      eventKey: input.eventKey,
-      locale: "fa",
-      isActive: true,
-      channel: { in: channels },
-    },
-  });
   const templateMap = new Map(templates.map((t) => [t.channel, t]));
 
   const createdIds: string[] = [];
@@ -122,7 +127,7 @@ export async function emitNotification(raw: EmitNotificationInput | unknown) {
     const deliveries: DeliveryCreate[] = [];
 
     for (const channel of channels) {
-      const prefOn = await isChannelEnabled(userId, catalog.category, channel);
+      const prefOn = isChannelEnabledFromMap(prefMap, userId, channel);
       const flagOn = channelFlagOn(channel);
 
       if (channel === "IN_APP") {

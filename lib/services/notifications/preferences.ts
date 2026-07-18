@@ -28,6 +28,47 @@ export async function isChannelEnabled(
   return row.enabled;
 }
 
+/**
+ * Batch-load preference rows for emit paths.
+ * Missing rows mean enabled (same lazy-default as `isChannelEnabled`).
+ */
+export async function loadChannelPreferenceMap(
+  userIds: string[],
+  category: NotificationCategory,
+  channels: NotificationChannel[],
+): Promise<Map<string, boolean>> {
+  const uniqueUserIds = [...new Set(userIds)];
+  const uniqueChannels = [...new Set(channels)];
+  const map = new Map<string, boolean>();
+
+  if (uniqueUserIds.length === 0 || uniqueChannels.length === 0) {
+    return map;
+  }
+
+  const rows = await prisma.notificationPreference.findMany({
+    where: {
+      userId: { in: uniqueUserIds },
+      category,
+      channel: { in: uniqueChannels },
+    },
+    select: { userId: true, channel: true, enabled: true },
+  });
+
+  for (const row of rows) {
+    map.set(`${row.userId}:${row.channel}`, row.enabled);
+  }
+  return map;
+}
+
+export function isChannelEnabledFromMap(
+  map: Map<string, boolean>,
+  userId: string,
+  channel: NotificationChannel,
+): boolean {
+  const value = map.get(`${userId}:${channel}`);
+  return value === undefined ? true : value;
+}
+
 export type PreferenceMatrixCell = {
   category: NotificationCategory;
   channel: NotificationChannel;

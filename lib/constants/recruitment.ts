@@ -1,4 +1,4 @@
-import {
+import type {
   CooperationType,
   Discipline,
   LicenseCompetence,
@@ -8,16 +8,6 @@ import {
   SoftwareTool,
   SpecialtyCode,
 } from "@prisma/client";
-import { z } from "zod";
-
-export const disciplineSchema = z.nativeEnum(Discipline);
-export const officeDistanceSchema = z.nativeEnum(OfficeDistance);
-export const cooperationTypeSchema = z.nativeEnum(CooperationType);
-export const licenseCompetenceSchema = z.nativeEnum(LicenseCompetence);
-export const licenseGradeSchema = z.nativeEnum(LicenseGrade);
-export const specialtyCodeSchema = z.nativeEnum(SpecialtyCode);
-export const softwareToolSchema = z.nativeEnum(SoftwareTool);
-export const proficiencySchema = z.nativeEnum(Proficiency);
 
 export const DISCIPLINE_LABELS_FA: Record<Discipline, string> = {
   ARCHITECTURE: "معماری",
@@ -76,29 +66,29 @@ export const SPECIALTY_LABELS_FA: Record<SpecialtyCode, string> = {
 
 export const SPECIALTIES_BY_DISCIPLINE: Record<Discipline, SpecialtyCode[]> = {
   ARCHITECTURE: [
-    SpecialtyCode.ARCH_PHASE_1,
-    SpecialtyCode.ARCH_PHASE_2,
-    SpecialtyCode.ARCH_FACADE,
-    SpecialtyCode.ARCH_INTERIOR,
-    SpecialtyCode.ARCH_3D_RENDER,
+    "ARCH_PHASE_1",
+    "ARCH_PHASE_2",
+    "ARCH_FACADE",
+    "ARCH_INTERIOR",
+    "ARCH_3D_RENDER",
   ],
   STRUCTURE: [
-    SpecialtyCode.STR_PHASE2_CALC,
-    SpecialtyCode.STR_ASBUILT,
-    SpecialtyCode.STR_SEISMIC_RETROFIT,
-    SpecialtyCode.STR_RETAINING_SHOP,
+    "STR_PHASE2_CALC",
+    "STR_ASBUILT",
+    "STR_SEISMIC_RETROFIT",
+    "STR_RETAINING_SHOP",
   ],
   MECHANICAL: [
-    SpecialtyCode.MECH_PHASE2,
-    SpecialtyCode.MECH_WATER_FIRE,
-    SpecialtyCode.MECH_ASBUILT,
-    SpecialtyCode.MECH_GAS,
+    "MECH_PHASE2",
+    "MECH_WATER_FIRE",
+    "MECH_ASBUILT",
+    "MECH_GAS",
   ],
   ELECTRICAL: [
-    SpecialtyCode.ELEC_PHASE2,
-    SpecialtyCode.ELEC_BMS_CCTV,
-    SpecialtyCode.ELEC_ASBUILT,
-    SpecialtyCode.ELEC_EARTHING,
+    "ELEC_PHASE2",
+    "ELEC_BMS_CCTV",
+    "ELEC_ASBUILT",
+    "ELEC_EARTHING",
   ],
 };
 
@@ -144,28 +134,3 @@ export const TEHRAN_DISTRICTS = [
   { code: "21", labelFa: "منطقه ۲۱" },
   { code: "22", labelFa: "منطقه ۲۲" },
 ] as const;
-
-export const tehranDistrictCodeSchema = z.enum([
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20",
-  "21",
-  "22",
-]);

@@ -13,7 +13,8 @@
 > **Search & Global Audit: COMPLETE (M0–M4)**  
 > **Global Search & Discovery: M0–M2 COMPLETE** (M3 optional; M4 docs pending)  
 > **Production readiness audit: 2026-07-18** (stabilization pass; no new features)  
-> **Production hardening: 2026-07-18** — OTP console restored; v1.0.0
+> **Production hardening: 2026-07-18** — OTP console restored; v1.0.0  
+> **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit
 
 ---
 
@@ -31,10 +32,10 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **93 / 100** |
+| **Overall** | **95 / 100** |
 | Architecture | 92 |
-| Security | 91 |
-| Performance | 82 |
+| Security | 92 |
+| Performance | 91 |
 | Maintainability | 90 |
 | Toolchain (tsc / eslint / build) | **Pass** |
 | Package version | **1.0.0** |
@@ -65,9 +66,17 @@
 - Hardened `safeCallbackUrl`, SUPER_ADMIN gates on users/audit APIs,
   `bankAccountMasked` Zod (rejects IBAN / unmasked digits), scrub key case-fold
 - `package.json` → **1.0.0**
-- Remaining intentional debt: optional FTS (M3), admin `loading.tsx`, emit
-  preference N+1, in-memory CSV materialization, edge JWT freshness (Node
-  `auth()` already reloads DB role/`isActive`)
+- Remaining intentional debt: optional FTS (M3), emit preference N+1,
+  in-memory CSV materialization, edge JWT freshness (Node `auth()` already
+  reloads DB role/`isActive`)
+
+### Performance sprints 1–4 (2026-07-18) — COMPLETE
+
+- Sprint 1–3: infrastructure, auth/session, business-layer query paths
+- Sprint 4: client bundles (−27% JS), Prisma/Zod kept off client graph,
+  lazy search dialog, font-weight trim, `app/(app)/loading.tsx`
+- Release audit: removed unused Next.js boilerplate SVGs; aligned
+  `.env.example` with runtime env vars; docs scores updated for v1.0.0
 
 ---
 

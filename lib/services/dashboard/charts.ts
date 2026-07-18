@@ -153,35 +153,36 @@ async function buildOperationsTrend(
   const scope = await getOperationsReadScope(actor);
   const months = listRecentPersianMonthKeys(6);
 
-  const missionCounts: number[] = [];
-  const visitCounts: number[] = [];
+  const monthCounts = await Promise.all(
+    months.map(async (month) => {
+      const bounds = getPersianMonthBounds(month.year, month.month);
+      const [missions, visits] = await Promise.all([
+        scope.includeMissions
+          ? prisma.fieldMission.count({
+              where: {
+                status: "COMPLETED",
+                completedAt: { gte: bounds.from, lte: bounds.to },
+              },
+            })
+          : Promise.resolve(0),
+        prisma.siteVisit.count({
+          where: {
+            AND: [
+              scope.siteVisitWhere,
+              {
+                status: { in: ["REPORTED", "CLOSED"] },
+                scheduledAt: { gte: bounds.from, lte: bounds.to },
+              },
+            ],
+          },
+        }),
+      ]);
+      return { missions, visits };
+    }),
+  );
 
-  for (const month of months) {
-    const bounds = getPersianMonthBounds(month.year, month.month);
-    const [missions, visits] = await Promise.all([
-      scope.includeMissions
-        ? prisma.fieldMission.count({
-            where: {
-              status: "COMPLETED",
-              completedAt: { gte: bounds.from, lte: bounds.to },
-            },
-          })
-        : Promise.resolve(0),
-      prisma.siteVisit.count({
-        where: {
-          AND: [
-            scope.siteVisitWhere,
-            {
-              status: { in: ["REPORTED", "CLOSED"] },
-              scheduledAt: { gte: bounds.from, lte: bounds.to },
-            },
-          ],
-        },
-      }),
-    ]);
-    missionCounts.push(missions);
-    visitCounts.push(visits);
-  }
+  const missionCounts = monthCounts.map((row) => row.missions);
+  const visitCounts = monthCounts.map((row) => row.visits);
 
   const datasets: ChartDataset[] = [
     {

@@ -1,4 +1,4 @@
-import {
+import type {
   CooperationSubmissionStatus,
   RecruitmentEventType,
 } from "@prisma/client";

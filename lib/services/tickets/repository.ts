@@ -87,7 +87,9 @@ export async function findTickets(
     skip: options?.skip,
     take: options?.take ?? 50,
     include: {
-      department: true,
+      department: {
+        select: { id: true, slug: true, nameFa: true },
+      },
       createdBy: {
         select: { id: true, name: true, mobile: true, role: true },
       },

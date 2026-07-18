@@ -4,8 +4,22 @@ import path from "node:path";
 import type { StorageProvider, StoredFile } from "./types";
 
 function getRoot(): string {
-  const root = process.env.STORAGE_LOCAL_ROOT ?? "./storage/uploads";
-  return path.isAbsolute(root) ? root : path.join(process.cwd(), root);
+  const configured = process.env.STORAGE_LOCAL_ROOT?.trim();
+  if (configured && path.isAbsolute(configured)) {
+    return configured;
+  }
+  if (configured) {
+    return path.join(
+      /* turbopackIgnore: true */ process.cwd(),
+      configured,
+    );
+  }
+  // Static subfolder segments + ignore marker for NFT/Turbopack tracing.
+  return path.join(
+    /* turbopackIgnore: true */ process.cwd(),
+    "storage",
+    "uploads",
+  );
 }
 
 export function createLocalStorageProvider(): StorageProvider {

@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export const DEPARTMENT_SLUGS = {
   GENERAL: "general",
   LEGAL: "legal",
@@ -7,11 +5,6 @@ export const DEPARTMENT_SLUGS = {
 
 export type DepartmentSlug =
   (typeof DEPARTMENT_SLUGS)[keyof typeof DEPARTMENT_SLUGS];
-
-export const departmentSlugSchema = z.enum([
-  DEPARTMENT_SLUGS.GENERAL,
-  DEPARTMENT_SLUGS.LEGAL,
-]);
 
 export const DEPARTMENT_LABELS_FA: Record<DepartmentSlug, string> = {
   general: "اداری عمومی",

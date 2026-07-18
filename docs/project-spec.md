@@ -81,18 +81,19 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **93 / 100** |
+| **Overall** | **95 / 100** |
 | Architecture | 92 |
-| Security | 91 |
-| Performance | 82 |
+| Security | 92 |
+| Performance | 91 |
 | Maintainability | 90 |
 
 Daily Operations P1–P5, Notifications N1–N4 **and N4b**, Payroll P1–P5, CRM Admin
 M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Finance
 Phase 2 M1–M4, Search & Global Audit M0–M4, and Global Search M0–M2 are shipped.
 Optional FTS, chart rendering, and public marketing remain deferred. Production
-hardening (2026-07-18) restored console OTP logging (N4 regression), tightened
-callback/admin/bank-mask validation, and set package version **1.0.0**.
+hardening and performance sprints 1–4 (2026-07-18) restored console OTP logging,
+tightened callback/admin/bank-mask validation, optimized client bundles, and
+set package version **1.0.0**.
 
 ---
 

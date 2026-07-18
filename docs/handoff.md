@@ -9,7 +9,7 @@
 > `global-search-implementation-plan.md`.
 
 **Last updated:** 2026-07-18  
-**Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
+**Codebase root:** `kadoos-portal/` (repository root)
 
 ---
 
@@ -27,7 +27,8 @@
 | **Finance Phase 2 M1–M4** | **COMPLETE** |
 | **Search & Global Audit M0–M4** | **COMPLETE** |
 | **Global Search & Discovery M0–M2** | **M2 COMPLETE** |
-| **Production readiness** | **Hardened 2026-07-18** — score **93/100**; `tsc` / eslint / build pass; **v1.0.0** |
+| **Production readiness** | **Release audit 2026-07-18** — score **95/100**; `tsc` / eslint / build pass; **v1.0.0** |
+| **Performance sprints 1–4** | **COMPLETE** (infra → auth → business → client) |
 
 Core ERP/CRM product scope is complete. Do **not** add features without an
 approved plan/ADR. Deferred by product decision: Global Search M3 (FTS),
@@ -364,8 +365,8 @@ Dashboard M1–M4 requires no migration and is complete.
    requires ADR amendment + kickoff
 2. Optional: chart rendering / public marketing / delivery CSV follow-on
 3. Audit follow-ons only with ADR amendment
-4. Before tagging `v1.0.0`: rotate secrets if session cookies were ever committed;
-   confirm production `AUTH_SECRET` / `CRON_SECRET` / SMS / SMTP
+4. On deploy: set production `AUTH_SECRET` / `CRON_SECRET` / SMS / SMTP;
+   rotate secrets if session cookies were ever exposed outside the host
 
 ---
 

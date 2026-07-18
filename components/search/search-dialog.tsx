@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   type KeyboardEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -50,8 +51,11 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [failed, setFailed] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
+  const orderedHits = useMemo(
+    () => orderedSearchResults(response?.results ?? []),
+    [response?.results],
+  );
   const hits = response?.results ?? [];
-  const orderedHits = orderedSearchResults(hits);
 
   useEffect(() => {
     if (!open) return;

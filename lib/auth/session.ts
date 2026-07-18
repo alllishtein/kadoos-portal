@@ -1,5 +1,10 @@
+import { cache } from "react";
+
 import { auth } from "@/auth";
-import { loadActiveSessionUser } from "@/lib/auth/active-user";
+import {
+  loadActiveSessionUser,
+  type ActiveSessionUser,
+} from "@/lib/auth/active-user";
 
 export class UnauthorizedError extends Error {
   constructor(message = "UNAUTHORIZED") {
@@ -15,16 +20,21 @@ export async function getSession() {
 /**
  * Returns the authenticated user with live DB role/isActive.
  * Inactive or missing users are treated as unauthenticated.
+ *
+ * Per-request memoized so layout + page + nested guards share one resolution.
+ * `auth()` JWT callback already reloads from DB; `loadActiveSessionUser` is
+ * also cached so the belt-and-suspenders re-check does not hit Prisma twice.
  */
-export async function getCurrentUser() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return null;
-  }
+export const getCurrentUser = cache(
+  async (): Promise<ActiveSessionUser | null> => {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return null;
+    }
 
-  // Belt-and-suspenders: re-check DB even if JWT already refreshed via auth().
-  return loadActiveSessionUser(session.user.id);
-}
+    return loadActiveSessionUser(session.user.id);
+  },
+);
 
 export async function requireAuth() {
   const user = await getCurrentUser();

@@ -2,7 +2,9 @@
 
 Internal ERP / CRM for **Kadoos Engineering Group** (Persian fa-IR, RTL).
 
-Living product docs: `docs/project-spec.md`, `docs/progress.md`, `docs/handoff.md`,
+Living product docs: **`docs/master-project-handoff.md`** (engineering handoff),
+**`docs/functional-usage-guide.md`** (business usage handbook), plus
+`docs/project-spec.md`, `docs/progress.md`, `docs/handoff.md`,
 `docs/implementation-plan.md`, `docs/architecture-decisions.md`.
 
 ## Stack
@@ -39,7 +41,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Version
 
-**1.0.0** — core ERP/CRM feature-complete; production-hardened 2026-07-18.
+**1.0.0** — core ERP/CRM feature-complete; production-hardened and
+performance-sprint complete (2026-07-18).
 
 ## Shipped modules (v1)
 

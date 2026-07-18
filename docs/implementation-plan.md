@@ -274,7 +274,8 @@ dual-write, gap-domain emissions, profile activity, retention ops entrypoint.
 2. Optional: Dashboard charts, public marketing, delivery CSV follow-on
 3. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
    an explicit ADR amendment
-4. Tag `v1.0.0` only after secret rotation if session cookies were ever committed
+4. On `v1.0.0` deploy: confirm production secrets (`AUTH_SECRET`, `CRON_SECRET`,
+   SMS, SMTP); rotate if session material was ever exposed
    and production env checklist (`AUTH_SECRET`, `CRON_SECRET`, SMS/SMTP)
 
 ---

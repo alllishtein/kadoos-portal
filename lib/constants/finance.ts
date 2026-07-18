@@ -1,4 +1,4 @@
-import {
+import type {
   ExpenseCategory,
   IncomeCategory,
   MissionAgency,
@@ -8,14 +8,6 @@ import {
   TransactionType,
   VisitDiscipline,
 } from "@prisma/client";
-import { z } from "zod";
-
-export const transactionTypeSchema = z.nativeEnum(TransactionType);
-export const paymentMethodSchema = z.nativeEnum(PaymentMethod);
-export const incomeCategorySchema = z.nativeEnum(IncomeCategory);
-export const expenseCategorySchema = z.nativeEnum(ExpenseCategory);
-export const missionAgencySchema = z.nativeEnum(MissionAgency);
-export const visitDisciplineSchema = z.nativeEnum(VisitDiscipline);
 
 export const TRANSACTION_TYPE_LABELS_FA: Record<TransactionType, string> = {
   INCOME: "درآمد",

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import { STAFF_ROLES } from "@/lib/constants/roles";
+import { isStaffRole } from "@/lib/constants/roles";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { departmentOperatorCreateSchema } from "@/lib/validations/organizations";
@@ -53,7 +53,7 @@ export async function assignDepartmentOperator(
   if (!user.isActive) {
     throw new CrmAdminServiceError("User is inactive", "CONFLICT");
   }
-  if (!STAFF_ROLES.includes(user.role)) {
+  if (!isStaffRole(user.role)) {
     throw new CrmAdminServiceError(
       "External user cannot be a department operator",
       "VALIDATION",

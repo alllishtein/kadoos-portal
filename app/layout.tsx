@@ -5,24 +5,27 @@ import "./globals.css";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  // Weights actually used: normal/medium/semibold/bold (no extrabold).
+  weight: ["400", "500", "600", "700"],
   variable: "--font-vazirmatn",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  // Mono annotations use default/medium weight only.
+  weight: ["400", "500"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "پورتال گروه مهندسی کادوس",
+    default: "گروه مهندسی کادوس",
     template: "%s | کادوس",
   },
-  description: "پورتال داخلی و CRM گروه مهندسی کادوس",
+  description:
+    "وب‌سایت رسمی و پرتال گروه مهندسی کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و سامانه داخلی.",
 };
 
 export default function RootLayout({

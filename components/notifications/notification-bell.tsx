@@ -25,7 +25,7 @@ export function NotificationBell({ initialCount }: Props) {
       });
       if (!res.ok) return;
       const data = (await res.json()) as { count: number };
-      setCount(data.count);
+      setCount((current) => (current === data.count ? current : data.count));
     } catch {
       /* fail-open */
     }
@@ -40,7 +40,11 @@ export function NotificationBell({ initialCount }: Props) {
         });
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as { count: number };
-        if (!cancelled) setCount(data.count);
+        if (!cancelled) {
+          setCount((current) =>
+            current === data.count ? current : data.count,
+          );
+        }
       } catch {
         /* fail-open */
       }

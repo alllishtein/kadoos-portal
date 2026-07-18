@@ -2,24 +2,9 @@ import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
 import { authConfig } from "@/auth.config";
+import { isWebsitePublicPath } from "@/lib/website/routes";
 
 const { auth } = NextAuth(authConfig);
-
-function isPublicPath(pathname: string): boolean {
-  if (pathname === "/" || pathname === "/about" || pathname === "/contact") {
-    return true;
-  }
-  if (pathname === "/login") {
-    return true;
-  }
-  if (pathname.startsWith("/cooperate")) {
-    return true;
-  }
-  if (pathname.startsWith("/api/auth")) {
-    return true;
-  }
-  return false;
-}
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -32,7 +17,7 @@ export default auth((req) => {
   // Do not bounce /login based on the edge JWT alone. Node `auth()` (with DB
   // freshness) decides whether the session is still valid; bouncing here can
   // trap deactivated users in a login↔dashboard redirect loop.
-  if (!isLoggedIn && !isPublicPath(pathname)) {
+  if (!isLoggedIn && !isWebsitePublicPath(pathname)) {
     return NextResponse.redirect(new URL("/login", req.nextUrl));
   }
 

@@ -1,5 +1,9 @@
 import Link from "next/link";
 
+/**
+ * @deprecated Prefer WebsiteHeader via WebsiteShell.
+ * Kept as a thin alias so any residual imports remain safe.
+ */
 export function PublicHeader() {
   return (
     <header className="flex items-center justify-between border-b border-ink/15 pb-4">
@@ -7,7 +11,7 @@ export function PublicHeader() {
         <p className="font-mono text-[10px] tracking-widest text-line" data-latin-nums="true">
           {"// KADOOS ENG"}
         </p>
-        <Link href="/login" className="text-lg font-bold text-ink">
+        <Link href="/" className="text-lg font-bold text-ink">
           گروه مهندسی کادوس
         </Link>
       </div>

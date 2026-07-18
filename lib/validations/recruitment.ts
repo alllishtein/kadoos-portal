@@ -13,11 +13,33 @@ import {
 } from "@prisma/client";
 import { z } from "zod";
 
-import {
-  SPECIALTIES_BY_DISCIPLINE,
-  tehranDistrictCodeSchema,
-} from "@/lib/constants/recruitment";
+import { SPECIALTIES_BY_DISCIPLINE } from "@/lib/constants/recruitment";
 import { normalizeMobile, isValidIranMobile } from "@/lib/utils/mobile";
+
+export const tehranDistrictCodeSchema = z.enum([
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20",
+  "21",
+  "22",
+]);
 
 export const disciplineSlugSchema = z.enum([
   "architecture",

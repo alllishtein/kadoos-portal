@@ -1,12 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 
 import { KeyboardShortcuts } from "./keyboard-shortcuts";
-import { SearchDialog } from "./search-dialog";
+
+const SearchDialog = dynamic(
+  () =>
+    import("./search-dialog").then((mod) => ({ default: mod.SearchDialog })),
+  { ssr: false },
+);
 
 export function SearchPalette() {
   const [open, setOpen] = useState(false);
+  const [dialogReady, setDialogReady] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
@@ -15,6 +22,7 @@ export function SearchPalette() {
         return;
       }
       event.preventDefault();
+      setDialogReady(true);
       setOpen((current) => !current);
     }
 
@@ -26,7 +34,10 @@ export function SearchPalette() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setDialogReady(true);
+          setOpen(true);
+        }}
         aria-haspopup="dialog"
         aria-expanded={open}
         className="flex h-9 items-center gap-2 border border-ink/20 px-2.5 text-xs text-ink-soft hover:bg-paper-dim hover:text-ink sm:min-w-36 sm:justify-between"
@@ -47,7 +58,7 @@ export function SearchPalette() {
         </span>
         <KeyboardShortcuts compact />
       </button>
-      <SearchDialog open={open} onClose={close} />
+      {dialogReady ? <SearchDialog open={open} onClose={close} /> : null}
     </>
   );
 }

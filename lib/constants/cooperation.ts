@@ -1,4 +1,4 @@
-import {
+import type {
   CooperationSubmissionFileType,
   CooperationSubmissionStatus,
 } from "@prisma/client";

@@ -144,23 +144,28 @@ export async function aggregateFinanceReports(
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const pendingChecks = await prisma.transaction.findMany({
-    where: {
-      ...where,
-      paymentMethod: "CHECK",
-      checkDueDate: { gte: today },
-    },
-    orderBy: { checkDueDate: "asc" },
-    take: 50,
-    select: {
-      id: true,
-      transactionNumber: true,
-      amount: true,
-      checkDueDate: true,
-      companyLabel: true,
-      company: { select: { name: true } },
-    },
-  });
+  // Derive pending checks from the already-loaded report rows (same `where`)
+  // instead of a second unbounded-range findMany.
+  const pendingChecks = rows
+    .filter(
+      (row) =>
+        row.paymentMethod === "CHECK" &&
+        row.checkDueDate != null &&
+        row.checkDueDate >= today,
+    )
+    .sort((a, b) => {
+      const aTime = a.checkDueDate?.getTime() ?? 0;
+      const bTime = b.checkDueDate?.getTime() ?? 0;
+      return aTime - bTime;
+    })
+    .slice(0, 50)
+    .map((r) => ({
+      id: r.id,
+      transactionNumber: r.transactionNumber,
+      amount: Number(r.amount),
+      checkDueDate: r.checkDueDate,
+      companyLabel: r.company?.name ?? r.companyLabel,
+    }));
 
   return {
     byMonth: [...byMonthMap.entries()]
@@ -176,13 +181,7 @@ export async function aggregateFinanceReports(
     })),
     byCompany: [...byCompany.values()],
     byProject: [...byProject.values()],
-    pendingChecks: pendingChecks.map((r) => ({
-      id: r.id,
-      transactionNumber: r.transactionNumber,
-      amount: Number(r.amount),
-      checkDueDate: r.checkDueDate,
-      companyLabel: r.company?.name ?? r.companyLabel,
-    })),
+    pendingChecks,
     transactionCount: rows.length,
   };
 }

@@ -1,7 +1,7 @@
 import { AccountKind, Role } from "@prisma/client";
 import { z } from "zod";
 
-import { STAFF_ROLES } from "@/lib/constants/roles";
+import { isStaffRole } from "@/lib/constants/roles";
 import { assertIranMobile, isValidIranMobile } from "@/lib/utils/mobile";
 
 const optional = <T extends z.ZodType>(schema: T) =>
@@ -31,11 +31,7 @@ export const iranMobileSchema = z
   })
   .refine(isValidIranMobile, "INVALID_MOBILE");
 
-export const staffRoleSchema = z
-  .nativeEnum(Role)
-  .refine((role): role is (typeof STAFF_ROLES)[number] =>
-    STAFF_ROLES.includes(role),
-  );
+export const staffRoleSchema = z.nativeEnum(Role).refine(isStaffRole);
 
 export const userListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
