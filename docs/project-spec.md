@@ -33,7 +33,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Finance** | Manual/payroll ledger, void, notes/files, filtered HTML reports and streaming CSV |
 | **Daily Operations** | Field missions, site visits, timelines, dashboard counters |
 | **Payroll** | Compensation, advances, approval/pay, ledger bridge, employee payslips, reports and CSV (P1–P5 shipped) |
-| **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery dashboard N4b deferred |
+| **Comms** | In-app + async SMS/EMAIL dispatch (N4); delivery observability/ops + multi-gateway SMS (N4b) |
 | **Dashboard & Insights** | Role-composed KPIs, chart-ready trends, summary API |
 
 ---
@@ -58,6 +58,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Notifications N2** | Ticket + recruitment emit hooks |
 | **Notifications N3** | Finance void + Daily Operations emits |
 | **Notifications N4** | SMS/SMTP providers + atomic dispatch worker |
+| **Notifications N4b** | Delivery admin dashboard, retry/cancel/recover, optional IPPanel/Faraz SMS + fallback |
 | **Payroll P1** | Employee profiles, compensation, advances, payroll periods; roles HR/Finance manager |
 | **Payroll P2** | Payroll engine: runs/lines/items, generate/adjust, admin UI, `PAYROLL_GENERATED` |
 | **Payroll P3** | Approval workflow: `IN_REVIEW` → `APPROVED` → `LOCKED` (+ reject/void/reopen), immutable lines, `PAYROLL_APPROVED` |
@@ -71,8 +72,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 
 | Module | Summary |
 |--------|---------|
-| **Global Search & Discovery** | ADR-029 M0 accepted; M1 federated entity search + SUPER_ADMIN audit activity (kickoff required) |
-| **Notifications N4b** | Optional — delivery admin dashboard + extra SMS gateways |
+| **Global Search M3–M4** | Optional FTS / docs closeout (M0–M2 shipped) |
 | **Advanced analytics** | Optional chart rendering over existing dashboard DTOs |
 | **Public marketing** | Full home/about/contact port of static HTML |
 
@@ -86,10 +86,10 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Performance | 82 |
 | Maintainability | 88 |
 
-Daily Operations P1–P5, Notifications N1–N4, Payroll P1–P5, CRM Admin
+Daily Operations P1–P5, Notifications N1–N4 **and N4b**, Payroll P1–P5, CRM Admin
 M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Finance
-Phase 2 M1–M4, and Search & Global Audit M0–M4 are shipped. Optional
-Notifications N4b and chart rendering remain deferred.
+Phase 2 M1–M4, Search & Global Audit M0–M4, and Global Search M0–M2 are shipped.
+Optional chart rendering and public marketing remain deferred.
 
 ---
 
@@ -245,13 +245,14 @@ Always re-check in services; UI hiding is not security.
   remain hidden.
 - Operational CSV exports are SUPER_ADMIN / OPERATIONS_MANAGER only.
 
-**Notifications (N1–N4)**
+**Notifications (N1–N4 + N4b)**
 
 - Soft entity refs; lazy prefs; masked destinations in DB.
 - N2–N3 domain emits; N4 async dispatch (`PENDING → SENDING → SENT/FAILED`).
 - Raw mobile/email resolved from `User` at dispatch only.
 - Emit-time channel flags are authoritative; dispatch does not re-check.
-- Delivery observability UI: N4b.
+- N4b: SUPER_ADMIN delivery observability/ops + optional multi-gateway SMS
+  (`SMS_PROVIDER` / `SMS_PROVIDER_FALLBACK`; Melipayamak + IPPanel/Faraz).
 
 ---
 

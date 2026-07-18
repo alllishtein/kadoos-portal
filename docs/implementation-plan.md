@@ -11,7 +11,9 @@
 
 # Notifications Module — SHIPPED
 
-N1–N4 complete. N4b deferred. See prior docs / ADR-018…021.
+N1–N4 complete. **N4b COMPLETE** (delivery observability/ops + optional
+IPPanel/Faraz SMS with env fallback). See ADR-018…021 and
+`docs/notifications-n4b-implementation-plan.md`.
 
 ---
 
@@ -240,11 +242,9 @@ date semantics, and optional ledger export shortcuts.
 
 # Recommended next modules
 
-> Full ranking: `docs/finance-p2-implementation-plan.md` (2026-07-17 audit).
-
-1. **Global Search & Discovery M1** — ADR-029; federated `/api/search` (explicit
-   kickoff required; no migration)
-2. Optional: Dashboard charts, Notifications N4b, public marketing
+1. **Global Search M3 (optional)** — measure federation first; FTS needs ADR
+   amendment + kickoff; or Global Search M4 docs closeout
+2. Optional: Dashboard charts, public marketing, delivery CSV follow-on
 3. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
    an explicit ADR amendment
 

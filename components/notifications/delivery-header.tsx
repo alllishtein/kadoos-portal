@@ -38,7 +38,7 @@ function categoryLabel(category: string): string {
 }
 
 export function DeliveryHeader({ detail }: Props) {
-  const { delivery, notification } = detail;
+  const { delivery, notification, smsConfig } = detail;
 
   return (
     <div className="flex flex-col gap-3 border border-ink/20 p-4">
@@ -91,6 +91,21 @@ export function DeliveryHeader({ detail }: Props) {
             {delivery.attemptCount}/{delivery.maxAttempts}
           </dd>
         </div>
+        {smsConfig ? (
+          <div className="sm:col-span-2 lg:col-span-4">
+            <dt className="font-mono text-[10px] text-ink-soft">
+              SMS CONFIG (ENV)
+            </dt>
+            <dd className="font-mono text-xs" dir="ltr" data-latin-nums="true">
+              primary={smsConfig.primary}
+              {smsConfig.fallback
+                ? ` · fallback=${smsConfig.fallback}`
+                : " · fallback=off"}
+              {" · "}
+              active={smsConfig.active}
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       <DeliveryDetailActions

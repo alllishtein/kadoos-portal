@@ -18,7 +18,8 @@ export async function sendResolved(
       body: resolved.text,
     });
     return {
-      providerName: provider.name,
+      // Prefer providerName from composite/fallback so audit records who sent.
+      providerName: result.providerName ?? provider.name,
       providerMessageId: result.messageId,
     };
   }

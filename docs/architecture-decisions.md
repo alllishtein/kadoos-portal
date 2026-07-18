@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-17 (ADR-029 Global Search M0 accepted)
+**Last updated:** 2026-07-17 (ADR-021 N4b multi-gateway note; ADR-029 accepted)
 
 ---
 
@@ -190,9 +190,11 @@
 
 **Decision:** SMS/EMAIL delivery is asynchronous. `emitNotification` creates `PENDING` rows only. Dispatch claims rows with PostgreSQL `FOR UPDATE SKIP LOCKED` (`PENDING → SENDING`), resolves raw destinations from `User` (never masked `destination`), sends via `lib/providers/sms` and `lib/providers/email`, and finalizes `SENT` / `FAILED` / retry (`PENDING` + `nextAttemptAt`). Stale `SENDING` rows recover via `updatedAt` timeout. Sequential sends in v1. Emit-time `NOTIFICATIONS_*_ENABLED` flags are not re-checked at dispatch. Manual (`SUPER_ADMIN`) and cron (`CRON_SECRET`) endpoints call `processDispatchBatch()`.
 
-**Why:** Option A separation; no duplicate sends under concurrency; privacy-safe storage with real sends at dispatch time.
+**N4b (2026-07-17):** SMS gateway selection stays inside `lib/providers/sms`. Primary gateway is `SMS_PROVIDER` (`console` | `melipayamak` | `ippanel` | `farazsms`). Optional `SMS_PROVIDER_FALLBACK` wraps a composite provider that retries only on **transient** primary failures (CONFIG errors do not fall through). Dispatch and OTP continue to call `getSmsProvider()` only — no hardcoded gateway names in claim/send. Delivery admin observability/ops (N4b M1–M3) are SUPER_ADMIN-only and do not change Option A emit semantics.
 
-**Status:** Accepted (N4 shipped 2026-07-16).
+**Why:** Option A separation; no duplicate sends under concurrency; privacy-safe storage with real sends at dispatch time; multi-gateway without rewriting the queue.
+
+**Status:** Accepted (N4 shipped 2026-07-16; N4b M1–M4 COMPLETE 2026-07-17).
 
 ---
 

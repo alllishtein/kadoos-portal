@@ -5,6 +5,8 @@ export interface SendSmsParams {
 
 export interface SendSmsResult {
   messageId?: string;
+  /** Actual sender when a composite/fallback provider is used. */
+  providerName?: string;
 }
 
 export interface SmsProvider {

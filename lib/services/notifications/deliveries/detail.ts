@@ -1,6 +1,7 @@
 import type { NotificationCategory } from "@prisma/client";
 
 import type { Actor } from "@/lib/services/crm/visibility";
+import { getSmsProviderSelection } from "@/lib/providers/sms";
 import { NOTIFICATION_CATALOG } from "@/lib/services/notifications/catalog";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
 import { canViewNotificationDeliveries } from "@/lib/services/notifications/permissions";
@@ -78,6 +79,12 @@ export type DeliveryDetailResponse = {
     nextAttemptAt: string | null;
     sentAt: string | null;
   };
+  /** Env-configured SMS selection (no secrets). Null for non-SMS deliveries. */
+  smsConfig: {
+    primary: string;
+    fallback: string | null;
+    active: string;
+  } | null;
 };
 
 function assertDeliveryAdmin(actor: Actor): void {
@@ -234,5 +241,16 @@ export async function getDeliveryDetail(
       nextAttemptAt: row.nextAttemptAt?.toISOString() ?? null,
       sentAt: row.sentAt?.toISOString() ?? null,
     },
+    smsConfig:
+      row.channel === "SMS"
+        ? (() => {
+            const selection = getSmsProviderSelection();
+            return {
+              primary: selection.primary,
+              fallback: selection.fallback,
+              active: selection.active,
+            };
+          })()
+        : null,
   };
 }

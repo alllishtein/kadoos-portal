@@ -17,7 +17,7 @@
 | Area | Status |
 |------|--------|
 | Notifications N1–N4 | COMPLETE |
-| **Notifications N4b** | **M1–M3 COMPLETE** (M4 pending; CSV deferred) |
+| **Notifications N4b** | **COMPLETE (M1–M4)** |
 | **Payroll P1–P5** | **COMPLETE** |
 | **Daily Operations P1–P5** | **COMPLETE** |
 | **CRM Admin M1–M4** | **COMPLETE** |
@@ -29,46 +29,33 @@
 
 ---
 
-## Notifications N4b M1–M3 — Delivery Observability & Ops · M3 COMPLETE
+## Notifications N4b M1–M4 — COMPLETE
 
 ```
-lib/services/notifications/deliveries/*     # M1 reads + M3 operations.ts
-lib/services/notifications/dispatch/recover.ts  # shared stale-SENDING recovery
-app/api/admin/notifications/deliveries/**   # M1 GETs + M3 retry/cancel/recover
-app/(app)/admin/notifications/deliveries/page.tsx
-app/(app)/admin/notifications/deliveries/[id]/page.tsx
-components/notifications/deliveries-summary.tsx
-components/notifications/deliveries-filters.tsx
-components/notifications/deliveries-table.tsx
-components/notifications/delivery-status-badge.tsx
-components/notifications/delivery-header.tsx
-components/notifications/delivery-detail.tsx
-components/notifications/delivery-actions.tsx
-components/layout/app-sidebar.tsx           # N-03 SUPER_ADMIN only
+lib/providers/sms/ippanel.ts              # Faraz/IPPanel secondary gateway
+lib/providers/sms/fallback.ts             # transient-only SMS_PROVIDER_FALLBACK
+lib/providers/sms/index.ts                # selection + getSmsProviderSelection()
+lib/services/notifications/deliveries/*   # M1 reads + M3 operations
+lib/services/notifications/dispatch/recover.ts
+lib/services/notifications/dispatch/send.ts  # records result.providerName
+app/api/admin/notifications/deliveries/**
+app/(app)/admin/notifications/deliveries/**
+components/notifications/deliveries-*
+components/notifications/delivery-*
 docs/notifications-n4b-implementation-plan.md
 ```
 
+**M4:** Optional second SMS gateway behind existing `SmsProvider` interface.
+`SMS_PROVIDER=ippanel|farazsms` (plus melipayamak/console). Optional
+`SMS_PROVIDER_FALLBACK` composites providers without changing dispatch/OTP
+call sites. Delivery detail shows non-secret env selection. No migration.
+
 **M3:** SUPER_ADMIN retry (FAILED→PENDING), cancel (PENDING→CANCELLED;
 idempotent on CANCELLED; never SENT/SENDING), and recover (shared dispatcher
-stale-SENDING primitive). Mutations are atomic with fail-closed
-`NOTIFICATIONS` AuditEvent rows. Detail Retry/Cancel + list Recover use
-confirm dialogs and `router.refresh()`. No CSV, no duplicate deliveries, no
-migration, claim/send path unchanged.
+stale-SENDING primitive). Mutations atomic with fail-closed `NOTIFICATIONS`
+AuditEvent rows.
 
-**M2:** SUPER_ADMIN RSC pages reuse M1 `listDeliveries` / `getDeliverySummary` /
-`getDeliveryDetail`. List shows summary cards, GET filters (status, channel,
-provider, eventKey, templateId, date range, pageSize), paginated newest-first
-table with masked destinations. Detail shows timeline, synthetic attempt
-history, provider/channel/template, scrubbed error, allowlisted variables —
-never raw payload.
-
-**M1 contract:** SUPER_ADMIN-only read APIs over existing `NotificationDelivery`
-rows. List is paginated newest-first with status/channel/provider/eventKey|
-templateId/date filters. Summary returns queue counters + rolling last24h/
-last7d. Detail returns masked destination, scrubbed `lastError`, allowlisted
-template variables, template metadata (SMS/sensitive bodyTemplate omitted),
-and synthetic attempt history (no per-attempt log table). Responses are
-private `no-store`.
+**M2/M1:** Observability UI + read APIs; masked destinations; private no-store.
 
 ---
 
@@ -367,11 +354,10 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Recommended next modules
 
-1. **Notifications N4b M4** — optional second SMS provider + docs closeout
-2. **Global Search M3 is optional** — measure federation p95 first; indexing
+1. **Global Search M3 is optional** — measure federation p95 first; indexing
    requires ADR amendment + kickoff
-3. Optional: delivery CSV follow-on / chart rendering / public marketing;
-   audit follow-ons only with ADR amendment
+2. Optional: chart rendering / public marketing / delivery CSV follow-on
+3. Audit follow-ons only with ADR amendment
 
 ---
 
@@ -408,9 +394,8 @@ Dashboard M1–M4 requires no migration and is complete.
     index. Exact priority must remain downstream of ACL-filtered adapters.
     Do not start M3 `SearchDocument`/FTS without measured need, ADR amendment,
     and an explicit kickoff.
-14. Notifications N4b M1–M3 are complete. Delivery observability and ops are
-    SUPER_ADMIN-only; destinations stay masked; never return raw mobile/email,
-    provider secrets, or SMS bodies for sensitive categories. Retry is
-    FAILED→PENDING only (preserve maxAttempts); cancel never touches SENT/
-    SENDING; recover reuses dispatcher stale-SENDING recovery. Do not add a
-    second SMS gateway until M4 kickoff. Do not change N1–N4 claim/send.
+14. Notifications N1–N4 and N4b are complete. Delivery observability/ops are
+    SUPER_ADMIN-only; destinations stay masked. SMS gateways are selected only
+    via `lib/providers/sms` (`SMS_PROVIDER`, optional `SMS_PROVIDER_FALLBACK`);
+    do not hardcode gateway names in dispatch. Melipayamak remains supported;
+    IPPanel/Faraz is optional. Do not change N1–N4 claim/send semantics.
