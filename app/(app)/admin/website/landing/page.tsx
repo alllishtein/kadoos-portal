@@ -5,13 +5,13 @@ import { redirect } from "next/navigation";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsitePages } from "@/lib/services/website/pages/queries";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "صفحات فرود — CMS" };
 
 export default async function WebsiteLandingAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const pages = await listWebsitePages({ id: user.id, role: user.role });
   const landings = pages.filter((page) => page.pageKind === "LANDING");

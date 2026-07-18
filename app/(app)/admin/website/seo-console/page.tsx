@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { WebsiteSeoConsolePanel } from "@/components/website-admin/website-seo-console-panel";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { getWebsiteSeoConsole } from "@/lib/services/website/seo-console";
 
 export const metadata: Metadata = { title: "کنسول سئو — CMS" };
 
 export default async function WebsiteSeoConsoleAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const data = await getWebsiteSeoConsole({ id: user.id, role: user.role });
 

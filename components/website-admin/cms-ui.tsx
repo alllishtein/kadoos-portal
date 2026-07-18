@@ -97,6 +97,14 @@ export function CmsStatusBadge({
 }) {
   const map: Record<string, { label: string; className: string }> = {
     DRAFT: { label: "پیش‌نویس", className: "border-ink/25 bg-paper-dim text-ink-soft" },
+    IN_REVIEW: {
+      label: "بازبینی",
+      className: "border-blueprint/35 bg-blueprint/5 text-blueprint-deep",
+    },
+    APPROVED: {
+      label: "تأییدشده",
+      className: "border-blueprint/45 bg-blueprint/10 text-blueprint-deep",
+    },
     SCHEDULED: {
       label: "زمان‌بندی",
       className: "border-blueprint/40 bg-blueprint/5 text-blueprint-deep",

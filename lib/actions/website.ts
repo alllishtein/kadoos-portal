@@ -15,7 +15,9 @@ import {
 } from "@/lib/services/website/newsletter";
 import {
   registerWebsiteMedia,
+  replaceWebsiteMedia,
   softDeleteWebsiteMedia,
+  updateWebsiteMedia,
   uploadWebsiteMedia,
 } from "@/lib/services/website/media/mutations";
 import {
@@ -55,6 +57,17 @@ import {
   resolveWebsiteSeoIssue,
   runWebsiteSeoScan,
 } from "@/lib/services/website/seo-console";
+import { upsertWebsiteLocale } from "@/lib/services/website/i18n";
+import {
+  softDeleteWebsiteCmsMembership,
+  upsertWebsiteCmsMembership,
+} from "@/lib/services/website/memberships";
+import { buildWebsiteForm } from "@/lib/services/website/forms/builder";
+import { runWebsiteQaSchedule } from "@/lib/services/website/qa";
+import {
+  softDeleteWebsiteAnnouncement,
+  upsertWebsiteAnnouncement,
+} from "@/lib/services/website/announcements";
 import { websiteLog } from "@/lib/website/log";
 
 type ActionResult<T = unknown> =
@@ -531,6 +544,137 @@ export async function resolveWebsiteSeoIssueAction(
   try {
     const data = await resolveWebsiteSeoIssue(await actor(), id);
     revalidatePath("/admin/website/seo-console");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+/* ── Sprint 14 — Enterprise experience ─────────────────────────────── */
+
+export async function updateWebsiteMediaAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await updateWebsiteMedia(await actor(), raw);
+    revalidatePath("/admin/website/media");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function replaceWebsiteMediaAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    const mediaId = String(formData.get("mediaId") ?? "");
+    const file = formData.get("file");
+    if (!mediaId || !(file instanceof File) || file.size === 0) {
+      return { ok: false, code: "VALIDATION", message: "فایل نامعتبر است." };
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      return {
+        ok: false,
+        code: "VALIDATION",
+        message: "حداکثر حجم فایل ۱۵ مگابایت است.",
+      };
+    }
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const data = await replaceWebsiteMedia(await actor(), mediaId, {
+      filename: file.name,
+      mimeType: file.type || "application/octet-stream",
+      bytes,
+      note: String(formData.get("note") ?? "").trim() || "replace",
+    });
+    revalidatePath("/admin/website/media");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteLocaleAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteLocale(await actor(), raw);
+    revalidatePath("/admin/website/locales");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteCmsMembershipAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteCmsMembership(await actor(), raw);
+    revalidatePath("/admin/website/members");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteCmsMembershipAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteCmsMembership(await actor(), id);
+    revalidatePath("/admin/website/members");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function buildWebsiteFormAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await buildWebsiteForm(await actor(), raw);
+    revalidatePath("/admin/website/forms");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function runWebsiteQaScheduleAction(): Promise<ActionResult> {
+  try {
+    const data = await runWebsiteQaSchedule(await actor());
+    revalidatePath("/admin/website/qa");
+    revalidatePath("/admin/website/pages");
+    revalidatePath("/admin/website/blog");
+    revalidatePath("/admin/website/news");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteAnnouncementAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteAnnouncement(await actor(), raw);
+    revalidatePath("/admin/website/announcements");
+    revalidatePath("/");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteAnnouncementAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteAnnouncement(await actor(), id);
+    revalidatePath("/admin/website/announcements");
+    revalidatePath("/");
     return { ok: true, data };
   } catch (error) {
     return mapError(error);

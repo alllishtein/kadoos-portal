@@ -15,7 +15,8 @@
 > **Production readiness audit: 2026-07-18** (stabilization pass; no new features)  
 > **Production hardening: 2026-07-18** — OTP console restored; v1.0.0  
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
-> **Website CMS Sprints 6–13: COMPLETE** (2026-07-19) — foundation → production readiness → marketing automation
+> **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
+> **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/website-release-audit-v1.1.md`
 
 ---
 
@@ -23,9 +24,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–13** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1** |
 | 🚧 In Progress | — |
-| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, charts, optional delivery CSV, Future Phase 2 vision |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, charts, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs) |
 
 ---
 
@@ -415,8 +416,29 @@ Migration: `20260717160000_payroll_p5_foundation`
 
 ---
 
+## Website release audit v1.1 (2026-07-19)
+
+**STATUS: COMPLETE · AUDIT ONLY (no feature work)**  
+**Report:** `docs/website-release-audit-v1.1.md`  
+**Verdict:** **PASS WITH ACCEPTED TECHNICAL DEBT**
+
+| Check group | Result |
+|-------------|--------|
+| TODO/FIXME/HACK, debug logs, dead/dup components, content files | Pass (minor unused search form export noted) |
+| Routes, menus, internal links, SEO metadata | Pass |
+| Sitemap / privacy·terms placeholders / reserved Author·Category | Accepted debt |
+| Admin ACL (layout + async membership + service asserts) | Pass |
+| Prisma validate + migrate status | Pass |
+| `lint` / `tsc` / `build` | Pass |
+
+ERP unchanged. Sprint 16 and ERP RBAC **not** started.
+
+---
+
 ## Recommended Next Step
+
+**Website Sprint 15 + release audit v1.1 are complete.** Eligible for Website milestone freeze documentation. Do **not** start Sprint 16 or ERP RBAC unless planned.
 
 **Global Search M3 is optional** — measure federation p95 / Persian quality
 before any `SearchDocument`/FTS work. Alternatively close Global Search M4
-docs, or optional dashboard charts / public marketing / delivery CSV.
+docs, or optional dashboard charts / delivery CSV.

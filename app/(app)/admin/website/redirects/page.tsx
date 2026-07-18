@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { WebsiteRedirectsManager } from "@/components/website-admin/website-redirects-manager";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { listWebsiteRedirects } from "@/lib/services/website/settings/mutations";
 
 export const metadata: Metadata = { title: "ریدایرکت — CMS" };
 
 export default async function WebsiteRedirectsAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const redirects = await listWebsiteRedirects({
     id: user.id,

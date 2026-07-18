@@ -18,7 +18,7 @@ export async function listWebsiteRevisions(
   actor: Actor,
   input: { pageId?: string; postId?: string; take?: number },
 ): Promise<WebsiteRevisionListItem[]> {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   if (!input.pageId && !input.postId) {
     throw new WebsiteServiceError("pageId or postId required", "VALIDATION");
   }
@@ -65,7 +65,7 @@ export async function listWebsiteRevisions(
 }
 
 export async function getWebsiteRevision(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const revision = await prisma.websiteRevision.findUnique({
     where: { id },
   });

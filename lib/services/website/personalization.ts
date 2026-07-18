@@ -1,8 +1,10 @@
 /**
- * Lightweight personalization — no AI, no consent cookies (Sprint 13).
+ * Lightweight personalization — no AI, no consent cookies (Sprint 13/15).
  * Uses first-party sessionStorage / localStorage signals only.
  */
 
+import { getSmartRecommendations } from "@/lib/services/website/recommendations";
+import { publishedVisibleWhere } from "@/lib/services/website/repository";
 import { prisma } from "@/lib/db/prisma";
 
 export type VisitorKind = "new" | "returning" | "campaign";
@@ -16,26 +18,9 @@ export type PersonalizedHomeBlocks = {
     kind: "BLOG" | "NEWS";
   }[];
   relatedServices: { title: string; href: string; summary: string }[];
+  relatedProjects: { title: string; href: string; summary: string }[];
   dynamicCta: { title: string; description: string; href: string; label: string };
 };
-
-const SERVICE_FALLBACK = [
-  {
-    title: "مشاوره مهندسی",
-    href: "/consultation",
-    summary: "بررسی اولیه پروژه و مسیر همکاری.",
-  },
-  {
-    title: "خدمات",
-    href: "/services",
-    summary: "خدمات طراحی، نظارت و اجرا.",
-  },
-  {
-    title: "پروژه‌ها",
-    href: "/projects",
-    summary: "نمونه‌کارهای منتخب.",
-  },
-];
 
 /**
  * Server-side recommendations. Visitor kind is refined client-side;
@@ -49,24 +34,43 @@ export async function getPersonalizedHomeBlocks(input?: {
     ? "campaign"
     : (input?.visitorKind ?? "new");
 
-  const posts = await prisma.websitePost.findMany({
-    where: { status: "PUBLISHED", deletedAt: null },
-    orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-    take: 4,
-    select: {
-      kind: true,
-      slug: true,
-      title: true,
-      summary: true,
-    },
-  });
+  const [recs, posts] = await Promise.all([
+    getSmartRecommendations({ limit: 4 }),
+    prisma.websitePost.findMany({
+      where: publishedVisibleWhere(),
+      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
+      take: 4,
+      select: {
+        kind: true,
+        slug: true,
+        title: true,
+        summary: true,
+      },
+    }),
+  ]);
 
-  const recommendedArticles = posts.map((post) => ({
-    slug: post.slug,
-    title: post.title,
-    summary: post.summary,
-    kind: post.kind as "BLOG" | "NEWS",
-  }));
+  const recommendedArticles =
+    posts.length > 0
+      ? posts.map((post) => ({
+          slug: post.slug,
+          title: post.title,
+          summary: post.summary,
+          kind: post.kind as "BLOG" | "NEWS",
+        }))
+      : [
+          ...recs.blog.map((item) => ({
+            slug: item.href.replace("/blog/", ""),
+            title: item.title,
+            summary: item.summary,
+            kind: "BLOG" as const,
+          })),
+          ...recs.news.map((item) => ({
+            slug: item.href.replace("/news/", ""),
+            title: item.title,
+            summary: item.summary,
+            kind: "NEWS" as const,
+          })),
+        ].slice(0, 4);
 
   const dynamicCta =
     visitorKind === "returning"
@@ -93,7 +97,16 @@ export async function getPersonalizedHomeBlocks(input?: {
   return {
     visitorKind,
     recommendedArticles,
-    relatedServices: SERVICE_FALLBACK,
+    relatedServices: recs.services.map((s) => ({
+      title: s.title,
+      href: s.href,
+      summary: s.summary,
+    })),
+    relatedProjects: recs.projects.map((p) => ({
+      title: p.title,
+      href: p.href,
+      summary: p.summary,
+    })),
     dynamicCta,
   };
 }

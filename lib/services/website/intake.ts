@@ -181,6 +181,17 @@ export async function submitPublicWebsiteForm(input: {
       message: data.message || null,
     };
   } else if (form.kind === "CUSTOM") {
+    const { parseFormFields, validateSubmissionAgainstFields } = await import(
+      "./forms/builder"
+    );
+    const fields = parseFormFields(form.fields);
+    const validationError = validateSubmissionAgainstFields(
+      fields,
+      cleanedPayload,
+    );
+    if (validationError) {
+      throw new WebsiteServiceError(validationError, "VALIDATION");
+    }
     ticketSubject = `فرم وب‌سایت — ${form.title}`;
     ticketBody = Object.entries(cleanedPayload)
       .map(([key, value]) => `${key}: ${asString(value) || JSON.stringify(value)}`)

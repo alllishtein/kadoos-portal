@@ -22,6 +22,10 @@ const WEBSITE_ADMIN_NAV = [
   { href: "/admin/website/newsletter", label: "خبرنامه", code: "W-10" },
   { href: "/admin/website/analytics", label: "تحلیل", code: "W-11" },
   { href: "/admin/website/redirects", label: "ریدایرکت", code: "W-09" },
+  { href: "/admin/website/qa", label: "QA", code: "W-16" },
+  { href: "/admin/website/locales", label: "زبان‌ها", code: "W-17" },
+  { href: "/admin/website/members", label: "نقش‌ها", code: "W-18" },
+  { href: "/admin/website/announcements", label: "اعلان‌ها", code: "W-19" },
 ] as const;
 
 export function WebsiteAdminNav() {

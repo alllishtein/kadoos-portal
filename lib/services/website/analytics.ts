@@ -77,7 +77,7 @@ export async function getWebsiteAnalyticsDashboard(
   actor: Actor,
   days = 30,
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const since = new Date(Date.now() - Math.max(1, days) * 24 * 60 * 60 * 1000);
 
   const [
@@ -183,6 +183,31 @@ export async function getWebsiteAnalyticsDashboard(
     where: { deletedAt: null, createdAt: { gte: since } },
   });
 
+  const engagementScore =
+    pageViews > 0
+      ? Math.min(
+          100,
+          Math.round(
+            ((ctaClicks * 2 + formSubmits * 3 + searches + downloads * 2) /
+              pageViews) *
+              100,
+          ),
+        )
+      : 0;
+
+  const bounceProxy =
+    pageViews > 0
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            Math.round(
+              (1 - (ctaClicks + formSubmits + searches) / pageViews) * 100,
+            ),
+          ),
+        )
+      : 0;
+
   return {
     days,
     since: since.toISOString(),
@@ -198,6 +223,14 @@ export async function getWebsiteAnalyticsDashboard(
       subscribersActive,
       subscribersGrowth,
       leadsTotal,
+    },
+    widgets: {
+      engagementScore,
+      bounceProxy,
+      searchToViewRate: pageViews > 0 ? searches / pageViews : 0,
+      downloadRate: pageViews > 0 ? downloads / pageViews : 0,
+      newsletterGrowthRate:
+        subscribersActive > 0 ? subscribersGrowth / subscribersActive : 0,
     },
     conversionFunnel: {
       pageViews,

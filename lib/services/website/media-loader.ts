@@ -1,23 +1,23 @@
 /**
  * Public media resolver — WebsiteMedia library paths for marketing surfaces.
+ * CDN-ready via resolveCdnMediaUrl (Sprint 14).
  */
 
 import { prisma } from "@/lib/db/prisma";
+
+import { publicMediaUrl, resolveCdnMediaUrl } from "./cdn";
 
 export type PublicMediaRef = {
   id: string;
   filename: string;
   mimeType: string;
   altText: string | null;
-  /** Public URL served by thin marketing media route */
+  /** Public URL (CDN when configured, else origin media route) */
   url: string;
   kind: string;
 };
 
-/** Public URL for a CMS media row (no private ERP storage roots). */
-export function publicMediaUrl(mediaId: string): string {
-  return `/api/website/media/${mediaId}`;
-}
+export { publicMediaUrl };
 
 export async function resolvePublicMedia(
   mediaId: string | null | undefined,
@@ -36,7 +36,10 @@ export async function resolvePublicMedia(
   });
   if (!media) return null;
   // Guard: only website/ namespace paths are public.
-  if (!media.storagePath.startsWith("website/") && !media.storagePath.startsWith("website")) {
+  if (
+    !media.storagePath.startsWith("website/") &&
+    !media.storagePath.startsWith("website")
+  ) {
     return null;
   }
   return {
@@ -45,7 +48,9 @@ export async function resolvePublicMedia(
     mimeType: media.mimeType,
     altText: media.altText,
     kind: media.kind,
-    url: publicMediaUrl(media.id),
+    url: await resolveCdnMediaUrl(media.id, {
+      storagePath: media.storagePath,
+    }),
   };
 }
 
@@ -79,7 +84,9 @@ export async function resolvePublicMediaMany(
       mimeType: media.mimeType,
       altText: media.altText,
       kind: media.kind,
-      url: publicMediaUrl(media.id),
+      url: await resolveCdnMediaUrl(media.id, {
+        storagePath: media.storagePath,
+      }),
     });
   }
   return map;

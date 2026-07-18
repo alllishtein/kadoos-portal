@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { WebsiteFormsManager } from "@/components/website-admin/website-forms-manager";
+import { WebsiteFormBuilder } from "@/components/website-admin/website-form-builder";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsiteFormSubmissions } from "@/lib/services/website/forms/mutations";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { listWebsiteForms } from "@/lib/services/website/settings/mutations";
 
 export const metadata: Metadata = { title: "فرم‌ها — CMS" };
@@ -20,7 +21,7 @@ type PageProps = {
 
 export default async function WebsiteFormsAdminPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const params = await searchParams;
   const actor = { id: user.id, role: user.role };
@@ -43,8 +44,9 @@ export default async function WebsiteFormsAdminPage({ searchParams }: PageProps)
         eyebrow="FORMS"
         title="فرم‌ها و ارسال‌ها"
         dwgNo="W-08"
-        description="مشاهده، فیلتر، خواندن، بایگانی و خروجی CSV. Cooperate همچنان Recruitment است."
+        description="سازنده فرم پویا، مشاهده ارسال‌ها، فیلتر و CSV. Cooperate همچنان Recruitment است."
       />
+      <WebsiteFormBuilder />
       <WebsiteFormsManager
         forms={forms.map((form) => ({
           id: form.id,

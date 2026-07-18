@@ -1,6 +1,7 @@
 import { ServiceIcon } from "@/components/website/service-icon";
 import { WebsiteButton } from "@/components/website/website-button";
 import { WebsiteCard } from "@/components/website/website-card";
+import { WebsiteServiceCompareToggle } from "@/components/website/website-service-compare-toggle";
 import type { WebsiteServiceItem } from "@/lib/website/services-content";
 import { cn } from "@/lib/utils/cn";
 
@@ -33,7 +34,10 @@ export function WebsiteServiceCard({
       </p>
       <h3 className="website-h3 text-ink">{service.title}</h3>
       <p className="website-small mt-2 flex-1 text-ink-soft">{service.summary}</p>
-      <div className="mt-5">
+      <div className="mt-4">
+        <WebsiteServiceCompareToggle slug={service.slug} />
+      </div>
+      <div className="mt-3">
         <WebsiteButton href={service.cta.href} variant="secondary" size="sm">
           {service.cta.label}
         </WebsiteButton>

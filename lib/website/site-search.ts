@@ -44,7 +44,7 @@ const TYPE_LABELS: Record<WebsiteSearchType, string> = {
   faq: "پرسش‌ها",
 };
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .toLowerCase()
     .replace(/\u200c/g, "")

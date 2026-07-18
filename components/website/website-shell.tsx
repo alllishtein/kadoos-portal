@@ -7,8 +7,11 @@ import {
   getPublicFooterMenus,
   getPublicNavigation,
 } from "@/lib/services/website/menu-loader";
+import { listActiveAnnouncements } from "@/lib/services/website/announcements";
 
 import { WebsiteAnalyticsBeacon } from "./website-analytics-beacon";
+import { WebsiteAnnouncementBanner } from "./website-announcement-banner";
+import { WebsiteContextualCta } from "./website-contextual-cta";
 import { WebsiteFooter } from "./website-footer";
 import { WebsiteHeader } from "./website-header";
 import { WebsiteMaintenanceView } from "./website-maintenance-view";
@@ -27,10 +30,11 @@ export async function WebsiteShell({ children }: WebsiteShellProps) {
   const bypassMaintenance =
     user != null && canAccessWebsiteCms(user.role);
 
-  const [nav, footer, maintenance] = await Promise.all([
+  const [nav, footer, maintenance, announcements] = await Promise.all([
     getPublicNavigation(),
     getPublicFooterMenus(),
     getWebsiteMaintenanceState(),
+    listActiveAnnouncements("fa"),
   ]);
 
   const showMaintenance = maintenance.enabled && !bypassMaintenance;
@@ -38,6 +42,9 @@ export async function WebsiteShell({ children }: WebsiteShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <WebsiteSkipLink />
+      {!showMaintenance ? (
+        <WebsiteAnnouncementBanner announcements={announcements} />
+      ) : null}
       {!showMaintenance ? <WebsiteAnalyticsBeacon /> : null}
       <WebsiteHeader
         user={
@@ -58,6 +65,7 @@ export async function WebsiteShell({ children }: WebsiteShellProps) {
           children
         )}
       </main>
+      {!showMaintenance ? <WebsiteContextualCta /> : null}
       {!showMaintenance ? (
         <WebsiteFooter
           companyName={footer.companyName}

@@ -37,8 +37,15 @@ export async function loadPublishedPage(
   slug: string,
   locale = "fa",
 ): Promise<PublishedPageWithSections | null> {
+  const now = new Date();
   const page = await prisma.websitePage.findFirst({
-    where: { slug, status: "PUBLISHED", deletedAt: null, locale },
+    where: {
+      slug,
+      status: "PUBLISHED",
+      deletedAt: null,
+      locale,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
     include: {
       sections: {
         where: { isVisible: true },

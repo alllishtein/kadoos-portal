@@ -67,7 +67,7 @@ export async function listWebsiteCampaigns(
   actor: Actor,
   input?: { status?: WebsiteCampaignStatus; includeDeleted?: boolean },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   return prisma.websiteCampaign.findMany({
     where: {
       ...(input?.includeDeleted ? {} : notDeleted),
@@ -86,7 +86,7 @@ export async function listWebsiteCampaigns(
 }
 
 export async function upsertWebsiteCampaign(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteCampaignUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -156,7 +156,7 @@ export async function upsertWebsiteCampaign(actor: Actor, raw: unknown) {
 }
 
 export async function softDeleteWebsiteCampaign(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await prisma.websiteCampaign.findFirst({
     where: { id, ...notDeleted },
   });
@@ -185,7 +185,7 @@ export async function softDeleteWebsiteCampaign(actor: Actor, id: string) {
 }
 
 export async function getWebsiteCampaignStats(actor: Actor, campaignId: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const campaign = await prisma.websiteCampaign.findFirst({
     where: { id: campaignId, ...notDeleted },
   });

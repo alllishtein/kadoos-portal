@@ -399,9 +399,20 @@ enum AuditModule {
 /// Website CMS publish workflow (draft → schedule → publish → archive).
 enum WebsitePublishStatus {
   DRAFT
+  IN_REVIEW
+  APPROVED
   SCHEDULED
   PUBLISHED
   ARCHIVED
+}
+
+/// Website CMS staff role (Sprint 14) — Website BC only; not ERP Role.
+enum WebsiteCmsRole {
+  VIEWER
+  EDITOR
+  REVIEWER
+  PUBLISHER
+  WEBSITE_ADMIN
 }
 
 enum WebsitePostKind {
@@ -1447,10 +1458,14 @@ model WebsitePage {
   /// SYSTEM = existing brochure pages; LANDING = campaign landing pages (/lp/:slug).
   pageKind    WebsitePageKind      @default(SYSTEM)
   status      WebsitePublishStatus @default(DRAFT)
-  /// Reserved for multi-language without redesign (default fa).
+  /// Multi-language (default fa). Linked locales share translationGroupId.
   locale      String               @default("fa")
+  /// Shared key across locale variants of the same page.
+  translationGroupId String?
   publishedAt DateTime?
   scheduledAt DateTime?
+  /// Auto-archive / unpublish after this instant (UTC).
+  expiresAt   DateTime?
   deletedAt   DateTime?
   sortOrder   Int                  @default(0)
   /// Optional campaign attribution for landing pages.
@@ -1469,6 +1484,9 @@ model WebsitePage {
   @@index([locale, status])
   @@index([pageKind, status])
   @@index([campaignId])
+  @@index([translationGroupId, locale])
+  @@index([expiresAt, status])
+  @@index([scheduledAt, status])
 }
 
 model WebsiteSection {
@@ -1543,11 +1561,15 @@ model WebsitePost {
   /// Body paragraphs or future rich document (JSON).
   body         Json
   status       WebsitePublishStatus @default(DRAFT)
-  /// Reserved for multi-language without redesign (default fa).
+  /// Multi-language (default fa). Linked locales share translationGroupId.
   locale       String               @default("fa")
+  /// Shared key across locale variants of the same post.
+  translationGroupId String?
   featured     Boolean              @default(false)
   publishedAt  DateTime?
   scheduledAt  DateTime?
+  /// Auto-archive / unpublish after this instant (UTC).
+  expiresAt    DateTime?
   deletedAt    DateTime?
   coverLabel   String?
   coverMediaId String?
@@ -1573,6 +1595,9 @@ model WebsitePost {
   @@index([coverMediaId])
   @@index([deletedAt])
   @@index([locale, kind, status])
+  @@index([translationGroupId, locale])
+  @@index([expiresAt, status])
+  @@index([scheduledAt, status])
 }
 
 model WebsitePostTag {
@@ -1607,13 +1632,89 @@ model WebsiteMedia {
   folder      String           @default("/")
   width       Int?
   height      Int?
+  /// Current version number (starts at 1; increments on replace).
+  version     Int              @default(1)
   deletedAt   DateTime?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   posts       WebsitePost[]
+  tags        WebsiteMediaTagOnMedia[]
+  versions    WebsiteMediaVersion[]
 
   @@index([folder])
   @@index([kind, createdAt])
+  @@index([deletedAt])
+}
+
+/// Media library tags (Sprint 14).
+model WebsiteMediaTag {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  media     WebsiteMediaTagOnMedia[]
+
+  @@index([title])
+}
+
+model WebsiteMediaTagOnMedia {
+  mediaId String
+  tagId   String
+  media   WebsiteMedia    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  tag     WebsiteMediaTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, tagId])
+  @@index([tagId])
+}
+
+/// Prior file versions kept when media is replaced (Sprint 14).
+model WebsiteMediaVersion {
+  id          String       @id @default(cuid())
+  mediaId     String
+  media       WebsiteMedia @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  version     Int
+  filename    String
+  storagePath String
+  mimeType    String
+  sizeBytes   Int
+  note        String?
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  @@unique([mediaId, version])
+  @@index([mediaId, createdAt])
+}
+
+/// Enabled CMS locales (Sprint 14 multi-language infrastructure).
+model WebsiteLocale {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  /// ltr | rtl
+  direction String   @default("rtl")
+  isDefault Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+/// Website CMS membership — Website-specific roles (not ERP Role enum).
+model WebsiteCmsMembership {
+  id        String         @id @default(cuid())
+  /// Soft link to User.id (no FK — Website BC isolation from ERP identity redesign).
+  userId    String
+  role      WebsiteCmsRole @default(EDITOR)
+  isActive  Boolean        @default(true)
+  deletedAt DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([userId])
+  @@index([role, isActive])
   @@index([deletedAt])
 }
 
@@ -1893,4 +1994,32 @@ model WebsiteNotFoundHit {
 
   @@index([lastSeenAt])
   @@index([hitCount])
+}
+
+// ─── Website customer experience (Sprint 15) ─────────────────────────────────
+
+/// Global announcement / sticky banner managed from CMS.
+model WebsiteAnnouncement {
+  id         String    @id @default(cuid())
+  slug       String    @unique
+  title      String
+  body       String?
+  href       String?
+  ctaLabel   String?
+  /// info | warn | promo
+  tone       String    @default("info")
+  isSticky   Boolean   @default(true)
+  isActive   Boolean   @default(true)
+  locale     String    @default("fa")
+  startsAt   DateTime?
+  endsAt     DateTime?
+  sortOrder  Int       @default(0)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@index([startsAt, endsAt])
+  @@index([deletedAt])
+  @@index([locale, isActive])
 }

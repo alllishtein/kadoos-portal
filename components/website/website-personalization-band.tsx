@@ -134,6 +134,24 @@ export function WebsitePersonalizationBand({ initial }: Props) {
               ))}
             </ul>
           </div>
+          {initial.relatedProjects?.length ? (
+            <div className="md:col-span-2">
+              <h3 className="text-sm font-semibold text-ink">پروژه‌های پیشنهادی</h3>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {initial.relatedProjects.map((project) => (
+                  <li key={project.href + project.title}>
+                    <Link
+                      href={project.href}
+                      className="text-sm text-blueprint underline-offset-2 hover:underline"
+                    >
+                      {project.title}
+                    </Link>
+                    <p className="text-xs text-ink-soft">{project.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

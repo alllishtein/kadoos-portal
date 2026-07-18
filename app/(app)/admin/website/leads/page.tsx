@@ -5,13 +5,13 @@ import { WebsiteLeadsManager } from "@/components/website-admin/website-leads-ma
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsiteLeads } from "@/lib/services/website/leads";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "سرنخ‌ها — CMS" };
 
 export default async function WebsiteLeadsAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const result = await listWebsiteLeads(
     { id: user.id, role: user.role },

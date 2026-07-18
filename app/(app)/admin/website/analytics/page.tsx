@@ -4,13 +4,13 @@ import { redirect } from "next/navigation";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { getWebsiteAnalyticsDashboard } from "@/lib/services/website/analytics";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "تحلیل وب‌سایت — CMS" };
 
 export default async function WebsiteAnalyticsAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const data = await getWebsiteAnalyticsDashboard(
     { id: user.id, role: user.role },
@@ -40,6 +40,32 @@ export default async function WebsiteAnalyticsAdminPage() {
           ["ارسال‌های فرم (DB)", data.totals.submissionsTotal],
         ].map(([label, value]) => (
           <article key={String(label)} className="border border-ink/15 p-4">
+            <p className="website-caption text-ink-soft">{label}</p>
+            <p className="mt-2 text-2xl font-semibold text-ink" data-latin-nums="true">
+              {value}
+            </p>
+          </article>
+        ))}
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {[
+          ["امتیاز تعامل", data.widgets.engagementScore],
+          ["نرخ پرش تقریبی", `${data.widgets.bounceProxy}%`],
+          [
+            "جستجو / بازدید",
+            `${(data.widgets.searchToViewRate * 100).toFixed(1)}%`,
+          ],
+          [
+            "دانلود / بازدید",
+            `${(data.widgets.downloadRate * 100).toFixed(1)}%`,
+          ],
+          [
+            "رشد خبرنامه",
+            `${(data.widgets.newsletterGrowthRate * 100).toFixed(1)}%`,
+          ],
+        ].map(([label, value]) => (
+          <article key={String(label)} className="border border-blueprint/30 bg-blueprint/5 p-4">
             <p className="website-caption text-ink-soft">{label}</p>
             <p className="mt-2 text-2xl font-semibold text-ink" data-latin-nums="true">
               {value}

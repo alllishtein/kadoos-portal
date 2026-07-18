@@ -462,6 +462,30 @@ max 50 hits, 5 per domain, private `no-store`. Normalized `SearchHit` DTO only.
 
 ---
 
+## ADR-034 — Website enterprise experience (i18n, workflow, roles, CDN, QA)
+
+**Decision:** Sprint 14 enterprise capabilities stay inside the **Website** bounded context. Multi-language is CMS-ready via `WebsiteLocale` + `translationGroupId` (default `fa`) without locale-prefixed route redesign. Editorial workflow extends `WebsitePublishStatus` with `IN_REVIEW` / `APPROVED` while preserving draft → schedule → publish → archive semantics (ADR-031). Media gains folders/tags/alt/replace-with-versions; public bytes remain under the `website/` storage namespace with optional **CDN URL abstraction** (`WEBSITE_CDN_BASE_URL` or `website.cdnBaseUrl` setting) — origin `/api/website/media/[id]` remains the fallback. Dynamic forms are admin-built `CUSTOM` forms with typed field JSON, rendered at `/forms/:slug`, still submitting through existing intake. Website-specific access uses `WebsiteCmsMembership` + capability checks; **ERP `Role` enum is unchanged** (SUPER_ADMIN retains full access). Scheduled publish/expire is processed by `processWebsiteSchedule`. QA diagnostics live under `/admin/website/qa`. Public loaders continue CMS-first with static fallback and publish-only visibility including `expiresAt` (ADR-032).
+
+**Why:** Deliver enterprise editorial/ops features without redesigning Website architecture or touching ERP domains.
+
+**Implications:** Additive Prisma migration only; thin Route Handlers / Server Actions; services under `lib/services/website/**`; ADR-015 presentation tokens unchanged.
+
+**Status:** Accepted (Website Sprint 14 — 2026-07-19).
+
+---
+
+## ADR-035 — Website customer experience & personalization
+
+**Decision:** Customer experience features remain inside the **Website** bounded context. Anonymous engagement uses first-party `localStorage` / `sessionStorage` only (recently viewed, favorites, compare list, banner dismiss) — **no consent cookies** and no ERP identity coupling. Advanced public search builds on the existing marketing content index with fuzzy ranking, autocomplete (`/api/website/search/suggest`), trending queries from `WebsiteAnalyticsEvent`, and suggestion chips — never ERP federated search (ADR-029 stays ERP-only). Smart recommendations score published CMS/static content (blog, news, services, editorial projects). Global announcements are CMS-managed `WebsiteAnnouncement` rows rendered as sticky banners. Contextual CTAs and share center are presentation helpers under marketing chrome (ADR-015 tokens). Analytics widgets are derived counters on the existing Website analytics dashboard. Core Web Vitals polish is limited to caching/prefetch headers and existing `next/image` pipelines — no architecture redesign. CMS-first + static fallback (ADR-032) and prior Website ADRs remain valid.
+
+**Why:** Increase engagement and conversions without redesigning Website BC or touching ERP domains.
+
+**Implications:** Additive Prisma migration for announcements only; thin public APIs; services under `lib/services/website/**`; favorites/recent are device-local and intentionally non-sync.
+
+**Status:** Accepted (Website Sprint 15 — 2026-07-19).
+
+---
+
 ## How to amend
 
 1. Add `ADR-0xx — Title` with Decision / Why / Implications / Status (`Proposed` | `Accepted` | `Superseded by ADR-0yy`).  

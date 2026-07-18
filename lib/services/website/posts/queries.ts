@@ -18,7 +18,7 @@ export async function listWebsitePosts(
     includeDeleted?: boolean;
   },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const page = Math.max(1, input.page ?? 1);
   const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 20));
   const where: Prisma.WebsitePostWhereInput = {
@@ -51,7 +51,7 @@ export async function listWebsitePosts(
 }
 
 export async function getWebsitePost(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const post = await prisma.websitePost.findFirst({
     where: { id, ...notDeleted },
     include: postDetailInclude,

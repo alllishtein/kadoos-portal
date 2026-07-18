@@ -19,6 +19,7 @@ import {
   softDeletedSlug,
 } from "../repository";
 import {
+  assertTransitionAllowed,
   isPublishTransition,
   resolvePublishDates,
 } from "../workflow";
@@ -54,7 +55,7 @@ async function ensureTags(
 export { listWebsitePosts, getWebsitePost } from "./queries";
 
 export async function createWebsitePost(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websitePostCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -66,6 +67,7 @@ export async function createWebsitePost(actor: Actor, raw: unknown) {
     status: data.status,
     publishedAt: data.publishedAt,
     scheduledAt: data.scheduledAt,
+    expiresAt: data.expiresAt,
   });
 
   try {
@@ -80,9 +82,11 @@ export async function createWebsitePost(actor: Actor, raw: unknown) {
           body: data.body,
           status: data.status,
           locale: data.locale,
+          translationGroupId: data.translationGroupId ?? null,
           featured: data.featured,
           publishedAt: dates.publishedAt,
           scheduledAt: dates.scheduledAt,
+          expiresAt: dates.expiresAt,
           coverLabel: data.coverLabel ?? null,
           coverMediaId: data.coverMediaId ?? null,
           authorId: data.authorId ?? null,
@@ -176,7 +180,7 @@ export async function createWebsitePost(actor: Actor, raw: unknown) {
 }
 
 export async function updateWebsitePost(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websitePostUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -196,12 +200,15 @@ export async function updateWebsitePost(actor: Actor, raw: unknown) {
   }
 
   const nextStatus = data.status ?? existing.status;
+  assertTransitionAllowed(existing.status, nextStatus);
   const dates = resolvePublishDates({
     status: nextStatus,
     publishedAt:
       data.publishedAt === undefined ? existing.publishedAt : data.publishedAt,
     scheduledAt:
       data.scheduledAt === undefined ? existing.scheduledAt : data.scheduledAt,
+    expiresAt:
+      data.expiresAt === undefined ? existing.expiresAt : data.expiresAt,
   });
 
   const post = await prisma.$transaction(async (tx) => {
@@ -244,6 +251,9 @@ export async function updateWebsitePost(actor: Actor, raw: unknown) {
         ...(data.body !== undefined ? { body: data.body } : {}),
         ...(data.status !== undefined ? { status: data.status } : {}),
         ...(data.locale !== undefined ? { locale: data.locale } : {}),
+        ...(data.translationGroupId !== undefined
+          ? { translationGroupId: data.translationGroupId }
+          : {}),
         ...(data.featured !== undefined ? { featured: data.featured } : {}),
         ...(data.coverLabel !== undefined ? { coverLabel: data.coverLabel } : {}),
         ...(data.coverMediaId !== undefined
@@ -255,6 +265,7 @@ export async function updateWebsitePost(actor: Actor, raw: unknown) {
           : {}),
         publishedAt: dates.publishedAt,
         scheduledAt: dates.scheduledAt,
+        expiresAt: dates.expiresAt,
       },
       include: postDetailInclude,
     });
@@ -269,6 +280,7 @@ export async function updateWebsitePost(actor: Actor, raw: unknown) {
           body: updated.body,
           status: updated.status,
           locale: updated.locale,
+          expiresAt: updated.expiresAt,
         },
         note: "update",
         createdById: actor.id,
@@ -312,7 +324,7 @@ export async function transitionWebsitePost(
   actor: Actor,
   raw: unknown,
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websitePostPublishSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -339,7 +351,7 @@ export async function publishWebsitePost(
 }
 
 export async function softDeleteWebsitePost(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await findActivePostById(prisma, id);
   if (!existing) {
     throw new WebsiteServiceError("Post not found", "NOT_FOUND");

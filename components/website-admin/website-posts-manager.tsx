@@ -23,7 +23,7 @@ export type PostListItem = {
   id: string;
   slug: string;
   title: string;
-  status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
+  status: "DRAFT" | "IN_REVIEW" | "APPROVED" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
   featured: boolean;
   updatedAt: string;
   publishedAt: string | null;
@@ -79,6 +79,8 @@ export function WebsitePostsManager({
           >
             <option value="">همه</option>
             <option value="DRAFT">پیش‌نویس</option>
+            <option value="IN_REVIEW">بازبینی</option>
+            <option value="APPROVED">تأییدشده</option>
             <option value="SCHEDULED">زمان‌بندی</option>
             <option value="PUBLISHED">منتشر</option>
             <option value="ARCHIVED">بایگانی</option>

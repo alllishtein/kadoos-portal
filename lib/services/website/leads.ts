@@ -70,7 +70,7 @@ export async function createWebsiteLead(
 ) {
   if (!options?.skipAcl) {
     if (!actor) throw new WebsiteServiceError("Forbidden", "FORBIDDEN");
-    assertWebsiteCmsAccess(actor);
+    await assertWebsiteCmsAccess(actor);
   }
   const parsed = websiteLeadCreateSchema.safeParse(raw);
   if (!parsed.success) {
@@ -153,7 +153,7 @@ export async function listWebsiteLeads(
     q?: string;
   },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const page = Math.max(1, input?.page ?? 1);
   const pageSize = Math.min(50, Math.max(1, input?.pageSize ?? 20));
   const where: Prisma.WebsiteLeadWhereInput = {
@@ -191,7 +191,7 @@ export async function listWebsiteLeads(
 }
 
 export async function updateWebsiteLead(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteLeadUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -243,7 +243,7 @@ export async function updateWebsiteLead(actor: Actor, raw: unknown) {
 }
 
 export async function getWebsiteLeadFunnel(actor: Actor, days = 30) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const since = new Date(Date.now() - Math.max(1, days) * 24 * 60 * 60 * 1000);
   const rows = await prisma.websiteLead.groupBy({
     by: ["status"],

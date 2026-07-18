@@ -63,7 +63,7 @@ type PostFormProps = {
     title: string;
     summary: string;
     body: string[];
-    status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
+    status: "DRAFT" | "IN_REVIEW" | "APPROVED" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
     featured: boolean;
     coverLabel: string | null;
     coverMediaId: string | null;
@@ -71,6 +71,7 @@ type PostFormProps = {
     relatedSlugs: string[];
     scheduledAt: string | null;
     publishedAt: string | null;
+    expiresAt?: string | null;
     seo?: {
       metaTitle: string | null;
       metaDescription: string | null;
@@ -95,6 +96,7 @@ type FormSnapshot = {
   tags: string;
   relatedSlugs: string;
   scheduledAt: string;
+  expiresAt: string;
   metaTitle: string;
   metaDescription: string;
   ogTitle: string;
@@ -118,6 +120,7 @@ function readFormSnapshot(form: HTMLFormElement): FormSnapshot {
     tags: String(data.get("tags") ?? "").trim(),
     relatedSlugs: String(data.get("relatedSlugs") ?? "").trim(),
     scheduledAt: String(data.get("scheduledAt") ?? "").trim(),
+    expiresAt: String(data.get("expiresAt") ?? "").trim(),
     metaTitle: String(data.get("metaTitle") ?? "").trim(),
     metaDescription: String(data.get("metaDescription") ?? "").trim(),
     ogTitle: String(data.get("ogTitle") ?? "").trim(),
@@ -145,7 +148,13 @@ function snapshotToPayload(
       .split(/\n\s*\n/)
       .map((part) => part.trim())
       .filter(Boolean),
-    status: snap.status as "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED",
+    status: snap.status as
+      | "DRAFT"
+      | "IN_REVIEW"
+      | "APPROVED"
+      | "SCHEDULED"
+      | "PUBLISHED"
+      | "ARCHIVED",
     featured: snap.featured,
     coverLabel: snap.coverLabel || null,
     coverMediaId: snap.coverMediaId || null,
@@ -161,6 +170,7 @@ function snapshotToPayload(
       snap.status === "SCHEDULED" && snap.scheduledAt
         ? new Date(snap.scheduledAt)
         : null,
+    expiresAt: snap.expiresAt ? new Date(snap.expiresAt) : null,
     publishedAt:
       snap.status === "PUBLISHED"
         ? publishedAt
@@ -427,6 +437,8 @@ export function WebsitePostForm({
                 setStatus(
                   event.target.value as
                     | "DRAFT"
+                    | "IN_REVIEW"
+                    | "APPROVED"
                     | "SCHEDULED"
                     | "PUBLISHED"
                     | "ARCHIVED",
@@ -436,6 +448,8 @@ export function WebsitePostForm({
               className="h-11 border border-ink/25 bg-paper px-3"
             >
               <option value="DRAFT">پیش‌نویس</option>
+              <option value="IN_REVIEW">بازبینی</option>
+              <option value="APPROVED">تأییدشده</option>
               <option value="SCHEDULED">زمان‌بندی‌شده</option>
               <option value="PUBLISHED">منتشرشده</option>
               <option value="ARCHIVED">بایگانی</option>
@@ -450,6 +464,19 @@ export function WebsitePostForm({
               defaultValue={
                 initial?.scheduledAt
                   ? initial.scheduledAt.slice(0, 16)
+                  : undefined
+              }
+              dir="ltr"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            انقضا
+            <Input
+              name="expiresAt"
+              type="datetime-local"
+              defaultValue={
+                initial && "expiresAt" in initial && initial.expiresAt
+                  ? String(initial.expiresAt).slice(0, 16)
                   : undefined
               }
               dir="ltr"

@@ -22,7 +22,7 @@ export async function listWebsiteFormSubmissions(
     status?: "NEW" | "READ" | "ARCHIVED";
   },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const page = Math.max(1, input.page ?? 1);
   const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 20));
   const where: Prisma.WebsiteFormSubmissionWhereInput = {
@@ -95,7 +95,7 @@ export async function createWebsiteFormSubmission(raw: unknown) {
 }
 
 export async function updateWebsiteFormSubmission(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteFormSubmissionUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -131,7 +131,7 @@ export async function updateWebsiteFormSubmission(actor: Actor, raw: unknown) {
 }
 
 export async function softDeleteWebsiteFormSubmission(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await prisma.websiteFormSubmission.findFirst({
     where: { id, ...notDeleted },
   });

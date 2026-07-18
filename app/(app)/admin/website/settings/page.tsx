@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { WebsiteMaintenanceToggle } from "@/components/website-admin/website-maintenance-toggle";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { getWebsiteSettingJson } from "@/lib/services/website/resolve";
 import { listWebsiteSettings } from "@/lib/services/website/settings/mutations";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "تنظیمات — CMS" };
 
 export default async function WebsiteSettingsAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const [settings, maintenance] = await Promise.all([
     listWebsiteSettings({ id: user.id, role: user.role }),

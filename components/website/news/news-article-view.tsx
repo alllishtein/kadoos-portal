@@ -9,9 +9,12 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteContainer } from "@/components/website/website-container";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteStickyCta } from "@/components/website/website-sticky-cta";
+import { WebsiteArticleCxTools } from "@/components/website/website-article-cx-tools";
+import { WebsiteRecommendationsGrid } from "@/components/website/website-recommendations-grid";
 import type { NewsArticle } from "@/lib/website/news-content";
 import { newsCategoryLabels } from "@/lib/website/news-content";
 import { getPublicRelatedNewsArticles } from "@/lib/services/website/public/content";
+import { getSmartRecommendations } from "@/lib/services/website/recommendations";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -25,7 +28,14 @@ type NewsArticleViewProps = {
  * News article detail — CMS/static related loader.
  */
 export async function NewsArticleView({ article }: NewsArticleViewProps) {
-  const related = await getPublicRelatedNewsArticles(article);
+  const [related, recommendations] = await Promise.all([
+    getPublicRelatedNewsArticles(article),
+    getSmartRecommendations({
+      seedTags: article.tags,
+      excludeSlugs: [article.slug],
+      limit: 3,
+    }),
+  ]);
 
   return (
     <>
@@ -65,6 +75,12 @@ export async function NewsArticleView({ article }: NewsArticleViewProps) {
           <p className="website-body mt-4 max-w-[var(--content-max)] text-ink-soft">
             {article.summary}
           </p>
+          <WebsiteArticleCxTools
+            kind="news"
+            slug={article.slug}
+            title={article.title}
+            summary={article.summary}
+          />
           <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 website-caption text-ink-soft">
             <div>
               <dt className="inline">منبع: </dt>
@@ -117,6 +133,15 @@ export async function NewsArticleView({ article }: NewsArticleViewProps) {
           />
         </WebsiteSection>
       ) : null}
+
+      <WebsiteSection
+        eyebrow="// FOR YOU"
+        title="پیشنهاد هوشمند"
+        description="بر اساس برچسب‌ها و محتوای مرتبط."
+        tone="paper"
+      >
+        <WebsiteRecommendationsGrid data={recommendations} />
+      </WebsiteSection>
 
       <WebsiteStickyCta />
     </>

@@ -7,7 +7,7 @@ import { WebsitePostsManager } from "@/components/website-admin/website-posts-ma
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsiteMedia } from "@/lib/services/website/media/mutations";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import {
   getWebsitePost,
   listWebsitePosts,
@@ -28,7 +28,7 @@ type PageProps = {
 
 export default async function WebsiteNewsAdminPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const params = await searchParams;
   const actor = { id: user.id, role: user.role };

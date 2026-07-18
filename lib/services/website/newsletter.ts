@@ -178,7 +178,7 @@ export async function listWebsiteNewsletterSubscribers(
     segment?: string;
   },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const page = Math.max(1, input?.page ?? 1);
   const pageSize = Math.min(100, Math.max(1, input?.pageSize ?? 50));
   const resolvedWhere = {
@@ -204,7 +204,7 @@ export async function updateWebsiteNewsletterSubscriber(
   actor: Actor,
   raw: unknown,
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const schema = z.object({
     id: z.string().cuid(),
     isActive: z.boolean().optional(),
@@ -240,7 +240,7 @@ export async function softDeleteWebsiteNewsletterSubscriber(
   actor: Actor,
   id: string,
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   return prisma.$transaction(async (tx) => {
     const updated = await tx.websiteNewsletterSubscriber.update({
       where: { id },

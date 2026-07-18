@@ -12,6 +12,8 @@ import {
 } from "@/components/website-admin/cms-ui";
 import {
   deleteWebsiteMediaAction,
+  replaceWebsiteMediaAction,
+  updateWebsiteMediaAction,
   uploadWebsiteMediaAction,
 } from "@/lib/actions/website";
 
@@ -24,6 +26,10 @@ export type MediaItem = {
   folder: string;
   kind: string;
   altText: string | null;
+  caption?: string | null;
+  version: number;
+  versionCount: number;
+  tags: string[];
   usageCount: number;
 };
 
@@ -39,26 +45,37 @@ export function WebsiteMediaLibrary({ items }: { items: MediaItem[] }) {
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState("");
   const [folder, setFolder] = useState("ALL");
+  const [tagFilter, setTagFilter] = useState("ALL");
   const [replacingId, setReplacingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [altDraft, setAltDraft] = useState("");
+  const [tagsDraft, setTagsDraft] = useState("");
 
   const folders = useMemo(
     () => Array.from(new Set(items.map((item) => item.folder))).sort(),
+    [items],
+  );
+  const allTags = useMemo(
+    () =>
+      Array.from(new Set(items.flatMap((item) => item.tags))).sort(),
     [items],
   );
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
       if (folder !== "ALL" && item.folder !== folder) return false;
+      if (tagFilter !== "ALL" && !item.tags.includes(tagFilter)) return false;
       if (!q.trim()) return true;
       const needle = q.trim().toLowerCase();
       return (
         item.filename.toLowerCase().includes(needle) ||
-        (item.altText?.toLowerCase().includes(needle) ?? false)
+        (item.altText?.toLowerCase().includes(needle) ?? false) ||
+        item.tags.some((t) => t.toLowerCase().includes(needle))
       );
     });
-  }, [items, q, folder]);
+  }, [items, q, folder, tagFilter]);
 
-  async function upload(file: File, targetFolder: string, replaceId?: string) {
+  async function upload(file: File, targetFolder: string) {
     const formData = new FormData();
     formData.set("file", file);
     formData.set("folder", targetFolder);
@@ -67,10 +84,20 @@ export function WebsiteMediaLibrary({ items }: { items: MediaItem[] }) {
       toast(result.message, "error");
       return;
     }
-    if (replaceId) {
-      await deleteWebsiteMediaAction(replaceId);
+    toast("آپلود شد.");
+    router.refresh();
+  }
+
+  async function replace(file: File, mediaId: string) {
+    const formData = new FormData();
+    formData.set("file", file);
+    formData.set("mediaId", mediaId);
+    const result = await replaceWebsiteMediaAction(formData);
+    if (!result.ok) {
+      toast(result.message, "error");
+      return;
     }
-    toast(replaceId ? "فایل جایگزین شد." : "آپلود شد.");
+    toast("فایل جایگزین شد (نسخه جدید).");
     setReplacingId(null);
     router.refresh();
   }
@@ -83,7 +110,7 @@ export function WebsiteMediaLibrary({ items }: { items: MediaItem[] }) {
           <Input
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="نام فایل یا alt"
+            placeholder="نام فایل، alt یا تگ"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -95,6 +122,21 @@ export function WebsiteMediaLibrary({ items }: { items: MediaItem[] }) {
           >
             <option value="ALL">همه</option>
             {folders.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          تگ
+          <select
+            value={tagFilter}
+            onChange={(event) => setTagFilter(event.target.value)}
+            className="h-11 border border-ink/25 bg-paper px-3"
+          >
+            <option value="ALL">همه</option>
+            {allTags.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -135,12 +177,84 @@ export function WebsiteMediaLibrary({ items }: { items: MediaItem[] }) {
                 {item.filename}
               </p>
               <p className="font-mono text-xs text-ink-soft" data-latin-nums="true">
-                {item.folder} · {formatBytes(item.sizeBytes)}
+                {item.folder} · v{item.version} · {formatBytes(item.sizeBytes)}
               </p>
+              <p className="text-xs text-ink-soft">
+                alt: {item.altText || "—"}
+              </p>
+              {item.tags.length > 0 ? (
+                <p className="text-[11px] text-ink-soft">
+                  {item.tags.join(" · ")}
+                </p>
+              ) : null}
               <p className="text-xs text-ink-soft" data-latin-nums="true">
-                استفاده: {item.usageCount} مطلب
+                استفاده: {item.usageCount} · نسخه‌ها: {item.versionCount}
               </p>
+
+              {editingId === item.id ? (
+                <div className="flex flex-col gap-2 border border-ink/10 p-2">
+                  <Input
+                    value={altDraft}
+                    onChange={(e) => setAltDraft(e.target.value)}
+                    placeholder="متن جایگزین (alt)"
+                  />
+                  <Input
+                    value={tagsDraft}
+                    onChange={(e) => setTagsDraft(e.target.value)}
+                    placeholder="تگ‌ها با کاما"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={pending}
+                      onClick={() => {
+                        startTransition(async () => {
+                          const result = await updateWebsiteMediaAction({
+                            id: item.id,
+                            altText: altDraft.trim() || null,
+                            tagTitles: tagsDraft
+                              .split(",")
+                              .map((t) => t.trim())
+                              .filter(Boolean),
+                          });
+                          if (!result.ok) {
+                            toast(result.message, "error");
+                            return;
+                          }
+                          toast("متادیتا ذخیره شد.");
+                          setEditingId(null);
+                          router.refresh();
+                        });
+                      }}
+                    >
+                      ذخیره
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setEditingId(null)}
+                    >
+                      انصراف
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+
               <div className="mt-auto flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setEditingId(item.id);
+                    setAltDraft(item.altText ?? "");
+                    setTagsDraft(item.tags.join(", "));
+                  }}
+                >
+                  alt / تگ
+                </Button>
                 <Button
                   type="button"
                   size="sm"
@@ -165,9 +279,7 @@ export function WebsiteMediaLibrary({ items }: { items: MediaItem[] }) {
                       const file = event.target.files?.[0];
                       if (!file) return;
                       setReplacingId(item.id);
-                      startTransition(() =>
-                        upload(file, item.folder, item.id),
-                      );
+                      startTransition(() => replace(file, item.id));
                     }}
                   />
                 </label>

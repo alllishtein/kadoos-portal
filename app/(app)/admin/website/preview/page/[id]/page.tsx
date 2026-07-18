@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { WebsitePreviewFrame } from "@/components/website-admin/website-preview-frame";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { getWebsitePage } from "@/lib/services/website/pages/queries";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ type Props = { params: Promise<{ id: string }> };
  */
 export default async function WebsitePagePreviewPage({ params }: Props) {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const { id } = await params;
   let page;
@@ -62,6 +63,7 @@ export default async function WebsitePagePreviewPage({ params }: Props) {
         </div>
       </div>
 
+      <WebsitePreviewFrame title={`پیش‌نمایش — ${page.title}`}>
       <section className="border border-ink/15 p-4">
         <h1 className="text-xl font-bold text-ink">{page.title}</h1>
         <p className="mt-2 font-mono text-xs text-ink-soft" data-latin-nums="true">
@@ -90,6 +92,7 @@ export default async function WebsitePagePreviewPage({ params }: Props) {
           ) : null}
         </ul>
       </section>
+      </WebsitePreviewFrame>
     </div>
   );
 }

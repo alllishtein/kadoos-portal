@@ -4,6 +4,7 @@
 
 import { prisma } from "@/lib/db/prisma";
 
+import { publishedVisibleWhere } from "./repository";
 import { loadPublishedPage, resolveSection, sectionMap } from "./resolve";
 
 export type LandingPageContent = {
@@ -50,8 +51,7 @@ export async function getLandingPageContent(
     where: {
       slug,
       pageKind: "LANDING",
-      status: "PUBLISHED",
-      deletedAt: null,
+      ...publishedVisibleWhere(),
     },
     include: {
       sections: {
@@ -103,8 +103,7 @@ export async function listPublishedLandingSlugs(): Promise<string[]> {
   const rows = await prisma.websitePage.findMany({
     where: {
       pageKind: "LANDING",
-      status: "PUBLISHED",
-      deletedAt: null,
+      ...publishedVisibleWhere(),
     },
     select: { slug: true },
     orderBy: { sortOrder: "asc" },

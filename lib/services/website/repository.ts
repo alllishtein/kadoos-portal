@@ -11,6 +11,15 @@ export type DbClient =
 /** Active (not soft-deleted) filter. */
 export const notDeleted = { deletedAt: null } as const;
 
+/** Published and not expired (public visibility). */
+export function publishedVisibleWhere(now = new Date()) {
+  return {
+    status: "PUBLISHED" as const,
+    deletedAt: null,
+    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+  };
+}
+
 /** Free a unique slug after soft delete so it can be reused. */
 export function softDeletedSlug(originalSlug: string, id: string): string {
   const prefix = `deleted-${id.slice(0, 8)}-`;

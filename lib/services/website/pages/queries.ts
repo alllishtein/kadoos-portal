@@ -9,7 +9,7 @@ export async function listWebsitePages(
   actor: Actor,
   input?: { includeDeleted?: boolean },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   return prisma.websitePage.findMany({
     where: input?.includeDeleted ? undefined : notDeleted,
     include: pageDetailInclude,
@@ -18,7 +18,7 @@ export async function listWebsitePages(
 }
 
 export async function getWebsitePage(actor: Actor, idOrSlug: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const page = await prisma.websitePage.findFirst({
     where: {
       ...notDeleted,

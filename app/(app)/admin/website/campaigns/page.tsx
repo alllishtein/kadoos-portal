@@ -5,13 +5,13 @@ import { WebsiteCampaignsManager } from "@/components/website-admin/website-camp
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsiteCampaigns } from "@/lib/services/website/campaigns";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "کمپین‌ها — CMS" };
 
 export default async function WebsiteCampaignsAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const campaigns = await listWebsiteCampaigns({
     id: user.id,

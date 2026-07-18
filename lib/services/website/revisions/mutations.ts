@@ -12,6 +12,8 @@ import { getWebsiteRevision } from "./queries";
 function asPublishStatus(value: unknown): WebsitePublishStatus | null {
   if (
     value === "DRAFT" ||
+    value === "IN_REVIEW" ||
+    value === "APPROVED" ||
     value === "SCHEDULED" ||
     value === "PUBLISHED" ||
     value === "ARCHIVED"
@@ -30,7 +32,7 @@ function asString(value: unknown): string | null {
  * Creates a new revision noting the restore so history stays append-only.
  */
 export async function restoreWebsiteRevision(actor: Actor, revisionId: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const revision = await getWebsiteRevision(actor, revisionId);
   const snapshot =
     revision.snapshot &&

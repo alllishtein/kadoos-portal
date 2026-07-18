@@ -6,24 +6,45 @@ import { notDeleted } from "../repository";
 
 export async function listWebsiteMedia(
   actor: Actor,
-  input?: { folder?: string; q?: string; includeDeleted?: boolean },
+  input?: {
+    folder?: string;
+    q?: string;
+    tag?: string;
+    includeDeleted?: boolean;
+  },
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   return prisma.websiteMedia.findMany({
     where: {
       ...(input?.includeDeleted ? {} : notDeleted),
       ...(input?.folder ? { folder: input.folder } : {}),
+      ...(input?.tag
+        ? {
+            tags: {
+              some: {
+                tag: {
+                  OR: [
+                    { slug: input.tag },
+                    { title: { contains: input.tag, mode: "insensitive" } },
+                  ],
+                },
+              },
+            },
+          }
+        : {}),
       ...(input?.q
         ? {
             OR: [
               { filename: { contains: input.q, mode: "insensitive" } },
               { altText: { contains: input.q, mode: "insensitive" } },
+              { caption: { contains: input.q, mode: "insensitive" } },
             ],
           }
         : {}),
     },
     include: {
-      _count: { select: { posts: true } },
+      _count: { select: { posts: true, versions: true } },
+      tags: { include: { tag: true } },
     },
     orderBy: { createdAt: "desc" },
     take: 100,

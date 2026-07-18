@@ -5,13 +5,13 @@ import { WebsiteMediaLibrary } from "@/components/website-admin/website-media-li
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsiteMedia } from "@/lib/services/website/media/mutations";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "رسانه — CMS" };
 
 export default async function WebsiteMediaAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const items = await listWebsiteMedia({ id: user.id, role: user.role });
 
@@ -19,9 +19,9 @@ export default async function WebsiteMediaAdminPage() {
     <div className="flex flex-col gap-6">
       <SectionHeader
         eyebrow="MEDIA"
-        title="کتابخانه رسانه"
+        title="کتابخانه رسانه پیشرفته"
         dwgNo="W-04"
-        description="آپلود، جستجو، پوشه مجازی، جایگزینی، کپی مسیر و شاخص استفاده."
+        description="پوشه، تگ، alt، جایگزینی نسخه‌دار، و آمادگی CDN."
       />
       <WebsiteMediaLibrary
         items={items.map((item) => ({
@@ -33,6 +33,10 @@ export default async function WebsiteMediaAdminPage() {
           folder: item.folder,
           kind: item.kind,
           altText: item.altText,
+          caption: item.caption,
+          version: item.version,
+          versionCount: item._count.versions,
+          tags: item.tags.map((t) => t.tag.title),
           usageCount: item._count.posts,
         }))}
       />

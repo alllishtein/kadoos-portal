@@ -1,9 +1,19 @@
-export { canAccessWebsiteCms, assertWebsiteCmsAccess } from "./permissions";
+export {
+  canAccessWebsiteCms,
+  canAccessWebsiteCmsAsync,
+  assertWebsiteCmsAccess,
+  assertWebsiteCapability,
+  resolveWebsiteCapabilities,
+  hasWebsiteCapability,
+} from "./permissions";
 export { WebsiteServiceError } from "./errors";
 export { bootstrapWebsiteCms, getWebsiteCmsDashboard } from "./bootstrap";
 export {
   resolvePublishDates,
   isPublishTransition,
+  assertTransitionAllowed,
+  capabilityForTransition,
+  isPubliclyVisible,
 } from "./workflow";
 export { notifyWebsiteContentPublished } from "./notify";
 export {
@@ -11,6 +21,7 @@ export {
   softDeletedSlug,
   postDetailInclude,
   pageDetailInclude,
+  publishedVisibleWhere,
 } from "./repository";
 
 /** Public content resolvers (Sprint 9) — marketing pages only */
@@ -34,7 +45,12 @@ export {
   getPublicNavigation,
   getPublicFooterMenus,
 } from "./menu-loader";
-export { buildCmsMetadata, resolvePageSeo, resolveOrganizationExtras, resolvePageCustomJsonLd } from "./seo-loader";
+export {
+  buildCmsMetadata,
+  resolvePageSeo,
+  resolveOrganizationExtras,
+  resolvePageCustomJsonLd,
+} from "./seo-loader";
 export { getWebsiteMaintenanceState } from "./maintenance";
 export {
   listWebsiteRevisions,
@@ -46,7 +62,11 @@ export {
   resolvePublicMedia,
   resolvePublicMediaMany,
 } from "./media-loader";
-export { getLandingPageContent, listPublishedLandingSlugs } from "./landing-loader";
+export { resolveCdnMediaUrl, originMediaUrl } from "./cdn";
+export {
+  getLandingPageContent,
+  listPublishedLandingSlugs,
+} from "./landing-loader";
 export { getPersonalizedHomeBlocks } from "./personalization";
 export {
   createWebsiteLead,
@@ -82,3 +102,55 @@ export {
   getRelatedNewsArticles,
   getNewsSlugs,
 } from "./news-loader";
+
+/** Sprint 14 — Enterprise experience */
+export {
+  listWebsiteLocales,
+  getDefaultLocaleCode,
+  resolveActiveLocale,
+  upsertWebsiteLocale,
+  linkWebsiteTranslations,
+  listPageTranslations,
+  listPostTranslations,
+  DEFAULT_LOCALE,
+} from "./i18n";
+export { processWebsiteSchedule } from "./schedule";
+export { getWebsiteQaDashboard, runWebsiteQaSchedule } from "./qa";
+export {
+  listWebsiteCmsMemberships,
+  upsertWebsiteCmsMembership,
+  softDeleteWebsiteCmsMembership,
+  searchUsersForWebsiteMembership,
+} from "./memberships";
+export {
+  buildWebsiteForm,
+  getPublicFormBySlug,
+  listWebsiteFormDefinitions,
+  parseFormFields,
+  validateSubmissionAgainstFields,
+} from "./forms/builder";
+export {
+  updateWebsiteMedia,
+  replaceWebsiteMedia,
+  listWebsiteMediaVersions,
+  listWebsiteMediaTags,
+} from "./media/mutations";
+
+/** Sprint 15 — Customer experience */
+export {
+  searchWebsiteContentAdvanced,
+  autocompleteWebsiteSearch,
+  getTrendingSearchQueries,
+  getSearchSuggestions,
+} from "./public-search";
+export {
+  getSmartRecommendations,
+  getTrendingContentPaths,
+  getFeaturedPublishedPosts,
+} from "./recommendations";
+export {
+  listActiveAnnouncements,
+  listWebsiteAnnouncements,
+  upsertWebsiteAnnouncement,
+  softDeleteWebsiteAnnouncement,
+} from "./announcements";

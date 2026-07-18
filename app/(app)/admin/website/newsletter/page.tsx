@@ -5,7 +5,7 @@ import { WebsiteNewsletterManager } from "@/components/website-admin/website-new
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsiteNewsletterSubscribers } from "@/lib/services/website/newsletter";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "خبرنامه — CMS" };
 
@@ -17,7 +17,7 @@ export default async function WebsiteNewsletterAdminPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const params = await searchParams;
   const page = Math.max(1, Number(params.page ?? "1") || 1);

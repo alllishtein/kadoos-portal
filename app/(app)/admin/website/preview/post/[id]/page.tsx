@@ -4,8 +4,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { BlogArticleView } from "@/components/website/blog/blog-article-view";
 import { NewsArticleView } from "@/components/website/news/news-article-view";
+import { WebsitePreviewFrame } from "@/components/website-admin/website-preview-frame";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { getWebsitePost } from "@/lib/services/website/posts/queries";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ type Props = { params: Promise<{ id: string }> };
  */
 export default async function WebsitePostPreviewPage({ params }: Props) {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const { id } = await params;
   let post;
@@ -85,6 +86,7 @@ export default async function WebsitePostPreviewPage({ params }: Props) {
           بازگشت به فهرست
         </Link>
       </div>
+      <WebsitePreviewFrame title={`پیش‌نمایش — ${post.title}`}>
       {post.kind === "BLOG" ? (
         <BlogArticleView article={articleBase} />
       ) : (
@@ -95,6 +97,7 @@ export default async function WebsitePostPreviewPage({ params }: Props) {
           }}
         />
       )}
+      </WebsitePreviewFrame>
     </div>
   );
 }

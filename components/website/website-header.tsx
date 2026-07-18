@@ -154,6 +154,14 @@ export function WebsiteHeader({
           </Link>
 
           <Link
+            href="/favorites"
+            className="hidden text-sm text-ink-soft hover:text-ink md:inline"
+            onClick={closeMenus}
+          >
+            علاقه‌مندی‌ها
+          </Link>
+
+          <Link
             href="/careers"
             className="hidden text-sm text-ink-soft hover:text-ink md:inline"
           >
@@ -236,6 +244,7 @@ export function WebsiteHeader({
             />
           ))}
           <MobileLink href="/site-search" label="جستجو" pathname={pathname} onNavigate={closeMenus} />
+          <MobileLink href="/favorites" label="علاقه‌مندی‌ها" pathname={pathname} onNavigate={closeMenus} />
         </nav>
 
         <div className="space-y-2 border-t border-ink/10 p-4">

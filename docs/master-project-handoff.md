@@ -4,7 +4,8 @@
 > This document replaces prior chat history as the single engineering source of truth.  
 > Companion living docs remain authoritative for their scopes:  
 > `docs/project-spec.md`, `docs/progress.md`, `docs/architecture-decisions.md`,  
-> `docs/implementation-plan.md`, `docs/handoff.md`, and per-module implementation plans.
+> `docs/implementation-plan.md`, `docs/handoff.md`, `docs/website-release-audit-v1.1.md`,  
+> and per-module implementation plans.
 
 | Field | Value |
 |-------|--------|
@@ -54,11 +55,15 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 
 **Shipped complete:** Foundation, Authentication, Tickets, Recruitment (+ review), Finance Phase 1–2, Daily Operations P1–P5, Payroll P1–P5, Notifications N1–N4 + N4b, CRM Admin M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Search & Global Audit M0–M4, Global Search & Discovery M0–M2.
 
-**Deferred (not v1 blockers):** Global Search M3 (optional FTS / `SearchDocument`), Global Search M4 docs closeout, dashboard chart *rendering* (DTOs exist), public marketing site, optional notification delivery CSV, Future Phase 2 vision items.
+**Deferred (not v1 blockers):** Global Search M3 (optional FTS / `SearchDocument`), Global Search M4 docs closeout, dashboard chart *rendering* (DTOs exist), optional notification delivery CSV, Future Phase 2 vision items.
+
+**Website (v1.1):** Marketing site + CMS through **Sprint 15** (customer experience; ADR-030–035). **Release audit v1.1 complete** (`docs/website-release-audit-v1.1.md`) — verdict **PASS WITH ACCEPTED TECHNICAL DEBT**. ERP remains isolated. Do not start Website Sprint 16 or ERP RBAC unless explicitly planned.
 
 ### 1.4 Current release version
 
 **v1.0.0** — core ERP/CRM feature-complete; production-hardened; performance sprints 1–4 complete; final release audit completed 2026-07-18.
+
+**Website v1.1 baseline** — Sprints 6–15 complete; release-audited 2026-07-19; eligible for Website milestone freeze (separate from ERP 1.0.0).
 
 ---
 

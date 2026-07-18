@@ -27,7 +27,7 @@ export type PageRow = {
   id: string;
   slug: string;
   title: string;
-  status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
+  status: "DRAFT" | "IN_REVIEW" | "APPROVED" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
   pageKind: "SYSTEM" | "LANDING";
   sortOrder: number;
   sectionCount: number;
@@ -147,6 +147,8 @@ export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
           >
             <option value="ALL">همه</option>
             <option value="DRAFT">پیش‌نویس</option>
+            <option value="IN_REVIEW">بازبینی</option>
+            <option value="APPROVED">تأییدشده</option>
             <option value="SCHEDULED">زمان‌بندی</option>
             <option value="PUBLISHED">منتشر</option>
             <option value="ARCHIVED">بایگانی</option>
@@ -452,6 +454,8 @@ function PageEditorForm({
             className="h-11 border border-ink/25 bg-paper px-3"
           >
             <option value="DRAFT">پیش‌نویس</option>
+            <option value="IN_REVIEW">بازبینی</option>
+            <option value="APPROVED">تأییدشده</option>
             <option value="SCHEDULED">زمان‌بندی</option>
             <option value="PUBLISHED">منتشر</option>
             <option value="ARCHIVED">بایگانی</option>

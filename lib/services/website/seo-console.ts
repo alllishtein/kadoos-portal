@@ -36,7 +36,7 @@ export async function recordWebsiteNotFoundHit(input: {
 }
 
 export async function runWebsiteSeoScan(actor: Actor) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const issues: {
     kind: WebsiteSeoIssueKind;
     severity: string;
@@ -174,7 +174,7 @@ export async function runWebsiteSeoScan(actor: Actor) {
 }
 
 export async function getWebsiteSeoConsole(actor: Actor) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const [openIssues, notFound, issueCounts] = await Promise.all([
     prisma.websiteSeoIssue.findMany({
       where: { resolvedAt: null },
@@ -202,7 +202,7 @@ export async function getWebsiteSeoConsole(actor: Actor) {
 }
 
 export async function resolveWebsiteSeoIssue(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   return prisma.websiteSeoIssue.update({
     where: { id },
     data: { resolvedAt: new Date() },

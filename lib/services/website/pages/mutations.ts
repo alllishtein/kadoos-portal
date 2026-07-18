@@ -16,13 +16,13 @@ import {
   pageDetailInclude,
   softDeletedSlug,
 } from "../repository";
-import { isPublishTransition, resolvePublishDates } from "../workflow";
+import { isPublishTransition, resolvePublishDates, assertTransitionAllowed } from "../workflow";
 import { assertPageSlugAvailable } from "./queries";
 
 export { listWebsitePages, getWebsitePage } from "./queries";
 
 export async function upsertWebsitePage(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websitePageUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -37,10 +37,15 @@ export async function upsertWebsitePage(actor: Actor, raw: unknown) {
     await assertPageSlugAvailable(data.slug);
   }
 
+  if (existing) {
+    assertTransitionAllowed(existing.status, data.status);
+  }
+
   const dates = resolvePublishDates({
     status: data.status,
     publishedAt: data.publishedAt,
     scheduledAt: data.scheduledAt,
+    expiresAt: data.expiresAt,
   });
 
   const page = await prisma.$transaction(async (tx) => {
@@ -52,20 +57,24 @@ export async function upsertWebsitePage(actor: Actor, raw: unknown) {
         pageKind: data.pageKind,
         status: data.status,
         locale: data.locale,
+        translationGroupId: data.translationGroupId ?? null,
         sortOrder: data.sortOrder,
         campaignId: data.campaignId ?? null,
         publishedAt: dates.publishedAt,
         scheduledAt: dates.scheduledAt,
+        expiresAt: dates.expiresAt,
       },
       update: {
         title: data.title,
         pageKind: data.pageKind,
         status: data.status,
         locale: data.locale,
+        translationGroupId: data.translationGroupId ?? null,
         sortOrder: data.sortOrder,
         campaignId: data.campaignId ?? null,
         publishedAt: dates.publishedAt,
         scheduledAt: dates.scheduledAt,
+        expiresAt: dates.expiresAt,
         deletedAt: null,
       },
       include: pageDetailInclude,
@@ -79,6 +88,8 @@ export async function upsertWebsitePage(actor: Actor, raw: unknown) {
           title: upserted.title,
           status: upserted.status,
           locale: upserted.locale,
+          expiresAt: upserted.expiresAt,
+          translationGroupId: upserted.translationGroupId,
         },
         note: "page-upsert",
         createdById: actor.id,
@@ -120,7 +131,7 @@ export async function upsertWebsitePage(actor: Actor, raw: unknown) {
 }
 
 export async function upsertWebsiteSection(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteSectionUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -169,7 +180,7 @@ export async function upsertWebsiteSection(actor: Actor, raw: unknown) {
 }
 
 export async function softDeleteWebsitePage(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await prisma.websitePage.findFirst({
     where: { id, ...notDeleted },
   });

@@ -17,6 +17,7 @@ export const MARKETING_PATHS = [
   "/gallery",
   "/downloads",
   "/site-search",
+  "/favorites",
   "/consultation",
   "/privacy",
   "/terms",
@@ -29,6 +30,7 @@ export const MARKETING_PREFIXES = [
   "/news/",
   "/lp/",
   "/newsletter/",
+  "/forms/",
 ] as const;
 
 export function isMarketingPath(pathname: string): boolean {

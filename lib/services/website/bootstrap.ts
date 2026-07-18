@@ -59,7 +59,7 @@ const DEFAULT_SETTINGS: { key: string; value: Prisma.InputJsonValue }[] = [
  * Does not overwrite existing published posts or existing section payloads.
  */
 export async function bootstrapWebsiteCms(actor: Actor) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
 
   return prisma.$transaction(async (tx) => {
     for (const page of SYSTEM_PAGES) {
@@ -286,7 +286,7 @@ export async function bootstrapWebsiteCms(actor: Actor) {
 }
 
 export async function getWebsiteCmsDashboard(actor: Actor) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
 
   const [
     pages,

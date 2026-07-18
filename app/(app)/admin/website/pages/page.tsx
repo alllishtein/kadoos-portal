@@ -5,13 +5,13 @@ import { WebsitePagesManager } from "@/components/website-admin/website-pages-ma
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsitePages } from "@/lib/services/website/pages/mutations";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
 export const metadata: Metadata = { title: "صفحات — CMS" };
 
 export default async function WebsitePagesAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const pages = await listWebsitePages({ id: user.id, role: user.role });
 

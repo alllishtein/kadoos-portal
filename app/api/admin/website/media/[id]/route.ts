@@ -16,7 +16,7 @@ export async function GET(_request: Request, context: Ctx) {
   const authResult = await requireWebsiteActor();
   if (!authResult.ok) return authResult.response;
   try {
-    assertWebsiteCmsAccess(authResult.actor);
+    await assertWebsiteCmsAccess(authResult.actor);
     const { id } = await context.params;
     const media = await findActiveMediaById(prisma, id);
     if (!media) {

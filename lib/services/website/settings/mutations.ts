@@ -25,7 +25,7 @@ export {
 } from "./queries";
 
 export async function upsertWebsiteSetting(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteSettingUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -51,7 +51,7 @@ export async function upsertWebsiteSetting(actor: Actor, raw: unknown) {
 }
 
 export async function upsertWebsiteSeo(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteSeoUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -111,7 +111,7 @@ export async function ensureWebsiteMenu(
   location: WebsiteMenuLocation,
   title: string,
 ) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   return prisma.websiteMenu.upsert({
     where: { location },
     create: { location, title },
@@ -121,7 +121,7 @@ export async function ensureWebsiteMenu(
 }
 
 export async function upsertWebsiteMenuItem(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteMenuItemUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -168,7 +168,7 @@ export async function upsertWebsiteMenuItem(actor: Actor, raw: unknown) {
 }
 
 export async function softDeleteWebsiteMenuItem(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await prisma.websiteMenuItem.findFirst({
     where: { id, ...notDeleted },
   });
@@ -194,7 +194,7 @@ export async function softDeleteWebsiteMenuItem(actor: Actor, id: string) {
 }
 
 export async function upsertWebsiteRedirect(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteRedirectUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -243,7 +243,7 @@ export async function upsertWebsiteRedirect(actor: Actor, raw: unknown) {
 }
 
 export async function softDeleteWebsiteRedirect(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await prisma.websiteRedirect.findFirst({
     where: { id, ...notDeleted },
   });
@@ -273,7 +273,7 @@ export async function softDeleteWebsiteRedirect(actor: Actor, id: string) {
 }
 
 export async function upsertWebsiteForm(actor: Actor, raw: unknown) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const parsed = websiteFormUpsertSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
@@ -337,7 +337,7 @@ export async function upsertWebsiteForm(actor: Actor, raw: unknown) {
 }
 
 export async function softDeleteWebsiteForm(actor: Actor, id: string) {
-  assertWebsiteCmsAccess(actor);
+  await assertWebsiteCmsAccess(actor);
   const existing = await prisma.websiteForm.findFirst({
     where: { id, ...notDeleted },
   });

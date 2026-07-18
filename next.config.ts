@@ -22,6 +22,30 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24,
   },
+  // Sprint 15 — Core Web Vitals oriented caching for static assets
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-DNS-Prefetch-Control",
+            value: "on",
+          },
+        ],
+      },
+      {
+        source: "/api/website/media/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=604800, stale-while-revalidate=2592000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

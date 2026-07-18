@@ -19,6 +19,7 @@ import {
   websiteNewsArticles,
 } from "@/lib/website/news-content";
 import { prisma } from "@/lib/db/prisma";
+import { publishedVisibleWhere } from "../repository";
 
 function asStringArray(value: unknown): string[] {
   if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
@@ -46,7 +47,7 @@ function formatJalaliFallback(iso: string | Date | null): string {
 
 async function hasPublishedPosts(kind: "BLOG" | "NEWS"): Promise<boolean> {
   const count = await prisma.websitePost.count({
-    where: { kind, status: "PUBLISHED", deletedAt: null },
+    where: { kind, ...publishedVisibleWhere() },
   });
   return count > 0;
 }
@@ -137,8 +138,7 @@ export async function listPublicBlogArticles(
 
   const where = {
     kind: "BLOG" as const,
-    status: "PUBLISHED" as const,
-    deletedAt: null,
+    ...publishedVisibleWhere(),
   };
   const pageSafe = Math.max(1, page);
   const sizeSafe = Math.max(1, pageSize);
@@ -173,7 +173,7 @@ export async function getPublicBlogArticle(
   }
 
   const post = await prisma.websitePost.findFirst({
-    where: { kind: "BLOG", slug, status: "PUBLISHED", deletedAt: null },
+    where: { kind: "BLOG", slug, ...publishedVisibleWhere() },
     include: publicPostInclude,
   });
   if (!post) {
@@ -204,8 +204,7 @@ export async function listPublicNewsArticles(
 
   const where = {
     kind: "NEWS" as const,
-    status: "PUBLISHED" as const,
-    deletedAt: null,
+    ...publishedVisibleWhere(),
   };
   const pageSafe = Math.max(1, page);
   const sizeSafe = Math.max(1, pageSize);
@@ -240,7 +239,7 @@ export async function getPublicNewsArticle(
   }
 
   const post = await prisma.websitePost.findFirst({
-    where: { kind: "NEWS", slug, status: "PUBLISHED", deletedAt: null },
+    where: { kind: "NEWS", slug, ...publishedVisibleWhere() },
     include: publicPostInclude,
   });
   if (!post) {
@@ -266,7 +265,7 @@ export async function getPublicBlogSlugs(): Promise<string[]> {
     return websiteBlogArticles.map((item) => item.slug);
   }
   const rows = await prisma.websitePost.findMany({
-    where: { kind: "BLOG", status: "PUBLISHED", deletedAt: null },
+    where: { kind: "BLOG", ...publishedVisibleWhere() },
     select: { slug: true },
   });
   return rows.map((row) => row.slug);
@@ -277,7 +276,7 @@ export async function getPublicNewsSlugs(): Promise<string[]> {
     return websiteNewsArticles.map((item) => item.slug);
   }
   const rows = await prisma.websitePost.findMany({
-    where: { kind: "NEWS", status: "PUBLISHED", deletedAt: null },
+    where: { kind: "NEWS", ...publishedVisibleWhere() },
     select: { slug: true },
   });
   return rows.map((row) => row.slug);
@@ -289,7 +288,7 @@ export async function getPublicNewsSlugs(): Promise<string[]> {
  */
 export async function getPublishedPageSections(slug: string) {
   const page = await prisma.websitePage.findFirst({
-    where: { slug, status: "PUBLISHED", deletedAt: null },
+    where: { slug, ...publishedVisibleWhere() },
     include: {
       sections: {
         where: { isVisible: true },

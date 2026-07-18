@@ -5,7 +5,7 @@ import { WebsiteSeoManager } from "@/components/website-admin/website-seo-manage
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listWebsitePages } from "@/lib/services/website/pages/mutations";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 import { listWebsitePosts } from "@/lib/services/website/posts/mutations";
 import {
   listWebsiteSeo,
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "سئو — CMS" };
 
 export default async function WebsiteSeoAdminPage() {
   const user = await requireAuth();
-  if (!canAccessWebsiteCms(user.role)) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
 
   const actor = { id: user.id, role: user.role };
   const [seoRows, pages, blog, news] = await Promise.all([
