@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 
+import { getWebsiteOrigin } from "@/lib/website/seo";
+
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -20,12 +22,25 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getWebsiteOrigin()),
   title: {
     default: "گروه مهندسی کادوس",
     template: "%s | کادوس",
   },
   description:
     "وب‌سایت رسمی و پرتال گروه مهندسی کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و سامانه داخلی.",
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    siteName: "گروه مهندسی کادوس",
+  },
+  twitter: {
+    card: "summary",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

@@ -22,6 +22,7 @@ export const AUDIT_MODULES = [
   "USER_ADMIN",
   "CRM_ADMIN",
   "NOTIFICATIONS",
+  "WEBSITE",
   "SYSTEM",
 ] as const;
 
@@ -36,6 +37,7 @@ export const AUDIT_MODULE_LABELS_FA: Record<AuditModule, string> = {
   USER_ADMIN: "مدیریت کاربران",
   CRM_ADMIN: "مدیریت سازمان‌ها",
   NOTIFICATIONS: "اعلان‌ها",
+  WEBSITE: "وب‌سایت",
   SYSTEM: "سیستم",
 };
 
@@ -54,7 +56,15 @@ export type AuditEntityType =
   | "DepartmentOperator"
   | "NotificationTemplate"
   | "NotificationDispatch"
-  | "NotificationDelivery";
+  | "NotificationDelivery"
+  | "WebsitePage"
+  | "WebsitePost"
+  | "WebsiteMedia"
+  | "WebsiteMenu"
+  | "WebsiteSetting"
+  | "WebsiteForm"
+  | "WebsiteFormSubmission"
+  | "WebsiteRedirect";
 
 export type AuditFeedItem = {
   id: string;
@@ -104,6 +114,33 @@ const NOTIFICATION_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
   DELIVERY_RECOVERED: "بازیابی تحویل گیرکرده",
 };
 
+const WEBSITE_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
+  PAGE_UPSERTED: "ثبت/به‌روزرسانی صفحه وب‌سایت",
+  PAGE_PUBLISHED: "انتشار صفحه وب‌سایت",
+  PAGE_DELETED: "حذف صفحه وب‌سایت",
+  SECTION_UPSERTED: "ثبت/به‌روزرسانی بخش صفحه",
+  POST_CREATED: "ایجاد مطلب وب‌سایت",
+  POST_UPDATED: "به‌روزرسانی مطلب وب‌سایت",
+  POST_DELETED: "حذف مطلب وب‌سایت",
+  POST_PUBLISHED: "انتشار مطلب وب‌سایت",
+  MEDIA_CREATED: "افزودن رسانه وب‌سایت",
+  MEDIA_UPDATED: "به‌روزرسانی رسانه وب‌سایت",
+  MEDIA_DELETED: "حذف رسانه وب‌سایت",
+  MEDIA_PURGED: "پاک‌سازی دائمی رسانه وب‌سایت",
+  MENU_UPSERTED: "به‌روزرسانی منوی وب‌سایت",
+  MENU_ITEM_DELETED: "حذف آیتم منوی وب‌سایت",
+  SETTING_UPSERTED: "به‌روزرسانی تنظیمات وب‌سایت",
+  SEO_UPSERTED: "به‌روزرسانی سئوی وب‌سایت",
+  REDIRECT_UPSERTED: "ثبت/به‌روزرسانی ریدایرکت",
+  REDIRECT_DELETED: "حذف ریدایرکت",
+  FORM_UPSERTED: "ثبت/به‌روزرسانی فرم وب‌سایت",
+  FORM_DELETED: "حذف فرم وب‌سایت",
+  FORM_SUBMISSION_CREATED: "ثبت ارسال فرم وب‌سایت",
+  FORM_SUBMISSION_UPDATED: "به‌روزرسانی ارسال فرم",
+  FORM_SUBMISSION_DELETED: "حذف ارسال فرم",
+  BOOTSTRAPPED: "راه‌اندازی اولیه محتوای وب‌سایت",
+};
+
 const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   Ticket: TICKET_EVENT_TYPE_LABELS_FA,
   CooperationSubmission: RECRUITMENT_EVENT_LABELS_FA,
@@ -120,6 +157,14 @@ const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   NotificationTemplate: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
   NotificationDispatch: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
   NotificationDelivery: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
+  WebsitePage: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsitePost: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteMedia: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteMenu: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteSetting: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteForm: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteFormSubmission: WEBSITE_ADMIN_EVENT_LABELS_FA,
+  WebsiteRedirect: WEBSITE_ADMIN_EVENT_LABELS_FA,
 };
 
 const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
@@ -138,6 +183,14 @@ const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
   NotificationTemplate: "قالب اعلان",
   NotificationDispatch: "ارسال اعلان",
   NotificationDelivery: "تحویل اعلان",
+  WebsitePage: "صفحه وب‌سایت",
+  WebsitePost: "مطلب وب‌سایت",
+  WebsiteMedia: "رسانه وب‌سایت",
+  WebsiteMenu: "منوی وب‌سایت",
+  WebsiteSetting: "تنظیمات وب‌سایت",
+  WebsiteForm: "فرم وب‌سایت",
+  WebsiteFormSubmission: "ارسال فرم وب‌سایت",
+  WebsiteRedirect: "ریدایرکت وب‌سایت",
 };
 
 export function buildAuditSummary(
@@ -156,7 +209,15 @@ export function buildAuditSummary(
       typed === "DepartmentOperator" ||
       typed === "NotificationTemplate" ||
       typed === "NotificationDispatch" ||
-      typed === "NotificationDelivery"
+      typed === "NotificationDelivery" ||
+      typed === "WebsitePage" ||
+      typed === "WebsitePost" ||
+      typed === "WebsiteMedia" ||
+      typed === "WebsiteMenu" ||
+      typed === "WebsiteSetting" ||
+      typed === "WebsiteForm" ||
+      typed === "WebsiteFormSubmission" ||
+      typed === "WebsiteRedirect"
     ) {
       return eventLabel;
     }
@@ -236,6 +297,21 @@ export function buildAuditHref(
       return "/admin/notifications/templates";
     case "NotificationDelivery":
       return `/admin/notifications/deliveries/${entityId}`;
+    case "WebsitePage":
+      return "/admin/website/pages";
+    case "WebsitePost":
+      return "/admin/website/blog";
+    case "WebsiteMedia":
+      return "/admin/website/media";
+    case "WebsiteMenu":
+      return "/admin/website/menus";
+    case "WebsiteSetting":
+      return "/admin/website/settings";
+    case "WebsiteForm":
+    case "WebsiteFormSubmission":
+      return "/admin/website/forms";
+    case "WebsiteRedirect":
+      return "/admin/website/redirects";
     default:
       return "/admin/audit";
   }

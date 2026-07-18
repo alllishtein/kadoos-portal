@@ -1,0 +1,394 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { bootstrapWebsiteCms, getWebsiteCmsDashboard } from "@/lib/services/website/bootstrap";
+import { WebsiteServiceError } from "@/lib/services/website/errors";
+import {
+  softDeleteWebsiteFormSubmission,
+  updateWebsiteFormSubmission,
+} from "@/lib/services/website/forms/mutations";
+import {
+  registerWebsiteMedia,
+  softDeleteWebsiteMedia,
+  uploadWebsiteMedia,
+} from "@/lib/services/website/media/mutations";
+import {
+  softDeleteWebsitePage,
+  upsertWebsitePage,
+  upsertWebsiteSection,
+} from "@/lib/services/website/pages/mutations";
+import {
+  createWebsitePost,
+  publishWebsitePost,
+  softDeleteWebsitePost,
+  transitionWebsitePost,
+  updateWebsitePost,
+} from "@/lib/services/website/posts/mutations";
+import {
+  ensureWebsiteMenu,
+  softDeleteWebsiteForm,
+  softDeleteWebsiteMenuItem,
+  softDeleteWebsiteRedirect,
+  upsertWebsiteForm,
+  upsertWebsiteMenuItem,
+  upsertWebsiteRedirect,
+  upsertWebsiteSeo,
+  upsertWebsiteSetting,
+} from "@/lib/services/website/settings/mutations";
+
+type ActionResult<T = unknown> =
+  | { ok: true; data: T }
+  | { ok: false; code: string; message: string };
+
+function mapError(error: unknown): ActionResult {
+  if (error instanceof UnauthorizedError) {
+    return { ok: false, code: "UNAUTHORIZED", message: "نشست معتبر نیست." };
+  }
+  if (error instanceof WebsiteServiceError) {
+    const messages: Record<string, string> = {
+      FORBIDDEN: "دسترسی مجاز نیست.",
+      NOT_FOUND: "مورد یافت نشد.",
+      VALIDATION: "ورودی نامعتبر است.",
+      CONFLICT: "تداخل داده (مثلاً اسلاگ تکراری).",
+      INVALID_STATE: "وضعیت نامعتبر است.",
+    };
+    return {
+      ok: false,
+      code: error.code,
+      message: messages[error.code] ?? error.message,
+    };
+  }
+  console.error("[website-action]", error);
+  return { ok: false, code: "INTERNAL", message: "خطای داخلی رخ داد." };
+}
+
+async function actor() {
+  const user = await requireAuth();
+  return { id: user.id, role: user.role };
+}
+
+function revalidateContentPaths() {
+  revalidatePath("/admin/website");
+  revalidatePath("/admin/website/blog");
+  revalidatePath("/admin/website/news");
+  revalidatePath("/blog");
+  revalidatePath("/news");
+}
+
+export async function bootstrapWebsiteCmsAction(): Promise<ActionResult> {
+  try {
+    const data = await bootstrapWebsiteCms(await actor());
+    revalidateContentPaths();
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function getWebsiteCmsDashboardAction(): Promise<ActionResult> {
+  try {
+    const data = await getWebsiteCmsDashboard(await actor());
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function createWebsitePostAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await createWebsitePost(await actor(), raw);
+    revalidateContentPaths();
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function updateWebsitePostAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await updateWebsitePost(await actor(), raw);
+    revalidateContentPaths();
+    if (data.slug) {
+      revalidatePath(`/blog/${data.slug}`);
+      revalidatePath(`/news/${data.slug}`);
+    }
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function publishWebsitePostAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await publishWebsitePost(await actor(), id);
+    revalidateContentPaths();
+    if (data.slug) {
+      revalidatePath(`/blog/${data.slug}`);
+      revalidatePath(`/news/${data.slug}`);
+    }
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function transitionWebsitePostAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await transitionWebsitePost(await actor(), raw);
+    revalidateContentPaths();
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsitePostAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsitePost(await actor(), id);
+    revalidateContentPaths();
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsitePageAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsitePage(await actor(), raw);
+    revalidatePath("/admin/website/pages");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsitePageAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsitePage(await actor(), id);
+    revalidatePath("/admin/website/pages");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteSectionAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteSection(await actor(), raw);
+    revalidatePath("/admin/website/pages");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function registerWebsiteMediaAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await registerWebsiteMedia(await actor(), raw);
+    revalidatePath("/admin/website/media");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function uploadWebsiteMediaAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) {
+      return { ok: false, code: "VALIDATION", message: "فایل نامعتبر است." };
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      return {
+        ok: false,
+        code: "VALIDATION",
+        message: "حداکثر حجم فایل ۱۵ مگابایت است.",
+      };
+    }
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const data = await uploadWebsiteMedia(await actor(), {
+      filename: file.name,
+      mimeType: file.type || "application/octet-stream",
+      bytes,
+      folder: String(formData.get("folder") ?? "/") || "/",
+      altText: String(formData.get("altText") ?? "").trim() || null,
+      caption: String(formData.get("caption") ?? "").trim() || null,
+    });
+    revalidatePath("/admin/website/media");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteMediaAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteMedia(await actor(), id);
+    revalidatePath("/admin/website/media");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteSettingAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteSetting(await actor(), raw);
+    revalidatePath("/admin/website/settings");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteSeoAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteSeo(await actor(), raw);
+    revalidatePath("/admin/website/seo");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function ensureWebsiteMenuAction(
+  location:
+    | "HEADER"
+    | "FOOTER"
+    | "FOOTER_COMPANY"
+    | "FOOTER_CONTENT"
+    | "FOOTER_CONNECT",
+  title: string,
+): Promise<ActionResult> {
+  try {
+    const data = await ensureWebsiteMenu(await actor(), location, title);
+    revalidatePath("/admin/website/menus");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteMenuItemAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteMenuItem(await actor(), raw);
+    revalidatePath("/admin/website/menus");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteMenuItemAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteMenuItem(await actor(), id);
+    revalidatePath("/admin/website/menus");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteRedirectAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteRedirect(await actor(), raw);
+    revalidatePath("/admin/website/redirects");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteRedirectAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteRedirect(await actor(), id);
+    revalidatePath("/admin/website/redirects");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function upsertWebsiteFormAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await upsertWebsiteForm(await actor(), raw);
+    revalidatePath("/admin/website/forms");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteFormAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteForm(await actor(), id);
+    revalidatePath("/admin/website/forms");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function updateWebsiteFormSubmissionAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await updateWebsiteFormSubmission(await actor(), raw);
+    revalidatePath("/admin/website/forms");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteWebsiteFormSubmissionAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    const data = await softDeleteWebsiteFormSubmission(await actor(), id);
+    revalidatePath("/admin/website/forms");
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}

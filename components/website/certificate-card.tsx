@@ -17,15 +17,24 @@ export function CertificateCard({ item, className }: CertificateCardProps) {
     <article data-certificate-slug={item.slug} className={cn("flex h-full flex-col", className)}>
       <WebsiteCard variant="outlined" className="flex h-full flex-col">
         <div
-          className="mb-4 flex aspect-[4/3] items-center justify-center border border-dashed border-ink/20 bg-paper-dim"
-          aria-hidden
+          className="mb-4 flex aspect-[4/3] items-center justify-center overflow-hidden border border-dashed border-ink/20 bg-paper-dim"
+          aria-hidden={!item.previewImageUrl}
         >
-          <div className="text-center">
-            <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
-              {"// THUMB"}
-            </p>
-            <p className="website-caption mt-2 text-ink-soft">{item.thumbnailLabel}</p>
-          </div>
+          {item.previewImageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- CMS media via API route
+            <img
+              src={item.previewImageUrl}
+              alt={item.thumbnailLabel}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="text-center">
+              <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
+                {"// THUMB"}
+              </p>
+              <p className="website-caption mt-2 text-ink-soft">{item.thumbnailLabel}</p>
+            </div>
+          )}
         </div>
         <p className="website-eyebrow mb-2" data-latin-nums="true">
           {`// ${item.code}`}

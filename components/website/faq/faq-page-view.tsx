@@ -3,16 +3,18 @@ import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteFaq } from "@/components/website/website-faq";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
-import {
-  faqCategories,
-  faqFinalCta,
-  faqHero,
-} from "@/lib/website/faq-content";
+import { getFaqContent } from "@/lib/services/website/faq-loader";
 
 /**
- * Grouped FAQ page — accessible native disclosures.
+ * Grouped FAQ page — CMS-driven via faq-loader (static fallback).
  */
-export function FaqPageView() {
+export async function FaqPageView() {
+  const {
+    hero: faqHero,
+    categories: faqCategories,
+    finalCta: faqFinalCta,
+  } = await getFaqContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="FAQ" items={[{ label: "پرسش‌های متداول" }]} />

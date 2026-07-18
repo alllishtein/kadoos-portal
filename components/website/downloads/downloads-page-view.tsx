@@ -3,17 +3,20 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
-import {
-  downloadCategories,
-  downloadsFinalCta,
-  downloadsHero,
-  getDownloadsByCategory,
-} from "@/lib/website/downloads-content";
+import { getDownloadsContent } from "@/lib/services/website/downloads-loader";
+import { getDownloadsByCategory } from "@/lib/website/downloads-content";
 
 /**
- * Public downloads index — cards only; no storage integration.
+ * Public downloads index — CMS-driven via downloads-loader (static fallback).
  */
-export function DownloadsPageView() {
+export async function DownloadsPageView() {
+  const {
+    hero: downloadsHero,
+    categories: downloadCategories,
+    items: websiteDownloads,
+    finalCta: downloadsFinalCta,
+  } = await getDownloadsContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="DL" items={[{ label: "دانلودها" }]} />
@@ -37,7 +40,7 @@ export function DownloadsPageView() {
       />
 
       {downloadCategories.map((category, index) => {
-        const items = getDownloadsByCategory(category.id);
+        const items = getDownloadsByCategory(category.id, websiteDownloads);
         if (items.length === 0) {
           return null;
         }

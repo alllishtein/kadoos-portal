@@ -161,6 +161,13 @@ const NAV_ITEMS: NavItem[] = [
     enabled: true,
     roles: ["SUPER_ADMIN"],
   },
+  {
+    href: "/admin/website",
+    label: "وب‌سایت",
+    code: "W-00",
+    enabled: true,
+    roles: ["SUPER_ADMIN"],
+  },
 ];
 
 type Props = {

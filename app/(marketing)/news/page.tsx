@@ -1,19 +1,25 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { NewsIndexView } from "@/components/website/news/news-index-view";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "اخبار",
-  description: "اخبار و اطلاع‌رسانی عمومی شرکت.",
-  path: "/news",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    pageSlug: "news",
+    title: "اخبار",
+    description:
+      "اخبار و اطلاعیه‌های عمومی گروه مهندسی کادوس — پروژه‌ها، فراخوان همکاری و رویدادها.",
+    path: "/news",
+  });
+}
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="اخبار"
-      description="اخبار و اطلاع‌رسانی عمومی شرکت."
-      code="NWS"
-      breadcrumbLabel="اخبار"
-    />
-  );
+type NewsPageProps = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+/**
+ * Website Sprint 5 — News index (pagination-ready).
+ */
+export default async function NewsPage({ searchParams }: NewsPageProps) {
+  const params = await searchParams;
+  const page = Number.parseInt(params.page ?? "1", 10);
+  return <NewsIndexView page={Number.isFinite(page) ? page : 1} />;
 }

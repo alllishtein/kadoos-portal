@@ -23,6 +23,9 @@ export type DownloadItem = {
   updatedLabel: string;
   /** Future public URL — placeholder only in this sprint. */
   href?: string;
+  /** Optional CMS media library id */
+  mediaId?: string | null;
+  icon?: string | null;
 };
 
 export type DownloadCategoryGroup = {

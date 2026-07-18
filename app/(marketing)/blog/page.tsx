@@ -1,19 +1,25 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { BlogIndexView } from "@/components/website/blog/blog-index-view";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "وبلاگ",
-  description: "مقالات و یادداشت‌های تخصصی.",
-  path: "/blog",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    pageSlug: "blog",
+    title: "وبلاگ",
+    description:
+      "وبلاگ تخصصی گروه مهندسی کادوس — یادداشت‌های مهندسی، اجرا، ایمنی و مدیریت پروژه.",
+    path: "/blog",
+  });
+}
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="وبلاگ"
-      description="مقالات و یادداشت‌های تخصصی."
-      code="BLG"
-      breadcrumbLabel="وبلاگ"
-    />
-  );
+type BlogPageProps = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+/**
+ * Website Sprint 5 — Blog index (pagination-ready).
+ */
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const params = await searchParams;
+  const page = Number.parseInt(params.page ?? "1", 10);
+  return <BlogIndexView page={Number.isFinite(page) ? page : 1} />;
 }

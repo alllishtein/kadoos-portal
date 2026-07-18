@@ -3,17 +3,20 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
-import {
-  galleryCategories,
-  galleryFinalCta,
-  galleryHero,
-  websiteGallery,
-} from "@/lib/website/gallery-content";
+import { getGalleryContent } from "@/lib/services/website/gallery-loader";
 
 /**
- * Engineering photo gallery — static placeholders; CMS media later.
+ * Engineering photo gallery — CMS-driven via gallery-loader (static fallback).
  */
-export function GalleryPageView() {
+export async function GalleryPageView() {
+  const {
+    hero: galleryHero,
+    albumsIntro,
+    categories: galleryCategories,
+    items: websiteGallery,
+    finalCta: galleryFinalCta,
+  } = await getGalleryContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="GAL" items={[{ label: "گالری" }]} />
@@ -37,9 +40,9 @@ export function GalleryPageView() {
       />
 
       <WebsiteSection
-        eyebrow="// ALBUMS"
-        title="آرشیو تصویری"
-        description="فیلتر دسته‌بندی روی محتوای ثابت اعمال می‌شود."
+        eyebrow={albumsIntro.eyebrow}
+        title={albumsIntro.title}
+        description={albumsIntro.description}
         tone="paper"
       >
         <GalleryGrid items={websiteGallery} categories={galleryCategories} />

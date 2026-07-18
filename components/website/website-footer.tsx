@@ -1,11 +1,14 @@
 import Link from "next/link";
 
+import type { PublicNavLink } from "@/lib/services/website/menu-loader";
 import {
   WEBSITE_FOOTER_COMPANY,
   WEBSITE_FOOTER_CONNECT,
   WEBSITE_FOOTER_CONTENT,
 } from "@/lib/website/nav";
+import { websiteConversionCta } from "@/lib/website/cta-content";
 
+import { WebsiteButton } from "./website-button";
 import { WebsiteContainer } from "./website-container";
 
 function FooterColumn({
@@ -34,18 +37,71 @@ function FooterColumn({
   );
 }
 
+type WebsiteFooterProps = {
+  companyName?: string;
+  copyright?: string;
+  companyLinks?: PublicNavLink[];
+  contentLinks?: PublicNavLink[];
+  connectLinks?: PublicNavLink[];
+  socialLinks?: Record<string, string>;
+};
+
 /**
- * Marketing footer — public site identity (not “INTERNAL PORTAL”).
+ * Marketing footer — public site identity + conversion CTA band.
+ * Link columns resolve from CMS Menu Builder with static fallback.
  */
-export function WebsiteFooter() {
+export function WebsiteFooter({
+  companyName = "گروه مهندسی کادوس",
+  copyright = "© گروه مهندسی کادوس",
+  companyLinks = WEBSITE_FOOTER_COMPANY,
+  contentLinks = WEBSITE_FOOTER_CONTENT,
+  connectLinks = WEBSITE_FOOTER_CONNECT,
+  socialLinks = {},
+}: WebsiteFooterProps) {
+  const socialEntries = Object.entries(socialLinks).filter(
+    ([, href]) => typeof href === "string" && href.trim().length > 0,
+  );
+
   return (
     <footer className="mt-auto border-t border-ink/15 bg-paper-dim">
+      <div className="border-b border-ink/10 bg-blueprint text-paper">
+        <WebsiteContainer className="flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl">
+            <p className="website-eyebrow text-line" data-latin-nums="true">
+              {websiteConversionCta.cooperate.eyebrow}
+            </p>
+            <p className="website-h3 mt-2 text-paper">
+              {websiteConversionCta.cooperate.title}
+            </p>
+            <p className="website-small mt-2 text-paper/75">
+              {websiteConversionCta.cooperate.description}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <WebsiteButton
+              href={websiteConversionCta.cooperate.primary.href}
+              variant="signal"
+              surface="dark"
+            >
+              {websiteConversionCta.cooperate.primary.label}
+            </WebsiteButton>
+            <WebsiteButton
+              href={websiteConversionCta.contact.primary.href}
+              variant="secondary"
+              surface="dark"
+            >
+              {websiteConversionCta.contact.primary.label}
+            </WebsiteButton>
+          </div>
+        </WebsiteContainer>
+      </div>
+
       <WebsiteContainer className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="website-eyebrow mb-3 text-line" data-latin-nums="true">
             {"// KDS-PUBLIC"}
           </p>
-          <p className="text-base font-bold text-ink">گروه مهندسی کادوس</p>
+          <p className="text-base font-bold text-ink">{companyName}</p>
           <p className="website-small mt-3 max-w-xs text-ink-soft">
             چهرهٔ عمومی شرکت مهندسی کادوس — معرفی خدمات، پروژه‌ها و فرصت‌های همکاری.
           </p>
@@ -55,24 +111,46 @@ export function WebsiteFooter() {
           >
             KADOOS ENGINEERING GROUP — PUBLIC SITE
           </p>
+          {socialEntries.length > 0 ? (
+            <ul className="mt-4 flex flex-wrap gap-3">
+              {socialEntries.map(([label, href]) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="website-small text-ink-soft underline-offset-2 hover:text-ink hover:underline"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
-        <FooterColumn title="شرکت" links={WEBSITE_FOOTER_COMPANY} />
-        <FooterColumn title="فرصت‌ها و محتوا" links={WEBSITE_FOOTER_CONTENT} />
-        <FooterColumn title="ارتباط" links={WEBSITE_FOOTER_CONNECT} />
+        <FooterColumn title="شرکت" links={companyLinks} />
+        <FooterColumn title="فرصت‌ها و محتوا" links={contentLinks} />
+        <FooterColumn title="ارتباط" links={connectLinks} />
       </WebsiteContainer>
 
       <div className="border-t border-ink/10">
         <WebsiteContainer className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="website-caption">
-            © گروه مهندسی کادوس
-          </p>
-          <Link
-            href="/login"
-            className="website-caption text-ink-soft underline-offset-2 hover:text-ink hover:underline"
-          >
-            ورود به پرتال داخلی
-          </Link>
+          <p className="website-caption">{copyright}</p>
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/site-search"
+              className="website-caption text-ink-soft underline-offset-2 hover:text-ink hover:underline"
+            >
+              جستجوی وب‌سایت
+            </Link>
+            <Link
+              href="/login"
+              className="website-caption text-ink-soft underline-offset-2 hover:text-ink hover:underline"
+            >
+              ورود به پرتال داخلی
+            </Link>
+          </div>
         </WebsiteContainer>
       </div>
     </footer>

@@ -3,23 +3,24 @@ import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteTimeline } from "@/components/website/website-timeline";
-import {
-  aboutFinalCta,
-  aboutHero,
-  aboutManagement,
-  aboutMilestones,
-  aboutMissionVision,
-  aboutPhilosophy,
-  aboutStory,
-  aboutTimeline,
-  aboutValues,
-} from "@/lib/website/about-content";
+import { getAboutContent } from "@/lib/services/website/about-loader";
 
 /**
- * About page composition (Sprint 3).
- * Content from `lib/website/about-content` for future CMS swap.
+ * About page composition — CMS-driven via about-loader (static fallback).
  */
-export function AboutPageView() {
+export async function AboutPageView() {
+  const {
+    hero: aboutHero,
+    story: aboutStory,
+    timeline: aboutTimeline,
+    missionVision: aboutMissionVision,
+    values: aboutValues,
+    philosophy: aboutPhilosophy,
+    management: aboutManagement,
+    milestones: aboutMilestones,
+    finalCta: aboutFinalCta,
+  } = await getAboutContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="ABT" items={[{ label: "درباره ما" }]} />

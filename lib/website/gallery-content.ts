@@ -19,6 +19,11 @@ export type GalleryItem = {
   caption: string;
   category: Exclude<GalleryCategoryId, "all">;
   alt: string;
+  /** Optional CMS media library id */
+  mediaId?: string | null;
+  /** Resolved public URL from media loader */
+  imageUrl?: string | null;
+  featured?: boolean;
 };
 
 export type GalleryCategoryFilter = {

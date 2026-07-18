@@ -1,12 +1,15 @@
 import { GalleryPageView } from "@/components/website/gallery/gallery-page-view";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "گالری",
-  description:
-    "گالری مهندسی گروه کادوس — تصاویر پروژه‌ها، ساخت، تیم و رویدادها.",
-  path: "/gallery",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    pageSlug: "gallery",
+    title: "گالری",
+    description:
+      "گالری مهندسی گروه کادوس — تصاویر پروژه‌ها، ساخت، تیم و رویدادها.",
+    path: "/gallery",
+  });
+}
 
 /**
  * Website Sprint 4 — Engineering gallery.

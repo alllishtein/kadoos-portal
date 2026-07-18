@@ -13,6 +13,7 @@ const MODULE_STYLES: Record<AuditModule, string> = {
   USER_ADMIN: "border-ink/35 bg-paper-dim",
   CRM_ADMIN: "border-line/40 bg-line/5",
   NOTIFICATIONS: "border-signal/25 bg-signal/5",
+  WEBSITE: "border-blueprint/35 bg-blueprint/5",
   SYSTEM: "border-ink/25 bg-paper",
 };
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { logoutAction } from "@/lib/actions/auth";
+import type { PublicNavLink } from "@/lib/services/website/menu-loader";
 import {
   WEBSITE_MORE_NAV,
   WEBSITE_PRIMARY_NAV,
@@ -21,6 +22,8 @@ export type WebsiteHeaderUser = {
 
 type WebsiteHeaderProps = {
   user: WebsiteHeaderUser | null;
+  primaryNav?: PublicNavLink[];
+  moreNav?: PublicNavLink[];
 };
 
 function isActivePath(pathname: string, href: string) {
@@ -33,12 +36,19 @@ function isActivePath(pathname: string, href: string) {
 /**
  * Marketing header: brand, desktop nav, search, cooperate, login/portal, mobile drawer.
  */
-export function WebsiteHeader({ user }: WebsiteHeaderProps) {
+export function WebsiteHeader({
+  user,
+  primaryNav = WEBSITE_PRIMARY_NAV,
+  moreNav = WEBSITE_MORE_NAV,
+}: WebsiteHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const menuId = useId();
+
+  const PRIMARY_NAV = primaryNav;
+  const MORE_NAV = moreNav;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -85,7 +95,7 @@ export function WebsiteHeader({ user }: WebsiteHeaderProps) {
         </div>
 
         <nav aria-label="منوی اصلی" className="hidden items-center gap-1 lg:flex">
-          {WEBSITE_PRIMARY_NAV.map((item) => (
+          {PRIMARY_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -114,7 +124,7 @@ export function WebsiteHeader({ user }: WebsiteHeaderProps) {
                 role="menu"
                 className="absolute end-0 top-full z-50 mt-2 min-w-48 border border-ink/15 bg-paper p-2 shadow-sm"
               >
-                {WEBSITE_MORE_NAV.map((item) => (
+                {MORE_NAV.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
@@ -216,7 +226,7 @@ export function WebsiteHeader({ user }: WebsiteHeaderProps) {
 
         <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label="منوی موبایل">
           <MobileLink href="/" label="خانه" pathname={pathname} onNavigate={closeMenus} />
-          {[...WEBSITE_PRIMARY_NAV, ...WEBSITE_MORE_NAV].map((item) => (
+          {[...PRIMARY_NAV, ...MORE_NAV].map((item) => (
             <MobileLink
               key={item.href}
               href={item.href}

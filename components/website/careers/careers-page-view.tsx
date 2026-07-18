@@ -4,19 +4,23 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
-import {
-  careersBenefits,
-  careersCulture,
-  careersFinalCta,
-  careersHero,
-  careersProcess,
-  careersWhy,
-} from "@/lib/website/careers-content";
+import { WebsiteStickyCta } from "@/components/website/website-sticky-cta";
+import { getCareersContent } from "@/lib/services/website/careers-loader";
 
 /**
- * Careers hub — talent marketing. Applications remain on `/cooperate`.
+ * Careers hub — CMS-driven via careers-loader (static fallback).
+ * Applications remain on `/cooperate`.
  */
-export function CareersPageView() {
+export async function CareersPageView() {
+  const {
+    hero: careersHero,
+    why: careersWhy,
+    culture: careersCulture,
+    benefits: careersBenefits,
+    process: careersProcess,
+    finalCta: careersFinalCta,
+  } = await getCareersContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="CAR" items={[{ label: "فرصت‌های همکاری" }]} />
@@ -105,6 +109,8 @@ export function CareersPageView() {
       >
         <WebsiteCtaGroup surface="dark" items={[...careersFinalCta.ctas]} />
       </WebsiteSection>
+
+      <WebsiteStickyCta />
     </>
   );
 }

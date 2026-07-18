@@ -63,18 +63,27 @@ export function GalleryGrid({ items, categories }: GalleryGridProps) {
           {filtered.map((item) => (
             <li key={item.id} data-gallery-slug={item.slug}>
               <figure className="border border-ink/15 bg-paper">
-                <div
-                  className="flex aspect-[4/3] items-center justify-center border-b border-ink/10 bg-paper-dim"
-                  role="img"
-                  aria-label={item.alt}
-                >
-                  <div className="text-center px-4">
-                    <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
-                      {`// ${item.code}`}
-                    </p>
-                    <p className="website-caption mt-2 text-ink-soft">جای‌نگهدار تصویر</p>
+                {item.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- CMS media via API route
+                  <img
+                    src={item.imageUrl}
+                    alt={item.alt}
+                    className="aspect-[4/3] w-full border-b border-ink/10 object-cover"
+                  />
+                ) : (
+                  <div
+                    className="flex aspect-[4/3] items-center justify-center border-b border-ink/10 bg-paper-dim"
+                    role="img"
+                    aria-label={item.alt}
+                  >
+                    <div className="text-center px-4">
+                      <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
+                        {`// ${item.code}`}
+                      </p>
+                      <p className="website-caption mt-2 text-ink-soft">جای‌نگهدار تصویر</p>
+                    </div>
                   </div>
-                </div>
+                )}
                 <figcaption className="p-4">
                   <h3 className="website-h3 text-ink">{item.title}</h3>
                   <p className="website-small mt-2 text-ink-soft">{item.caption}</p>

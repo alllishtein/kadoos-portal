@@ -4,31 +4,38 @@ import { WebsiteButton } from "@/components/website/website-button";
 import { WebsiteCard } from "@/components/website/website-card";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
+import { getHomeContent } from "@/lib/services/website/homepage-loader";
 import {
-  homeFaqPreview,
-  homeFinalCta,
-  homeHero,
-  homeIntro,
-  homeNews,
-  homeProjects,
-  homeRecruitment,
-  homeServices,
-  homeStats,
-  homeWhyItems,
-} from "@/lib/website/home-content";
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+} from "@/lib/website/seo";
 
 import { HomeFaqAccordion } from "./home-faq-accordion";
 import { HomeHeroBlueprintArt } from "./home-hero-blueprint-art";
 import { HomeStatsGrid } from "./home-stats-grid";
 
 /**
- * Full Home page composition (Sprint 2).
- * Content is imported from `lib/website/home-content` for future CMS swap.
+ * Full Home page composition — CMS-driven via homepage-loader (static fallback).
  */
-export function HomePageView() {
+export async function HomePageView() {
+  const {
+    hero: homeHero,
+    intro: homeIntro,
+    stats: homeStats,
+    services: homeServices,
+    projects: homeProjects,
+    whyItems: homeWhyItems,
+    recruitment: homeRecruitment,
+    news: homeNews,
+    faqPreview: homeFaqPreview,
+    finalCta: homeFinalCta,
+  } = await getHomeContent();
+
   return (
     <>
+      <WebsiteJsonLd data={[buildOrganizationJsonLd(), buildWebSiteJsonLd()]} />
       {/* 1. Hero */}
       <WebsiteHero
         brandFirst
@@ -202,7 +209,11 @@ export function HomePageView() {
       >
         <div className="grid gap-4 md:grid-cols-3">
           {homeNews.map((item) => (
-            <WebsiteCard key={item.slug} href="/news" variant="interactive">
+            <WebsiteCard
+              key={item.slug}
+              href={`/news/${item.slug}`}
+              variant="interactive"
+            >
               <p className="website-caption" data-latin-nums="true">
                 {item.dateLabel}
               </p>

@@ -1,16 +1,18 @@
 import { HomePageView } from "@/components/website/home/home-page-view";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "خانه",
-  description:
-    "گروه مهندسی کادوس — مهندسی، اجرا و مدیریت پروژه. خدمات صنعتی و عمرانی، پروژه‌های منتخب و فرصت همکاری با متخصصان.",
-  path: "/",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    pageSlug: "home",
+    title: "خانه",
+    description:
+      "گروه مهندسی کادوس — مهندسی، اجرا و مدیریت پروژه. خدمات صنعتی و عمرانی، پروژه‌های منتخب و فرصت همکاری با متخصصان.",
+    path: "/",
+  });
+}
 
 /**
- * Website Sprint 2 — Home page.
- * Section content lives in `lib/website/home-content` (CMS-ready static source).
+ * Website home — CMS-driven via homepage-loader (static fallback).
  */
 export default function HomePage() {
   return <HomePageView />;

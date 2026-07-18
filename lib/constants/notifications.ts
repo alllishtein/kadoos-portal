@@ -50,6 +50,7 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     PAYROLL_APPROVED: "تأیید حقوق",
     PAYROLL_PAID: "پرداخت حقوق",
     PAYROLL_PAYSLIP_READY: "فیش حقوقی آماده",
+    WEBSITE_CONTENT_PUBLISHED: "انتشار محتوای وب‌سایت",
   };
 
 export const NOTIFICATION_DELIVERY_STATUS_LABELS_FA: Record<

@@ -5,23 +5,22 @@ import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteProjectCard } from "@/components/website/website-project-card";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteStatsGrid } from "@/components/website/website-stats-grid";
-import {
-  getFeaturedProjects,
-  projectCategories,
-  projectsCatalogIntro,
-  projectsFeaturedIntro,
-  projectsFinalCta,
-  projectsHero,
-  projectStats,
-  websiteProjects,
-} from "@/lib/website/projects-content";
+import { getProjectsContent } from "@/lib/services/website/projects-loader";
+import { getFeaturedProjects } from "@/lib/website/projects-content";
 
 /**
- * Public Projects portfolio (Sprint 3).
- * Editorial static content only — never ERP CRM Project.
- * Content from `lib/website/projects-content` — CMS-ready; no `/projects/[slug]` yet.
+ * Public Projects portfolio — CMS editorial only (never ERP CRM Project).
  */
-export function ProjectsPageView() {
+export async function ProjectsPageView() {
+  const {
+    hero: projectsHero,
+    categories: projectCategories,
+    stats: projectStats,
+    projects: websiteProjects,
+    featuredIntro: projectsFeaturedIntro,
+    catalogIntro: projectsCatalogIntro,
+    finalCta: projectsFinalCta,
+  } = await getProjectsContent();
   const featured = getFeaturedProjects(websiteProjects);
 
   return (

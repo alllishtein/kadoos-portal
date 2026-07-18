@@ -309,6 +309,8 @@ enum NotificationEventKey {
   PAYROLL_APPROVED
   PAYROLL_PAID
   PAYROLL_PAYSLIP_READY
+  /// Website CMS — emit only on publish (Sprint 7). Catalog uses SYSTEM category.
+  WEBSITE_CONTENT_PUBLISHED
 }
 
 enum PayrollPeriodStatus {
@@ -390,7 +392,50 @@ enum AuditModule {
   USER_ADMIN
   CRM_ADMIN
   NOTIFICATIONS
+  WEBSITE
   SYSTEM
+}
+
+/// Website CMS publish workflow (draft → schedule → publish → archive).
+enum WebsitePublishStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WebsitePostKind {
+  BLOG
+  NEWS
+}
+
+enum WebsiteMenuLocation {
+  HEADER
+  FOOTER
+  FOOTER_COMPANY
+  FOOTER_CONTENT
+  FOOTER_CONNECT
+}
+
+enum WebsiteMediaKind {
+  IMAGE
+  DOCUMENT
+  VIDEO
+  OTHER
+}
+
+enum WebsiteFormKind {
+  CONTACT
+  NEWSLETTER
+  INQUIRY
+  CUSTOM
+}
+
+/// Public form intake lifecycle (Contact / Newsletter / Inquiry).
+enum WebsiteFormSubmissionStatus {
+  NEW
+  READ
+  ARCHIVED
 }
 
 /// Global audit sensitivity classes (M2 simplified vocabulary).
@@ -1346,4 +1391,313 @@ model AuditEvent {
   @@index([module, occurredAt])
   @@index([entityType, entityId, occurredAt])
   @@index([sensitivity, occurredAt])
+}
+
+// ─── Website CMS (v1.1 Sprint 6–7) — public marketing content bounded context ─
+// Soft-isolated from ERP CRM Project / Recruitment / Notifications.
+// Public portfolio/pages are editorial — never cascade to operational entities.
+// BlogPost / NewsPost map to WebsitePost via WebsitePostKind (ADR-030).
+// Soft delete: deletedAt + slug rewrite frees uniqueness without hard delete.
+
+model WebsitePage {
+  id          String               @id @default(cuid())
+  slug        String               @unique
+  title       String
+  status      WebsitePublishStatus @default(DRAFT)
+  /// Reserved for multi-language without redesign (default fa).
+  locale      String               @default("fa")
+  publishedAt DateTime?
+  scheduledAt DateTime?
+  deletedAt   DateTime?
+  sortOrder   Int                  @default(0)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  sections  WebsiteSection[]
+  seo       WebsiteSeo?
+  revisions WebsiteRevision[]
+
+  @@index([status, sortOrder])
+  @@index([deletedAt])
+  @@index([locale, status])
+}
+
+model WebsiteSection {
+  id        String      @id @default(cuid())
+  pageId    String
+  page      WebsitePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  /// Stable section key within a page (hero, stats, cta, …).
+  key       String
+  title     String?
+  sortOrder Int         @default(0)
+  isVisible Boolean     @default(true)
+  /// Structured section payload (CMS-ready JSON).
+  data      Json
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([pageId, key])
+  @@index([pageId, sortOrder])
+}
+
+model WebsiteAuthor {
+  id        String    @id @default(cuid())
+  name      String
+  bio       String?
+  isActive  Boolean   @default(true)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  posts     WebsitePost[]
+
+  @@index([deletedAt])
+}
+
+model WebsiteCategory {
+  id        String          @id @default(cuid())
+  kind      WebsitePostKind
+  slug      String
+  title     String
+  locale    String          @default("fa")
+  sortOrder Int             @default(0)
+  deletedAt DateTime?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  posts     WebsitePost[]
+
+  @@unique([kind, slug])
+  @@index([kind, sortOrder])
+  @@index([deletedAt])
+  @@index([locale])
+}
+
+model WebsiteTag {
+  id        String           @id @default(cuid())
+  slug      String           @unique
+  title     String
+  locale    String           @default("fa")
+  deletedAt DateTime?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  posts     WebsitePostTag[]
+
+  @@index([deletedAt])
+  @@index([locale])
+}
+
+model WebsitePost {
+  id           String               @id @default(cuid())
+  kind         WebsitePostKind
+  slug         String
+  title        String
+  summary      String
+  /// Body paragraphs or future rich document (JSON).
+  body         Json
+  status       WebsitePublishStatus @default(DRAFT)
+  /// Reserved for multi-language without redesign (default fa).
+  locale       String               @default("fa")
+  featured     Boolean              @default(false)
+  publishedAt  DateTime?
+  scheduledAt  DateTime?
+  deletedAt    DateTime?
+  coverLabel   String?
+  coverMediaId String?
+  coverMedia   WebsiteMedia?        @relation(fields: [coverMediaId], references: [id], onDelete: SetNull)
+  authorId     String?
+  author       WebsiteAuthor?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  categoryId   String?
+  category     WebsiteCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  seo         WebsiteSeo?
+  tags        WebsitePostTag[]
+  relatedFrom WebsitePostRelation[] @relation("WebsitePostRelatedFrom")
+  relatedTo   WebsitePostRelation[] @relation("WebsitePostRelatedTo")
+  revisions   WebsiteRevision[]
+
+  @@unique([kind, slug])
+  @@index([kind, status, publishedAt])
+  @@index([featured, status])
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([coverMediaId])
+  @@index([deletedAt])
+  @@index([locale, kind, status])
+}
+
+model WebsitePostTag {
+  postId String
+  tagId  String
+  post   WebsitePost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    WebsiteTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+model WebsitePostRelation {
+  fromPostId String
+  toPostId   String
+  fromPost   WebsitePost @relation("WebsitePostRelatedFrom", fields: [fromPostId], references: [id], onDelete: Cascade)
+  toPost     WebsitePost @relation("WebsitePostRelatedTo", fields: [toPostId], references: [id], onDelete: Cascade)
+
+  @@id([fromPostId, toPostId])
+  @@index([toPostId])
+}
+
+model WebsiteMedia {
+  id          String           @id @default(cuid())
+  kind        WebsiteMediaKind @default(IMAGE)
+  filename    String
+  storagePath String
+  mimeType    String
+  sizeBytes   Int
+  altText     String?
+  caption     String?
+  folder      String           @default("/")
+  width       Int?
+  height      Int?
+  deletedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  posts       WebsitePost[]
+
+  @@index([folder])
+  @@index([kind, createdAt])
+  @@index([deletedAt])
+}
+
+model WebsiteMenu {
+  id        String              @id @default(cuid())
+  location  WebsiteMenuLocation @unique
+  title     String
+  locale    String              @default("fa")
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  items     WebsiteMenuItem[]
+
+  @@index([locale])
+}
+
+model WebsiteMenuItem {
+  id         String            @id @default(cuid())
+  menuId     String
+  menu       WebsiteMenu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parentId   String?
+  parent     WebsiteMenuItem?  @relation("WebsiteMenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children   WebsiteMenuItem[] @relation("WebsiteMenuTree")
+  label      String
+  href       String
+  sortOrder  Int               @default(0)
+  isExternal Boolean           @default(false)
+  isVisible  Boolean           @default(true)
+  deletedAt  DateTime?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([menuId, parentId, sortOrder])
+  @@index([deletedAt])
+}
+
+/// Per-entity SEO override (page or post). Global defaults live in WebsiteSetting.
+/// Conceptual name in sprint specs: SeoMetadata.
+model WebsiteSeo {
+  id                 String       @id @default(cuid())
+  pageId             String?      @unique
+  page               WebsitePage? @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  postId             String?      @unique
+  post               WebsitePost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  locale             String       @default("fa")
+  metaTitle          String?
+  metaDescription    String?
+  ogTitle            String?
+  ogDescription      String?
+  twitterTitle       String?
+  twitterDescription String?
+  canonicalPath      String?
+  robotsIndex        Boolean      @default(true)
+  robotsFollow       Boolean      @default(true)
+  jsonLd             Json?
+  sitemapInclude     Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([locale])
+}
+
+model WebsiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Conceptual name in sprint specs: RedirectRule.
+model WebsiteRedirect {
+  id         String    @id @default(cuid())
+  fromPath   String    @unique
+  toPath     String
+  statusCode Int       @default(301)
+  isActive   Boolean   @default(true)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model WebsiteForm {
+  id          String          @id @default(cuid())
+  kind        WebsiteFormKind
+  slug        String          @unique
+  title       String
+  description String?
+  /// Field definitions JSON.
+  fields      Json
+  isActive    Boolean         @default(true)
+  deletedAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  submissions WebsiteFormSubmission[]
+
+  @@index([kind, isActive])
+  @@index([deletedAt])
+}
+
+/// Public form intake (Contact / Newsletter / Inquiry). Does not replace Recruitment.
+model WebsiteFormSubmission {
+  id        String                       @id @default(cuid())
+  formId    String
+  form      WebsiteForm                  @relation(fields: [formId], references: [id], onDelete: Cascade)
+  status    WebsiteFormSubmissionStatus  @default(NEW)
+  locale    String                       @default("fa")
+  /// Submitted field values (JSON). Never store secrets / payment data.
+  payload   Json
+  ipHash    String?
+  userAgent String?
+  deletedAt DateTime?
+  createdAt DateTime                     @default(now())
+  updatedAt DateTime                     @updatedAt
+
+  @@index([formId, status, createdAt])
+  @@index([deletedAt])
+}
+
+/// Snapshot history for pages/posts (rollback foundation).
+model WebsiteRevision {
+  id          String       @id @default(cuid())
+  pageId      String?
+  page        WebsitePage? @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  postId      String?
+  post        WebsitePost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  snapshot    Json
+  note        String?
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  @@index([pageId, createdAt])
+  @@index([postId, createdAt])
 }

@@ -3,20 +3,22 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
-import {
-  contactCards,
-  contactFinalCta,
-  contactHero,
-  contactHours,
-  contactMap,
-  contactMethods,
-  contactOffice,
-} from "@/lib/website/contact-content";
+import { getContactContent } from "@/lib/services/website/contact-loader";
 
 /**
- * Contact page — office info + methods. No backend form in Sprint 4.
+ * Contact page — CMS-driven via contact-loader (static fallback).
  */
-export function ContactPageView() {
+export async function ContactPageView() {
+  const {
+    hero: contactHero,
+    office: contactOffice,
+    methods: contactMethods,
+    departments: contactCards,
+    hours: contactHours,
+    map: contactMap,
+    finalCta: contactFinalCta,
+  } = await getContactContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="CNT" items={[{ label: "تماس" }]} />

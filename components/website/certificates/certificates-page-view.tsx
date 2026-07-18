@@ -3,17 +3,19 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
-import {
-  certificatesFinalCta,
-  certificatesHero,
-  certificatesIntro,
-  websiteCertificates,
-} from "@/lib/website/certificates-content";
+import { getCertificatesContent } from "@/lib/services/website/certificates-loader";
 
 /**
- * Public certificates & licenses — CMS-ready placeholders.
+ * Public certificates & licenses — CMS-driven via certificates-loader.
  */
-export function CertificatesPageView() {
+export async function CertificatesPageView() {
+  const {
+    hero: certificatesHero,
+    intro: certificatesIntro,
+    items: websiteCertificates,
+    finalCta: certificatesFinalCta,
+  } = await getCertificatesContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="CRT" items={[{ label: "گواهینامه‌ها" }]} />

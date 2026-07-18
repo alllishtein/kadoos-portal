@@ -15,6 +15,10 @@ export type CertificateItem = {
   /** Future public asset URL — placeholder only in this sprint. */
   downloadHref?: string;
   thumbnailLabel: string;
+  /** Optional CMS media library id for preview / download */
+  mediaId?: string | null;
+  previewImageUrl?: string | null;
+  groupId?: string | null;
 };
 
 export type CertificatesHeroContent = {

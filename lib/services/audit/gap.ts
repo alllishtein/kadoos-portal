@@ -7,7 +7,7 @@ import {
 } from "./dto";
 
 type GapAuditInput = {
-  module: "USER_ADMIN" | "CRM_ADMIN" | "NOTIFICATIONS";
+  module: "USER_ADMIN" | "CRM_ADMIN" | "NOTIFICATIONS" | "WEBSITE";
   eventType: string;
   entityType: AuditEntityType;
   entityId: string;

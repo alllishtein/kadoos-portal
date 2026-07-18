@@ -1,12 +1,15 @@
 import { CertificatesPageView } from "@/components/website/certificates/certificates-page-view";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "گواهینامه‌ها",
-  description:
-    "گواهینامه‌ها و مجوزهای عمومی گروه مهندسی کادوس — اعتبارسنجی حرفه‌ای و مدارک قابل استعلام.",
-  path: "/certificates",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    pageSlug: "certificates",
+    title: "گواهینامه‌ها",
+    description:
+      "گواهینامه‌ها و مجوزهای عمومی گروه مهندسی کادوس — اعتبارسنجی حرفه‌ای و مدارک قابل استعلام.",
+    path: "/certificates",
+  });
+}
 
 /**
  * Website Sprint 4 — Certificates & licenses.

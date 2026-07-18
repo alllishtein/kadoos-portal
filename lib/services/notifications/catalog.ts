@@ -185,4 +185,12 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "{{employeeName}} — فیش حقوقی دوره {{periodLabel}} ({{runNumber}}) آماده است — خالص {{netAmount}}.",
       ["EMAIL"],
     ),
+    // Website CMS — publish hook only (Sprint 7). IN_APP for SUPER_ADMIN peers.
+    WEBSITE_CONTENT_PUBLISHED: entry(
+      "SYSTEM",
+      ["title", "kind", "slug"],
+      "انتشار محتوای وب‌سایت",
+      "«{{title}}» ({{kind}} / {{slug}}) منتشر شد.",
+      [],
+    ),
   };

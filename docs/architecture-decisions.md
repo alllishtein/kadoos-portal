@@ -414,6 +414,42 @@ max 50 hits, 5 per domain, private `no-store`. Normalized `SearchHit` DTO only.
 
 ---
 
+## ADR-030 — Website CMS bounded context
+
+**Decision:** Public marketing content is managed through a new **Website** bounded context (`lib/services/website/`, Prisma `Website*` models, `/admin/website/**`) isolated from ERP operational domains. SUPER_ADMIN may manage CMS today; a future CONTENT_EDITOR capability is reserved but not implemented. Public pages consume Website public loaders that prefer published CMS rows and **fall back** to static `lib/website/*-content.ts` modules until content is published. Public portfolio pages remain editorial and must never treat CRM `Project` as the portfolio model. Marketing media uses the existing storage provider with paths under a website namespace — never private recruitment/payslip roots. Recruitment `/cooperate` remains the only application capture path; Website Forms may reference it but must not reimplement it. Gap audit dual-writes use `AuditModule.WEBSITE`.
+
+**Why:** Design sprint Phase 5 requires non-engineers to edit public content without redeploying TypeScript content modules, while preserving ERP freeze and ADR-015 presentation boundaries.
+
+**Implications:** Additive Prisma migrations only; no auth redesign; no ERP search reuse for anonymous visitors; section-based pages (`WebsitePage` + `WebsiteSection`) rather than a free-form page builder; Blog and News are distinct `WebsitePostKind` values.
+
+**Status:** Accepted (Website Sprint 6 — 2026-07-18).
+
+---
+
+## ADR-031 — Website CMS core engine workflow
+
+**Decision:** Website CMS content uses a shared **draft → schedule → publish → archive** workflow (`WebsitePublishStatus`), **soft delete** via `deletedAt` (with slug/path rewrite to free uniqueness), service-layer **slug uniqueness** checks for active rows, gap **audit** dual-writes (`AuditModule.WEBSITE`), and **publish-only** notification hooks via additive `NotificationEventKey.WEBSITE_CONTENT_PUBLISHED` (catalog under `SYSTEM`; emit through existing `safeEmitNotification` — no dispatch/provider redesign). `WebsiteFormSubmission` persists public form intake without replacing Recruitment. `locale` columns (`default "fa"`) and `WebsiteRevision` reserve multi-language and rollback without schema redesign. Conceptual sprint names map to Prisma models: BlogPost/NewsPost → `WebsitePost`; SeoMetadata → `WebsiteSeo`; RedirectRule → `WebsiteRedirect`; Category/Tag/Media/Menu/MenuItem → `WebsiteCategory`/`WebsiteTag`/`WebsiteMedia`/`WebsiteMenu`/`WebsiteMenuItem`.
+
+**Why:** Sprint 7 requires a long-term CMS engine that powers every public page while keeping ERP domains frozen and avoiding Elementor-style builders.
+
+**Implications:** Admin CRUD under `/api/admin/website/**` and thin Server Actions call the same services; public loaders filter `deletedAt: null` + `PUBLISHED`; hard delete of media bytes is an explicit purge path only.
+
+**Status:** Accepted (Website Sprint 7 — 2026-07-18).
+
+---
+
+## ADR-032 — Website public content resolver + static fallback
+
+**Decision:** Marketing pages consume CMS exclusively through `lib/services/website/*-loader.ts` (and `public/content.ts` for posts). Loaders resolve published `WebsitePage` sections / posts / menus / SEO / media first; when CMS content is missing or empty they **fall back** to the existing static modules under `lib/website/*`. Static modules are retained as the safe-deployment safety net until editors publish equivalent CMS content. Public portfolio remains CMS editorial only and never reads ERP CRM `Project`. Header/footer menus come from Menu Builder locations with `lib/website/nav.ts` fallback. Media bytes for covers are served only via `/api/website/media/[id]` for `WebsiteMedia` under the `website/` storage namespace.
+
+**Why:** Sprint 9 transitions the brochure site from TypeScript placeholders to CMS without risking empty public pages on first deploy.
+
+**Implications:** Page views are async Server Components; `generateMetadata` uses `buildCmsMetadata`; site search and sitemap prefer CMS loaders; secondary pages (careers, contact, FAQ, gallery, certificates, downloads) keep static body content until section seeds exist, but SEO already reads CMS when configured.
+
+**Status:** Accepted (Website Sprint 9 — 2026-07-18).
+
+---
+
 ## How to amend
 
 1. Add `ADR-0xx — Title` with Decision / Why / Implications / Status (`Proposed` | `Accepted` | `Superseded by ADR-0yy`).  

@@ -1,19 +1,23 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { SiteSearchPageView } from "@/components/website/search/site-search-page-view";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "جستجو",
-  description: "جستجوی محتوای وب‌سایت عمومی.",
-  path: "/site-search",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    title: "جستجوی وب‌سایت",
+    description:
+      "جستجوی محتوای عمومی گروه مهندسی کادوس — وبلاگ، اخبار، خدمات، پروژه‌ها و پرسش‌های متداول.",
+    path: "/site-search",
+  });
+}
 
-export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="جستجو"
-      description="جستجوی محتوای وب‌سایت عمومی."
-      code="SRC"
-      breadcrumbLabel="جستجو"
-    />
-  );
+type SiteSearchPageProps = {
+  searchParams: Promise<{ q?: string }>;
+};
+
+/**
+ * Website Sprint 5 — Public site search (not ERP `/search`).
+ */
+export default async function SiteSearchPage({ searchParams }: SiteSearchPageProps) {
+  const params = await searchParams;
+  return <SiteSearchPageView query={params.q?.trim() ?? ""} />;
 }

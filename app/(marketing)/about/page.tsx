@@ -1,16 +1,18 @@
 import { AboutPageView } from "@/components/website/about/about-page-view";
-import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
-export const metadata = buildWebsiteMetadata({
-  title: "درباره ما",
-  description:
-    "درباره گروه مهندسی کادوس — داستان شرکت، تاریخچه، ماموریت، چشم‌انداز، ارزش‌ها و فلسفهٔ مهندسی.",
-  path: "/about",
-});
+export async function generateMetadata() {
+  return buildCmsMetadata({
+    pageSlug: "about",
+    title: "درباره ما",
+    description:
+      "درباره گروه مهندسی کادوس — داستان شرکت، تاریخچه، ماموریت، چشم‌انداز، ارزش‌ها و فلسفهٔ مهندسی.",
+    path: "/about",
+  });
+}
 
 /**
- * Website Sprint 3 — About page.
- * Content: `lib/website/about-content` (CMS-ready static source).
+ * About — CMS-driven via about-loader (static fallback).
  */
 export default function AboutPage() {
   return <AboutPageView />;

@@ -3,19 +3,21 @@ import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteServiceCard } from "@/components/website/website-service-card";
-import {
-  servicesFinalCta,
-  servicesHero,
-  servicesIntro,
-  servicesMethod,
-  websiteServices,
-} from "@/lib/website/services-content";
+import { WebsiteStickyCta } from "@/components/website/website-sticky-cta";
+import { getServicesContent } from "@/lib/services/website/services-loader";
 
 /**
- * Services index composition (Sprint 3).
- * Content from `lib/website/services-content` — CMS-ready; no `/services/[slug]` yet.
+ * Services index — CMS-driven via services-loader (static fallback).
  */
-export function ServicesPageView() {
+export async function ServicesPageView() {
+  const {
+    hero: servicesHero,
+    intro: servicesIntro,
+    services: websiteServices,
+    method: servicesMethod,
+    finalCta: servicesFinalCta,
+  } = await getServicesContent();
+
   return (
     <>
       <WebsiteBreadcrumb code="SVC" items={[{ label: "خدمات" }]} />
@@ -79,6 +81,13 @@ export function ServicesPageView() {
       >
         <WebsiteCtaGroup surface="dark" items={[...servicesFinalCta.ctas]} />
       </WebsiteSection>
+
+      <WebsiteStickyCta
+        primaryHref="/contact"
+        primaryLabel="مشاوره و تماس"
+        secondaryHref="/cooperate"
+        secondaryLabel="همکاری"
+      />
     </>
   );
 }
