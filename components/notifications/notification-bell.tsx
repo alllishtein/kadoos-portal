@@ -11,10 +11,12 @@ type Props = {
 export function NotificationBell({ initialCount }: Props) {
   const pathname = usePathname();
   const [count, setCount] = useState(initialCount);
+  const [prevInitialCount, setPrevInitialCount] = useState(initialCount);
 
-  useEffect(() => {
+  if (initialCount !== prevInitialCount) {
+    setPrevInitialCount(initialCount);
     setCount(initialCount);
-  }, [initialCount]);
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -30,8 +32,23 @@ export function NotificationBell({ initialCount }: Props) {
   }, []);
 
   useEffect(() => {
-    void refresh();
-  }, [pathname, refresh]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/notifications/unread-count", {
+          cache: "no-store",
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { count: number };
+        if (!cancelled) setCount(data.count);
+      } catch {
+        /* fail-open */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const onFocus = () => {

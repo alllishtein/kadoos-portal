@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
+import { canAccessUserAdmin } from "@/lib/services/user-admin/permissions";
 
 const FA: Record<string, string> = {
   FORBIDDEN: "دسترسی مجاز نیست.",
@@ -23,6 +24,15 @@ export async function requireUsersActor(): Promise<
       response: NextResponse.json(
         { error: "UNAUTHORIZED", message: FA.UNAUTHORIZED },
         { status: 401 },
+      ),
+    };
+  }
+  if (!canAccessUserAdmin(session.user.role)) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "FORBIDDEN", message: FA.FORBIDDEN },
+        { status: 403 },
       ),
     };
   }

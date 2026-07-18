@@ -14,13 +14,38 @@ const decimalAmount = z.coerce.number().finite().nonnegative().max(1e15);
 /** ADJUSTMENT items may be signed; other kinds stay non-negative. */
 const signedDecimalAmount = z.coerce.number().finite().max(1e15).min(-1e15);
 
+/**
+ * Masked bank display only (e.g. ****1234). Rejects full IBAN / long digit runs.
+ * Empty string is treated as null by callers via optional/nullable.
+ */
+export const bankAccountMaskedSchema = z
+  .string()
+  .trim()
+  .max(64)
+  .refine(
+    (value) => {
+      if (value.length === 0) return true;
+      if (!value.includes("*")) return false;
+      const compact = value.replace(/\s/g, "");
+      if (/^IR\d{24}$/i.test(compact)) return false;
+      if (/\d{10,}/.test(compact)) return false;
+      return true;
+    },
+    {
+      message:
+        "شماره حساب باید ماسک‌شده باشد (مثلاً ****1234)؛ IBAN کامل مجاز نیست.",
+    },
+  )
+  .nullable()
+  .optional();
+
 export const employeeProfileCreateSchema = z.object({
   userId: z.string().cuid(),
   employeeNumber: z.string().trim().min(1).max(50),
   departmentId: z.string().cuid().nullable().optional(),
   hireDate: z.string().datetime().nullable().optional(),
   terminationDate: z.string().datetime().nullable().optional(),
-  bankAccountMasked: z.string().trim().max(64).nullable().optional(),
+  bankAccountMasked: bankAccountMaskedSchema,
   isPayrollActive: z.boolean().optional(),
   notes: z.string().trim().max(2000).nullable().optional(),
 });
@@ -30,7 +55,7 @@ export const employeeProfileUpdateSchema = z.object({
   departmentId: z.string().cuid().nullable().optional(),
   hireDate: z.string().datetime().nullable().optional(),
   terminationDate: z.string().datetime().nullable().optional(),
-  bankAccountMasked: z.string().trim().max(64).nullable().optional(),
+  bankAccountMasked: bankAccountMaskedSchema,
   isPayrollActive: z.boolean().optional(),
   notes: z.string().trim().max(2000).nullable().optional(),
 });

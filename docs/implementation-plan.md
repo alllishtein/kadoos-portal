@@ -1,11 +1,14 @@
 # Implementation Plan — Status
 
 > Living status: `docs/progress.md`.  
+> **Core ERP/CRM: COMPLETE (2026-07-18 production readiness audit).**  
 > **Notifications: COMPLETE.**  
 > **Payroll P1–P5: COMPLETE.**  
 > **Daily Operations P1–P5: COMPLETE.**  
 > **CRM Admin M1–M4: COMPLETE.**
 > **Finance Phase 2 M1–M4: COMPLETE.**
+> **Search & Global Audit M0–M4: COMPLETE.**
+> **Global Search M0–M2: COMPLETE** (M3 optional; M4 docs pending).
 
 ---
 
@@ -235,8 +238,32 @@ UTF-8 BOM streaming CSV for transaction lines and monthly summaries. Finance
 roles, including ACCOUNTANT, can access reports and exports. No schema
 migration was required.
 
-Remaining debt: duplicated CSV helpers, in-memory export loading, pending-check
-date semantics, and optional ledger export shortcuts.
+Remaining debt: in-memory export loading, pending-check date semantics, and
+optional ledger export shortcuts. CSV helpers consolidated to
+`lib/utils/csv-stream.ts` (2026-07-18 readiness pass).
+
+---
+
+# Search & Global Audit — SHIPPED
+
+**Plan:** `docs/search-audit-implementation-plan.md`  
+**ADR:** ADR-028
+
+M0–M4 complete: hybrid `AuditEvent` ledger, SUPER_ADMIN feed + CSV export,
+dual-write, gap-domain emissions, profile activity, retention ops entrypoint.
+
+---
+
+# Global Search & Discovery — M0–M2 SHIPPED
+
+**Plan:** `docs/global-search-implementation-plan.md`  
+**ADR:** ADR-029
+
+| Milestone | Status |
+|-----------|--------|
+| M0–M2 Federated search + exact priority + UX | ✅ COMPLETE |
+| M3 Optional SearchDocument / FTS | ❌ Deferred (product) |
+| M4 Docs closeout | ❌ Pending |
 
 ---
 
@@ -247,6 +274,8 @@ date semantics, and optional ledger export shortcuts.
 2. Optional: Dashboard charts, public marketing, delivery CSV follow-on
 3. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
    an explicit ADR amendment
+4. Tag `v1.0.0` only after secret rotation if session cookies were ever committed
+   and production env checklist (`AUTH_SECRET`, `CRON_SECRET`, SMS/SMTP)
 
 ---
 

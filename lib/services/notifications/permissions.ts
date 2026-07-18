@@ -18,6 +18,7 @@ export function canManageNotificationDeliveries(role: Role): boolean {
   return role === "SUPER_ADMIN";
 }
 
-export function canAccessOwnNotifications(_role: Role): boolean {
+export function canAccessOwnNotifications(role: Role): boolean {
+  void role;
   return true;
 }

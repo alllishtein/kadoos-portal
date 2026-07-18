@@ -19,7 +19,8 @@ export function SectionHeader({
     <header className={cn("flex flex-col gap-1 border-b border-ink/15 pb-3", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-xs tracking-widest text-line" data-latin-nums="true">
-          // {eyebrow}
+          {"// "}
+          {eyebrow}
         </p>
         {dwgNo ? (
           <p className="font-mono text-[10px] tracking-wider text-ink-soft" data-latin-nums="true">

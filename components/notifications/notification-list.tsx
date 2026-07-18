@@ -74,7 +74,8 @@ export function NotificationList({ items }: Props) {
           const inner = (
             <>
               <p className="font-mono text-[10px] tracking-widest text-line">
-                // {NOTIFICATION_CATEGORY_LABELS_FA[item.category]}
+                {"// "}
+                {NOTIFICATION_CATEGORY_LABELS_FA[item.category]}
               </p>
               <p
                 className={cn(

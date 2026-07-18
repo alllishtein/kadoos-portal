@@ -3,43 +3,12 @@ import {
   MISSION_AGENCY_LABELS_FA,
 } from "@/lib/constants/operations";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { createCsvStream } from "@/lib/utils/csv-stream";
 import { formatPersianDate } from "@/lib/utils/persian-date";
 import { assertOperationsExportAccess } from "../calendar/permissions";
 import { getOperationsBreakdown } from "./breakdown";
 import { getOverdueMissions } from "./overdue";
 import { getOperationsSummary } from "./summary";
-
-const BOM = "\uFEFF";
-
-function csvCell(value: unknown): string {
-  let text = value == null ? "" : String(value);
-  if (/^[=+@]/.test(text) || /^-\D/.test(text)) text = `'${text}`;
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
-function csvRow(values: unknown[]): string {
-  return `${values.map(csvCell).join(",")}\r\n`;
-}
-
-function createCsvStream(rows: Iterable<unknown[]>): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
-  const iterator = rows[Symbol.iterator]();
-  let started = false;
-  return new ReadableStream<Uint8Array>({
-    pull(controller) {
-      if (!started) {
-        controller.enqueue(encoder.encode(BOM));
-        started = true;
-      }
-      const next = iterator.next();
-      if (next.done) {
-        controller.close();
-        return;
-      }
-      controller.enqueue(encoder.encode(csvRow(next.value)));
-    },
-  });
-}
 
 export async function exportOperationsSummaryCsv(actor: Actor, raw: unknown) {
   assertOperationsExportAccess(actor);

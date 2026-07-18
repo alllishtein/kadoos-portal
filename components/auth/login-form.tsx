@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { SectionHeader } from "@/components/ui/section-header";
 import { isValidIranMobile, normalizeMobile } from "@/lib/utils/mobile";
+import { safeCallbackUrl } from "@/lib/utils/safe-callback-url";
 
 type Step = "request" | "verify";
 
@@ -30,16 +31,10 @@ function mapError(code: string | undefined): string {
   return ERROR_MESSAGES[code] ?? "خطایی رخ داد. دوباره تلاش کنید.";
 }
 
-function safeCallback(raw: string | null): string {
-  if (!raw) return "/dashboard";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/dashboard";
-  return raw;
-}
-
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = safeCallback(searchParams.get("callbackUrl"));
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl") ?? undefined);
   const [step, setStep] = useState<Step>("request");
   const [mobile, setMobile] = useState("");
   const [code, setCode] = useState("");

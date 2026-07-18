@@ -4,7 +4,8 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-17 (ADR-021 N4b multi-gateway note; ADR-029 accepted)
+**Last updated:** 2026-07-18 (ADR-021 N4b multi-gateway note; ADR-029 accepted;
+production readiness pass: shared CSV util `lib/utils/csv-stream.ts`)
 
 ---
 
@@ -328,12 +329,14 @@ access by unrelated roles.
 
 **Implications:** Finance Phase 2 adds no schema or migration. `Transaction`
 remains the source of truth, including read-only payroll-sourced entries.
-Remaining debt is explicit: CSV helper duplication, in-memory row loading
-before streaming, pending-check `createdAt` range semantics, and optional
-ledger export shortcuts. XLSX, background jobs, new reports, and dashboard
-changes are outside this decision.
+CSV BOM/escape streaming helpers are shared at `lib/utils/csv-stream.ts`
+(domains re-export for stable import paths). Remaining debt: in-memory row
+loading before streaming, pending-check `createdAt` range semantics, and
+optional ledger export shortcuts. XLSX, background jobs, new reports, and
+dashboard changes are outside this decision.
 
-**Status:** Accepted (Finance Phase 2 M1–M4 shipped 2026-07-17).
+**Status:** Accepted (Finance Phase 2 M1–M4 shipped 2026-07-17; CSV util
+consolidation 2026-07-18).
 
 ---
 

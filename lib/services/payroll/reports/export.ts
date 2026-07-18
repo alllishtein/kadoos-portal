@@ -3,6 +3,7 @@ import type { PayrollRunStatus } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { PAYROLL_RUN_STATUS_LABELS_FA } from "@/lib/constants/payroll";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { createCsvStream } from "@/lib/utils/csv-stream";
 import { payrollSummaryReportQuerySchema } from "@/lib/validations/payroll";
 import { PayrollServiceError } from "../errors";
 import { assertPayrollExportAccess } from "../permissions";
@@ -12,40 +13,7 @@ import {
   getPayrollSummary,
 } from "./summary";
 
-const BOM = "\uFEFF";
-
-function csvCell(value: unknown): string {
-  let text = value == null ? "" : String(value);
-  if (/^[=+@]/.test(text) || /^-\D/.test(text)) {
-    text = `'${text}`;
-  }
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
-function csvRow(values: unknown[]): string {
-  return `${values.map(csvCell).join(",")}\r\n`;
-}
-
-export function createCsvStream(rows: Iterable<unknown[]>): ReadableStream {
-  const encoder = new TextEncoder();
-  const iterator = rows[Symbol.iterator]();
-  let started = false;
-
-  return new ReadableStream<Uint8Array>({
-    pull(controller) {
-      if (!started) {
-        controller.enqueue(encoder.encode(BOM));
-        started = true;
-      }
-      const next = iterator.next();
-      if (next.done) {
-        controller.close();
-        return;
-      }
-      controller.enqueue(encoder.encode(csvRow(next.value)));
-    },
-  });
-}
+export { createCsvStream };
 
 export async function exportPayrollSummaryCsv(actor: Actor, raw: unknown) {
   assertPayrollExportAccess(actor);

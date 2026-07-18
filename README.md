@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kadoos Portal
 
-## Getting Started
+Internal ERP / CRM for **Kadoos Engineering Group** (Persian fa-IR, RTL).
 
-First, run the development server:
+Living product docs: `docs/project-spec.md`, `docs/progress.md`, `docs/handoff.md`,
+`docs/implementation-plan.md`, `docs/architecture-decisions.md`.
+
+## Stack
+
+- Next.js 16 (App Router) · React 19 · TypeScript
+- PostgreSQL · Prisma 6
+- Auth.js v5 (OTP / SMS)
+- Zod · Tailwind CSS v4 · blueprint RTL UI
+
+## Getting started
 
 ```bash
+cp .env.example .env
+# set DATABASE_URL and AUTH_SECRET
+
+npm install
+npx prisma migrate deploy
+npx prisma db seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Purpose |
+|--------|---------|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build & serve |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | Prisma migrate (dev) |
+| `npm run db:seed` | Seed demo users / orgs |
+| `npx tsx scripts/audit-retention.ts` | AuditEvent retention (dry-run default) |
 
-## Learn More
+## Version
 
-To learn more about Next.js, take a look at the following resources:
+**1.0.0** — core ERP/CRM feature-complete; production-hardened 2026-07-18.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Shipped modules (v1)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Authentication, Recruitment, CRM / Ticketing, Finance P1–P2, Daily Operations
+P1–P5, Payroll P1–P5, Notifications N1–N4b, CRM Admin, Dashboard & Insights,
+User Administration, Search & Global Audit, Global Search M0–M2.
 
-## Deploy on Vercel
+Deferred: Global Search M3 (FTS), dashboard chart rendering, marketing site.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `.env.example` for database, auth, SMS (`SMS_PROVIDER`, optional
+`SMS_PROVIDER_FALLBACK`), SMTP, notification dispatch (`CRON_SECRET`), storage,
+and audit retention (`AUDIT_RETENTION_MONTHS`, `AUDIT_RETENTION_ACTOR_ID`).

@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { exportAuditEventsCsv } from "@/lib/services/audit/export";
-import { AuditServiceError } from "@/lib/services/audit/permissions";
+import {
+  AuditServiceError,
+  canAccessAuditAdmin,
+} from "@/lib/services/audit/permissions";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store",
@@ -14,6 +17,12 @@ export async function GET(request: Request) {
     return NextResponse.json(
       { error: "UNAUTHORIZED", message: "لطفاً دوباره وارد شوید." },
       { status: 401, headers: NO_STORE_HEADERS },
+    );
+  }
+  if (!canAccessAuditAdmin(user.role)) {
+    return NextResponse.json(
+      { error: "FORBIDDEN", message: "دسترسی مجاز نیست." },
+      { status: 403, headers: NO_STORE_HEADERS },
     );
   }
 

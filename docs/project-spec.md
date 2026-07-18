@@ -67,29 +67,32 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Dashboard & Insights M1–M4** | Role registry, domain KPI composition, ticket/org aggregates, 45s isolated cache, chart-ready DTOs, summary API, accessible dashboard UI |
 | **User Administration M1–M3** | SUPER_ADMIN staff lifecycle: list/create/update, role/promote, soft `isActive`, session freshness, named membership details; lifecycle audit via Search M3 `USER_ADMIN` |
 | **Search & Global Audit M0–M4** | Hybrid ledger, SUPER_ADMIN feed + CSV export, domain dual-write, gap-domain admin emissions, staff `/profile/activity`, retention ops entrypoint |
+| **Global Search M0–M2** | Federated `GET /api/search`, exact identifier priority, `/search` page, Ctrl/Cmd+K palette (ACL per domain) |
 
 ### Future (not built)
 
 | Module | Summary |
 |--------|---------|
-| **Global Search M3–M4** | Optional FTS / docs closeout (M0–M2 shipped) |
+| **Global Search M3–M4** | Optional `SearchDocument` / FTS; M4 docs closeout |
 | **Advanced analytics** | Optional chart rendering over existing dashboard DTOs |
 | **Public marketing** | Full home/about/contact port of static HTML |
 
-### Readiness (as of 2026-07-17)
+### Readiness (as of 2026-07-18)
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **99 / 100** |
+| **Overall** | **93 / 100** |
 | Architecture | 92 |
-| Security | 87 |
+| Security | 91 |
 | Performance | 82 |
-| Maintainability | 88 |
+| Maintainability | 90 |
 
 Daily Operations P1–P5, Notifications N1–N4 **and N4b**, Payroll P1–P5, CRM Admin
 M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Finance
 Phase 2 M1–M4, Search & Global Audit M0–M4, and Global Search M0–M2 are shipped.
-Optional chart rendering and public marketing remain deferred.
+Optional FTS, chart rendering, and public marketing remain deferred. Production
+hardening (2026-07-18) restored console OTP logging (N4 regression), tightened
+callback/admin/bank-mask validation, and set package version **1.0.0**.
 
 ---
 

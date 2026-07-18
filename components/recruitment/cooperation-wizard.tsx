@@ -85,7 +85,10 @@ export function CooperationWizard({ initialDraft }: CooperationWizardProps) {
   const [uploading, setUploading] = useState(false);
   const dirtyRef = useRef(false);
   const draftRef = useRef(draft);
-  draftRef.current = draft;
+
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
 
   const specialtyOptions = SPECIALTIES_BY_DISCIPLINE[draft.discipline];
   const needsSoftware = draft.specialties.includes("ARCH_3D_RENDER");

@@ -5,9 +5,10 @@
 > `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
 > `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`,
 > `search-audit-implementation-plan.md`,
-> `notifications-n4b-implementation-plan.md`.
+> `notifications-n4b-implementation-plan.md`,
+> `global-search-implementation-plan.md`.
 
-**Last updated:** 2026-07-17  
+**Last updated:** 2026-07-18  
 **Codebase root:** `/Users/Alllishtein/Desktop/project/kadoos-portal`
 
 ---
@@ -26,6 +27,11 @@
 | **Finance Phase 2 M1–M4** | **COMPLETE** |
 | **Search & Global Audit M0–M4** | **COMPLETE** |
 | **Global Search & Discovery M0–M2** | **M2 COMPLETE** |
+| **Production readiness** | **Hardened 2026-07-18** — score **93/100**; `tsc` / eslint / build pass; **v1.0.0** |
+
+Core ERP/CRM product scope is complete. Do **not** add features without an
+approved plan/ADR. Deferred by product decision: Global Search M3 (FTS),
+dashboard chart rendering, marketing site, Future Phase 2 vision.
 
 ---
 
@@ -183,10 +189,10 @@ to the existing export routes. Finance roles (including ACCOUNTANT) can open
 reports and export; dashboard finance trends remain manager-gated.
 
 M4 closes the module in docs and ADR-027. No migration was required. Remaining
-debt: CSV helpers are duplicated across finance/payroll/operations; export
-queries load rows in memory before the response stream consumes them; pending
-checks inherit the report `createdAt` range; ledger-list export shortcuts are
-optional.
+debt: export queries load rows in memory before the response stream consumes
+them; pending checks inherit the report `createdAt` range; ledger-list export
+shortcuts are optional. CSV BOM/escape helpers are shared via
+`lib/utils/csv-stream.ts` (production readiness pass, 2026-07-18).
 
 ---
 
@@ -358,6 +364,8 @@ Dashboard M1–M4 requires no migration and is complete.
    requires ADR amendment + kickoff
 2. Optional: chart rendering / public marketing / delivery CSV follow-on
 3. Audit follow-ons only with ADR amendment
+4. Before tagging `v1.0.0`: rotate secrets if session cookies were ever committed;
+   confirm production `AUTH_SECRET` / `CRON_SECRET` / SMS / SMTP
 
 ---
 

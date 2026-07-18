@@ -5,7 +5,7 @@ export function PublicHeader() {
     <header className="flex items-center justify-between border-b border-ink/15 pb-4">
       <div>
         <p className="font-mono text-[10px] tracking-widest text-line" data-latin-nums="true">
-          // KADOOS ENG
+          {"// KADOOS ENG"}
         </p>
         <Link href="/login" className="text-lg font-bold text-ink">
           گروه مهندسی کادوس

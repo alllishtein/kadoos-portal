@@ -65,7 +65,9 @@ export function scrubVariables(
   const out: Record<string, string | number> = {};
 
   for (const [key, raw] of Object.entries(vars as Record<string, unknown>)) {
-    if (BLOCKED_VAR_KEYS.has(key)) continue;
+    if (BLOCKED_VAR_KEYS.has(key) || BLOCKED_VAR_KEYS.has(key.toLowerCase())) {
+      continue;
+    }
     if (allowed.size > 0 && !allowed.has(key)) continue;
     if (typeof raw === "number" && Number.isFinite(raw)) {
       out[key] = raw;

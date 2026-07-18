@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+cookies.txt
+*.cookies.txt
 
 # debug
 npm-debug.log*

@@ -99,7 +99,7 @@ export function TemplatesAdmin({ templates }: Props) {
         }}
       >
         <p className="font-mono text-[10px] tracking-widest text-line">
-          // TEMPLATE
+          {"// TEMPLATE"}
         </p>
         <p className="text-sm font-medium text-ink">
           {NOTIFICATION_EVENT_LABELS_FA[selected.eventKey]} —{" "}

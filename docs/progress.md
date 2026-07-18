@@ -1,7 +1,8 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-17  
+> Last updated: 2026-07-18  
 > Repo: `kadoos-portal/`  
+> **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
@@ -10,7 +11,9 @@
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
 > **Search & Global Audit: COMPLETE (M0–M4)**  
-> **Global Search & Discovery: M0–M2 COMPLETE** (M3 optional; M4 pending)
+> **Global Search & Discovery: M0–M2 COMPLETE** (M3 optional; M4 docs pending)  
+> **Production readiness audit: 2026-07-18** (stabilization pass; no new features)  
+> **Production hardening: 2026-07-18** — OTP console restored; v1.0.0
 
 ---
 
@@ -20,7 +23,7 @@
 |--------|--------|
 | ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2** |
 | 🚧 In Progress | — |
-| ❌ Planned | **Global Search M3 (optional)–M4**, charts, Public marketing, optional delivery CSV |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, charts, Public marketing, optional delivery CSV, Future Phase 2 vision |
 
 ---
 
@@ -28,7 +31,16 @@
 
 | Metric | Score |
 |--------|-------|
-| **Overall** | **99 / 100** |
+| **Overall** | **93 / 100** |
+| Architecture | 92 |
+| Security | 91 |
+| Performance | 82 |
+| Maintainability | 90 |
+| Toolchain (tsc / eslint / build) | **Pass** |
+| Package version | **1.0.0** |
+
+| Area | Status |
+|------|--------|
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
@@ -38,6 +50,24 @@
 | Search & Global Audit | **COMPLETE (M0–M4)**: ADR-028 hybrid ledger, dual-write, gap domains, profile activity, CSV export, retention ops entrypoint |
 | Global Search | **M0–M2 complete**: federated API, exact identifier priority, `/search`, Ctrl/Cmd+K palette |
 | Notifications N4b | **COMPLETE (M1–M4)**: observability, ops, optional IPPanel/Faraz + fallback |
+
+### Production readiness pass (2026-07-18)
+
+- `tsc --noEmit`, `eslint`, and `next build` pass after zero-risk fixes
+- Shared `lib/utils/csv-stream.ts` and `lib/utils/parse-day-bound.ts` (behavior-preserving)
+- Removed tracked `cookies.txt` session jar; added to `.gitignore`
+- README and `.env.example` aligned with shipped modules
+
+### Production hardening (2026-07-18)
+
+- **OTP root cause:** N4 changed `consoleSmsProvider` to log `bodyLength` only;
+  restored full `body=` logging so OTP codes print when `SMS_PROVIDER=console`
+- Hardened `safeCallbackUrl`, SUPER_ADMIN gates on users/audit APIs,
+  `bankAccountMasked` Zod (rejects IBAN / unmasked digits), scrub key case-fold
+- `package.json` → **1.0.0**
+- Remaining intentional debt: optional FTS (M3), admin `loading.tsx`, emit
+  preference N+1, in-memory CSV materialization, edge JWT freshness (Node
+  `auth()` already reloads DB role/`isActive`)
 
 ---
 
