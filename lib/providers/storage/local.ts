@@ -1,7 +1,8 @@
-import { mkdir, unlink, writeFile, access } from "node:fs/promises";
+import { access, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { StorageProvider, StoredFile } from "./types";
+import { normalizeStorageKey } from "./paths";
+import type { PresignedDownloadOptions, StorageProvider, StoredFile } from "./types";
 
 function getRoot(): string {
   const configured = process.env.STORAGE_LOCAL_ROOT?.trim();
@@ -14,7 +15,6 @@ function getRoot(): string {
       configured,
     );
   }
-  // Static subfolder segments + ignore marker for NFT/Turbopack tracing.
   return path.join(
     /* turbopackIgnore: true */ process.cwd(),
     "storage",
@@ -26,8 +26,10 @@ export function createLocalStorageProvider(): StorageProvider {
   const root = getRoot();
 
   return {
+    mode: "local",
+
     resolveAbsolute(relativePath: string) {
-      const normalized = relativePath.replace(/^[/\\]+/, "");
+      const normalized = normalizeStorageKey(relativePath);
       const absolute = path.resolve(root, normalized);
       if (!absolute.startsWith(path.resolve(root))) {
         throw new Error("Invalid storage path");
@@ -40,7 +42,7 @@ export function createLocalStorageProvider(): StorageProvider {
       await mkdir(path.dirname(absolutePath), { recursive: true });
       await writeFile(absolutePath, data);
       return {
-        relativePath: relativePath.replace(/^[/\\]+/, ""),
+        relativePath: normalizeStorageKey(relativePath),
         absolutePath,
         sizeBytes: data.byteLength,
       };
@@ -63,6 +65,19 @@ export function createLocalStorageProvider(): StorageProvider {
       } catch {
         return false;
       }
+    },
+
+    async read(relativePath: string) {
+      return readFile(this.resolveAbsolute(relativePath));
+    },
+
+    async getPresignedDownloadUrl(
+      relativePath: string,
+      options?: PresignedDownloadOptions,
+    ): Promise<string> {
+      void relativePath;
+      void options;
+      throw new Error("Presigned URLs are not supported for local storage");
     },
   };
 }

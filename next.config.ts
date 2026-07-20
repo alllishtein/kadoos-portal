@@ -15,7 +15,13 @@ const nextConfig: NextConfig = {
   },
   // Keep heavy/native Node packages out of the Turbopack/Webpack server graph.
   // @prisma/client is already on Next's default external list.
-  serverExternalPackages: ["pdfkit", "nodemailer", "arabic-persian-reshaper"],
+  serverExternalPackages: [
+    "pdfkit",
+    "nodemailer",
+    "arabic-persian-reshaper",
+    "@aws-sdk/client-s3",
+    "@aws-sdk/s3-request-presigner",
+  ],
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
