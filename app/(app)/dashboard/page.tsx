@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { LazyTicketTrendChart } from "@/components/dashboard/charts/lazy-ticket-trend-chart";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
 import { FinanceOverview } from "@/components/dashboard/finance-overview";
@@ -106,7 +107,12 @@ export default async function DashboardPage() {
               title={widget.title}
               description={widget.description}
             >
-              <TicketOverview overview={overview.tickets} />
+              <div className="flex flex-col gap-4">
+                <TicketOverview overview={overview.tickets} />
+                {overview.charts.tickets != null ? (
+                  <LazyTicketTrendChart series={overview.charts.tickets} />
+                ) : null}
+              </div>
             </DashboardSection>
           );
         }
