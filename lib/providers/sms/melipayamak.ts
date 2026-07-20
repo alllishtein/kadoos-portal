@@ -1,111 +1,166 @@
-import { SmsProviderError, type SendSmsParams, type SendSmsResult, type SmsProvider } from "./types";
+import https from "node:https";
 
-const API_URL = "https://rest.payamak-panel.com/api/SendSMS/SendSMS";
+import {
+  SmsProviderError,
+  type SendSmsParams,
+  type SendSmsResult,
+  type SmsProvider,
+} from "./types";
 
-type MelipayamakResponse = {
-  Value?: string | number;
-  RetStatus?: number;
-  StrRetStatus?: string;
+const API_HOST = "console.melipayamak.com";
+const API_PORT = 443;
+
+type MelipayamakSendResponse = {
+  recId?: string | number;
+  status?: string;
 };
 
-function parseResponse(raw: unknown): MelipayamakResponse {
-  if (typeof raw === "object" && raw !== null) {
-    return raw as MelipayamakResponse;
-  }
-  return {};
-}
-
-function classifyHttp(status: number): "transient" | "permanent" {
-  if (status === 429 || status >= 500) return "transient";
-  if (status >= 400) return "permanent";
+function classifyHttp(statusCode: number): "transient" | "permanent" {
+  if (statusCode === 429 || statusCode >= 500) return "transient";
+  if (statusCode >= 400) return "permanent";
   return "transient";
 }
 
+function postJson(
+  path: string,
+  body: Record<string, unknown>,
+): Promise<{ statusCode: number; rawBody: string }> {
+  const payload = JSON.stringify(body);
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: API_HOST,
+        port: API_PORT,
+        path,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(payload),
+        },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk) => {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        });
+        res.on("end", () => {
+          resolve({
+            statusCode: res.statusCode ?? 500,
+            rawBody: Buffer.concat(chunks).toString("utf8"),
+          });
+        });
+      },
+    );
+
+    req.on("error", reject);
+    req.write(payload);
+    req.end();
+  });
+}
+
+function parseSendResponse(rawBody: string): MelipayamakSendResponse {
+  const parsed = JSON.parse(rawBody) as unknown;
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new SmsProviderError("Invalid SMS response", "permanent", "PARSE");
+  }
+  return parsed as MelipayamakSendResponse;
+}
+
+function assertProviderConfigured(apiKey: string | undefined, from: string | undefined): {
+  apiKey: string;
+  from: string;
+} {
+  if (!apiKey) {
+    throw new SmsProviderError("SMS provider not configured", "permanent", "CONFIG");
+  }
+  if (!from) {
+    throw new SmsProviderError("SMS provider not configured", "permanent", "CONFIG");
+  }
+  return { apiKey, from };
+}
+
 export function createMelipayamakProvider(): SmsProvider {
-  const username = process.env.MELIPAYAMAK_USERNAME?.trim();
-  const password = process.env.MELIPAYAMAK_PASSWORD?.trim();
   const apiKey = process.env.MELIPAYAMAK_API_KEY?.trim();
   const from = process.env.SMS_SENDER_NUMBER?.trim();
-
-  if (!from) {
-    throw new SmsProviderError(
-      "SMS_SENDER_NUMBER is required for melipayamak",
-      "permanent",
-      "CONFIG",
-    );
-  }
-
-  if (!apiKey && (!username || !password)) {
-    throw new SmsProviderError(
-      "MELIPAYAMAK credentials missing",
-      "permanent",
-      "CONFIG",
-    );
-  }
+  const { apiKey: key, from: sender } = assertProviderConfigured(apiKey, from);
 
   return {
     name: "melipayamak",
-    async send({ to, body }: SendSmsParams): Promise<SendSmsResult> {
-      const payload: Record<string, unknown> = {
-        to,
-        from,
-        text: body,
-        isFlash: false,
-      };
 
-      if (apiKey) {
-        payload.apiKey = apiKey;
-      } else {
-        payload.username = username;
-        payload.password = password;
-      }
+    async send(params: SendSmsParams): Promise<SendSmsResult> {
+      const { to, body, templateId, templateArgs } = params;
 
-      let response: Response;
+      const path =
+        templateId != null
+          ? `/api/send/shared/${encodeURIComponent(key)}`
+          : `/api/send/simple/${encodeURIComponent(key)}`;
+
+      const requestBody: Record<string, unknown> =
+        templateId != null
+          ? {
+              bodyId: templateId,
+              to,
+              args: templateArgs ?? [],
+            }
+          : {
+              from: sender,
+              to,
+              text: body,
+            };
+
+      let statusCode: number;
+      let rawBody: string;
       try {
-        response = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+        ({ statusCode, rawBody } = await postJson(path, requestBody));
       } catch (error) {
-        throw new SmsProviderError(
-          error instanceof Error ? error.message : "Network error",
-          "transient",
-          "NETWORK",
-        );
+        const message =
+          error instanceof Error ? error.message : "SMS provider unreachable";
+        console.error(`Melipayamak: Failed to send to ${to}: ${message}`);
+        throw new SmsProviderError("SMS provider unreachable", "transient", "NETWORK");
       }
 
-      const text = await response.text();
-      let parsed: MelipayamakResponse;
+      let parsed: MelipayamakSendResponse;
       try {
-        parsed = parseResponse(JSON.parse(text));
-      } catch {
-        throw new SmsProviderError(
-          `Invalid melipayamak response (HTTP ${response.status})`,
-          classifyHttp(response.status),
-          "PARSE",
+        parsed = rawBody ? parseSendResponse(rawBody) : {};
+      } catch (error) {
+        if (error instanceof SmsProviderError) {
+          console.error(`Melipayamak: Failed to send to ${to}: ${error.message}`);
+          throw error;
+        }
+        console.error(
+          `Melipayamak: Failed to send to ${to}: Invalid SMS response (HTTP ${statusCode})`,
         );
+        throw new SmsProviderError("Invalid SMS response", classifyHttp(statusCode), "PARSE");
       }
 
-      if (!response.ok) {
+      if (statusCode < 200 || statusCode >= 300) {
+        const apiStatus = parsed.status ?? `HTTP ${statusCode}`;
+        console.error(`Melipayamak: Failed to send to ${to}: SMS failed: ${apiStatus}`);
         throw new SmsProviderError(
-          parsed.StrRetStatus ?? `HTTP ${response.status}`,
-          classifyHttp(response.status),
+          `SMS failed: ${apiStatus}`,
+          classifyHttp(statusCode),
           "HTTP",
         );
       }
 
-      const retStatus = parsed.RetStatus;
-      if (retStatus !== undefined && retStatus !== 1) {
-        const msg = parsed.StrRetStatus ?? `RetStatus=${retStatus}`;
-        const kind =
-          retStatus === 0 || retStatus >= 10 ? "permanent" : "transient";
-        throw new SmsProviderError(msg, kind, "PROVIDER");
+      const apiStatus = parsed.status ?? "";
+      if (apiStatus !== "") {
+        console.error(`Melipayamak: Failed to send to ${to}: SMS failed: ${apiStatus}`);
+        throw new SmsProviderError(`SMS failed: ${apiStatus}`, "permanent", "PROVIDER");
       }
 
-      const messageId =
-        parsed.Value !== undefined ? String(parsed.Value) : undefined;
-      return { messageId };
+      const recId = parsed.recId;
+      if (recId === undefined || recId === null) {
+        console.error(`Melipayamak: Failed to send to ${to}: Invalid SMS response`);
+        throw new SmsProviderError("Invalid SMS response", "permanent", "PARSE");
+      }
+
+      console.log(`Melipayamak: SMS sent to ${to} (recId: ${recId})`);
+      return {
+        messageId: String(recId),
+        providerName: "melipayamak",
+      };
     },
   };
 }

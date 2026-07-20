@@ -369,10 +369,7 @@ async function main() {
     },
   });
 
-  const hasMelipayamak =
-    Boolean(process.env.MELIPAYAMAK_API_KEY?.trim()) ||
-    (Boolean(process.env.MELIPAYAMAK_USERNAME?.trim()) &&
-      Boolean(process.env.MELIPAYAMAK_PASSWORD?.trim()));
+  const hasMelipayamak = Boolean(process.env.MELIPAYAMAK_API_KEY?.trim());
   providerSamples.melipayamakCredentialsPresent = hasMelipayamak;
   providerSamples.melipayamakSenderConfigured = Boolean(
     process.env.SMS_SENDER_NUMBER?.trim(),

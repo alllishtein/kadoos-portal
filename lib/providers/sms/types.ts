@@ -1,6 +1,9 @@
 export interface SendSmsParams {
   to: string;
   body: string;
+  /** Melipayamak shared-template bodyId (uses /send/shared when set). */
+  templateId?: number;
+  templateArgs?: string[];
 }
 
 export interface SendSmsResult {
