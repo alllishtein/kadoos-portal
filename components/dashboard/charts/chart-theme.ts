@@ -14,3 +14,10 @@ export const CHART_COLORS = {
 } as const;
 
 export const CHART_MARGIN = { top: 8, right: 8, left: 4, bottom: 4 } as const;
+
+/** Dual/multi-series fills — blueprint tokens only, no recharts defaults. */
+export const CHART_SERIES_FILLS = [
+  CHART_COLORS.line,
+  CHART_COLORS.blueprint,
+  CHART_COLORS.signal,
+] as const;

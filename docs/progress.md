@@ -1,13 +1,13 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-19  
+> Last updated: 2026-07-20  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
-> **Dashboard & Insights: M1–M4 COMPLETE**  
+> **Dashboard & Insights: M1–M4 COMPLETE** (+ chart rendering follow-on / M5 live)  
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
 > **Search & Global Audit: COMPLETE (M0–M4)**  
@@ -26,7 +26,7 @@
 |--------|--------|
 | ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1** |
 | 🚧 In Progress | — |
-| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, charts, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs) |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs) |
 
 ---
 
@@ -47,7 +47,7 @@
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
-| Dashboard | **COMPLETE (M1–M4)**: role composition, KPIs, short-TTL cache, chart DTOs, summary API, accessible UI |
+| Dashboard | **COMPLETE (M1–M4 + chart rendering follow-on)**: role composition, KPIs, short-TTL cache, chart DTOs, recharts client charts, summary API, accessible UI |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
 | Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
 | Search & Global Audit | **COMPLETE (M0–M4)**: ADR-028 hybrid ledger, dual-write, gap domains, profile activity, CSV export, retention ops entrypoint |
@@ -357,7 +357,11 @@ Delivered in M3:
   sections/cards/access summary, visible keyboard focus, responsive card
   consistency, and final Persian copy
 - ADR-025 records composition, cache isolation, API, and chart DTO boundaries
-- No migrations, no chart library, no realtime
+- Chart rendering follow-on (M5 / ADR-026): `recharts` client-only lazy charts
+  for ticket / payroll / finance / operations trends over existing DTOs;
+  mount gate `overview.charts.<domain> != null`; ACCOUNTANT never receives
+  `charts.finance`
+- No migrations; no realtime; not a new top-level milestone track
 
 ---
 

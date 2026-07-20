@@ -1,6 +1,6 @@
 # Dashboard & Insights — Implementation Plan
 
-> **Status:** COMPLETE · M1–M4 SHIPPED · CODE WRITTEN: YES  
+> **Status:** COMPLETE · M1–M5 SHIPPED · CODE WRITTEN: YES  
 > **Date:** 2026-07-17  
 > **Authority:** Post–CRM Admin closeout audit; `docs/project-spec.md`, `docs/progress.md`, `docs/handoff.md`, ADR-011/022/023/024/025  
 > **Depends on:** Existing domain counter/report services (operations, finance, payroll, recruitment)  
@@ -374,6 +374,36 @@ a future library decision; summary API ACL matches the page.
 
 **Exit:** met — Dashboard & Insights is COMPLETE for v1 scope.
 
+### M5 — Chart rendering ✅ COMPLETE
+
+**Delivered**
+
+- `recharts` as the chart library (client-only islands; no heavier BI suite)
+- Shared `components/dashboard/charts/chart-shell.tsx`: blueprint chrome,
+  loading skeleton, class error boundary (per-widget isolation), and
+  visually-hidden (`sr-only`) data summaries for screen readers
+- Trend bar charts over existing chart-ready DTOs only — no DTO reshape,
+  no new Prisma queries, no composition/API ACL changes:
+  - ticket created counts (SUPER_ADMIN + CRM_SUPPORT_AGENT)
+  - payroll gross/net historical runs (payroll report roles)
+  - finance income/expense by month (finance **report** ACL only)
+  - operations completed missions / closed visits (ops widget roles;
+    inspector stays project-scoped via existing DTO construction)
+- Each chart lazy-loaded via `next/dynamic` with `ssr: false` so recharts
+  never enters the server bundle and is not requested for roles that never
+  mount that island
+- Mount gate is always `overview.charts.<domain> != null` — never a
+  re-derived role check in a component
+- **ACCOUNTANT** continues to see finance counters + payroll widgets but
+  does **not** receive `charts.finance` (null from `canAccessFinancialReports`
+  in `charts.ts`) and therefore never mounts the finance chart
+- FIELD_INSPECTOR composition cache bypass unchanged
+- Zero migrations; zero summary API contract changes
+
+**Exit:** met — chart rendering is a follow-on enhancement to M1–M4; all four
+series render from stable DTOs under existing ACL; accountant report boundary
+preserved; client-bundle discipline matches Sprint 4 / search-dialog pattern.
+
 ### Out of scope (explicit)
 
 - Websocket / live updates
@@ -458,12 +488,13 @@ Stop after each milestone for review (same cadence as Payroll / Ops / CRM Admin)
 | Chart library required to start? | **NO** |
 | Architecture READY? | **YES — composition layer** |
 | M1–M4 complete? | **YES — DASHBOARD COMPLETE** |
-| Optional future work | Chart rendering, deeper trends, cache hit-rate tuning |
+| Optional future work | Deeper trends, cache hit-rate tuning |
 | Recommended next module | **User Administration** |
 
 **Final assessment:** Dashboard v1 is production-ready within its documented
-ACL and short-staleness boundaries. The next recommended module is User
-Administration; chart rendering remains an optional follow-on decision.
+ACL and short-staleness boundaries. Chart rendering (M5 / ADR-026) ships as an
+approved follow-on over existing DTOs. The next recommended module is User
+Administration.
 
 ---
 
@@ -488,8 +519,8 @@ Dashboard M4.
 
 ## 15. Optional future enhancements
 
-- Select and render a chart library only after separate approval.
-- Add per-widget error isolation if individual loaders must fail independently.
+- ~~Select and render a chart library only after separate approval.~~ **Done (M5 / ADR-026).**
+- ~~Add per-widget error isolation if individual loaders must fail independently.~~ **Done (chart-shell error boundary).**
 - Measure cache hit rate before considering role-shared non-personal fragments.
 - Replace the temporary seven-day ticket-overdue proxy with an approved SLA or
   `dueAt` model.

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { LazyFinanceTrendChart } from "@/components/dashboard/charts/lazy-finance-trend-chart";
+import { LazyOperationsTrendChart } from "@/components/dashboard/charts/lazy-operations-trend-chart";
+import { LazyPayrollTrendChart } from "@/components/dashboard/charts/lazy-payroll-trend-chart";
 import { LazyTicketTrendChart } from "@/components/dashboard/charts/lazy-ticket-trend-chart";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
@@ -125,10 +128,17 @@ export default async function DashboardPage() {
               href={widget.href}
               linkLabel={widget.linkLabel}
             >
-              <OperationsOverview
-                counters={overview.operations.counters}
-                showMissions={overview.operations.showMissions}
-              />
+              <div className="flex flex-col gap-4">
+                <OperationsOverview
+                  counters={overview.operations.counters}
+                  showMissions={overview.operations.showMissions}
+                />
+                {overview.charts.operations != null ? (
+                  <LazyOperationsTrendChart
+                    series={overview.charts.operations}
+                  />
+                ) : null}
+              </div>
             </DashboardSection>
           );
         }
@@ -141,7 +151,12 @@ export default async function DashboardPage() {
               href={widget.href}
               linkLabel={widget.linkLabel}
             >
-              <FinanceOverview counters={overview.finance} />
+              <div className="flex flex-col gap-4">
+                <FinanceOverview counters={overview.finance} />
+                {overview.charts.finance != null ? (
+                  <LazyFinanceTrendChart series={overview.charts.finance} />
+                ) : null}
+              </div>
             </DashboardSection>
           );
         }
@@ -154,7 +169,12 @@ export default async function DashboardPage() {
               href={widget.href}
               linkLabel={widget.linkLabel}
             >
-              <PayrollOverview overview={overview.payroll} />
+              <div className="flex flex-col gap-4">
+                <PayrollOverview overview={overview.payroll} />
+                {overview.charts.payroll != null ? (
+                  <LazyPayrollTrendChart series={overview.charts.payroll} />
+                ) : null}
+              </div>
             </DashboardSection>
           );
         }

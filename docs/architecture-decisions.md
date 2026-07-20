@@ -303,6 +303,49 @@ without changing these boundaries.
 
 ---
 
+## ADR-026 — Dashboard chart rendering (recharts, client-only)
+
+**Decision:** Chart **rendering** over the existing M3 chart-ready DTOs uses
+**recharts**, mounted only as client islands. Hard rules for this and any
+future chart work:
+
+1. **Library:** `recharts` (lightweight SVG charts). No Chart.js canvas bridge
+   and no full d3 BI suite for dashboard trends.
+2. **Client-only / lazy-load:** every chart is a `"use client"` component
+   loaded through `next/dynamic(..., { ssr: false })` with a lightweight
+   skeleton fallback so recharts never enters the server bundle and is not
+   fetched for roles that never mount that island.
+3. **DTO contract:** render only fields already returned by
+   `getDashboardOverview` / `GET /api/dashboard/summary`. Do not reshape DTOs
+   or add series fields in `charts.ts` without a follow-up ADR.
+4. **Mount gate:** always `overview.charts.<domain> != null`. Never re-derive
+   a role check inside a chart component. Finance trends remain gated by
+   finance **report** ACL (`canAccessFinancialReports`) so ACCOUNTANT receives
+   `charts.finance: null` and never mounts the finance chart.
+5. **RTL / Jalali:** Jalali labels from DTOs are reused verbatim. Plot geometry
+   uses an LTR container so axis layout stays readable without fighting
+   recharts RTL quirks.
+6. **Accessibility / isolation:** each chart uses `chart-shell` with an
+   `sr-only` data summary and a component error boundary so one failed chart
+   cannot take down the dashboard.
+
+**Why:** M1–M4 proved composition, cache isolation, and DTO shape before
+locking a UI library. Client-only lazy loading preserves Sprint 4 bundle
+discipline. Null-gate mounting keeps ACL authority in services (ADR-004 /
+ADR-025) and prevents the ACCOUNTANT finance-report leak called out in the
+dashboard plan.
+
+**Implications:** Payroll, finance, ticket, and operations trend bars ship as
+a follow-on (plan M5), not a new top-level product track. Domain services,
+summary API shape, and FIELD_INSPECTOR cache bypass remain unchanged. Derived
+presentation values (for example net from income−expense) may be computed in
+the client chart only if product asks — never by inventing DTO fields.
+
+**Status:** Accepted (Dashboard chart rendering follow-on / M5 shipped
+2026-07-20).
+
+---
+
 ## ADR-027 — Finance report filtering, streaming CSV, and export access
 
 **Decision:** Finance Phase 2 uses one validated query pipeline
