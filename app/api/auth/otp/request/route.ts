@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { OtpServiceError, requestOtp } from "@/lib/auth/otp";
+import { SmsProviderError } from "@/lib/providers/sms";
 import { otpRequestSchema } from "@/lib/validations/auth";
 
 export async function POST(request: Request) {
@@ -39,6 +40,15 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { ok: false, error: error.code },
         { status },
+      );
+    }
+    if (error instanceof SmsProviderError) {
+      console.error("[otp/request] SMS delivery failed:", error.message);
+      const clientError =
+        error.code === "CONFIG" ? "SMS_NOT_CONFIGURED" : "SMS_DELIVERY_FAILED";
+      return NextResponse.json(
+        { ok: false, error: clientError },
+        { status: error.kind === "transient" ? 503 : 502 },
       );
     }
     console.error("[otp/request]", error);

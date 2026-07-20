@@ -24,6 +24,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   VALIDATION_ERROR: "اطلاعات واردشده نامعتبر است.",
   INVALID_JSON: "درخواست نامعتبر است.",
   INTERNAL_ERROR: "خطای سرور. لطفاً دوباره تلاش کنید.",
+  SMS_DELIVERY_FAILED:
+    "ارسال پیامک ناموفق بود. تنظیمات پیامک یا اعتبار سامانه را بررسی کنید.",
+  SMS_NOT_CONFIGURED:
+    "خط خدماتی ملی‌پیامک نیاز به قالب تأیید‌شده دارد. MELIPAYAMAK_OTP_BODY_ID را در .env تنظیم کنید.",
 };
 
 function mapError(code: string | undefined): string {
@@ -71,7 +75,7 @@ export function LoginForm() {
 
       setMobile(normalized);
       setStep("verify");
-      setInfo("کد تأیید ارسال شد. در محیط توسعه، کد در کنسول سرور چاپ می‌شود.");
+      setInfo("کد تأیید ارسال شد.");
     } catch {
       setServerError(ERROR_MESSAGES.INTERNAL_ERROR);
     } finally {

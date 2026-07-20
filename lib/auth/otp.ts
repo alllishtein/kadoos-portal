@@ -4,6 +4,8 @@ import { Role } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
 import { getSmsProvider } from "@/lib/providers/sms";
+import { consoleSmsProvider } from "@/lib/providers/sms/console";
+import { SmsProviderError } from "@/lib/providers/sms/types";
 import { assertIranMobile } from "@/lib/utils/mobile";
 
 const OTP_LENGTH = 6;
@@ -49,6 +51,57 @@ function generateOtpCode(): string {
   return randomInt(0, max).toString().padStart(OTP_LENGTH, "0");
 }
 
+function resolveOtpTemplateId(): number | undefined {
+  const raw = process.env.MELIPAYAMAK_OTP_BODY_ID?.trim();
+  if (!raw) return undefined;
+  const id = Number(raw);
+  return Number.isFinite(id) && id > 0 ? id : undefined;
+}
+
+function isMelipayamakServiceLineConfigured(): boolean {
+  const provider = (process.env.SMS_PROVIDER ?? "").trim().toLowerCase();
+  const sender = (process.env.SMS_SENDER_NUMBER ?? "").replace(/\D/g, "");
+  return provider === "melipayamak" && sender.startsWith("5000");
+}
+
+function otpConsoleFallbackEnabled(): boolean {
+  return process.env.SMS_OTP_CONSOLE_FALLBACK?.trim().toLowerCase() === "true";
+}
+
+async function deliverOtpSms(mobile: string, code: string): Promise<void> {
+  const sms = getSmsProvider();
+  const templateId = resolveOtpTemplateId();
+  const payload =
+    templateId != null
+      ? {
+          to: mobile,
+          body: `کد ورود کادوس: ${code}`,
+          templateId,
+          templateArgs: [code],
+        }
+      : {
+          to: mobile,
+          body: `کد ورود کادوس: ${code}`,
+        };
+
+  try {
+    await sms.send(payload);
+  } catch (error) {
+    if (
+      otpConsoleFallbackEnabled() &&
+      error instanceof SmsProviderError
+    ) {
+      console.warn(
+        "[otp] SMS provider failed; SMS_OTP_CONSOLE_FALLBACK=true — printing OTP to server console",
+        error.message,
+      );
+      await consoleSmsProvider.send(payload);
+      return;
+    }
+    throw error;
+  }
+}
+
 export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }> {
   let mobile: string;
   try {
@@ -76,7 +129,15 @@ export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }
   const code = generateOtpCode();
   const expiresAt = new Date(Date.now() + OTP_TTL_MS);
 
-  await prisma.otpChallenge.create({
+  if (isMelipayamakServiceLineConfigured() && !resolveOtpTemplateId() && !otpConsoleFallbackEnabled()) {
+    throw new SmsProviderError(
+      "برای خط خدماتی 5000 باید MELIPAYAMAK_OTP_BODY_ID را در .env تنظیم کنید",
+      "permanent",
+      "CONFIG",
+    );
+  }
+
+  const challenge = await prisma.otpChallenge.create({
     data: {
       mobile,
       codeHash: hashOtp(mobile, code),
@@ -84,11 +145,14 @@ export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }
     },
   });
 
-  const sms = getSmsProvider();
-  await sms.send({
-    to: mobile,
-    body: `کد ورود کادوس: ${code}`,
-  });
+  try {
+    await deliverOtpSms(mobile, code);
+  } catch (error) {
+    await prisma.otpChallenge
+      .delete({ where: { id: challenge.id } })
+      .catch(() => undefined);
+    throw error;
+  }
 
   return { expiresAt };
 }

@@ -15,6 +15,51 @@ type MelipayamakSendResponse = {
   status?: string;
 };
 
+/** Provider error codes returned in `recId` on failure (Melipayamak REST/SOAP). */
+const MELIPAYAMAK_ERROR_CODES: Record<number, string> = {
+  0: "نام کاربری یا رمز عبور اشتباه می‌باشد",
+  2: "اعتبار کافی نمی‌باشد",
+  3: "محدودیت در ارسال روزانه",
+  4: "محدودیت در حجم ارسال",
+  5: "شماره فرستنده نامعتبر است",
+  6: "سامانه در حال بروزرسانی می‌باشد",
+  7: "متن حاوی کلمات فیلتر شده است",
+  9: "ارسال از خطوط عمومی از طریق وب‌سرویس امکان‌پذیر نیست",
+  10: "کاربر مورد نظر فعال نمی‌باشد",
+  11: "ارسال نشده",
+  12: "مدارک کاربر کامل نمی‌باشد",
+  14: "وجود لینک در متن پیامک",
+  16: "شماره گیرنده‌ای یافت نشد",
+  17: "متن پیامک خالی می‌باشد",
+  18: "شماره گیرنده نامعتبر است",
+};
+
+function interpretMelipayamakResponse(
+  parsed: MelipayamakSendResponse,
+): { ok: true; recId: string } | { ok: false; message: string } {
+  const status = String(parsed.status ?? "").trim();
+  // REST API returns status only on failure; "success" is also a success marker.
+  if (status !== "" && status.toLowerCase() !== "success") {
+    return { ok: false, message: status };
+  }
+
+  const recId = parsed.recId;
+  if (recId === undefined || recId === null) {
+    return { ok: false, message: "Invalid SMS response" };
+  }
+
+  const recIdNum = Number(recId);
+  if (Number.isFinite(recIdNum) && recIdNum in MELIPAYAMAK_ERROR_CODES) {
+    return { ok: false, message: MELIPAYAMAK_ERROR_CODES[recIdNum] };
+  }
+
+  if (Number.isFinite(recIdNum) && recIdNum <= 0) {
+    return { ok: false, message: `SMS error code ${recIdNum}` };
+  }
+
+  return { ok: true, recId: String(recId) };
+}
+
 function classifyHttp(statusCode: number): "transient" | "permanent" {
   if (statusCode === 429 || statusCode >= 500) return "transient";
   if (statusCode >= 400) return "permanent";
@@ -67,6 +112,15 @@ function parseSendResponse(rawBody: string): MelipayamakSendResponse {
   return parsed as MelipayamakSendResponse;
 }
 
+function isMelipayamakServiceLine(sender: string): boolean {
+  const digits = sender.replace(/\D/g, "");
+  return digits.startsWith("5000");
+}
+
+function serviceLineRequiresTemplate(sender: string, templateId?: number): boolean {
+  return isMelipayamakServiceLine(sender) && templateId == null;
+}
+
 function assertProviderConfigured(apiKey: string | undefined, from: string | undefined): {
   apiKey: string;
   from: string;
@@ -91,23 +145,30 @@ export function createMelipayamakProvider(): SmsProvider {
     async send(params: SendSmsParams): Promise<SendSmsResult> {
       const { to, body, templateId, templateArgs } = params;
 
-      const path =
-        templateId != null
-          ? `/api/send/shared/${encodeURIComponent(key)}`
-          : `/api/send/simple/${encodeURIComponent(key)}`;
+      if (serviceLineRequiresTemplate(sender, templateId)) {
+        throw new SmsProviderError(
+          "خط خدماتی 5000 فقط با قالب تأیید‌شده (MELIPAYAMAK_OTP_BODY_ID) قابل ارسال است",
+          "permanent",
+          "CONFIG",
+        );
+      }
 
-      const requestBody: Record<string, unknown> =
-        templateId != null
-          ? {
-              bodyId: templateId,
-              to,
-              args: templateArgs ?? [],
-            }
-          : {
-              from: sender,
-              to,
-              text: body,
-            };
+      const useShared = templateId != null;
+      const path = useShared
+        ? `/api/send/shared/${encodeURIComponent(key)}`
+        : `/api/send/simple/${encodeURIComponent(key)}`;
+
+      const requestBody: Record<string, unknown> = useShared
+        ? {
+            bodyId: templateId,
+            to,
+            args: templateArgs ?? [],
+          }
+        : {
+            from: sender,
+            to,
+            text: body,
+          };
 
       let statusCode: number;
       let rawBody: string;
@@ -144,21 +205,19 @@ export function createMelipayamakProvider(): SmsProvider {
         );
       }
 
-      const apiStatus = parsed.status ?? "";
-      if (apiStatus !== "") {
-        console.error(`Melipayamak: Failed to send to ${to}: SMS failed: ${apiStatus}`);
-        throw new SmsProviderError(`SMS failed: ${apiStatus}`, "permanent", "PROVIDER");
+      const outcome = interpretMelipayamakResponse(parsed);
+      if (!outcome.ok) {
+        console.error(`Melipayamak: Failed to send to ${to}: SMS failed: ${outcome.message}`);
+        throw new SmsProviderError(
+          `SMS failed: ${outcome.message}`,
+          "permanent",
+          "PROVIDER",
+        );
       }
 
-      const recId = parsed.recId;
-      if (recId === undefined || recId === null) {
-        console.error(`Melipayamak: Failed to send to ${to}: Invalid SMS response`);
-        throw new SmsProviderError("Invalid SMS response", "permanent", "PARSE");
-      }
-
-      console.log(`Melipayamak: SMS sent to ${to} (recId: ${recId})`);
+      console.log(`Melipayamak: SMS sent to ${to} (recId: ${outcome.recId})`);
       return {
-        messageId: String(recId),
+        messageId: outcome.recId,
         providerName: "melipayamak",
       };
     },
