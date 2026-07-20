@@ -181,6 +181,7 @@ export async function getSiteVisitFileForDownload(
   }
 
   return {
+    relativePath: file.path,
     absolutePath: storage.resolveAbsolute(file.path),
     fileName: file.fileName,
     mimeType: file.mimeType ?? "application/octet-stream",

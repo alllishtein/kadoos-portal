@@ -7,10 +7,28 @@ export type S3StorageConfig = {
   forcePathStyle: boolean;
 };
 
+const DEFAULT_PRESIGNED_TTL_SECONDS = 60;
+const MIN_PRESIGNED_TTL_SECONDS = 10;
+const MAX_PRESIGNED_TTL_SECONDS = 900;
+
 function missing(vars: string[]): never {
   throw new Error(
     `[storage] STORAGE_PROVIDER=s3 requires: ${vars.join(", ")}`,
   );
+}
+
+/**
+ * Private presigned GET TTL from server config only (never client input).
+ * Out-of-range values are clamped to [10, 900]s; invalid/missing → 60s default.
+ */
+export function getS3PresignedTtlSeconds(): number {
+  const raw = process.env.S3_PRESIGNED_TTL_SECONDS?.trim();
+  if (!raw) return DEFAULT_PRESIGNED_TTL_SECONDS;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed)) return DEFAULT_PRESIGNED_TTL_SECONDS;
+  if (parsed < MIN_PRESIGNED_TTL_SECONDS) return MIN_PRESIGNED_TTL_SECONDS;
+  if (parsed > MAX_PRESIGNED_TTL_SECONDS) return MAX_PRESIGNED_TTL_SECONDS;
+  return parsed;
 }
 
 /** Fail fast when S3 is selected — never silently fall back to local. */

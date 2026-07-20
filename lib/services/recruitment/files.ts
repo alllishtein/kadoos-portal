@@ -136,6 +136,7 @@ export async function getDownloadableFile(actor: Actor, fileId: string) {
   }
 
   return {
+    relativePath: file.path,
     absolutePath,
     fileName: file.fileName,
     mimeType: file.mimeType ?? "application/octet-stream",

@@ -116,7 +116,8 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 
 - Provider interface: `lib/providers/storage/`
 - Default: **local private disk** (`STORAGE_LOCAL_ROOT`, default `./storage/uploads`)
-- S3 env placeholders reserved; not wired in v1.0.0 (falls back to local with warning)
+- **S3-compatible** object storage selectable via `STORAGE_PROVIDER=s3` (generic API — AWS, Arvan, Liara, MinIO, etc.; not AWS-only)
+- Private authenticated downloads: local streams through server; S3 uses short-TTL presigned GET redirect after domain ACL
 - Payslip PDF font: `assets/fonts/Vazirmatn-Regular.ttf`
 
 ### Exports & reporting
@@ -537,7 +538,7 @@ Four structured performance sprints completed **2026-07-18**. Architecture was p
 - Network TLS terminated by host
 - Callers can hit APIs directly → service ACL is mandatory
 - `EXTERNAL_USER` has no audit access and limited ticket/cooperate scope
-- S3 is not implemented; treating `STORAGE_PROVIDER=s3` as production-ready would be incorrect in v1.0.0
+- Public website media (`GET /api/website/media/[id]`) remains local-fs delivery; S3 presigned pattern applies to private ERP downloads only
 
 ---
 
@@ -565,7 +566,6 @@ Feature-complete freeze for v1 core ERP/CRM. Architecture frozen. Production rea
 - Some CSV paths materialize rows in memory before streaming
 - Edge JWT alone is not full role freshness (Node `auth()` reloads DB)
 - `nodemailer` npm advisory exists; major bump not taken in v1.0.0 freeze
-- S3 storage placeholders reserved only
 
 ### Minor release notes
 
@@ -673,7 +673,6 @@ High-level only — **not** designs or implementation plans.
 ### Version 1.2
 
 - Optional notification delivery CSV / deeper ops tooling
-- Storage S3 provider implementation (env already reserved)
 - Additional report shortcuts and polish within existing bounded contexts
 
 ### Version 2.0

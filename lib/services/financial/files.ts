@@ -122,6 +122,7 @@ export async function getDownloadableFinanceFile(actor: Actor, fileId: string) {
   }
 
   return {
+    relativePath: file.path,
     absolutePath: storage.resolveAbsolute(file.path),
     fileName: file.fileName,
     mimeType: file.mimeType ?? "application/octet-stream",

@@ -529,6 +529,44 @@ max 50 hits, 5 per domain, private `no-store`. Normalized `SearchHit` DTO only.
 
 ---
 
+## ADR-036 — S3-compatible object storage provider
+
+**Decision:** Private ERP file storage gains a second `StorageProvider`
+implementation selectable via `STORAGE_PROVIDER=s3`. Uses AWS SDK v3 modular
+packages (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`) against any
+S3-compatible endpoint (`endpoint` + optional `forcePathStyle`) — not
+AWS-only. Domain-prefixed object keys are unchanged from the local layout.
+`STORAGE_PROVIDER=s3` fails fast when required `S3_*` env vars are missing;
+unknown provider values throw — no silent fallback to local.
+
+Authenticated **private** downloads keep existing domain ACL checks unchanged.
+Byte delivery branches on provider mode: **local** streams through the Next.js
+server; **S3** returns **302** (temporary) redirect to a short-TTL presigned
+GET URL issued only after ACL succeeds. TTL is server-config only
+(`S3_PRESIGNED_TTL_SECONDS`, clamped 10–900s, default 60). Internal service
+reads use `storage.read()`; HTTP routes use `privateFileDownloadResponse`.
+
+**Non-goals (explicit):** Public marketing website media
+(`GET /api/website/media/[id]`) is **out of scope** for this ADR — different
+security/caching profile; short presigned URLs defeat CDN/browser caching for
+non-sensitive public content. A separate ADR is required before S3-backed
+public media or long-lived signed URL strategies. No local→S3 migration script
+ships in this track.
+
+**Why:** Production private attachments (recruitment, finance, site visits,
+payslips) need object storage without vendor lock-in, while preserving the
+existing provider interface so domain services stay provider-agnostic.
+
+**Implications:** Zero schema migration. M2 required fixing callers that used
+`resolveAbsolute()` + raw Node fs APIs (valid only for local disk). Category C
+website route unchanged. `getPresignedDownloadUrl` maps `fileName`, `mimeType`,
+and `disposition` to `ResponseContentDisposition` / `ResponseContentType` on
+the underlying `GetObjectCommand`.
+
+**Status:** Accepted (shipped 2026-07-20).
+
+---
+
 ## How to amend
 
 1. Add `ADR-0xx — Title` with Decision / Why / Implications / Status (`Proposed` | `Accepted` | `Superseded by ADR-0yy`).  

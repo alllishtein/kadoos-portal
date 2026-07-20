@@ -17,6 +17,7 @@
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
 > **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
 > **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/website-release-audit-v1.1.md`
+> **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036
 
 ---
 
@@ -24,7 +25,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs) |
 
@@ -83,6 +84,19 @@
 ---
 
 ## ✅ Completed
+
+### Storage provider (S3-compatible) — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**ADR:** ADR-036
+
+S3-compatible `StorageProvider` behind existing interface (`STORAGE_PROVIDER=s3`;
+fail-fast config; domain-prefixed keys unchanged). Private authenticated
+downloads: local server stream or short-TTL presigned GET redirect (302) after
+unchanged domain ACL. Callers fixed to use `storage.read()` / descriptor
+delivery instead of `resolveAbsolute()` + raw fs. Zero migration. Public
+website media (`GET /api/website/media/[id]`) explicitly deferred (Category C).
+
+---
 
 ### Notifications N4b M1–M4 — COMPLETE
 **STATUS: COMPLETE · CODE WRITTEN: YES**  

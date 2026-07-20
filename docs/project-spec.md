@@ -126,7 +126,7 @@ Staff accounts are created by admins (seed / future user admin). New phone numbe
 | Auth | Auth.js (NextAuth) v5 — Credentials wrapping OTP verify |
 | Validation | Zod |
 | Styling | Tailwind CSS v4, Persian RTL blueprint design |
-| Files | Local private disk (`./storage/uploads`) via storage provider interface; S3-ready |
+| Files | Local private disk or S3-compatible object storage via `STORAGE_PROVIDER`; private downloads use server stream (local) or presigned redirect (S3) |
 | SMS | Provider interface; console in N1; real gateways N4 |
 | Email | Console provider in N1; SMTP N4 |
 
@@ -150,10 +150,11 @@ Details and rationale: `docs/architecture-decisions.md`.
 
 ## 7. File Storage Strategy
 
-- Root: local `./storage/uploads` (gitignored), organized by domain prefixes.
-- Access: **never** public static URLs; downloads go through authenticated API routes that check role + ownership/ACL.
-- Types today: recruitment resume/certificate; transaction attachments; site-visit report files.
-- Provider abstraction under `lib/providers/storage/` so S3 can replace local disk later.
+- Root: local `./storage/uploads` (gitignored) or S3-compatible bucket when `STORAGE_PROVIDER=s3`; same domain-prefixed keys in both modes.
+- Access: **never** durable public object URLs for private ERP files; authenticated download APIs check role + ownership/ACL first, then deliver bytes (local: server stream; S3: short-TTL presigned GET redirect).
+- Types today: recruitment resume/certificate; transaction attachments; site-visit report files; payslip PDF cache.
+- Provider abstraction: `lib/providers/storage/` (`local` default; `s3` fail-fast on missing config).
+- **Out of scope:** public marketing website media (`GET /api/website/media/[id]`) — remains local-fs delivery; CDN/long-lived public URL strategy is a separate decision.
 
 ---
 

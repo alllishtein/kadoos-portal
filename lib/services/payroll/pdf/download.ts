@@ -1,6 +1,8 @@
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
+import { getStorageProvider } from "@/lib/providers/storage";
+import type { PrivateFileDescriptor } from "@/lib/providers/storage/download";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { payslipLineIdParamSchema } from "@/lib/validations/payroll";
 import { recordPayslipDownloaded } from "../employee/access";
@@ -55,11 +57,7 @@ const pdfLineSelect = {
   },
 } satisfies Prisma.PayrollLineSelect;
 
-export type PayslipDownloadResult = {
-  buffer: Buffer;
-  fileName: string;
-  mimeType: string;
-  sizeBytes: number;
+export type PayslipDownloadResult = PrivateFileDescriptor & {
   cached: boolean;
 };
 
@@ -96,19 +94,20 @@ export async function downloadMyPayslip(
     month: line.run.period.month,
   });
 
-  let buffer: Buffer | null = null;
+  const storage = getStorageProvider();
   let cached = false;
   let artifact = await findPayslipArtifact(prisma, line.id);
 
   if (artifact) {
-    buffer = await readPayslipArtifactBytes(artifact);
-    if (buffer) {
+    if (await storage.exists(artifact.storagePath)) {
       cached = true;
+    } else {
+      artifact = null;
     }
   }
 
-  if (!buffer) {
-    buffer = await generatePayslipPdf({
+  if (!artifact) {
+    const buffer = await generatePayslipPdf({
       employeeNumber: line.employeeNumber,
       employeeName: line.employeeName,
       bankAccountMasked: line.employee.bankAccountMasked,
@@ -147,16 +146,17 @@ export async function downloadMyPayslip(
     source: "API",
     meta: {
       cached,
-      fileName: artifact?.fileName ?? fileName,
-      sizeBytes: buffer.byteLength,
+      fileName: artifact.fileName,
+      sizeBytes: artifact.sizeBytes,
     },
   });
 
   return {
-    buffer,
-    fileName: artifact?.fileName ?? fileName,
-    mimeType: artifact?.mimeType ?? "application/pdf",
-    sizeBytes: buffer.byteLength,
+    relativePath: artifact.storagePath,
+    absolutePath: storage.resolveAbsolute(artifact.storagePath),
+    fileName: artifact.fileName,
+    mimeType: artifact.mimeType ?? "application/pdf",
+    sizeBytes: artifact.sizeBytes,
     cached,
   };
 }

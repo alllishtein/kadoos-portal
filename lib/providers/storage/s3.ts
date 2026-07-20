@@ -5,9 +5,14 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { Readable } from "node:stream";
 
-import { loadS3StorageConfig, type S3StorageConfig } from "./config";
+import {
+  getS3PresignedTtlSeconds,
+  loadS3StorageConfig,
+  type S3StorageConfig,
+} from "./config";
 import { normalizeStorageKey } from "./paths";
 import type {
   PresignedDownloadOptions,
@@ -36,6 +41,14 @@ async function streamToBuffer(body: unknown): Promise<Buffer> {
     return Buffer.from(bytes);
   }
   throw new Error("Unsupported S3 response body");
+}
+
+function buildContentDisposition(
+  disposition: "attachment" | "inline",
+  fileName?: string,
+): string | undefined {
+  if (!fileName) return disposition;
+  return `${disposition}; filename*=UTF-8''${encodeURIComponent(fileName)}`;
 }
 
 export function createS3StorageProvider(
@@ -119,11 +132,22 @@ export function createS3StorageProvider(
 
     async getPresignedDownloadUrl(
       relativePath: string,
-      options?: PresignedDownloadOptions,
+      options: PresignedDownloadOptions = {},
     ): Promise<string> {
-      void relativePath;
-      void options;
-      throw new Error("Presigned URLs are not supported yet for S3 storage");
+      const key = normalizeStorageKey(relativePath);
+      const disposition = options.disposition ?? "attachment";
+      const command = new GetObjectCommand({
+        Bucket: config.bucket,
+        Key: key,
+        ResponseContentType: options.mimeType,
+        ResponseContentDisposition: buildContentDisposition(
+          disposition,
+          options.fileName,
+        ),
+      });
+      return getSignedUrl(client, command, {
+        expiresIn: getS3PresignedTtlSeconds(),
+      });
     },
   };
 }

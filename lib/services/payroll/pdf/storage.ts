@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-
 import { Prisma } from "@prisma/client";
 
 import { getStorageProvider } from "@/lib/providers/storage";
@@ -104,7 +102,7 @@ export async function readPayslipArtifactBytes(artifact: {
     return null;
   }
   try {
-    return await readFile(storage.resolveAbsolute(artifact.storagePath));
+    return await storage.read(artifact.storagePath);
   } catch {
     throw new PayrollServiceError("Payslip file unreadable", "NOT_FOUND");
   }
