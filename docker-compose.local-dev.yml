@@ -1,0 +1,31 @@
+# Local development PostgreSQL for Kadoos Portal.
+# Uses host port 5433 so it does not clash with other local Postgres (e.g. :5432).
+#
+# Usage:
+#   docker compose -f docker-compose.local-dev.yml up -d
+#   copy .env.local-dev.example → .env
+#   npx prisma migrate deploy
+#   npm run db:seed
+#   npm run dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kadoos-portal-db
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: kadoos
+      POSTGRES_PASSWORD: kadoos_local_dev
+      POSTGRES_DB: kadoos_portal
+    volumes:
+      - kadoos_portal_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kadoos -d kadoos_portal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kadoos_portal_pg_data:
