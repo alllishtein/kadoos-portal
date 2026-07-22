@@ -2,18 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { DepartmentDeactivateButton } from "@/components/organizations/department-deactivate-button";
+import { DepartmentForm } from "@/components/organizations/department-form";
 import { DepartmentOperatorPanel } from "@/components/organizations/department-operator-panel";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
+import { listAssignableManagers } from "@/lib/services/crm-admin/departments/queries";
 import {
   getDepartment,
   listAssignableOperatorUsers,
   listDepartmentOperators,
 } from "@/lib/services/crm-admin/operators/queries";
-import { canAccessCrmAdmin } from "@/lib/services/crm-admin/permissions";
+import { hasCrmAdminAccess } from "@/lib/services/crm-admin/permissions";
 
-export const metadata: Metadata = { title: "اپراتورهای دپارتمان" };
+export const metadata: Metadata = { title: "دپارتمان" };
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -21,14 +24,15 @@ type PageProps = {
 
 export default async function DepartmentDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessCrmAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasCrmAdminAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
-  const actor = { id: user.id, role: user.role };
-  const [department, operatorResult, users] = await Promise.all([
+  const [department, operatorResult, users, managers] = await Promise.all([
     getDepartment(actor, id),
     listDepartmentOperators(actor, id),
     listAssignableOperatorUsers(actor, id),
+    listAssignableManagers(actor),
   ]);
 
   return (
@@ -57,14 +61,42 @@ export default async function DepartmentDetailPage({ params }: PageProps) {
           >
             {department.slug}
           </p>
+          <p className="mt-2 text-sm text-ink-soft">
+            مدیر:{" "}
+            {department.manager
+              ? (department.manager.name ?? department.manager.mobile)
+              : "تعیین نشده"}
+          </p>
         </div>
-        <Badge>{department.isActive ? "فعال" : "غیرفعال"}</Badge>
+        <div className="flex flex-col items-end gap-2">
+          <Badge>{department.isActive ? "فعال" : "غیرفعال"}</Badge>
+          <DepartmentDeactivateButton
+            departmentId={department.id}
+            isActive={department.isActive}
+          />
+        </div>
       </section>
+
+      {department.isActive ? (
+        <section className="border border-ink/20 p-4">
+          <h2 className="mb-4 text-sm font-semibold">ویرایش دپارتمان و مدیر</h2>
+          <DepartmentForm
+            mode="edit"
+            managers={managers}
+            initial={{
+              id: department.id,
+              nameFa: department.nameFa,
+              slug: department.slug,
+              managerId: department.managerId,
+            }}
+          />
+        </section>
+      ) : null}
 
       <DepartmentOperatorPanel
         departmentId={department.id}
         departmentIsActive={department.isActive}
-        canManage={canAccessCrmAdmin(user.role)}
+        canManage={await hasCrmAdminAccess(actor)}
         operators={operatorResult.items}
         users={users}
       />

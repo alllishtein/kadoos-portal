@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
+import { loadActiveSessionUser } from "@/lib/auth/active-user";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { TicketServiceError } from "@/lib/services/tickets/tickets";
 
@@ -28,9 +29,19 @@ export async function requireApiActor(): Promise<
       ),
     };
   }
+  const live = await loadActiveSessionUser(session.user.id);
+  if (!live) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "UNAUTHORIZED", message: ERROR_MESSAGES_FA.UNAUTHORIZED },
+        { status: 401 },
+      ),
+    };
+  }
   return {
     ok: true,
-    actor: { id: session.user.id, role: session.user.role },
+    actor: { id: live.id, role: live.role, appRoleId: live.appRoleId },
   };
 }
 

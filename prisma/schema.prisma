@@ -16,6 +16,8 @@ enum Role {
   DEPARTMENT_LEADER
   FIELD_INSPECTOR
   EXTERNAL_USER
+  /// Approved partner engineer (مهندس همکار) — portal access, not staff
+  COLLABORATING_ENGINEER
   OPERATIONS_MANAGER
   HR_MANAGER
   FINANCE_MANAGER
@@ -505,6 +507,9 @@ model User {
   name        String?
   email       String?
   role        Role         @default(EXTERNAL_USER)
+  /// Configurable RBAC assignment (ADR-037). Backfilled from `role` in M1.
+  appRoleId   String?
+  appRole     AppRole?     @relation(fields: [appRoleId], references: [id], onDelete: SetNull)
   accountKind AccountKind?
   isActive    Boolean      @default(true)
   createdAt   DateTime     @default(now())
@@ -516,6 +521,7 @@ model User {
   ticketEvents            TicketEvent[]           @relation("TicketEventActor")
   departmentOps           DepartmentOperator[]
   departmentsLastAssigned Department[]            @relation("DepartmentRoundRobin")
+  departmentsManaged      Department[]            @relation("DepartmentManager")
   projectAssigns          ProjectAssignment[]
   transactions            Transaction[]           @relation("TransactionCreator")
   transactionsVoided      Transaction[]           @relation("TransactionVoidedBy")
@@ -554,6 +560,37 @@ model User {
   auditEvents               AuditEvent[]          @relation("AuditEventActor")
 
   @@index([role])
+  @@index([appRoleId])
+}
+
+/// Admin-managed role pack (ADR-037). System rows mirror Prisma `Role`.
+model AppRole {
+  id                 String   @id @default(cuid())
+  code               String   @unique
+  nameFa             String
+  description        String?
+  isSystem           Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  /// Bridge for unmigrated `actor.role` checks — synced onto User.role on assign.
+  compatibilityRole  Role
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  permissions AppRolePermission[]
+  users       User[]
+
+  @@index([isSystem, isActive])
+  @@index([compatibilityRole])
+}
+
+model AppRolePermission {
+  appRoleId     String
+  permissionKey String
+  appRole       AppRole  @relation(fields: [appRoleId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+
+  @@id([appRoleId, permissionKey])
+  @@index([permissionKey])
 }
 
 model OtpChallenge {
@@ -591,6 +628,8 @@ model Department {
   slug               String   @unique
   nameFa             String
   isActive           Boolean  @default(true)
+  managerId          String?
+  manager            User?    @relation("DepartmentManager", fields: [managerId], references: [id], onDelete: SetNull)
   lastAssignedUserId String?
   lastAssignedUser   User?    @relation("DepartmentRoundRobin", fields: [lastAssignedUserId], references: [id], onDelete: SetNull)
   createdAt          DateTime @default(now())
@@ -601,6 +640,7 @@ model Department {
   employeeProfiles EmployeeProfile[]
 
   @@index([lastAssignedUserId])
+  @@index([managerId])
 }
 
 model DepartmentOperator {

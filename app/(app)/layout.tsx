@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
+import { resolvePermissionSet } from "@/lib/auth/permissions/resolve";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
 
@@ -17,15 +18,18 @@ export default async function AppLayout({
     redirect("/login");
   }
 
-  const { name, mobile, role, id } = user;
+  const { name, mobile, role, id, appRoleId } = user;
   const roleLabel = ROLE_LABELS_FA[role] ?? role;
   const unreadCount = await getUnreadCountForRequest(id);
+  const permissions = [
+    ...(await resolvePermissionSet({ id, role, appRoleId })),
+  ];
 
   return (
     <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
       <SheetFrame sheetNo="APP" projectCode="KDS-PORTAL" className="mx-auto max-w-7xl">
         <div className="flex min-h-[calc(100vh-3rem)] flex-col md:flex-row">
-          <AppSidebar role={role} />
+          <AppSidebar permissions={permissions} />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader
               name={name}

@@ -48,14 +48,14 @@ function conflictFa(message: string): string {
   if (message.includes("inactive user")) {
     return "کاربر غیرفعال است؛ ابتدا فعال‌سازی کنید.";
   }
-  if (message.includes("Use promote for EXTERNAL_USER")) {
-    return "برای کاربر بیرونی از مسیر ارتقا استفاده کنید.";
+  if (message.includes("Use promote for external portal")) {
+    return "برای کاربر بیرونی / مهندس همکار از مسیر ارتقا استفاده کنید.";
   }
   if (message.includes("Role unchanged")) {
     return "نقش تغییری نکرده است.";
   }
-  if (message.includes("Only EXTERNAL_USER can be promoted")) {
-    return "فقط کاربر بیرونی قابل ارتقا است.";
+  if (message.includes("Only external portal users can be promoted")) {
+    return "فقط کاربر بیرونی یا مهندس همکار قابل ارتقا به پرسنل است.";
   }
   if (message.includes("Cannot promote an inactive")) {
     return "کاربر غیرفعال قابل ارتقا نیست.";
@@ -83,7 +83,7 @@ function mapError(error: unknown): UsersActionResult {
 
 async function actor() {
   const user = await requireAuth();
-  return { id: user.id, role: user.role };
+  return { id: user.id, role: user.role, appRoleId: user.appRoleId };
 }
 
 function revalidateUsers(userId?: string) {

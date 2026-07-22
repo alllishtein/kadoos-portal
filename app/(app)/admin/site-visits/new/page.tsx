@@ -6,8 +6,8 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import {
-  canAccessSiteVisits,
-  canBypassProjectAssignment,
+  hasSiteVisitAccess,
+  hasMissionAccess,
   listAssignedProjectIds,
 } from "@/lib/services/operations/permissions";
 
@@ -15,12 +15,13 @@ export const metadata: Metadata = { title: "بازدید جدید" };
 
 export default async function NewSiteVisitPage() {
   const user = await requireAuth();
-  if (!canAccessSiteVisits(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasSiteVisitAccess(actor))) redirect("/dashboard");
 
   let projectWhere: { isActive: true; id?: { in: string[] } } = {
     isActive: true,
   };
-  if (!canBypassProjectAssignment(user.role)) {
+  if (!(await hasMissionAccess(actor))) {
     const ids = await listAssignedProjectIds(prisma, user.id);
     projectWhere = { isActive: true, id: { in: ids } };
   }

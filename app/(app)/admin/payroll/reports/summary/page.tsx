@@ -13,7 +13,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { PAYROLL_RUN_STATUS_LABELS_FA } from "@/lib/constants/payroll";
 import {
-  canAccessPayrollReports,
+  hasPayrollAdminAccess,
   canExportPayroll,
 } from "@/lib/services/payroll/permissions";
 import {
@@ -29,7 +29,8 @@ type PageProps = {
 
 export default async function PayrollSummaryPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayrollReports(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
   const params = await searchParams;
   const filters: PayrollReportFilterValues = {
     year: params.year || undefined,
@@ -37,7 +38,6 @@ export default async function PayrollSummaryPage({ searchParams }: PageProps) {
     status: params.status || undefined,
     employeeId: params.employeeId || undefined,
   };
-  const actor = { id: user.id, role: user.role };
   const [summary, employees] = await Promise.all([
     getPayrollSummary(actor, filters),
     listPayrollReportEmployees(actor),

@@ -11,10 +11,10 @@ export const metadata: Metadata = { title: "سرنخ‌ها — CMS" };
 
 export default async function WebsiteLeadsAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const result = await listWebsiteLeads(
-    { id: user.id, role: user.role },
+    { id: user.id, role: user.role, appRoleId: user.appRoleId },
     { pageSize: 50 },
   );
 

@@ -16,8 +16,8 @@ export async function assignReviewer(
   submissionId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
-  if (!canAssignReviewer(actor)) {
+  await assertReviewAdmin(actor);
+  if (!(await canAssignReviewer(actor))) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
 

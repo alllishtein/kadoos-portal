@@ -10,10 +10,10 @@ export const metadata: Metadata = { title: "تحلیل وب‌سایت — CMS" 
 
 export default async function WebsiteAnalyticsAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const data = await getWebsiteAnalyticsDashboard(
-    { id: user.id, role: user.role },
+    { id: user.id, role: user.role, appRoleId: user.appRoleId },
     30,
   );
 

@@ -5,13 +5,14 @@ import { TransactionForm } from "@/components/financial/transaction-form";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
-import { canAccessFinance } from "@/lib/services/financial/permissions";
+import { hasFinanceAccess } from "@/lib/services/financial/permissions";
 
 export const metadata: Metadata = { title: "تراکنش جدید" };
 
 export default async function NewTransactionPage() {
   const user = await requireAuth();
-  if (!canAccessFinance(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasFinanceAccess(actor))) redirect("/dashboard");
 
   const [companies, projects] = await Promise.all([
     prisma.company.findMany({

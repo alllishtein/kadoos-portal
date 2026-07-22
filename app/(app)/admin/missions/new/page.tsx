@@ -5,13 +5,14 @@ import { MissionForm } from "@/components/operations/missions/mission-form";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
-import { canManageMissions } from "@/lib/services/operations/permissions";
+import { hasMissionAccess } from "@/lib/services/operations/permissions";
 
 export const metadata: Metadata = { title: "مأموریت جدید" };
 
 export default async function NewMissionPage() {
   const user = await requireAuth();
-  if (!canManageMissions(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor))) redirect("/dashboard");
 
   const companies = await prisma.company.findMany({
     where: { isActive: true },

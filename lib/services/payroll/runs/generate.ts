@@ -297,7 +297,7 @@ async function loadGeneratedRun(runId: string) {
 }
 
 export async function generatePayrollRun(actor: Actor, runId: string) {
-  assertGeneratePayroll(actor);
+  await assertGeneratePayroll(actor);
 
   await prisma.$transaction(async (tx) => {
     await generatePayrollRunInTransaction(tx, runId, actor.id);

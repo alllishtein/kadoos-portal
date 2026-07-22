@@ -17,7 +17,7 @@ import {
 } from "@/lib/constants/finance";
 import { prisma } from "@/lib/db/prisma";
 import { FinancialServiceError } from "@/lib/services/financial/errors";
-import { canAccessFinance } from "@/lib/services/financial/permissions";
+import { hasFinanceAccess } from "@/lib/services/financial/permissions";
 import { getTransaction } from "@/lib/services/financial/transactions";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function TransactionDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessFinance(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasFinanceAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
   let tx;

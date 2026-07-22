@@ -11,7 +11,7 @@ import { getOverdueMissions } from "./overdue";
 import { getOperationsSummary } from "./summary";
 
 export async function exportOperationsSummaryCsv(actor: Actor, raw: unknown) {
-  assertOperationsExportAccess(actor);
+  await assertOperationsExportAccess(actor);
   const [summary, breakdown] = await Promise.all([
     getOperationsSummary(actor, raw),
     getOperationsBreakdown(actor, raw),
@@ -42,7 +42,7 @@ export async function exportOperationsSummaryCsv(actor: Actor, raw: unknown) {
 }
 
 export async function exportOverdueMissionsCsv(actor: Actor, raw: unknown) {
-  assertOperationsExportAccess(actor);
+  await assertOperationsExportAccess(actor);
   const report = await getOverdueMissions(actor, raw);
 
   function* rows(): Generator<unknown[]> {
@@ -79,7 +79,7 @@ export async function exportOverdueMissionsCsv(actor: Actor, raw: unknown) {
 }
 
 export async function exportInspectorWorkloadCsv(actor: Actor, raw: unknown) {
-  assertOperationsExportAccess(actor);
+  await assertOperationsExportAccess(actor);
   const report = await getOperationsBreakdown(actor, raw);
 
   function* rows(): Generator<unknown[]> {

@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "تنظیمات — CMS" };
 
 export default async function WebsiteSettingsAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const [settings, maintenance] = await Promise.all([
-    listWebsiteSettings({ id: user.id, role: user.role }),
+    listWebsiteSettings({ id: user.id, role: user.role, appRoleId: user.appRoleId }),
     getWebsiteSettingJson<{ enabled?: boolean; message?: string }>(
       "maintenanceMode",
       { enabled: false, message: "" },

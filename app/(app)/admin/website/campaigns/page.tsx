@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "کمپین‌ها — CMS" };
 
 export default async function WebsiteCampaignsAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const campaigns = await listWebsiteCampaigns({
     id: user.id,

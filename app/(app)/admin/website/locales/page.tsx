@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "زبان‌ها — CMS" };
 
 export default async function WebsiteLocalesAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCmsAsync({ id: user.id, role: user.role }))) {
+  if (!(await canAccessWebsiteCmsAsync({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) {
     redirect("/dashboard");
   }
 

@@ -9,7 +9,7 @@ export default async function WebsiteAdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCmsAsync({ id: user.id, role: user.role }))) {
+  if (!(await canAccessWebsiteCmsAsync({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) {
     redirect("/dashboard");
   }
 

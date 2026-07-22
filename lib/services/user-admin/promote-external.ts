@@ -1,3 +1,4 @@
+import { isExternalPortalRole } from "@/lib/constants/roles";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
@@ -6,13 +7,13 @@ import { UserAdminServiceError } from "./errors";
 import { assertUserAdminAccess } from "./permissions";
 import { findUserById, userDetailSelect } from "./repository";
 
-/** Promote an EXTERNAL_USER to an internal staff role. */
+/** Promote an external portal user to an internal staff role. */
 export async function promoteExternalUser(
   actor: Actor,
   id: string,
   raw: unknown,
 ) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userPromoteSchema.safeParse(raw);
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid input", "VALIDATION");
@@ -23,9 +24,9 @@ export async function promoteExternalUser(
   if (!existing) {
     throw new UserAdminServiceError("User not found", "NOT_FOUND");
   }
-  if (existing.role !== "EXTERNAL_USER") {
+  if (!isExternalPortalRole(existing.role)) {
     throw new UserAdminServiceError(
-      "Only EXTERNAL_USER can be promoted",
+      "Only external portal users can be promoted",
       "CONFLICT",
     );
   }
@@ -35,6 +36,8 @@ export async function promoteExternalUser(
       "CONFLICT",
     );
   }
+
+  const fromRole = existing.role;
 
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.update({
@@ -50,7 +53,7 @@ export async function promoteExternalUser(
       entityId: user.id,
       actorId: actor.id,
       metadata: {
-        fromRole: "EXTERNAL_USER",
+        fromRole,
         toRole: nextRole,
       },
     });

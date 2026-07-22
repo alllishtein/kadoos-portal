@@ -6,7 +6,7 @@ import type { Actor } from "@/lib/services/crm/visibility";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import { recoverStaleSendingRows } from "@/lib/services/notifications/dispatch/recover";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
-import { canManageNotificationDeliveries } from "@/lib/services/notifications/permissions";
+import { hasNotificationAdminAccess } from "@/lib/services/notifications/permissions";
 
 const recoverInputSchema = z.object({
   channel: z.enum(["SMS", "EMAIL", "ALL"]).default("ALL"),
@@ -18,8 +18,8 @@ type DeliveryOperationResult = {
   changed: boolean;
 };
 
-function assertDeliveryAdmin(actor: Actor): void {
-  if (!canManageNotificationDeliveries(actor.role)) {
+async function assertDeliveryAdmin(actor: Actor): Promise<void> {
+  if (!(await hasNotificationAdminAccess(actor))) {
     throw new NotificationServiceError("FORBIDDEN", "FORBIDDEN");
   }
 }
@@ -58,7 +58,7 @@ export async function retryDelivery(
   actor: Actor,
   id: string,
 ): Promise<DeliveryOperationResult> {
-  assertDeliveryAdmin(actor);
+  await assertDeliveryAdmin(actor);
   const deliveryId = assertDeliveryId(id);
 
   return prisma.$transaction(async (tx) => {
@@ -135,7 +135,7 @@ export async function cancelDelivery(
   actor: Actor,
   id: string,
 ): Promise<DeliveryOperationResult> {
-  assertDeliveryAdmin(actor);
+  await assertDeliveryAdmin(actor);
   const deliveryId = assertDeliveryId(id);
 
   return prisma.$transaction(async (tx) => {
@@ -198,7 +198,7 @@ export async function cancelDelivery(
  * Recovery transitions and one audit row per changed delivery commit atomically.
  */
 export async function recoverDeliveries(actor: Actor, raw: unknown) {
-  assertDeliveryAdmin(actor);
+  await assertDeliveryAdmin(actor);
   const parsed = recoverInputSchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new NotificationServiceError("VALIDATION", "VALIDATION");

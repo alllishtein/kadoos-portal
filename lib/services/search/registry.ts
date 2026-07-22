@@ -88,16 +88,22 @@ export const SEARCH_ADAPTERS: SearchAdapter[] = [
   },
 ];
 
-export function adaptersForRequest(
+export async function adaptersForRequest(
   actor: Actor,
   types?: SearchEntityType[],
-): SearchAdapter[] {
-  return SEARCH_ADAPTERS.filter((adapter) => {
-    const allowedTypes = adapter.types.filter((type) =>
-      canSearchType(actor, type),
-    );
-    if (allowedTypes.length === 0) return false;
-    if (!types || types.length === 0) return true;
-    return allowedTypes.some((type) => types.includes(type));
-  });
+): Promise<SearchAdapter[]> {
+  const out: SearchAdapter[] = [];
+  for (const adapter of SEARCH_ADAPTERS) {
+    const allowedTypes: SearchEntityType[] = [];
+    for (const type of adapter.types) {
+      if (await canSearchType(actor, type)) {
+        allowedTypes.push(type);
+      }
+    }
+    if (allowedTypes.length === 0) continue;
+    if (!types || types.length === 0 || allowedTypes.some((t) => types.includes(t))) {
+      out.push(adapter);
+    }
+  }
+  return out;
 }

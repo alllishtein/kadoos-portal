@@ -40,7 +40,7 @@ export async function globalSearch(
   raw: unknown,
 ): Promise<SearchResponse> {
   const query = parseSearchQuery(raw);
-  const adapters = adaptersForRequest(actor, query.types);
+  const adapters = await adaptersForRequest(actor, query.types);
 
   const [exact, batches] = await Promise.all([
     resolveExactHits(actor, query.q, query.types).catch((error) => {

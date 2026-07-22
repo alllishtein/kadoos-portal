@@ -11,7 +11,7 @@ import {
 
 /** APPROVED → LOCKED. FINANCE_MANAGER + SUPER_ADMIN. */
 export async function lockPayrollRun(actor: Actor, runId: string) {
-  assertLockPayroll(actor);
+  await assertLockPayroll(actor);
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({

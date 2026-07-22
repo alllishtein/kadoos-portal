@@ -500,7 +500,7 @@ export async function resolveExactHits(
     wantsType(types, "EMPLOYEE") &&
     !trxLike &&
     !payLike &&
-    canSearchType(actor, "EMPLOYEE")
+    (await canSearchType(actor, "EMPLOYEE"))
   ) {
     tasks.push(resolveExactEmployee(actor, needle));
   }
@@ -508,7 +508,7 @@ export async function resolveExactHits(
     wantsType(types, "PROJECT") &&
     !trxLike &&
     !payLike &&
-    canSearchType(actor, "PROJECT")
+    (await canSearchType(actor, "PROJECT"))
   ) {
     tasks.push(resolveExactProject(actor, needle));
   }

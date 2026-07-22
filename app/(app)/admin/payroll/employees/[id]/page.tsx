@@ -10,7 +10,7 @@ import {
 } from "@/lib/constants/payroll";
 import { getEmployee } from "@/lib/services/payroll/employees";
 import {
-  canAccessPayroll,
+  hasPayrollAdminAccess,
   canManageCompensation,
 } from "@/lib/services/payroll/permissions";
 
@@ -22,10 +22,10 @@ type PageProps = {
 
 export default async function EmployeeDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
-  const actor = { id: user.id, role: user.role };
   const employee = await getEmployee(actor, id);
 
   return (

@@ -11,7 +11,7 @@ import {
 } from "./repository";
 
 export async function createStaffUser(actor: Actor, raw: unknown) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid input", "VALIDATION");

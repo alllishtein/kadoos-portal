@@ -77,7 +77,7 @@ export async function createTicketInTransaction(
   actor: Actor,
   raw: CreateTicketInput,
 ) {
-  if (!canCreateTicket(actor)) {
+  if (!(await canCreateTicket(actor))) {
     throw new TicketServiceError("Cannot create tickets", "FORBIDDEN");
   }
 
@@ -199,7 +199,7 @@ export async function updateTicketStatus(
   ticketId: string,
   raw: UpdateTicketStatusInput,
 ) {
-  if (!canMutateTicketStatus(actor)) {
+  if (!(await canMutateTicketStatus(actor))) {
     throw new TicketServiceError("Cannot change status", "FORBIDDEN");
   }
 
@@ -257,7 +257,7 @@ export async function reassignTicket(
   ticketId: string,
   raw: ReassignTicketInput,
 ) {
-  if (!canReassignTicket(actor)) {
+  if (!(await canReassignTicket(actor))) {
     throw new TicketServiceError("Cannot reassign tickets", "FORBIDDEN");
   }
 

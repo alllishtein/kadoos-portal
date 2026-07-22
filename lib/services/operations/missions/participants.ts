@@ -14,7 +14,7 @@ export async function addMissionParticipant(
   missionId: string,
   raw: unknown,
 ) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = missionParticipantSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid participant", "VALIDATION");
@@ -39,7 +39,11 @@ export async function addMissionParticipant(
     if (!user || !user.isActive) {
       throw new OperationsServiceError("User not found", "NOT_FOUND");
     }
-    if (user.role === "EXTERNAL_USER" || user.role === "ACCOUNTANT") {
+    if (
+      user.role === "EXTERNAL_USER" ||
+      user.role === "COLLABORATING_ENGINEER" ||
+      user.role === "ACCOUNTANT"
+    ) {
       throw new OperationsServiceError(
         "Participant role not allowed",
         "VALIDATION",
@@ -83,7 +87,7 @@ export async function removeMissionParticipant(
   missionId: string,
   userId: string,
 ) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
 
   return prisma.$transaction(async (tx) => {
     const mission = await findMissionForMutation(tx, missionId);

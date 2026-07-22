@@ -47,7 +47,7 @@ function faMessage(code: string): string {
 
 async function getActor(): Promise<Actor> {
   const user = await requireAuth();
-  return { id: user.id, role: user.role };
+  return { id: user.id, role: user.role, appRoleId: user.appRoleId };
 }
 
 function mapError(error: unknown): TicketActionResult {
@@ -75,7 +75,7 @@ export async function createTicketAction(
   let ticketId: string;
   try {
     const actor = await getActor();
-    if (!canCreateTicket(actor)) {
+    if (!(await canCreateTicket(actor))) {
       return { ok: false, code: "FORBIDDEN", message: faMessage("FORBIDDEN") };
     }
     const ticket = await createTicket(actor, raw);
@@ -110,7 +110,7 @@ export async function updateTicketStatusAction(
 ): Promise<TicketActionResult> {
   try {
     const actor = await getActor();
-    if (!canMutateTicketStatus(actor)) {
+    if (!(await canMutateTicketStatus(actor))) {
       return { ok: false, code: "FORBIDDEN", message: faMessage("FORBIDDEN") };
     }
     await updateTicketStatus(actor, ticketId, raw);
@@ -127,7 +127,7 @@ export async function reassignTicketAction(
 ): Promise<TicketActionResult> {
   try {
     const actor = await getActor();
-    if (!canReassignTicket(actor)) {
+    if (!(await canReassignTicket(actor))) {
       return { ok: false, code: "FORBIDDEN", message: faMessage("FORBIDDEN") };
     }
     await reassignTicket(actor, ticketId, raw);

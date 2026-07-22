@@ -11,7 +11,7 @@ import {
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import {
-  canAccessPayrollReports,
+  hasPayrollAdminAccess,
   canExportPayroll,
 } from "@/lib/services/payroll/permissions";
 import { getAdvanceRecoveryRegister } from "@/lib/services/payroll/reports/advances";
@@ -35,7 +35,8 @@ export default async function AdvanceRecoveryReportPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayrollReports(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
   const params = await searchParams;
   const filters: PayrollReportFilterValues = {
     year: params.year || undefined,
@@ -43,7 +44,6 @@ export default async function AdvanceRecoveryReportPage({
     status: params.status || "PAID",
     employeeId: params.employeeId || undefined,
   };
-  const actor = { id: user.id, role: user.role };
   const [register, employees] = await Promise.all([
     getAdvanceRecoveryRegister(actor, {
       ...filters,

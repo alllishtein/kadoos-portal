@@ -11,7 +11,7 @@ import {
 } from "@/lib/constants/finance";
 import { requireAuth } from "@/lib/auth/session";
 import {
-  canAccessFinance,
+  hasFinanceAccess,
   canExportFinance,
 } from "@/lib/services/financial/permissions";
 import { getFinanceReports } from "@/lib/services/financial/reports";
@@ -29,7 +29,8 @@ function money(n: number) {
 
 export default async function FinancialReportsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessFinance(user.role)) redirect("/admin/financial");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasFinanceAccess(actor))) redirect("/admin/financial");
 
   const params = await searchParams;
   const filters = Object.fromEntries(

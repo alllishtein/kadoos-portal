@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessPayroll } from "@/lib/services/payroll/permissions";
+import { hasPayrollAdminAccess } from "@/lib/services/payroll/permissions";
 
 export const metadata: Metadata = { title: "حقوق و دستمزد" };
 
@@ -18,7 +18,8 @@ const LINKS = [
 
 export default async function PayrollIndexPage() {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
 
   return (
     <div className="flex flex-col gap-6">

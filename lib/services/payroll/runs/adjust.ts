@@ -104,7 +104,7 @@ export async function updatePayrollLineNotes(
   lineId: string,
   raw: unknown,
 ) {
-  assertAdjustPayrollRun(actor);
+  await assertAdjustPayrollRun(actor);
   const parsed = payrollLineNotesSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -136,7 +136,7 @@ export async function addPayrollLineItem(
   lineId: string,
   raw: unknown,
 ) {
-  assertAdjustPayrollRun(actor);
+  await assertAdjustPayrollRun(actor);
   const parsed = payrollLineItemCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -196,7 +196,7 @@ export async function updatePayrollLineItem(
   itemId: string,
   raw: unknown,
 ) {
-  assertAdjustPayrollRun(actor);
+  await assertAdjustPayrollRun(actor);
   const parsed = payrollLineItemUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -264,7 +264,7 @@ export async function deletePayrollLineItem(
   lineId: string,
   itemId: string,
 ) {
-  assertAdjustPayrollRun(actor);
+  await assertAdjustPayrollRun(actor);
 
   const line = await loadAdjustableLine(runId, lineId);
   const item = line.items.find((i) => i.id === itemId);

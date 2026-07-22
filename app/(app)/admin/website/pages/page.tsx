@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "صفحات — CMS" };
 
 export default async function WebsitePagesAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const pages = await listWebsitePages({ id: user.id, role: user.role });
+  const pages = await listWebsitePages({ id: user.id, role: user.role, appRoleId: user.appRoleId });
 
   return (
     <div className="flex flex-col gap-6">

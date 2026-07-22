@@ -1,6 +1,6 @@
 import type { Actor } from "@/lib/services/crm/visibility";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
-import { canViewNotificationDeliveries } from "@/lib/services/notifications/permissions";
+import { hasNotificationAdminAccess } from "@/lib/services/notifications/permissions";
 
 import { parseDeliveryAdminQuery } from "./dto";
 import {
@@ -32,8 +32,8 @@ export type DeliverySummaryResponse = {
   };
 };
 
-function assertDeliveryAdmin(actor: Actor): void {
-  if (!canViewNotificationDeliveries(actor.role)) {
+async function assertDeliveryAdmin(actor: Actor): Promise<void> {
+  if (!(await hasNotificationAdminAccess(actor))) {
     throw new NotificationServiceError("FORBIDDEN", "FORBIDDEN");
   }
 }
@@ -58,7 +58,7 @@ export async function getDeliverySummary(
   actor: Actor,
   raw: unknown,
 ): Promise<DeliverySummaryResponse> {
-  assertDeliveryAdmin(actor);
+  await assertDeliveryAdmin(actor);
 
   const { filters, range, applied } = parseDeliveryAdminQuery(raw);
   const template = await resolveTemplateFilter(filters.templateId);

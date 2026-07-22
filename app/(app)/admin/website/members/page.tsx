@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "نقش‌های وب‌سایت — 
 
 export default async function WebsiteMembersAdminPage() {
   const user = await requireAuth();
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
   if (!(await canAccessWebsiteCmsAsync(actor))) redirect("/dashboard");
 
   let memberships: Awaited<ReturnType<typeof listWebsiteCmsMemberships>> = [];

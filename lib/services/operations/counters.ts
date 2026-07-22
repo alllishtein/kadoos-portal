@@ -2,8 +2,8 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { OperationsServiceError } from "./errors";
 import {
-  canAccessSiteVisits,
-  canManageMissions,
+  hasMissionAccess,
+  hasSiteVisitAccess,
   listAssignedProjectIds,
 } from "./permissions";
 import { overdueMissionWhere } from "./reports/overdue";
@@ -27,7 +27,9 @@ function endOfMonth(d = new Date()) {
 export async function getOperationsCounters(
   actor: Actor,
 ): Promise<OperationsCounters> {
-  if (!canManageMissions(actor.role) && !canAccessSiteVisits(actor.role)) {
+  const canMissions = await hasMissionAccess(actor);
+  const canVisits = await hasSiteVisitAccess(actor);
+  if (!canMissions && !canVisits) {
     throw new OperationsServiceError("Forbidden", "FORBIDDEN");
   }
 
@@ -43,7 +45,7 @@ export async function getOperationsCounters(
     overdueMissions: 0,
   };
 
-  if (canManageMissions(actor.role)) {
+  if (canMissions) {
     const [activeMissions, myMissions, completedMissionsThisMonth, overdueMissions] =
       await Promise.all([
         prisma.fieldMission.count({
@@ -75,9 +77,9 @@ export async function getOperationsCounters(
     empty.overdueMissions = overdueMissions;
   }
 
-  if (canAccessSiteVisits(actor.role)) {
+  if (canVisits) {
     let projectFilter: { projectId?: { in: string[] } } = {};
-    if (actor.role === "FIELD_INSPECTOR") {
+    if (!canMissions) {
       const ids = await listAssignedProjectIds(prisma, actor.id);
       if (ids.length === 0) {
         empty.upcomingSiteVisits = 0;

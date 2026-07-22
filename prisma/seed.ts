@@ -9,6 +9,7 @@ import {
 } from "@prisma/client";
 
 import { SEED_DEPARTMENTS } from "../lib/constants/departments";
+import { seedSystemAppRoles } from "../lib/auth/permissions/seed-system-roles";
 import { NOTIFICATION_CATALOG } from "../lib/services/notifications/catalog";
 import { emitNotification } from "../lib/services/notifications/emit";
 
@@ -323,6 +324,8 @@ async function main() {
     vars: { message: "اعلان آزمایشی seed — پلتفرم اعلان‌ها آماده است." },
     href: "/notifications",
   });
+
+  await seedSystemAppRoles(prisma);
 
   console.log("Seed complete:");
   console.log(`  - Departments: ${SEED_DEPARTMENTS.length}`);

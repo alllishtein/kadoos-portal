@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function TicketDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
   const { id } = await params;
 
   let ticket;
@@ -54,8 +54,8 @@ export default async function TicketDetailPage({ params }: PageProps) {
     throw error;
   }
 
-  const showStatus = canMutateTicketStatus(actor);
-  const showReassign = canReassignTicket(actor);
+  const showStatus = await canMutateTicketStatus(actor);
+  const showReassign = await canReassignTicket(actor);
 
   const departments = showReassign
     ? await prisma.department.findMany({

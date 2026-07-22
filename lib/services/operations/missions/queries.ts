@@ -55,7 +55,7 @@ export function buildMissionWhere(
 }
 
 export async function listMissions(actor: Actor, rawFilters: unknown) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = missionFilterSchema.safeParse(rawFilters ?? {});
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid filters", "VALIDATION");

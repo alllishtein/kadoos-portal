@@ -11,8 +11,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { listDeliveries } from "@/lib/services/notifications/deliveries/queries";
 import { getDeliverySummary } from "@/lib/services/notifications/deliveries/summary";
 import {
-  canManageNotificationTemplates,
-  canViewNotificationDeliveries,
+  hasNotificationAdminAccess,
 } from "@/lib/services/notifications/permissions";
 import { listTemplates } from "@/lib/services/notifications/templates";
 
@@ -26,17 +25,15 @@ export default async function NotificationDeliveriesPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canViewNotificationDeliveries(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasNotificationAdminAccess(actor))) redirect("/dashboard");
 
-  const actor = { id: user.id, role: user.role };
   const params = await searchParams;
 
   const [list, summary, templates] = await Promise.all([
     listDeliveries(actor, params),
     getDeliverySummary(actor, params),
-    canManageNotificationTemplates(user.role)
-      ? listTemplates(actor)
-      : Promise.resolve([]),
+    listTemplates(actor),
   ]);
 
   const filterValues = {

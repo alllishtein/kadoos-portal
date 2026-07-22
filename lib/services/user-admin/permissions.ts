@@ -1,15 +1,23 @@
 import type { Role } from "@prisma/client";
 
+import {
+  hasAnyPermission,
+  hasPermission,
+} from "@/lib/auth/permissions/resolve";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "./errors";
 
-/** User administration — SUPER_ADMIN only. */
+/** @deprecated Prefer async hasUserAdminAccess(actor). */
 export function canAccessUserAdmin(role: Role): boolean {
   return role === "SUPER_ADMIN";
 }
 
-export function assertUserAdminAccess(actor: Actor) {
-  if (!canAccessUserAdmin(actor.role)) {
+export async function hasUserAdminAccess(actor: Actor): Promise<boolean> {
+  return hasAnyPermission(actor, ["users.read", "users.manage"]);
+}
+
+export async function assertUserAdminAccess(actor: Actor) {
+  if (!(await hasPermission(actor, "users.manage"))) {
     throw new UserAdminServiceError("Forbidden", "FORBIDDEN");
   }
 }

@@ -6,19 +6,20 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { getOperationsSummary } from "@/lib/services/operations/reports/summary";
 import {
-  canAccessSiteVisits,
-  canManageMissions,
+  hasSiteVisitAccess,
+  hasMissionAccess,
 } from "@/lib/services/operations/permissions";
 
 export const metadata: Metadata = { title: "گزارش‌های عملیات" };
 
 export default async function OperationsReportsPage() {
   const user = await requireAuth();
-  if (!canManageMissions(user.role) && !canAccessSiteVisits(user.role)) {
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor)) && !(await hasSiteVisitAccess(actor))) {
     redirect("/dashboard");
   }
   const summary = await getOperationsSummary(
-    { id: user.id, role: user.role },
+    actor,
     {},
   );
 

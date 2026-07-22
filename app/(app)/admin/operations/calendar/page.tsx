@@ -15,8 +15,8 @@ import {
   listOperationsCalendarOptions,
 } from "@/lib/services/operations/calendar/queries";
 import {
-  canAccessSiteVisits,
-  canManageMissions,
+  hasSiteVisitAccess,
+  hasMissionAccess,
 } from "@/lib/services/operations/permissions";
 import {
   getPersianDateParts,
@@ -47,9 +47,11 @@ export default async function OperationsCalendarPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canManageMissions(user.role) && !canAccessSiteVisits(user.role)) {
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor)) && !(await hasSiteVisitAccess(actor))) {
     redirect("/dashboard");
   }
+  const showMissions = await hasMissionAccess(actor);
 
   const params = await searchParams;
   const current = getPersianDateParts(new Date());
@@ -72,7 +74,6 @@ export default async function OperationsCalendarPage({
     year: String(year),
     month: String(month),
   };
-  const actor = { id: user.id, role: user.role };
   const [calendar, options] = await Promise.all([
     getOperationsCalendar(actor, values),
     listOperationsCalendarOptions(actor),
@@ -157,7 +158,7 @@ export default async function OperationsCalendarPage({
         view={view}
       />
 
-      {canManageMissions(user.role) ? (
+      {showMissions ? (
         <UnscheduledMissionsPanel items={calendar.unscheduledMissions} />
       ) : null}
     </div>

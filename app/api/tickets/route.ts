@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const authResult = await requireApiActor();
   if (!authResult.ok) return authResult.response;
 
-  if (!canCreateTicket(authResult.actor)) {
+  if (!(await canCreateTicket(authResult.actor))) {
     return NextResponse.json(
       { error: "FORBIDDEN", message: "دسترسی مجاز نیست." },
       { status: 403 },

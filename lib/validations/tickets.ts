@@ -5,7 +5,12 @@ export const createTicketSchema = z.object({
   subject: z.string().trim().min(3).max(200),
   body: z.string().trim().min(1).max(10_000),
   departmentId: z.string().cuid().optional(),
-  departmentSlug: z.enum(["general", "legal"]).optional(),
+  departmentSlug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z][a-z0-9_-]{1,62}$/)
+    .optional(),
   source: z.nativeEnum(TicketSource).default(TicketSource.MANUAL),
   companyId: z.string().cuid().optional().nullable(),
   cooperationSubmissionId: z.string().cuid().optional().nullable(),

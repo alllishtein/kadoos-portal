@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-20  
+> Last updated: 2026-07-22  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
@@ -17,7 +17,8 @@
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
 > **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
 > **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/website-release-audit-v1.1.md`
-> **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036
+> **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036  
+> **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/rbac-m4-verification-report.md`
 
 ---
 
@@ -25,9 +26,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4** |
 | 🚧 In Progress | — |
-| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs) |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage) |
 
 ---
 

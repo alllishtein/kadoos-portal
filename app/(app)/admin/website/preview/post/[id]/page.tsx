@@ -22,12 +22,12 @@ type Props = { params: Promise<{ id: string }> };
  */
 export default async function WebsitePostPreviewPage({ params }: Props) {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const { id } = await params;
   let post;
   try {
-    post = await getWebsitePost({ id: user.id, role: user.role }, id);
+    post = await getWebsitePost({ id: user.id, role: user.role, appRoleId: user.appRoleId }, id);
   } catch {
     notFound();
   }

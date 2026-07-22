@@ -14,13 +14,14 @@ export const metadata: Metadata = {
 
 export default async function NewTicketPage() {
   const user = await requireAuth();
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
 
-  if (!canCreateTicket(actor)) {
+  if (!(await canCreateTicket(actor))) {
     redirect("/tickets");
   }
 
   const departments = await prisma.department.findMany({
+    where: { isActive: true },
     orderBy: { slug: "asc" },
     select: { id: true, slug: true, nameFa: true },
   });

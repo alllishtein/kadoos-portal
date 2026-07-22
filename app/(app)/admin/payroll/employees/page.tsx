@@ -6,7 +6,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listEmployees } from "@/lib/services/payroll/employees";
 import {
-  canAccessPayroll,
+  hasPayrollAdminAccess,
   canManageEmployees,
 } from "@/lib/services/payroll/permissions";
 
@@ -18,9 +18,9 @@ type PageProps = {
 
 export default async function PayrollEmployeesPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
 
-  const actor = { id: user.id, role: user.role };
   const params = await searchParams;
   const list = await listEmployees(actor, {
     page: params.page,

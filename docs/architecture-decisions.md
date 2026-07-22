@@ -4,8 +4,8 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-18 (ADR-021 N4b multi-gateway note; ADR-029 accepted;
-production readiness pass: shared CSV util `lib/utils/csv-stream.ts`)
+**Last updated:** 2026-07-22 (ADR-037 Configurable RBAC; ADR-021 N4b multi-gateway note;
+ADR-029 accepted; production readiness pass: shared CSV util `lib/utils/csv-stream.ts`)
 
 ---
 
@@ -564,6 +564,29 @@ and `disposition` to `ResponseContentDisposition` / `ResponseContentType` on
 the underlying `GetObjectCommand`.
 
 **Status:** Accepted (shipped 2026-07-20).
+
+---
+
+## ADR-037 — Configurable RBAC (App Roles + Permission Catalog)
+
+**Decision:** Authorization evolves from a fixed Prisma `Role` enum alone to a
+**hybrid** model: a **code-owned permission catalog** plus admin-managed
+`AppRole` packs (`AppRolePermission`). `User.appRoleId` is the assignment
+target; `User.role` remains as a **compatibilityRole sync** for unmigrated
+ACL. Services migrate incrementally to `hasPermission` / `assertPermission`
+(ADR-004 preserved). Admins cannot invent permission keys the code does not
+enforce. System roles are seeded mirrors of the enum; custom roles are
+soft-deactivatable. Full design: `docs/architecture-decisions/ADR-037-configurable-rbac.md`.
+Plan: `docs/rbac-implementation-plan.md`.
+
+**Why:** Product needs admin-defined role packs without an unsafe free-form
+permission engine or a big-bang rewrite of every `actor.role` check.
+
+**Implications:** Dual-read bridge remains until all users have `appRoleId`;
+membership models (DepartmentOperator, ProjectAssignment) stay outside RBAC
+(ADR-024). Verify scripts: `scripts/verify-rbac-m2.ts` … `m4.ts`.
+
+**Status:** Accepted (2026-07-22) — **M0–M4 COMPLETE**.
 
 ---
 

@@ -24,7 +24,7 @@ export async function transitionSiteVisitStatus(
   siteVisitId: string,
   raw: unknown,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const parsed = siteVisitStatusSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid status", "VALIDATION");

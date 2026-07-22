@@ -217,7 +217,7 @@ export async function getOperationsCalendar(
 }
 
 export async function listOperationsCalendarOptions(actor: Actor) {
-  assertOperationsReadAccess(actor);
+  await assertOperationsReadAccess(actor);
   const scope = await getOperationsReadScope(actor);
   const projectWhere: Prisma.ProjectWhereInput = {
     isActive: true,

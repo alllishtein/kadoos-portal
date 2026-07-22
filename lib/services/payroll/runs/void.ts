@@ -23,7 +23,7 @@ export async function voidPayrollRun(
   runId: string,
   raw?: unknown,
 ) {
-  assertVoidPayroll(actor);
+  await assertVoidPayroll(actor);
 
   const parsed = payrollRunVoidSchema.safeParse(raw ?? {});
   if (!parsed.success) {

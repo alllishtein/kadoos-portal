@@ -11,7 +11,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { getOperationsCounters } from "@/lib/services/operations/counters";
 import { listMissions } from "@/lib/services/operations/missions/queries";
-import { canManageMissions } from "@/lib/services/operations/permissions";
+import { hasMissionAccess } from "@/lib/services/operations/permissions";
 
 export const metadata: Metadata = { title: "مأموریت‌ها" };
 
@@ -21,9 +21,8 @@ type PageProps = {
 
 export default async function MissionsListPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canManageMissions(user.role)) redirect("/dashboard");
-
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor))) redirect("/dashboard");
   const params = await searchParams;
   const filters = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v != null && v !== ""),

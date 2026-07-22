@@ -15,9 +15,9 @@ export const metadata: Metadata = { title: "سئو — CMS" };
 
 export default async function WebsiteSeoAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
   const [seoRows, pages, blog, news] = await Promise.all([
     listWebsiteSeo(actor),
     listWebsitePages(actor),

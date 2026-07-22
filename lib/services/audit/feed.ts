@@ -197,7 +197,7 @@ export async function getAuditFeed(
   actor: Actor,
   raw: unknown,
 ): Promise<AuditFeed> {
-  assertAuditAdmin(actor);
+  await assertAuditAdmin(actor);
 
   const parsed = auditFeedQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {

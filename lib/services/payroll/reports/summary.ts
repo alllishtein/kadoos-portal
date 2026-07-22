@@ -55,7 +55,7 @@ function parseSummaryFilters(raw: unknown): PayrollReportFilters {
 }
 
 export async function getPayrollSummary(actor: Actor, raw: unknown) {
-  assertPayrollReportAccess(actor);
+  await assertPayrollReportAccess(actor);
   const filters = parseSummaryFilters(raw);
   const lineWhere = buildPayrollLineReportWhere(filters);
   const runWhere = buildPayrollRunReportWhere(filters);
@@ -110,7 +110,7 @@ export async function getPayrollSummary(actor: Actor, raw: unknown) {
 }
 
 export async function getHistoricalPayrollReport(actor: Actor, raw: unknown) {
-  assertPayrollReportAccess(actor);
+  await assertPayrollReportAccess(actor);
   const parsed = payrollHistoryReportQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid history filters", "VALIDATION");
@@ -166,7 +166,7 @@ export async function getHistoricalPayrollReport(actor: Actor, raw: unknown) {
 }
 
 export async function listPayrollReportEmployees(actor: Actor) {
-  assertPayrollReportAccess(actor);
+  await assertPayrollReportAccess(actor);
   return prisma.employeeProfile.findMany({
     select: {
       id: true,

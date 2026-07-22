@@ -14,7 +14,7 @@ import { prisma } from "@/lib/db/prisma";
 import { OperationsServiceError } from "@/lib/services/operations/errors";
 import { getMission } from "@/lib/services/operations/missions/missions";
 import { isMissionTerminal } from "@/lib/services/operations/missions/status";
-import { canManageMissions } from "@/lib/services/operations/permissions";
+import { hasMissionAccess } from "@/lib/services/operations/permissions";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -25,12 +25,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function MissionDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canManageMissions(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
   let mission;
   try {
-    mission = await getMission({ id: user.id, role: user.role }, id);
+    mission = await getMission(actor, id);
   } catch (error) {
     if (error instanceof OperationsServiceError && error.code === "NOT_FOUND") {
       notFound();

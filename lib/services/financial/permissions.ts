@@ -1,8 +1,13 @@
 import type { Role } from "@prisma/client";
 
+import {
+  hasAnyPermission,
+  hasPermission,
+} from "@/lib/auth/permissions/resolve";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { FinancialServiceError } from "./errors";
 
+/** @deprecated Prefer async hasFinanceAccess(actor) — kept for sync call sites during M2. */
 export function canAccessFinance(role: Role): boolean {
   return (
     role === "SUPER_ADMIN" ||
@@ -11,29 +16,42 @@ export function canAccessFinance(role: Role): boolean {
   );
 }
 
+/** @deprecated Prefer async hasFinanceReportsAccess(actor). */
 export function canAccessFinancialReports(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
 }
 
-/** CSV export UI + API — same roles as finance ledger access (P2 M1–M3). */
+/** @deprecated Prefer async hasFinanceExportAccess(actor). */
 export function canExportFinance(role: Role): boolean {
   return canAccessFinance(role);
 }
 
-export function assertFinanceAccess(actor: Actor) {
-  if (!canAccessFinance(actor.role)) {
+export async function hasFinanceAccess(actor: Actor): Promise<boolean> {
+  return hasAnyPermission(actor, ["finance.read", "finance.write"]);
+}
+
+export async function hasFinanceReportsAccess(actor: Actor): Promise<boolean> {
+  return hasAnyPermission(actor, ["finance.export", "finance.read"]);
+}
+
+export async function hasFinanceExportAccess(actor: Actor): Promise<boolean> {
+  return hasPermission(actor, "finance.export");
+}
+
+export async function assertFinanceAccess(actor: Actor) {
+  if (!(await hasFinanceAccess(actor))) {
     throw new FinancialServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertReportsAccess(actor: Actor) {
-  if (!canAccessFinancialReports(actor.role)) {
+export async function assertReportsAccess(actor: Actor) {
+  if (!(await hasFinanceReportsAccess(actor))) {
     throw new FinancialServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertFinanceExportAccess(actor: Actor) {
-  if (!canExportFinance(actor.role)) {
+export async function assertFinanceExportAccess(actor: Actor) {
+  if (!(await hasFinanceExportAccess(actor))) {
     throw new FinancialServiceError("Forbidden", "FORBIDDEN");
   }
 }

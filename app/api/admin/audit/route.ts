@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getAuditFeed } from "@/lib/services/audit/feed";
 import {
   AuditServiceError,
-  canAccessAuditAdmin,
+  hasAuditAdminAccess,
 } from "@/lib/services/audit/permissions";
 
 const NO_STORE_HEADERS = {
@@ -19,7 +19,8 @@ export async function GET(request: Request) {
       { status: 401, headers: NO_STORE_HEADERS },
     );
   }
-  if (!canAccessAuditAdmin(user.role)) {
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasAuditAdminAccess(actor))) {
     return NextResponse.json(
       { error: "FORBIDDEN", message: "دسترسی مجاز نیست." },
       { status: 403, headers: NO_STORE_HEADERS },
@@ -30,10 +31,7 @@ export async function GET(request: Request) {
     const filters = Object.fromEntries(
       new URL(request.url).searchParams.entries(),
     );
-    const feed = await getAuditFeed(
-      { id: user.id, role: user.role },
-      filters,
-    );
+    const feed = await getAuditFeed(actor, filters);
     return NextResponse.json(feed, { headers: NO_STORE_HEADERS });
   } catch (error) {
     if (error instanceof AuditServiceError) {

@@ -7,7 +7,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { getDeliveryDetail } from "@/lib/services/notifications/deliveries/detail";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
-import { canViewNotificationDeliveries } from "@/lib/services/notifications/permissions";
+import { hasNotificationAdminAccess } from "@/lib/services/notifications/permissions";
 
 export const metadata: Metadata = { title: "جزئیات تحویل اعلان" };
 
@@ -19,16 +19,14 @@ export default async function NotificationDeliveryDetailPage({
   params,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canViewNotificationDeliveries(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasNotificationAdminAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
 
   let detail;
   try {
-    detail = await getDeliveryDetail(
-      { id: user.id, role: user.role },
-      id,
-    );
+    detail = await getDeliveryDetail(actor, id);
   } catch (error) {
     if (
       error instanceof NotificationServiceError &&

@@ -56,7 +56,7 @@ export function buildTransactionWhere(
 }
 
 export async function listTransactions(actor: Actor, rawFilters: unknown) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
   const parsed = financialFilterSchema.safeParse(rawFilters ?? {});
   if (!parsed.success) {
     throw new FinancialServiceError("Invalid filters", "VALIDATION");
@@ -103,7 +103,7 @@ export type FinanceCounters = {
 };
 
 export async function getFinanceCounters(actor: Actor): Promise<FinanceCounters> {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
 
   const from = startOfMonth();
   const to = endOfMonth();

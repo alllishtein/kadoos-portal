@@ -12,7 +12,7 @@ import {
   listAssignmentsByProject,
 } from "@/lib/services/crm-admin/assignments/queries";
 import { listCompanies } from "@/lib/services/crm-admin/companies/queries";
-import { canAccessCrmAdmin } from "@/lib/services/crm-admin/permissions";
+import { hasCrmAdminAccess } from "@/lib/services/crm-admin/permissions";
 import { getProject } from "@/lib/services/crm-admin/projects/queries";
 
 export const metadata: Metadata = { title: "جزئیات پروژه" };
@@ -23,10 +23,10 @@ type PageProps = {
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessCrmAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasCrmAdminAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
-  const actor = { id: user.id, role: user.role };
   const [project, companies, assignmentResult, employees] = await Promise.all([
     getProject(actor, id),
     listCompanies(actor, { page: 1, pageSize: 100 }),
@@ -56,7 +56,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       <ProjectAssignmentPanel
         projectId={project.id}
         projectIsActive={project.isActive}
-        canManage={canAccessCrmAdmin(user.role)}
+        canManage={await hasCrmAdminAccess(actor)}
         assignments={assignmentResult.items}
         employees={employees}
       />

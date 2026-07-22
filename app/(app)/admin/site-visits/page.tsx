@@ -11,8 +11,8 @@ import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { getOperationsCounters } from "@/lib/services/operations/counters";
 import {
-  canAccessSiteVisits,
-  canBypassProjectAssignment,
+  hasSiteVisitAccess,
+  hasMissionAccess,
   listAssignedProjectIds,
 } from "@/lib/services/operations/permissions";
 import { listSiteVisits } from "@/lib/services/operations/site-visits/queries";
@@ -25,9 +25,9 @@ type PageProps = {
 
 export default async function SiteVisitsListPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessSiteVisits(user.role)) redirect("/dashboard");
-
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasSiteVisitAccess(actor))) redirect("/dashboard");
+  const canBypassAssignment = await hasMissionAccess(actor);
   const params = await searchParams;
   const filters = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v != null && v !== ""),
@@ -36,7 +36,7 @@ export default async function SiteVisitsListPage({ searchParams }: PageProps) {
   let projectWhere: { isActive: true; id?: { in: string[] } } = {
     isActive: true,
   };
-  if (!canBypassProjectAssignment(user.role)) {
+  if (!canBypassAssignment) {
     const ids = await listAssignedProjectIds(prisma, user.id);
     projectWhere = { isActive: true, id: { in: ids } };
   }
@@ -70,7 +70,7 @@ export default async function SiteVisitsListPage({ searchParams }: PageProps) {
       </div>
       <OperationsCountersStrip
         counters={counters}
-        showMissions={canBypassProjectAssignment(user.role)}
+        showMissions={canBypassAssignment}
       />
       <SiteVisitFilters values={filters} projects={projects} />
       <SiteVisitTable items={list.items} />

@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "صفحات فرود — CMS" };
 
 export default async function WebsiteLandingAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const pages = await listWebsitePages({ id: user.id, role: user.role });
+  const pages = await listWebsitePages({ id: user.id, role: user.role, appRoleId: user.appRoleId });
   const landings = pages.filter((page) => page.pageKind === "LANDING");
 
   return (

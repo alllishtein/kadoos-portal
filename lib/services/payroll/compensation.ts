@@ -33,7 +33,7 @@ export async function listCompensationProfiles(
   actor: Actor,
   employeeId: string,
 ) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const employee = await prisma.employeeProfile.findUnique({
     where: { id: employeeId },
     select: { id: true },
@@ -48,7 +48,7 @@ export async function listCompensationProfiles(
 }
 
 export async function getCompensationProfile(actor: Actor, id: string) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const row = await prisma.compensationProfile.findUnique({
     where: { id },
     include: {
@@ -65,7 +65,7 @@ export async function getCompensationProfile(actor: Actor, id: string) {
 }
 
 export async function createCompensationProfile(actor: Actor, raw: unknown) {
-  assertManageCompensation(actor);
+  await assertManageCompensation(actor);
   const parsed = compensationProfileCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -114,7 +114,7 @@ export async function updateCompensationProfile(
   id: string,
   raw: unknown,
 ) {
-  assertManageCompensation(actor);
+  await assertManageCompensation(actor);
   const parsed = compensationProfileUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");

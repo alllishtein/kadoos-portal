@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "اعلان‌ها — CMS" };
 
 export default async function WebsiteAnnouncementsAdminPage() {
   const user = await requireAuth();
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
   if (!(await canAccessWebsiteCmsAsync(actor))) redirect("/dashboard");
 
   const items = await listWebsiteAnnouncements(actor);

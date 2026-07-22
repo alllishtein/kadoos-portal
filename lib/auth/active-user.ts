@@ -8,6 +8,7 @@ export type ActiveSessionUser = {
   mobile: string;
   role: Role;
   name: string | null;
+  appRoleId: string | null;
 };
 
 /**
@@ -27,6 +28,7 @@ export const loadActiveSessionUser = cache(
         role: true,
         name: true,
         isActive: true,
+        appRoleId: true,
       },
     });
 
@@ -39,6 +41,7 @@ export const loadActiveSessionUser = cache(
       mobile: user.mobile,
       role: user.role,
       name: user.name,
+      appRoleId: user.appRoleId,
     };
   },
 );

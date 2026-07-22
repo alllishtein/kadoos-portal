@@ -7,7 +7,7 @@ import { CompanyHeader } from "@/components/organizations/company-header";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { getCompany } from "@/lib/services/crm-admin/companies/queries";
-import { canAccessCrmAdmin } from "@/lib/services/crm-admin/permissions";
+import { hasCrmAdminAccess } from "@/lib/services/crm-admin/permissions";
 
 export const metadata: Metadata = { title: "جزئیات شرکت" };
 
@@ -17,7 +17,8 @@ type PageProps = {
 
 export default async function CompanyDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessCrmAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasCrmAdminAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
   const company = await getCompany({ id: user.id, role: user.role }, id);

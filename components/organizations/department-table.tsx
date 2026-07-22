@@ -8,6 +8,11 @@ type DepartmentRow = {
   slug: string;
   nameFa: string;
   isActive: boolean;
+  manager: {
+    id: string;
+    name: string | null;
+    mobile: string;
+  } | null;
   _count: {
     operators: number;
     tickets: number;
@@ -24,11 +29,12 @@ export function DepartmentTable({ departments }: Props) {
 
   return (
     <div className="overflow-x-auto border border-ink/20">
-      <table className="w-full min-w-[720px] text-sm">
+      <table className="w-full min-w-[820px] text-sm">
         <thead>
           <tr className="border-b border-ink/20 bg-paper-dim/70">
             <th className="px-3 py-2 text-start font-normal">نام</th>
             <th className="px-3 py-2 text-start font-normal">شناسه</th>
+            <th className="px-3 py-2 text-start font-normal">مدیر</th>
             <th className="px-3 py-2 text-start font-normal">اپراتورها</th>
             <th className="px-3 py-2 text-start font-normal">تیکت‌ها</th>
             <th className="px-3 py-2 text-start font-normal">وضعیت</th>
@@ -53,6 +59,11 @@ export function DepartmentTable({ departments }: Props) {
                 data-latin-nums="true"
               >
                 {department.slug}
+              </td>
+              <td className="px-3 py-2 text-ink-soft">
+                {department.manager
+                  ? (department.manager.name ?? department.manager.mobile)
+                  : "—"}
               </td>
               <td
                 className="px-3 py-2 font-mono text-xs"

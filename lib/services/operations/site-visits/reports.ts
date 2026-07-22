@@ -16,7 +16,7 @@ export async function upsertSiteVisitReport(
   siteVisitId: string,
   raw: unknown,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const parsed = siteVisitReportSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid report", "VALIDATION");

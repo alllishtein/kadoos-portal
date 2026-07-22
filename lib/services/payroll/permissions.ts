@@ -1,9 +1,10 @@
 import type { Role } from "@prisma/client";
 
+import { hasPermission } from "@/lib/auth/permissions/resolve";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { PayrollServiceError } from "./errors";
 
-/** HR + finance + admin may enter payroll admin area. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canAccessPayroll(role: Role): boolean {
   return (
     role === "SUPER_ADMIN" ||
@@ -13,86 +14,77 @@ export function canAccessPayroll(role: Role): boolean {
   );
 }
 
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canManageEmployees(role: Role): boolean {
-  return (
-    role === "SUPER_ADMIN" ||
-    role === "HR_MANAGER"
-  );
+  return role === "SUPER_ADMIN" || role === "HR_MANAGER";
 }
 
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canManageCompensation(role: Role): boolean {
   return canManageEmployees(role);
 }
 
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canManageAdvances(role: Role): boolean {
-  return (
-    role === "SUPER_ADMIN" ||
-    role === "HR_MANAGER" ||
-    role === "FINANCE_MANAGER" ||
-    role === "ACCOUNTANT"
-  );
+  return canAccessPayroll(role);
 }
 
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canManagePeriods(role: Role): boolean {
-  return (
-    role === "SUPER_ADMIN" ||
-    role === "HR_MANAGER" ||
-    role === "FINANCE_MANAGER" ||
-    role === "ACCOUNTANT"
-  );
+  return canAccessPayroll(role);
 }
 
-/** Create / generate / regenerate / reset — HR + admin only. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canGeneratePayroll(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "HR_MANAGER";
 }
 
-/** Manual line adjustments — HR + admin only. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canAdjustPayrollRun(role: Role): boolean {
   return canGeneratePayroll(role);
 }
 
-/** Submit for review — HR + admin. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canSubmitPayrollForReview(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "HR_MANAGER";
 }
 
-/** Approve — Finance + admin. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canApprovePayroll(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
 }
 
-/** Reject — Finance + admin. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canRejectPayroll(role: Role): boolean {
   return canApprovePayroll(role);
 }
 
-/** Lock — Finance + admin. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canLockPayroll(role: Role): boolean {
   return canApprovePayroll(role);
 }
 
-/** Void — Finance + admin. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canVoidPayroll(role: Role): boolean {
   return canApprovePayroll(role);
 }
 
-/** Reopen locked run — SUPER_ADMIN only. */
+/** @deprecated Prefer role === SUPER_ADMIN (reopen stays enum-gated). */
 export function canReopenPayroll(role: Role): boolean {
   return role === "SUPER_ADMIN";
 }
 
-/** Pay locked run (ledger post) — Finance + admin. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canPayPayrollRun(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "FINANCE_MANAGER";
 }
 
-/** Payroll report reads follow the existing payroll admin read matrix. */
+/** @deprecated Prefer async hasPayrollAdminAccess(actor). */
 export function canAccessPayrollReports(role: Role): boolean {
   return canAccessPayroll(role);
 }
 
-/** Bulk salary exports exclude ACCOUNTANT by P5 locked decision. */
+/** @deprecated Prefer async hasPayrollExportAccess(actor). */
 export function canExportPayroll(role: Role): boolean {
   return (
     role === "SUPER_ADMIN" ||
@@ -101,98 +93,108 @@ export function canExportPayroll(role: Role): boolean {
   );
 }
 
-export function assertPayrollAccess(actor: Actor) {
-  if (!canAccessPayroll(actor.role)) {
+export async function hasPayrollAdminAccess(actor: Actor): Promise<boolean> {
+  return hasPermission(actor, "payroll.admin");
+}
+
+/** Bulk salary exports exclude ACCOUNTANT by P5 locked decision. */
+export async function hasPayrollExportAccess(actor: Actor): Promise<boolean> {
+  if (actor.role === "ACCOUNTANT") return false;
+  return hasPermission(actor, "payroll.admin");
+}
+
+export async function assertPayrollAccess(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertPayrollReportAccess(actor: Actor) {
-  if (!canAccessPayrollReports(actor.role)) {
+export async function assertPayrollReportAccess(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertPayrollExportAccess(actor: Actor) {
-  if (!canExportPayroll(actor.role)) {
+export async function assertPayrollExportAccess(actor: Actor) {
+  if (!(await hasPayrollExportAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManageEmployees(actor: Actor) {
-  if (!canManageEmployees(actor.role)) {
+export async function assertManageEmployees(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManageCompensation(actor: Actor) {
-  if (!canManageCompensation(actor.role)) {
+export async function assertManageCompensation(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManageAdvances(actor: Actor) {
-  if (!canManageAdvances(actor.role)) {
+export async function assertManageAdvances(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManagePeriods(actor: Actor) {
-  if (!canManagePeriods(actor.role)) {
+export async function assertManagePeriods(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertGeneratePayroll(actor: Actor) {
-  if (!canGeneratePayroll(actor.role)) {
+export async function assertGeneratePayroll(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertAdjustPayrollRun(actor: Actor) {
-  if (!canAdjustPayrollRun(actor.role)) {
+export async function assertAdjustPayrollRun(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertSubmitPayrollForReview(actor: Actor) {
-  if (!canSubmitPayrollForReview(actor.role)) {
+export async function assertSubmitPayrollForReview(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertApprovePayroll(actor: Actor) {
-  if (!canApprovePayroll(actor.role)) {
+export async function assertApprovePayroll(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertRejectPayroll(actor: Actor) {
-  if (!canRejectPayroll(actor.role)) {
+export async function assertRejectPayroll(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertLockPayroll(actor: Actor) {
-  if (!canLockPayroll(actor.role)) {
+export async function assertLockPayroll(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertVoidPayroll(actor: Actor) {
-  if (!canVoidPayroll(actor.role)) {
+export async function assertVoidPayroll(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertReopenPayroll(actor: Actor) {
-  if (!canReopenPayroll(actor.role)) {
+export async function assertReopenPayroll(actor: Actor) {
+  if (actor.role !== "SUPER_ADMIN") {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertPayPayrollRun(actor: Actor) {
-  if (!canPayPayrollRun(actor.role)) {
+export async function assertPayPayrollRun(actor: Actor) {
+  if (!(await hasPayrollAdminAccess(actor))) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }

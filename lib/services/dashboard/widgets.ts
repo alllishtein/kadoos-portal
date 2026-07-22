@@ -1,12 +1,13 @@
 import type { Role } from "@prisma/client";
 
+import type { Actor } from "@/lib/services/crm/visibility";
 import {
-  canViewFinanceWidget,
-  canViewOrganizationWidget,
-  canViewOperationsWidget,
-  canViewPayrollWidget,
-  canViewRecruitmentWidget,
-  canViewTicketWidget,
+  hasFinanceWidgetAccess,
+  hasOrganizationWidgetAccess,
+  hasOperationsWidgetAccess,
+  hasPayrollWidgetAccess,
+  hasRecruitmentWidgetAccess,
+  hasTicketWidgetAccess,
 } from "./permissions";
 
 export type DashboardWidgetId =
@@ -73,6 +74,7 @@ export const DASHBOARD_WIDGET_DEFINITIONS: Record<
   },
 };
 
+/** @deprecated Prefer getDashboardWidgetsForActor (permission-based). */
 export const DASHBOARD_WIDGETS_BY_ROLE: Record<
   Role,
   readonly DashboardWidgetId[]
@@ -93,24 +95,42 @@ export const DASHBOARD_WIDGETS_BY_ROLE: Record<
   CRM_SUPPORT_AGENT: ["tickets", "recruitment"],
   DEPARTMENT_LEADER: [],
   EXTERNAL_USER: [],
+  COLLABORATING_ENGINEER: ["tickets"],
 };
 
-const DOMAIN_PERMISSION: Record<
+const WIDGET_ACCESS: Record<
   DashboardWidgetId,
-  (role: Role) => boolean
+  (actor: Actor) => Promise<boolean>
 > = {
-  organizations: canViewOrganizationWidget,
-  tickets: canViewTicketWidget,
-  operations: canViewOperationsWidget,
-  finance: canViewFinanceWidget,
-  payroll: canViewPayrollWidget,
-  recruitment: canViewRecruitmentWidget,
+  organizations: hasOrganizationWidgetAccess,
+  tickets: hasTicketWidgetAccess,
+  operations: hasOperationsWidgetAccess,
+  finance: hasFinanceWidgetAccess,
+  payroll: hasPayrollWidgetAccess,
+  recruitment: hasRecruitmentWidgetAccess,
 };
 
+const ALL_WIDGET_IDS = Object.keys(
+  DASHBOARD_WIDGET_DEFINITIONS,
+) as DashboardWidgetId[];
+
+/** @deprecated Prefer getDashboardWidgetsForActor. */
 export function getDashboardWidgetsForRole(
   role: Role,
 ): DashboardWidgetDefinition[] {
-  return DASHBOARD_WIDGETS_BY_ROLE[role]
-    .filter((widgetId) => DOMAIN_PERMISSION[widgetId](role))
-    .map((widgetId) => DASHBOARD_WIDGET_DEFINITIONS[widgetId]);
+  return DASHBOARD_WIDGETS_BY_ROLE[role].map(
+    (widgetId) => DASHBOARD_WIDGET_DEFINITIONS[widgetId],
+  );
+}
+
+export async function getDashboardWidgetsForActor(
+  actor: Actor,
+): Promise<DashboardWidgetDefinition[]> {
+  const enabled: DashboardWidgetDefinition[] = [];
+  for (const widgetId of ALL_WIDGET_IDS) {
+    if (await WIDGET_ACCESS[widgetId](actor)) {
+      enabled.push(DASHBOARD_WIDGET_DEFINITIONS[widgetId]);
+    }
+  }
+  return enabled;
 }

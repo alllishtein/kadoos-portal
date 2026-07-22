@@ -4,19 +4,23 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { OperationsServiceError } from "../errors";
 import {
-  canAccessSiteVisits,
-  canManageMissions,
+  hasMissionAccess,
+  hasOpsReportsAccess,
+  hasSiteVisitAccess,
   listAssignedProjectIds,
 } from "../permissions";
 
-export function assertOperationsReadAccess(actor: Actor) {
-  if (!canManageMissions(actor.role) && !canAccessSiteVisits(actor.role)) {
+export async function assertOperationsReadAccess(actor: Actor) {
+  if (
+    !(await hasMissionAccess(actor)) &&
+    !(await hasSiteVisitAccess(actor))
+  ) {
     throw new OperationsServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertOperationsExportAccess(actor: Actor) {
-  if (actor.role !== "SUPER_ADMIN" && actor.role !== "OPERATIONS_MANAGER") {
+export async function assertOperationsExportAccess(actor: Actor) {
+  if (!(await hasOpsReportsAccess(actor))) {
     throw new OperationsServiceError("Forbidden", "FORBIDDEN");
   }
 }
@@ -28,11 +32,11 @@ export async function getOperationsReadScope(
   siteVisitWhere: Prisma.SiteVisitWhereInput;
   assignedProjectIds: string[] | null;
 }> {
-  assertOperationsReadAccess(actor);
+  await assertOperationsReadAccess(actor);
 
-  if (actor.role !== "FIELD_INSPECTOR") {
+  if (await hasMissionAccess(actor)) {
     return {
-      includeMissions: canManageMissions(actor.role),
+      includeMissions: true,
       siteVisitWhere: {},
       assignedProjectIds: null,
     };

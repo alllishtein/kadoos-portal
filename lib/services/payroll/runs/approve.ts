@@ -12,7 +12,7 @@ import {
 
 /** IN_REVIEW → APPROVED. FINANCE_MANAGER + SUPER_ADMIN. */
 export async function approvePayrollRun(actor: Actor, runId: string) {
-  assertApprovePayroll(actor);
+  await assertApprovePayroll(actor);
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({

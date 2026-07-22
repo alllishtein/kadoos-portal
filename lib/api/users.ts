@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
+import { loadActiveSessionUser } from "@/lib/auth/active-user";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
-import { canAccessUserAdmin } from "@/lib/services/user-admin/permissions";
+import { hasUserAdminAccess } from "@/lib/services/user-admin/permissions";
 
 const FA: Record<string, string> = {
   FORBIDDEN: "دسترسی مجاز نیست.",
@@ -27,7 +28,25 @@ export async function requireUsersActor(): Promise<
       ),
     };
   }
-  if (!canAccessUserAdmin(session.user.role)) {
+
+  const live = await loadActiveSessionUser(session.user.id);
+  if (!live) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "UNAUTHORIZED", message: FA.UNAUTHORIZED },
+        { status: 401 },
+      ),
+    };
+  }
+
+  const actor: Actor = {
+    id: live.id,
+    role: live.role,
+    appRoleId: live.appRoleId,
+  };
+
+  if (!(await hasUserAdminAccess(actor))) {
     return {
       ok: false,
       response: NextResponse.json(
@@ -36,10 +55,8 @@ export async function requireUsersActor(): Promise<
       ),
     };
   }
-  return {
-    ok: true,
-    actor: { id: session.user.id, role: session.user.role },
-  };
+
+  return { ok: true, actor };
 }
 
 export function usersErrorResponse(error: unknown): NextResponse {

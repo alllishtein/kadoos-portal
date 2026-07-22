@@ -7,7 +7,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listPeriods } from "@/lib/services/payroll/periods";
 import {
-  canAccessPayroll,
+  hasPayrollAdminAccess,
   canGeneratePayroll,
 } from "@/lib/services/payroll/permissions";
 import { listPayrollRuns } from "@/lib/services/payroll/runs/queries";
@@ -16,10 +16,10 @@ export const metadata: Metadata = { title: "اجرای حقوق جدید" };
 
 export default async function NewPayrollRunPage() {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
   if (!canGeneratePayroll(user.role)) redirect("/admin/payroll/runs");
 
-  const actor = { id: user.id, role: user.role };
   const [periods, runs] = await Promise.all([
     listPeriods(actor, { page: "1", pageSize: "100", status: "OPEN" }),
     listPayrollRuns(actor, { page: "1", pageSize: "100" }),

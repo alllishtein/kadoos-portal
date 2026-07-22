@@ -7,8 +7,18 @@ export const departmentListSelect = {
   slug: true,
   nameFa: true,
   isActive: true,
+  managerId: true,
   createdAt: true,
   updatedAt: true,
+  manager: {
+    select: {
+      id: true,
+      name: true,
+      mobile: true,
+      role: true,
+      isActive: true,
+    },
+  },
   _count: {
     select: {
       operators: true,
@@ -17,6 +27,8 @@ export const departmentListSelect = {
     },
   },
 } satisfies Prisma.DepartmentSelect;
+
+export const departmentDetailSelect = departmentListSelect;
 
 export const departmentOperatorSelect = {
   departmentId: true,

@@ -2,14 +2,14 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
-import { canRunNotificationDispatch } from "@/lib/services/notifications/permissions";
+import { hasNotificationAdminAccess } from "@/lib/services/notifications/permissions";
 import { dispatchBatchSchema } from "@/lib/validations/notifications";
 
 import { processDispatchBatch } from "./process";
 import type { DispatchBatchOptions } from "./types";
 
 export async function runDispatchAsAdmin(actor: Actor, raw: unknown) {
-  if (!canRunNotificationDispatch(actor.role)) {
+  if (!(await hasNotificationAdminAccess(actor))) {
     throw new NotificationServiceError("FORBIDDEN", "FORBIDDEN");
   }
 

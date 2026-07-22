@@ -14,7 +14,7 @@ import {
  * PAID / VOIDED reopen is forbidden (CONFLICT).
  */
 export async function reopenPayrollRun(actor: Actor, runId: string) {
-  assertReopenPayroll(actor);
+  await assertReopenPayroll(actor);
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({

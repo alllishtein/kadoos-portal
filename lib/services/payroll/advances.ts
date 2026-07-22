@@ -27,7 +27,7 @@ function parseOptionalDate(value: string | null | undefined): Date | null {
 }
 
 export async function listAdvances(actor: Actor, raw: unknown) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const parsed = advanceListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid query", "VALIDATION");
@@ -60,7 +60,7 @@ export async function listAdvances(actor: Actor, raw: unknown) {
 }
 
 export async function createAdvance(actor: Actor, raw: unknown) {
-  assertManageAdvances(actor);
+  await assertManageAdvances(actor);
   const parsed = salaryAdvanceCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -93,7 +93,7 @@ export async function createAdvance(actor: Actor, raw: unknown) {
 }
 
 export async function updateAdvance(actor: Actor, id: string, raw: unknown) {
-  assertManageAdvances(actor);
+  await assertManageAdvances(actor);
   const parsed = salaryAdvanceUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");

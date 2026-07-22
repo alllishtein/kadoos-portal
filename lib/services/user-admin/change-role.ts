@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { isExternalPortalRole } from "@/lib/constants/roles";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
@@ -26,7 +27,7 @@ export async function changeUserRole(
   id: string,
   raw: unknown,
 ) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userChangeRoleSchema.safeParse(raw);
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid input", "VALIDATION");
@@ -48,9 +49,9 @@ export async function changeUserRole(
               "CONFLICT",
             );
           }
-          if (existing.role === "EXTERNAL_USER") {
+          if (isExternalPortalRole(existing.role)) {
             throw new UserAdminServiceError(
-              "Use promote for EXTERNAL_USER",
+              "Use promote for external portal users",
               "VALIDATION",
             );
           }

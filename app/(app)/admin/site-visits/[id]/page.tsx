@@ -13,8 +13,8 @@ import {
 import { prisma } from "@/lib/db/prisma";
 import { OperationsServiceError } from "@/lib/services/operations/errors";
 import {
-  canAccessSiteVisits,
-  canBypassProjectAssignment,
+  hasSiteVisitAccess,
+  hasMissionAccess,
   listAssignedProjectIds,
 } from "@/lib/services/operations/permissions";
 import { isSiteVisitTerminal } from "@/lib/services/operations/site-visits/status";
@@ -29,12 +29,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function SiteVisitDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessSiteVisits(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasSiteVisitAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
   let visit;
   try {
-    visit = await getSiteVisit({ id: user.id, role: user.role }, id);
+    visit = await getSiteVisit(actor, id);
   } catch (error) {
     if (error instanceof OperationsServiceError) {
       if (error.code === "NOT_FOUND") notFound();
@@ -46,7 +47,7 @@ export default async function SiteVisitDetailPage({ params }: PageProps) {
   let projectWhere: { isActive: true; id?: { in: string[] } } = {
     isActive: true,
   };
-  if (!canBypassProjectAssignment(user.role)) {
+  if (!(await hasMissionAccess(actor))) {
     const ids = await listAssignedProjectIds(prisma, user.id);
     projectWhere = { isActive: true, id: { in: ids } };
   }

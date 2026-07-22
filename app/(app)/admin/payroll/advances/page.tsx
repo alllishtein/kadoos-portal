@@ -8,7 +8,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { listAdvances } from "@/lib/services/payroll/advances";
 import { listEmployees } from "@/lib/services/payroll/employees";
 import {
-  canAccessPayroll,
+  hasPayrollAdminAccess,
   canManageAdvances,
 } from "@/lib/services/payroll/permissions";
 
@@ -16,9 +16,9 @@ export const metadata: Metadata = { title: "مساعده‌ها" };
 
 export default async function PayrollAdvancesPage() {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
 
-  const actor = { id: user.id, role: user.role };
   const [advances, employees] = await Promise.all([
     listAdvances(actor, { page: 1, pageSize: 50 }),
     listEmployees(actor, { page: 1, pageSize: 100, isPayrollActive: "true" }),

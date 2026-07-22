@@ -8,6 +8,7 @@ import {
   getPersianDateParts,
   getPersianMonthBounds,
 } from "@/lib/utils/persian-date";
+import { hasTicketWidgetAccess } from "./permissions";
 
 export const TICKET_OVERDUE_AFTER_DAYS = 7;
 
@@ -48,7 +49,7 @@ export function overdueTicketWhere(
 export async function getDashboardTicketOverview(
   actor: Actor,
 ): Promise<DashboardTicketOverview> {
-  if (actor.role !== "SUPER_ADMIN" && actor.role !== "CRM_SUPPORT_AGENT") {
+  if (!(await hasTicketWidgetAccess(actor))) {
     throw new TicketServiceError("Forbidden", "FORBIDDEN");
   }
 
@@ -57,7 +58,11 @@ export async function getDashboardTicketOverview(
   const persian = getPersianDateParts(now);
   const month = getPersianMonthBounds(persian.year, persian.month);
 
-  if (actor.role === "SUPER_ADMIN") {
+  // SUPER_ADMIN / COLLABORATING_ENGINEER: aggregates within visibility scope.
+  if (
+    actor.role === "SUPER_ADMIN" ||
+    actor.role === "COLLABORATING_ENGINEER"
+  ) {
     const [totalTickets, openTickets, overdueTickets, createdThisMonth] =
       await prisma.$transaction([
         prisma.ticket.count({ where: visibility }),

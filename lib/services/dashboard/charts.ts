@@ -1,18 +1,16 @@
-import type { Role } from "@prisma/client";
-
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { ticketWhereForRole } from "@/lib/services/crm/visibility";
-import { canAccessFinancialReports } from "@/lib/services/financial/permissions";
+import { hasFinanceReportsAccess } from "@/lib/services/financial/permissions";
 import { getFinanceReports } from "@/lib/services/financial/reports";
 import { getOperationsReadScope } from "@/lib/services/operations/calendar/permissions";
 import { getHistoricalPayrollReport } from "@/lib/services/payroll/reports/summary";
 import { getPersianMonthBounds } from "@/lib/utils/persian-date";
 import { listRecentPersianMonthKeys } from "./cache";
 import {
-  canViewOperationsWidget,
-  canViewPayrollWidget,
-  canViewTicketWidget,
+  hasOperationsWidgetAccess,
+  hasPayrollWidgetAccess,
+  hasTicketWidgetAccess,
 } from "./permissions";
 
 export type ChartDataset = {
@@ -47,7 +45,7 @@ function emptyBundle(): DashboardChartBundle {
 async function buildPayrollTrend(
   actor: Actor,
 ): Promise<ChartReadySeries | null> {
-  if (!canViewPayrollWidget(actor.role)) return null;
+  if (!(await hasPayrollWidgetAccess(actor))) return null;
 
   const history = await getHistoricalPayrollReport(actor, {
     page: 1,
@@ -88,7 +86,7 @@ async function buildPayrollTrend(
 async function buildFinanceTrend(
   actor: Actor,
 ): Promise<ChartReadySeries | null> {
-  if (!canAccessFinancialReports(actor.role)) return null;
+  if (!(await hasFinanceReportsAccess(actor))) return null;
 
   const reports = await getFinanceReports(actor);
   return {
@@ -113,7 +111,7 @@ async function buildFinanceTrend(
 async function buildTicketTrend(
   actor: Actor,
 ): Promise<ChartReadySeries | null> {
-  if (!canViewTicketWidget(actor.role)) return null;
+  if (!(await hasTicketWidgetAccess(actor))) return null;
 
   const visibility = await ticketWhereForRole(actor);
   const months = listRecentPersianMonthKeys(6);
@@ -148,7 +146,7 @@ async function buildTicketTrend(
 async function buildOperationsTrend(
   actor: Actor,
 ): Promise<ChartReadySeries | null> {
-  if (!canViewOperationsWidget(actor.role)) return null;
+  if (!(await hasOperationsWidgetAccess(actor))) return null;
 
   const scope = await getOperationsReadScope(actor);
   const months = listRecentPersianMonthKeys(6);
@@ -214,13 +212,18 @@ async function buildOperationsTrend(
 export async function getDashboardChartBundle(
   actor: Actor,
 ): Promise<DashboardChartBundle> {
-  const role: Role = actor.role;
-  if (
-    !canViewPayrollWidget(role) &&
-    !canAccessFinancialReports(role) &&
-    !canViewTicketWidget(role) &&
-    !canViewOperationsWidget(role)
-  ) {
+  const [
+    canPayroll,
+    canFinance,
+    canTickets,
+    canOps,
+  ] = await Promise.all([
+    hasPayrollWidgetAccess(actor),
+    hasFinanceReportsAccess(actor),
+    hasTicketWidgetAccess(actor),
+    hasOperationsWidgetAccess(actor),
+  ]);
+  if (!canPayroll && !canFinance && !canTickets && !canOps) {
     return emptyBundle();
   }
 

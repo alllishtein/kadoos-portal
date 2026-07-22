@@ -8,7 +8,7 @@ import { UserTable } from "@/components/users/user-table";
 import { UsersPagination } from "@/components/users/users-pagination";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
-import { canAccessUserAdmin } from "@/lib/services/user-admin/permissions";
+import { hasUserAdminAccess } from "@/lib/services/user-admin/permissions";
 import { listUsers } from "@/lib/services/user-admin/queries";
 
 export const metadata: Metadata = { title: "کاربران" };
@@ -19,11 +19,11 @@ type PageProps = {
 
 export default async function UsersPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessUserAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasUserAdminAccess(actor))) redirect("/dashboard");
 
   const params = await searchParams;
   const createMode = params.create === "1";
-  const actor = { id: user.id, role: user.role };
   const list = await listUsers(actor, {
     page: params.page,
     pageSize: params.pageSize,
@@ -43,6 +43,12 @@ export default async function UsersPage({ searchParams }: PageProps) {
           className="border-b-0 pb-0"
         />
         <div className="flex gap-2">
+          <Link
+            href="/admin/users/roles"
+            className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
+          >
+            نقش‌ها و دسترسی
+          </Link>
           {createMode ? (
             <Link
               href="/admin/users"

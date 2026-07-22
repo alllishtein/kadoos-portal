@@ -11,7 +11,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const authResult = await requireApiActor();
   if (!authResult.ok) return authResult.response;
 
-  if (!canMutateTicketStatus(authResult.actor)) {
+  if (!(await canMutateTicketStatus(authResult.actor))) {
     return NextResponse.json(
       { error: "FORBIDDEN", message: "دسترسی مجاز نیست." },
       { status: 403 },

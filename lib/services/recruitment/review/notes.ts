@@ -18,8 +18,8 @@ export async function addNote(
   submissionId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
-  if (!canMutateReviewContent(actor)) {
+  await assertReviewAdmin(actor);
+  if (!(await canMutateReviewContent(actor))) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
   const parsed = noteBodySchema.safeParse(raw);
@@ -59,8 +59,8 @@ export async function updateNote(
   noteId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
-  if (!canMutateReviewContent(actor)) {
+  await assertReviewAdmin(actor);
+  if (!(await canMutateReviewContent(actor))) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
   const parsed = updateNoteSchema.safeParse(raw);

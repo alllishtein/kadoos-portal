@@ -16,7 +16,7 @@ import {
 export { createCsvStream };
 
 export async function exportPayrollSummaryCsv(actor: Actor, raw: unknown) {
-  assertPayrollExportAccess(actor);
+  await assertPayrollExportAccess(actor);
   const summary = await getPayrollSummary(actor, raw);
 
   const rows: unknown[][] = [
@@ -59,7 +59,7 @@ export async function exportPayrollSummaryCsv(actor: Actor, raw: unknown) {
 }
 
 export async function exportPayrollLinesCsv(actor: Actor, raw: unknown) {
-  assertPayrollExportAccess(actor);
+  await assertPayrollExportAccess(actor);
   const parsed = payrollSummaryReportQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid export filters", "VALIDATION");
@@ -130,7 +130,7 @@ export async function exportPayrollLinesCsv(actor: Actor, raw: unknown) {
 }
 
 export async function exportAdvanceRegisterCsv(actor: Actor, raw: unknown) {
-  assertPayrollExportAccess(actor);
+  await assertPayrollExportAccess(actor);
   const advances = await getAllAdvanceRecoveryRows(actor, raw);
 
   function* rows(): Generator<unknown[]> {

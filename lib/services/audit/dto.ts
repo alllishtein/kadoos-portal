@@ -50,9 +50,11 @@ export type AuditEntityType =
   | "PayrollRun"
   | "PayrollLine"
   | "User"
+  | "AppRole"
   | "Company"
   | "Project"
   | "ProjectAssignment"
+  | "Department"
   | "DepartmentOperator"
   | "NotificationTemplate"
   | "NotificationDispatch"
@@ -90,6 +92,11 @@ const USER_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
   USER_ACTIVATED: "فعال‌سازی کاربر",
   USER_DEACTIVATED: "غیرفعال‌سازی کاربر",
   USER_PROMOTED: "ارتقا به پرسنل",
+  USER_APPROLE_ASSIGNED: "انتساب نقش دسترسی",
+  RBAC_ROLE_CREATED: "ایجاد نقش دسترسی",
+  RBAC_ROLE_UPDATED: "به‌روزرسانی نقش دسترسی",
+  RBAC_PERMISSIONS_SET: "تنظیم دسترسی‌های نقش",
+  RBAC_ROLE_DEACTIVATED: "غیرفعال‌سازی نقش دسترسی",
 };
 
 const CRM_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
@@ -103,6 +110,9 @@ const CRM_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
   ASSIGNMENT_REMOVED: "حذف عضو پروژه",
   OPERATOR_ASSIGNED: "افزودن اپراتور دپارتمان",
   OPERATOR_REMOVED: "حذف اپراتور دپارتمان",
+  DEPARTMENT_CREATED: "ایجاد دپارتمان",
+  DEPARTMENT_UPDATED: "به‌روزرسانی دپارتمان",
+  DEPARTMENT_DEACTIVATED: "غیرفعال‌سازی دپارتمان",
 };
 
 const NOTIFICATION_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
@@ -157,9 +167,11 @@ const EVENT_LABELS: Record<AuditEntityType, EventLabelMap> = {
   PayrollRun: PAYROLL_RUN_EVENT_TYPE_LABELS_FA,
   PayrollLine: PAYROLL_ACCESS_EVENT_TYPE_LABELS_FA,
   User: USER_ADMIN_EVENT_LABELS_FA,
+  AppRole: USER_ADMIN_EVENT_LABELS_FA,
   Company: CRM_ADMIN_EVENT_LABELS_FA,
   Project: CRM_ADMIN_EVENT_LABELS_FA,
   ProjectAssignment: CRM_ADMIN_EVENT_LABELS_FA,
+  Department: CRM_ADMIN_EVENT_LABELS_FA,
   DepartmentOperator: CRM_ADMIN_EVENT_LABELS_FA,
   NotificationTemplate: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
   NotificationDispatch: NOTIFICATION_ADMIN_EVENT_LABELS_FA,
@@ -185,9 +197,11 @@ const ENTITY_LABELS_FA: Record<AuditEntityType, string> = {
   PayrollRun: "اجرای حقوق",
   PayrollLine: "فیش حقوقی",
   User: "کاربر",
+  AppRole: "نقش دسترسی",
   Company: "شرکت",
   Project: "پروژه",
   ProjectAssignment: "عضویت پروژه",
+  Department: "دپارتمان",
   DepartmentOperator: "اپراتور دپارتمان",
   NotificationTemplate: "قالب اعلان",
   NotificationDispatch: "ارسال اعلان",
@@ -214,9 +228,11 @@ export function buildAuditSummary(
     // Gap-domain labels are already full Persian phrases.
     if (
       typed === "User" ||
+      typed === "AppRole" ||
       typed === "Company" ||
       typed === "Project" ||
       typed === "ProjectAssignment" ||
+      typed === "Department" ||
       typed === "DepartmentOperator" ||
       typed === "NotificationTemplate" ||
       typed === "NotificationDispatch" ||
@@ -287,6 +303,8 @@ export function buildAuditHref(
     }
     case "User":
       return `/admin/users/${entityId}`;
+    case "AppRole":
+      return `/admin/users/roles/${entityId}`;
     case "Company":
       return `/admin/organizations/companies/${entityId}`;
     case "Project":
@@ -297,6 +315,8 @@ export function buildAuditHref(
         ? `/admin/organizations/projects/${projectId}`
         : "/admin/organizations/projects";
     }
+    case "Department":
+      return `/admin/organizations/departments/${entityId}`;
     case "DepartmentOperator": {
       const departmentId =
         metadataString(metadata, "departmentId") ?? entityId.split(":")[0];

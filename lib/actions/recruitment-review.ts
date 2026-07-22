@@ -42,7 +42,7 @@ function mapError(error: unknown): ReviewActionResult {
 
 async function actor() {
   const user = await requireAuth();
-  return { id: user.id, role: user.role };
+  return { id: user.id, role: user.role, appRoleId: user.appRoleId };
 }
 
 function revalidateSubmission(id: string) {

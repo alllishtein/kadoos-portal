@@ -78,7 +78,7 @@ export function buildSiteVisitWhere(
 }
 
 export async function listSiteVisits(actor: Actor, rawFilters: unknown) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const parsed = siteVisitFilterSchema.safeParse(rawFilters ?? {});
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid filters", "VALIDATION");

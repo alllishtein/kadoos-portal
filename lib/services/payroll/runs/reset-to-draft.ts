@@ -10,7 +10,7 @@ import { assertCanResetToDraft } from "./status";
 import { appendPayrollRunEvent } from "./events";
 
 export async function resetPayrollRunToDraft(actor: Actor, runId: string) {
-  assertGeneratePayroll(actor);
+  await assertGeneratePayroll(actor);
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({

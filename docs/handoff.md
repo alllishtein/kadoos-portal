@@ -8,7 +8,7 @@
 > `notifications-n4b-implementation-plan.md`,
 > `global-search-implementation-plan.md`.
 
-**Last updated:** 2026-07-18  
+**Last updated:** 2026-07-22  
 **Codebase root:** `kadoos-portal/` (repository root)
 
 ---
@@ -27,12 +27,14 @@
 | **Finance Phase 2 M1–M4** | **COMPLETE** |
 | **Search & Global Audit M0–M4** | **COMPLETE** |
 | **Global Search & Discovery M0–M2** | **M2 COMPLETE** |
+| **Configurable RBAC (ADR-037)** | **COMPLETE (M0–M4)** — verify `scripts/verify-rbac-m2.ts`…`m4.ts` |
 | **Production readiness** | **Release audit 2026-07-18** — score **95/100**; `tsc` / eslint / build pass; **v1.0.0** |
 | **Performance sprints 1–4** | **COMPLETE** (infra → auth → business → client) |
 
 Core ERP/CRM product scope is complete. Do **not** add features without an
 approved plan/ADR. Deferred by product decision: Global Search M3 (FTS),
-dashboard chart rendering, marketing site, Future Phase 2 vision.
+dashboard chart rendering (library), Future Phase 2 vision; optional RBAC
+follow-ups (`appRoleId` NOT NULL, strict role-enum coverage).
 
 ---
 

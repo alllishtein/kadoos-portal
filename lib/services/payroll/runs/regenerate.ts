@@ -9,7 +9,7 @@ import { assertCanRegenerate } from "./status";
 
 /** Rebuild lines from DRAFT only (call resetToDraft first if GENERATED). */
 export async function regeneratePayrollRun(actor: Actor, runId: string) {
-  assertGeneratePayroll(actor);
+  await assertGeneratePayroll(actor);
 
   const existing = await prisma.payrollRun.findUnique({
     where: { id: runId },

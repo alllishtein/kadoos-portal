@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "کنسول سئو — CMS" };
 
 export default async function WebsiteSeoConsoleAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const data = await getWebsiteSeoConsole({ id: user.id, role: user.role });
+  const data = await getWebsiteSeoConsole({ id: user.id, role: user.role, appRoleId: user.appRoleId });
 
   return (
     <div className="flex flex-col gap-6">

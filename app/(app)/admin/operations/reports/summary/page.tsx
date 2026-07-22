@@ -19,8 +19,8 @@ import { listOperationsCalendarOptions } from "@/lib/services/operations/calenda
 import { getOperationsBreakdown } from "@/lib/services/operations/reports/breakdown";
 import { getOperationsSummary } from "@/lib/services/operations/reports/summary";
 import {
-  canAccessSiteVisits,
-  canManageMissions,
+  hasSiteVisitAccess,
+  hasMissionAccess,
 } from "@/lib/services/operations/permissions";
 
 export const metadata: Metadata = { title: "خلاصه عملیات" };
@@ -33,9 +33,11 @@ export default async function OperationsSummaryPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canManageMissions(user.role) && !canAccessSiteVisits(user.role)) {
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor)) && !(await hasSiteVisitAccess(actor))) {
     redirect("/dashboard");
   }
+  const showMissions = await hasMissionAccess(actor);
   const params = await searchParams;
   const filters: OperationsReportFilterValues = {
     year: params.year,
@@ -43,7 +45,6 @@ export default async function OperationsSummaryPage({
     projectId: params.projectId,
     inspectorId: params.inspectorId,
   };
-  const actor = { id: user.id, role: user.role };
   const [summary, breakdown, options] = await Promise.all([
     getOperationsSummary(actor, filters),
     getOperationsBreakdown(actor, filters),
@@ -74,7 +75,7 @@ export default async function OperationsSummaryPage({
         projects={options.projects}
         inspectors={options.inspectors}
       />
-      {canManageMissions(user.role) ? (
+      {showMissions ? (
         <OperationsExportLinks
           values={filters}
           exports={[

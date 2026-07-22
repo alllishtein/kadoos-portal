@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { getCurrentUser } from "@/lib/auth/session";
-import { canAccessWebsiteCms } from "@/lib/services/website/permissions";
+import { canAccessWebsiteCmsAsync } from "@/lib/services/website/permissions";
 import { getWebsiteMaintenanceState } from "@/lib/services/website/maintenance";
 import {
   getPublicFooterMenus,
@@ -28,7 +28,12 @@ type WebsiteShellProps = {
 export async function WebsiteShell({ children }: WebsiteShellProps) {
   const user = await getCurrentUser();
   const bypassMaintenance =
-    user != null && canAccessWebsiteCms(user.role);
+    user != null &&
+    (await canAccessWebsiteCmsAsync({
+      id: user.id,
+      role: user.role,
+      appRoleId: user.appRoleId,
+    }));
 
   const [nav, footer, maintenance, announcements] = await Promise.all([
     getPublicNavigation(),

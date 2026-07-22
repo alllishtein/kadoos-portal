@@ -9,7 +9,7 @@ import { OrganizationsPagination } from "@/components/organizations/organization
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listCompanies } from "@/lib/services/crm-admin/companies/queries";
-import { canAccessCrmAdmin } from "@/lib/services/crm-admin/permissions";
+import { hasCrmAdminAccess } from "@/lib/services/crm-admin/permissions";
 
 export const metadata: Metadata = { title: "شرکت‌ها" };
 
@@ -19,11 +19,11 @@ type PageProps = {
 
 export default async function CompaniesPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessCrmAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasCrmAdminAccess(actor))) redirect("/dashboard");
 
   const params = await searchParams;
   const createMode = params.create === "1";
-  const actor = { id: user.id, role: user.role };
   const list = await listCompanies(actor, {
     page: params.page,
     pageSize: params.pageSize,

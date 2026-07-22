@@ -6,7 +6,7 @@ import { assertGeneratePayroll } from "../permissions";
 import { nextRunNumber, payrollRunDetailInclude } from "./repository";
 
 export async function createPayrollRun(actor: Actor, raw: unknown) {
-  assertGeneratePayroll(actor);
+  await assertGeneratePayroll(actor);
   const parsed = payrollRunCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");

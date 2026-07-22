@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "ریدایرکت — CMS" };
 
 export default async function WebsiteRedirectsAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const redirects = await listWebsiteRedirects({
     id: user.id,

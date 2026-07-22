@@ -25,7 +25,7 @@ type PageProps = {
 
 export default async function TicketsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  const actor = { id: user.id, role: user.role };
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
   const params = await searchParams;
 
   const statusFilter =
@@ -61,7 +61,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
     status: statusFilter !== "all" ? statusFilter : undefined,
   });
 
-  const canCreate = canCreateTicket(actor);
+  const canCreate = await canCreateTicket(actor);
 
   return (
     <div className="flex flex-col gap-6">

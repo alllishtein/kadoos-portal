@@ -34,7 +34,7 @@ export function PromoteDialog({
     e.preventDefault();
     if (
       !window.confirm(
-        `کاربر بیرونی «${userName}» به نقش «${ROLE_LABELS_FA[role]}» ارتقا یابد؟`,
+        `کاربر «${userName}» به نقش پرسنل «${ROLE_LABELS_FA[role]}» ارتقا یابد؟`,
       )
     ) {
       return;

@@ -169,7 +169,8 @@ export function UserHeader({ user, actorId }: Props) {
           </Button>
         )}
 
-        {user.role === "EXTERNAL_USER" ? (
+        {user.role === "EXTERNAL_USER" ||
+        user.role === "COLLABORATING_ENGINEER" ? (
           <Button
             type="button"
             variant="secondary"

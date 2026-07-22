@@ -5,7 +5,7 @@ import type { FinanceCounters } from "@/lib/services/financial/queries";
 import { getFinanceCounters } from "@/lib/services/financial/queries";
 import type { OperationsCounters } from "@/lib/services/operations/counters";
 import { getOperationsCounters } from "@/lib/services/operations/counters";
-import { canManageMissions } from "@/lib/services/operations/permissions";
+import { hasMissionAccess } from "@/lib/services/operations/permissions";
 import type { RecruitmentCounters } from "@/lib/services/recruitment/review/counters";
 import { getRecruitmentCounters } from "@/lib/services/recruitment/review/counters";
 import type { Actor } from "@/lib/services/crm/visibility";
@@ -32,7 +32,7 @@ import {
   type DashboardTicketOverview,
 } from "./tickets";
 import {
-  getDashboardWidgetsForRole,
+  getDashboardWidgetsForActor,
   type DashboardWidgetDefinition,
   type DashboardWidgetId,
 } from "./widgets";
@@ -55,8 +55,8 @@ async function loadDashboardOverview(
   actor: Actor,
 ): Promise<DashboardOverview> {
   // Widget registry / permissions are always evaluated live inside the loader
-  // from the actor role — never cached as a separate auth object.
-  const widgets = getDashboardWidgetsForRole(actor.role);
+  // from the actor — never cached as a separate auth object.
+  const widgets = await getDashboardWidgetsForActor(actor);
   const enabled = new Set<DashboardWidgetId>(
     widgets.map((widget) => widget.id),
   );
@@ -69,6 +69,7 @@ async function loadDashboardOverview(
     payroll,
     recruitment,
     charts,
+    showMissions,
   ] = await Promise.all([
     enabled.has("organizations")
       ? getDashboardOrganizationOverview(actor)
@@ -87,6 +88,7 @@ async function loadDashboardOverview(
       ? getRecruitmentCounters(actor)
       : Promise.resolve(null),
     getDashboardChartBundle(actor),
+    hasMissionAccess(actor),
   ]);
 
   return {
@@ -97,7 +99,7 @@ async function loadDashboardOverview(
     operations: operationsCounters
       ? {
           counters: operationsCounters,
-          showMissions: canManageMissions(actor.role),
+          showMissions,
         }
       : null,
     payroll,
@@ -107,9 +109,9 @@ async function loadDashboardOverview(
 }
 
 /**
- * Role-composed dashboard payload. Short-TTL composition cache is keyed by
- * role + userId so personal counters cannot leak across users. FIELD_INSPECTOR
- * always bypasses the cache.
+ * Permission-composed dashboard payload. Short-TTL composition cache is keyed by
+ * role + appRoleId + userId so personal counters cannot leak across users.
+ * FIELD_INSPECTOR always bypasses the cache.
  */
 export async function getDashboardOverview(
   actor: Actor,
@@ -119,17 +121,18 @@ export async function getDashboardOverview(
   }
 
   const monthKey = getDashboardCacheMonthKey();
+  const appRoleKey = actor.appRoleId ?? "none";
   const cached = unstable_cache(
-    async (role: Role, userId: string) =>
-      loadDashboardOverview({ id: userId, role }),
-    ["dashboard-overview", actor.role, actor.id, monthKey],
+    async (role: Role, userId: string, appRoleId: string | null) =>
+      loadDashboardOverview({ id: userId, role, appRoleId }),
+    ["dashboard-overview", actor.role, actor.id, appRoleKey, monthKey],
     {
       revalidate: DASHBOARD_CACHE_TTL_SECONDS,
       tags: [DASHBOARD_CACHE_TAG],
     },
   );
 
-  return cached(actor.role, actor.id);
+  return cached(actor.role, actor.id, actor.appRoleId ?? null);
 }
 
 /** Alias used by the optional summary API — same composition, no extra queries. */

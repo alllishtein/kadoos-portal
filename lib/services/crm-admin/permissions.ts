@@ -1,15 +1,24 @@
 import type { Role } from "@prisma/client";
 
+import { hasAnyPermission } from "@/lib/auth/permissions/resolve";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { CrmAdminServiceError } from "./errors";
 
-/** Organization admin (companies + projects) — SUPER_ADMIN and HR_MANAGER only. */
+/** @deprecated Prefer async hasCrmAdminAccess(actor). */
 export function canAccessCrmAdmin(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "HR_MANAGER";
 }
 
-export function assertCrmAdminAccess(actor: Actor) {
-  if (!canAccessCrmAdmin(actor.role)) {
+export async function hasCrmAdminAccess(actor: Actor): Promise<boolean> {
+  return hasAnyPermission(actor, [
+    "org.companies",
+    "org.projects",
+    "org.departments",
+  ]);
+}
+
+export async function assertCrmAdminAccess(actor: Actor) {
+  if (!(await hasCrmAdminAccess(actor))) {
     throw new CrmAdminServiceError("Forbidden", "FORBIDDEN");
   }
 }

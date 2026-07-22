@@ -13,7 +13,7 @@ import {
   listTransactions,
 } from "@/lib/services/financial/queries";
 import {
-  canAccessFinance,
+  hasFinanceAccess,
 } from "@/lib/services/financial/permissions";
 
 export const metadata: Metadata = { title: "مالی" };
@@ -24,9 +24,9 @@ type PageProps = {
 
 export default async function FinancialListPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessFinance(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasFinanceAccess(actor))) redirect("/dashboard");
 
-  const actor = { id: user.id, role: user.role };
   const params = await searchParams;
   const filters = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v != null && v !== ""),

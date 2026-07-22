@@ -8,6 +8,16 @@ export const userListSelect = {
   name: true,
   email: true,
   role: true,
+  appRoleId: true,
+  appRole: {
+    select: {
+      id: true,
+      code: true,
+      nameFa: true,
+      isSystem: true,
+      isActive: true,
+    },
+  },
   accountKind: true,
   isActive: true,
   createdAt: true,

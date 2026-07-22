@@ -11,7 +11,7 @@ import { PayrollHistoryTable } from "@/components/payroll/reports/history-table"
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import {
-  canAccessPayrollReports,
+  hasPayrollAdminAccess,
   canExportPayroll,
 } from "@/lib/services/payroll/permissions";
 import {
@@ -46,10 +46,10 @@ function pageHref(page: number, filters: PayrollReportFilterValues) {
 
 export default async function PayrollReportsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayrollReports(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
   const params = await searchParams;
   const filters = normalized(params);
-  const actor = { id: user.id, role: user.role };
 
   const [history, employees] = await Promise.all([
     getHistoricalPayrollReport(actor, {

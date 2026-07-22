@@ -7,7 +7,7 @@ import { assertCrmAdminAccess } from "../permissions";
 import { companyDetailSelect } from "./repository";
 
 export async function createCompany(actor: Actor, raw: unknown) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = companyCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid input", "VALIDATION");

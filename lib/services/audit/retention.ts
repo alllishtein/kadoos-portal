@@ -63,7 +63,7 @@ export async function runAuditRetention(
   actor: Actor,
   options: AuditRetentionOptions = {},
 ): Promise<AuditRetentionResult> {
-  assertAuditAdmin(actor);
+  await assertAuditAdmin(actor);
 
   const dryRun = options.dryRun !== false;
   const retainMonths = resolveRetainMonths(options.retainMonths);

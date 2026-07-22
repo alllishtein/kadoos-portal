@@ -23,9 +23,9 @@ function formatWhen(date: Date) {
 
 export default async function WebsiteCmsDashboardPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const stats = await getWebsiteCmsDashboard({ id: user.id, role: user.role });
+  const stats = await getWebsiteCmsDashboard({ id: user.id, role: user.role, appRoleId: user.appRoleId });
 
   const cards = [
     { label: "کل صفحات", value: stats.pages, href: "/admin/website/pages" },

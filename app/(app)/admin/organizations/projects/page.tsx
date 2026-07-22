@@ -9,7 +9,7 @@ import { ProjectTable } from "@/components/organizations/project-table";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listCompanies } from "@/lib/services/crm-admin/companies/queries";
-import { canAccessCrmAdmin } from "@/lib/services/crm-admin/permissions";
+import { hasCrmAdminAccess } from "@/lib/services/crm-admin/permissions";
 import { listProjects } from "@/lib/services/crm-admin/projects/queries";
 
 export const metadata: Metadata = { title: "پروژه‌ها" };
@@ -20,11 +20,11 @@ type PageProps = {
 
 export default async function ProjectsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessCrmAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasCrmAdminAccess(actor))) redirect("/dashboard");
 
   const params = await searchParams;
   const createMode = params.create === "1";
-  const actor = { id: user.id, role: user.role };
   const [list, companies] = await Promise.all([
     listProjects(actor, {
       page: params.page,

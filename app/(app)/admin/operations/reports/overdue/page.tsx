@@ -16,8 +16,8 @@ import {
 import { listOperationsCalendarOptions } from "@/lib/services/operations/calendar/queries";
 import { getOverdueMissions } from "@/lib/services/operations/reports/overdue";
 import {
-  canAccessSiteVisits,
-  canManageMissions,
+  hasSiteVisitAccess,
+  hasMissionAccess,
 } from "@/lib/services/operations/permissions";
 import { formatPersianDate } from "@/lib/utils/persian-date";
 
@@ -31,16 +31,17 @@ export default async function OverdueMissionsPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!canManageMissions(user.role) && !canAccessSiteVisits(user.role)) {
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasMissionAccess(actor)) && !(await hasSiteVisitAccess(actor))) {
     redirect("/dashboard");
   }
+  const showMissions = await hasMissionAccess(actor);
   const params = await searchParams;
   const filters: OperationsReportFilterValues = {
     year: params.year,
     month: params.month,
     inspectorId: params.inspectorId,
   };
-  const actor = { id: user.id, role: user.role };
   const [report, options] = await Promise.all([
     getOverdueMissions(actor, filters),
     listOperationsCalendarOptions(actor),
@@ -70,7 +71,7 @@ export default async function OverdueMissionsPage({
         projects={[]}
         inspectors={options.inspectors}
       />
-      {canManageMissions(user.role) ? (
+      {showMissions ? (
         <OperationsExportLinks
           values={filters}
           exports={[

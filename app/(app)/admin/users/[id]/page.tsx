@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { AssignAppRoleForm } from "@/components/rbac/assign-app-role-form";
 import { UserDetailPanel } from "@/components/users/user-detail-panel";
 import { UserForm } from "@/components/users/user-form";
 import { UserHeader } from "@/components/users/user-header";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
+import { listAssignableAppRoles } from "@/lib/services/rbac/queries";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
-import { canAccessUserAdmin } from "@/lib/services/user-admin/permissions";
+import { hasUserAdminAccess } from "@/lib/services/user-admin/permissions";
 import { getUser } from "@/lib/services/user-admin/queries";
 
 export const metadata: Metadata = { title: "جزئیات کاربر" };
@@ -19,12 +21,20 @@ type PageProps = {
 
 export default async function UserDetailPage({ params }: PageProps) {
   const actorUser = await requireAuth();
-  if (!canAccessUserAdmin(actorUser.role)) redirect("/dashboard");
+  const gateActor = { id: actorUser.id, role: actorUser.role, appRoleId: actorUser.appRoleId };
+  if (!(await hasUserAdminAccess(gateActor))) redirect("/dashboard");
 
   const { id } = await params;
   let user;
   try {
-    user = await getUser({ id: actorUser.id, role: actorUser.role }, id);
+    user = await getUser(
+      {
+        id: actorUser.id,
+        role: actorUser.role,
+        appRoleId: actorUser.appRoleId,
+      },
+      id,
+    );
   } catch (error) {
     if (error instanceof UserAdminServiceError && error.code === "NOT_FOUND") {
       notFound();
@@ -33,6 +43,12 @@ export default async function UserDetailPage({ params }: PageProps) {
   }
 
   const displayName = user.name?.trim() || user.mobile;
+  const actor = {
+    id: actorUser.id,
+    role: actorUser.role,
+    appRoleId: actorUser.appRoleId,
+  };
+  const assignableRoles = await listAssignableAppRoles(actor);
 
   return (
     <div className="flex flex-col gap-6">
@@ -58,6 +74,30 @@ export default async function UserDetailPage({ params }: PageProps) {
         departmentOps={user.departmentOps}
         projectAssigns={user.projectAssigns}
       />
+
+      <section className="border border-ink/20 p-4">
+        <h2 className="mb-4 text-sm font-semibold">نقش دسترسی (RBAC)</h2>
+        <p className="mb-3 text-sm text-ink-soft">
+          نقش فعلی سازگاری:{" "}
+          <span className="font-mono text-xs" data-latin-nums="true">
+            {user.role}
+          </span>
+          {user.appRole ? (
+            <>
+              {" "}
+              — بسته: {user.appRole.nameFa}{" "}
+              <span className="font-mono text-xs" data-latin-nums="true">
+                ({user.appRole.code})
+              </span>
+            </>
+          ) : null}
+        </p>
+        <AssignAppRoleForm
+          userId={user.id}
+          currentAppRoleId={user.appRoleId}
+          roles={assignableRoles}
+        />
+      </section>
 
       <section className="border border-ink/20 p-4">
         <h2 className="mb-4 text-sm font-semibold">ویرایش پروفایل</h2>

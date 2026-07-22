@@ -8,19 +8,10 @@ import { RunHeader } from "@/components/payroll/run-header";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import {
-  canAccessPayroll,
-  canAdjustPayrollRun,
-  canGeneratePayroll,
+  hasPayrollAdminAccess,
 } from "@/lib/services/payroll/permissions";
 import { getPayrollRun } from "@/lib/services/payroll/runs/queries";
 import {
-  canApprove,
-  canLock,
-  canPay,
-  canReject,
-  canReopen,
-  canSubmitForReview,
-  canVoid,
   isPayrollRunLineImmutable,
 } from "@/lib/services/payroll/runs/transitions";
 
@@ -46,24 +37,24 @@ function skippedCountFromEvents(
 
 export default async function PayrollRunDetailPage({ params }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
 
   const { id } = await params;
-  const actor = { id: user.id, role: user.role };
   const run = await getPayrollRun(actor, id);
-  const canManage = canGeneratePayroll(user.role);
-  const canAdjust =
-    canAdjustPayrollRun(user.role) && !isPayrollRunLineImmutable(run.status);
+  // Page already gated by payroll.admin — UI mirrors service (collapsed matrix).
+  const canManage = true;
+  const canAdjust = !isPayrollRunLineImmutable(run.status);
   const skippedCount = skippedCountFromEvents(run.events);
 
   const workflow = {
-    canSubmit: canSubmitForReview(user.role, run.status),
-    canApprove: canApprove(user.role, run.status),
-    canReject: canReject(user.role, run.status),
-    canLock: canLock(user.role, run.status),
-    canPay: canPay(user.role, run.status),
-    canVoid: canVoid(user.role, run.status),
-    canReopen: canReopen(user.role, run.status),
+    canSubmit: run.status === "GENERATED",
+    canApprove: run.status === "IN_REVIEW",
+    canReject: run.status === "IN_REVIEW",
+    canLock: run.status === "APPROVED",
+    canPay: run.status === "LOCKED",
+    canVoid: run.status === "LOCKED" || run.status === "PAID",
+    canReopen: user.role === "SUPER_ADMIN" && run.status === "LOCKED",
   };
 
   return (

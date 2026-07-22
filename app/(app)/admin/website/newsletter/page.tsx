@@ -17,12 +17,12 @@ export default async function WebsiteNewsletterAdminPage({
   searchParams,
 }: PageProps) {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
   const params = await searchParams;
   const page = Math.max(1, Number(params.page ?? "1") || 1);
   const result = await listWebsiteNewsletterSubscribers(
-    { id: user.id, role: user.role },
+    { id: user.id, role: user.role, appRoleId: user.appRoleId },
     { includeInactive: true, page, pageSize: 50 },
   );
 

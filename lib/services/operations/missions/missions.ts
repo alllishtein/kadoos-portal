@@ -27,7 +27,7 @@ function parseOptionalDate(value: string | null | undefined): Date | null {
 }
 
 export async function createMission(actor: Actor, raw: unknown) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = createMissionSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid mission", "VALIDATION");
@@ -70,7 +70,7 @@ export async function updateMission(
   missionId: string,
   raw: unknown,
 ) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = updateMissionSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid mission", "VALIDATION");
@@ -125,7 +125,7 @@ export async function updateMission(
 }
 
 export async function getMission(actor: Actor, missionId: string) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const row = await findMissionById(prisma, missionId);
   if (!row) {
     throw new OperationsServiceError("Not found", "NOT_FOUND");

@@ -77,7 +77,41 @@ export const departmentOperatorCreateSchema = z.object({
   userId: z.string().cuid(),
 });
 
+const departmentSlugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z][a-z0-9_-]{1,62}$/, "INVALID_SLUG");
+
+export const departmentCreateSchema = z.object({
+  nameFa: z.string().trim().min(1).max(120),
+  slug: departmentSlugSchema,
+  managerId: z
+    .preprocess(
+      (value) => (value === "" || value == null ? null : value),
+      z.string().cuid().nullable(),
+    )
+    .optional(),
+});
+
+export const departmentUpdateSchema = z
+  .object({
+    nameFa: z.string().trim().min(1).max(120).optional(),
+    managerId: z
+      .preprocess(
+        (value) => (value === "" || value == null ? null : value),
+        z.string().cuid().nullable(),
+      )
+      .optional(),
+  })
+  .refine(
+    (data) => data.nameFa !== undefined || data.managerId !== undefined,
+    { message: "EMPTY_UPDATE" },
+  );
+
 export type CompanyCreateInput = z.infer<typeof companyCreateSchema>;
 export type CompanyUpdateInput = z.infer<typeof companyUpdateSchema>;
 export type ProjectCreateInput = z.infer<typeof projectCreateSchema>;
 export type ProjectUpdateInput = z.infer<typeof projectUpdateSchema>;
+export type DepartmentCreateInput = z.infer<typeof departmentCreateSchema>;
+export type DepartmentUpdateInput = z.infer<typeof departmentUpdateSchema>;

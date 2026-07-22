@@ -10,6 +10,9 @@ import { createCompany } from "@/lib/services/crm-admin/companies/create";
 import { deactivateCompany } from "@/lib/services/crm-admin/companies/deactivate";
 import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { updateCompany } from "@/lib/services/crm-admin/companies/update";
+import { createDepartment } from "@/lib/services/crm-admin/departments/create";
+import { deactivateDepartment } from "@/lib/services/crm-admin/departments/deactivate";
+import { updateDepartment } from "@/lib/services/crm-admin/departments/update";
 import { CrmAdminServiceError } from "@/lib/services/crm-admin/errors";
 import { assignDepartmentOperator } from "@/lib/services/crm-admin/operators/assign";
 import { removeDepartmentOperator } from "@/lib/services/crm-admin/operators/unassign";
@@ -79,6 +82,21 @@ function conflictFa(message: string): string {
   ) {
     return "حذف آخرین اپراتور دپارتمان مجاز نیست.";
   }
+  if (message.includes("Department slug already exists")) {
+    return "شناسه دپارتمان تکراری است.";
+  }
+  if (message.includes("open tickets")) {
+    return "امکان غیرفعال‌سازی دپارتمان نیست — تیکت باز وجود دارد.";
+  }
+  if (message.includes("Manager must be a staff")) {
+    return "مدیر دپارتمان باید کاربر داخلی (پرسنل) باشد.";
+  }
+  if (message.includes("Manager user is inactive")) {
+    return "کاربر انتخاب‌شده برای مدیر غیرفعال است.";
+  }
+  if (message.includes("Manager user not found")) {
+    return "کاربر مدیر یافت نشد.";
+  }
   if (message.includes("Operator update conflict")) {
     return "تغییر هم‌زمان اپراتورها رخ داد؛ دوباره تلاش کنید.";
   }
@@ -105,7 +123,7 @@ function mapError(error: unknown): OrganizationsActionResult {
 
 async function actor() {
   const user = await requireAuth();
-  return { id: user.id, role: user.role };
+  return { id: user.id, role: user.role, appRoleId: user.appRoleId };
 }
 
 function revalidateOrganizations(opts?: {
@@ -223,6 +241,42 @@ export async function unassignProjectMemberAction(
     const a = await actor();
     const data = await unassignProjectMember(a, projectId, assignmentId);
     revalidateOrganizations({ projectId });
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function createDepartmentAction(raw: unknown) {
+  let id: string | undefined;
+  try {
+    const a = await actor();
+    const row = await createDepartment(a, raw);
+    id = row.id;
+    revalidateOrganizations({ departmentId: id });
+  } catch (error) {
+    return mapError(error);
+  }
+  if (id) redirect(`/admin/organizations/departments/${id}`);
+  return { ok: false as const, code: "INTERNAL", message: FA.INTERNAL };
+}
+
+export async function updateDepartmentAction(id: string, raw: unknown) {
+  try {
+    const a = await actor();
+    const data = await updateDepartment(a, id, raw);
+    revalidateOrganizations({ departmentId: id });
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deactivateDepartmentAction(id: string) {
+  try {
+    const a = await actor();
+    const data = await deactivateDepartment(a, id);
+    revalidateOrganizations({ departmentId: id });
     return { ok: true as const, data };
   } catch (error) {
     return mapError(error);

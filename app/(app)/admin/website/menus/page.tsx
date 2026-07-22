@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "منوها — CMS" };
 
 export default async function WebsiteMenusAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const menus = await listWebsiteMenus({ id: user.id, role: user.role });
+  const menus = await listWebsiteMenus({ id: user.id, role: user.role, appRoleId: user.appRoleId });
 
   return (
     <div className="flex flex-col gap-6">

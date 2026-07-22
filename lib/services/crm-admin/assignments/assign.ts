@@ -25,7 +25,7 @@ export async function assignProjectMember(
   projectId: string,
   raw: unknown,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = projectAssignmentCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid assignment input", "VALIDATION");

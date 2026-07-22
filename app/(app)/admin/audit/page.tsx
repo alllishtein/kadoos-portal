@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { getAuditFeed } from "@/lib/services/audit/feed";
-import { canAccessAuditAdmin } from "@/lib/services/audit/permissions";
+import { hasAuditAdminAccess } from "@/lib/services/audit/permissions";
 
 export const metadata: Metadata = { title: "حسابرسی سراسری" };
 
@@ -19,13 +19,11 @@ type PageProps = {
 
 export default async function AuditPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessAuditAdmin(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasAuditAdminAccess(actor))) redirect("/dashboard");
 
   const params = await searchParams;
-  const feed = await getAuditFeed(
-    { id: user.id, role: user.role },
-    params,
-  );
+  const feed = await getAuditFeed(actor, params);
 
   return (
     <div className="flex flex-col gap-6">

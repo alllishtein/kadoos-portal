@@ -29,12 +29,13 @@ export function CreateTicketForm({ role, departments }: CreateTicketFormProps) {
   const router = useRouter();
   const canPickDept = STAFF_CAN_PICK_DEPT.includes(role);
   const defaultSlug =
-    (departments.find((d) => d.slug === "general")?.slug as DepartmentSlug) ??
+    departments.find((d) => d.slug === "general")?.slug ??
+    departments[0]?.slug ??
     "general";
 
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [departmentSlug, setDepartmentSlug] = useState<DepartmentSlug>(defaultSlug);
+  const [departmentSlug, setDepartmentSlug] = useState(defaultSlug);
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
 
@@ -98,7 +99,7 @@ export function CreateTicketForm({ role, departments }: CreateTicketFormProps) {
           <select
             id="department"
             value={departmentSlug}
-            onChange={(e) => setDepartmentSlug(e.target.value as DepartmentSlug)}
+            onChange={(e) => setDepartmentSlug(e.target.value)}
             className="h-11 w-full rounded-[var(--radius-sm)] border border-ink/25 bg-paper px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-line"
           >
             {departments.map((dept) => (

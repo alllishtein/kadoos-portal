@@ -16,7 +16,7 @@ export async function listAssignmentsByProject(
   actor: Actor,
   projectId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const project = await findProjectForAssignment(prisma, projectId);
   if (!project) {
     throw new CrmAdminServiceError("Project not found", "NOT_FOUND");
@@ -34,7 +34,7 @@ export async function listAssignmentsByEmployee(
   actor: Actor,
   userId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const employee = await findEmployeeUserForAssignment(prisma, userId);
   if (!employee?.employeeProfile) {
     throw new CrmAdminServiceError("Employee not found", "NOT_FOUND");
@@ -52,7 +52,7 @@ export async function listAssignableEmployees(
   actor: Actor,
   projectId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const project = await findProjectForAssignment(prisma, projectId);
   if (!project) {
     throw new CrmAdminServiceError("Project not found", "NOT_FOUND");

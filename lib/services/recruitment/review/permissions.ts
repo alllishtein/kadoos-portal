@@ -1,10 +1,16 @@
 import type { CooperationSubmissionStatus, Role } from "@prisma/client";
 
+import { hasPermission } from "@/lib/auth/permissions/resolve";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { RecruitmentReviewError } from "./errors";
 
+/** @deprecated Prefer async hasReviewAdminAccess(actor). */
 export function isReviewAdmin(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "CRM_SUPPORT_AGENT";
+}
+
+export async function hasReviewAdminAccess(actor: Actor): Promise<boolean> {
+  return hasPermission(actor, "recruitment.review");
 }
 
 export function assertNotArchived(status: CooperationSubmissionStatus) {
@@ -13,39 +19,37 @@ export function assertNotArchived(status: CooperationSubmissionStatus) {
   }
 }
 
-/** Status change: SUPER_ADMIN always; CRM only if assignee. */
-export function canChangeStatus(
+/** Status change: review permission required; CRM agents only if assignee. */
+export async function canChangeStatus(
   actor: Actor,
   assignedReviewerId: string | null,
-): boolean {
-  if (actor.role === "SUPER_ADMIN") return true;
+): Promise<boolean> {
+  if (!(await hasPermission(actor, "recruitment.review"))) return false;
   if (actor.role === "CRM_SUPPORT_AGENT") {
     return assignedReviewerId === actor.id;
   }
-  return false;
+  return true;
 }
 
-/** Assign reviewer: SUPER_ADMIN or CRM (not gated by assignee). */
-export function canAssignReviewer(actor: Actor): boolean {
-  return isReviewAdmin(actor.role);
+export async function canAssignReviewer(actor: Actor): Promise<boolean> {
+  return hasReviewAdminAccess(actor);
 }
 
-/** Notes / interviews: CRM or admin; CRM may act without being assignee (editability), but archived blocked separately. */
-export function canMutateReviewContent(actor: Actor): boolean {
-  return isReviewAdmin(actor.role);
+export async function canMutateReviewContent(actor: Actor): Promise<boolean> {
+  return hasReviewAdminAccess(actor);
 }
 
-export function assertCanChangeStatus(
+export async function assertCanChangeStatus(
   actor: Actor,
   assignedReviewerId: string | null,
 ) {
-  if (!canChangeStatus(actor, assignedReviewerId)) {
+  if (!(await canChangeStatus(actor, assignedReviewerId))) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertReviewAdmin(actor: Actor) {
-  if (!isReviewAdmin(actor.role)) {
+export async function assertReviewAdmin(actor: Actor) {
+  if (!(await hasReviewAdminAccess(actor))) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
 }

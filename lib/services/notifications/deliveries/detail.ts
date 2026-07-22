@@ -4,7 +4,7 @@ import type { Actor } from "@/lib/services/crm/visibility";
 import { getSmsProviderSelection } from "@/lib/providers/sms";
 import { NOTIFICATION_CATALOG } from "@/lib/services/notifications/catalog";
 import { NotificationServiceError } from "@/lib/services/notifications/errors";
-import { canViewNotificationDeliveries } from "@/lib/services/notifications/permissions";
+import { hasNotificationAdminAccess } from "@/lib/services/notifications/permissions";
 
 import { isDeliveryRetryable } from "./dto";
 import { findActiveTemplate, findDeliveryById } from "./repository";
@@ -87,8 +87,8 @@ export type DeliveryDetailResponse = {
   } | null;
 };
 
-function assertDeliveryAdmin(actor: Actor): void {
-  if (!canViewNotificationDeliveries(actor.role)) {
+async function assertDeliveryAdmin(actor: Actor): Promise<void> {
+  if (!(await hasNotificationAdminAccess(actor))) {
     throw new NotificationServiceError("FORBIDDEN", "FORBIDDEN");
   }
 }
@@ -151,7 +151,7 @@ export async function getDeliveryDetail(
   actor: Actor,
   id: string,
 ): Promise<DeliveryDetailResponse> {
-  assertDeliveryAdmin(actor);
+  await assertDeliveryAdmin(actor);
 
   if (!id?.trim()) {
     throw new NotificationServiceError("VALIDATION", "VALIDATION");

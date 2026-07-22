@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "رسانه — CMS" };
 
 export default async function WebsiteMediaAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role }))) redirect("/dashboard");
+  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
 
-  const items = await listWebsiteMedia({ id: user.id, role: user.role });
+  const items = await listWebsiteMedia({ id: user.id, role: user.role, appRoleId: user.appRoleId });
 
   return (
     <div className="flex flex-col gap-6">

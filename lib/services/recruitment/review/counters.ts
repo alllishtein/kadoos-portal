@@ -15,7 +15,7 @@ export type RecruitmentCounters = {
 export async function getRecruitmentCounters(
   actor: Actor,
 ): Promise<RecruitmentCounters> {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
 
   const [grouped, myReviews, unassigned] = await Promise.all([
     prisma.cooperationSubmission.groupBy({

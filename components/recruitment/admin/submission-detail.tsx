@@ -74,10 +74,17 @@ type DetailProps = {
   };
 };
 
-export function SubmissionDetail({ actor, reviewers, submission }: DetailProps) {
+export async function SubmissionDetail({
+  actor,
+  reviewers,
+  submission,
+}: DetailProps) {
   const ticket = submission.tickets[0] ?? null;
   const readOnly = submission.status === "ARCHIVED";
-  const statusAllowed = canChangeStatus(actor, submission.assignedReviewerId);
+  const statusAllowed = await canChangeStatus(
+    actor,
+    submission.assignedReviewerId,
+  );
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

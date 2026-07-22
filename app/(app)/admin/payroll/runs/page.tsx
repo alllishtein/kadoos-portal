@@ -8,7 +8,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { listPeriods } from "@/lib/services/payroll/periods";
 import {
-  canAccessPayroll,
+  hasPayrollAdminAccess,
   canGeneratePayroll,
 } from "@/lib/services/payroll/permissions";
 import { listPayrollRuns } from "@/lib/services/payroll/runs/queries";
@@ -21,9 +21,9 @@ type PageProps = {
 
 export default async function PayrollRunsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
-  if (!canAccessPayroll(user.role)) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await hasPayrollAdminAccess(actor))) redirect("/dashboard");
 
-  const actor = { id: user.id, role: user.role };
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
   const pageSize = 20;
