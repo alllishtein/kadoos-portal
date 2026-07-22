@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: appRoot,
   },
+  /**
+   * Allow other devices on the LAN to load Next.js dev assets (/_next/*).
+   * Without this, `next dev -H 0.0.0.0` serves HTML but blocks JS/HMR for
+   * remote Origins — login then falls back to a plain GET and OTP never runs.
+   *
+   * Put the Wi‑Fi IP of the machine running `next dev` here (see Network URL
+   * / terminal warning). Hotspot IPs change often — update and restart.
+   */
+  allowedDevOrigins: ["192.168.43.165"],
   // Keep heavy/native Node packages out of the Turbopack/Webpack server graph.
   // @prisma/client is already on Next's default external list.
   serverExternalPackages: [
