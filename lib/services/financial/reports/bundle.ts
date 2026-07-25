@@ -45,7 +45,7 @@ export async function getFinanceReports(
   rawFilters: unknown = {},
 ): Promise<FinanceReportBundle> {
   // P2 M3: ACCOUNTANT may view filtered reports to use the same export UX.
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
 
   const { filters, range, where } = parseFinanceReportQuery(rawFilters);
   const aggregates = await aggregateFinanceReports(where);

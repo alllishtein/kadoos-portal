@@ -8,7 +8,7 @@ import { assertCrmAdminAccess } from "../permissions";
 import { findProjectById, projectListSelect } from "./repository";
 
 export async function listProjects(actor: Actor, raw: unknown) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = projectListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid query", "VALIDATION");
@@ -50,7 +50,7 @@ export async function listProjects(actor: Actor, raw: unknown) {
 }
 
 export async function getProject(actor: Actor, id: string) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const project = await findProjectById(prisma, id);
   if (!project) {
     throw new CrmAdminServiceError("Project not found", "NOT_FOUND");

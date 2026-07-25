@@ -53,7 +53,7 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 
 ### 1.3 Implemented scope (v1.0.0)
 
-**Shipped complete:** Foundation, Authentication, Tickets, Recruitment (+ review), Finance Phase 1–2, Daily Operations P1–P5, Payroll P1–P5, Notifications N1–N4 + N4b, CRM Admin M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Search & Global Audit M0–M4, Global Search & Discovery M0–M2.
+**Shipped complete:** Foundation, Authentication, Tickets, Recruitment (+ review), Finance Phase 1–2, Daily Operations P1–P5, Payroll P1–P5, Notifications N1–N4 + N4b, CRM Admin M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Search & Global Audit M0–M4, Global Search & Discovery M0–M2, **Licensing M1–M4**.
 
 **Deferred (not v1 blockers):** Global Search M3 (optional FTS / `SearchDocument`), Global Search M4 docs closeout, dashboard chart *rendering* (DTOs exist), optional notification delivery CSV, Future Phase 2 vision items.
 
@@ -119,6 +119,15 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 - **S3-compatible** object storage selectable via `STORAGE_PROVIDER=s3` (generic API — AWS, Arvan, Liara, MinIO, etc.; not AWS-only)
 - Private authenticated downloads: local streams through server; S3 uses short-TTL presigned GET redirect after domain ACL
 - Payslip PDF font: `assets/fonts/Vazirmatn-Regular.ttf`
+
+### Licensing
+
+- Platform service: `lib/services/licensing/` (verify, apply, snapshot, assert)
+- Deployment-wide module entitlements via offline signed keys (ADR-037); enforcement in domain `permissions.ts`, not middleware
+- SUPER_ADMIN apply/view: `/admin/license`, `GET|POST /api/admin/license/*`
+- Public verification keys: `LICENSE_PUBLIC_KEYS_JSON` or `LICENSE_PUBLIC_KEY_PEM` (`keyId === "default"`)
+- Bootstrap: no active license → all modules locked except auth + `/admin/license`
+- Operator runbook: `docs/licensing-implementation-plan.md` §15
 
 ### Exports & reporting
 
@@ -199,6 +208,7 @@ kadoos-portal/
 | Search | `lib/services/search/` | Federated discovery |
 | Audit | `lib/services/audit/` | Global `AuditEvent` ledger |
 | User Admin | `lib/services/user-admin/` | SUPER_ADMIN staff lifecycle |
+| Licensing | `lib/services/licensing/` | Offline signed deployment entitlements (ADR-037) |
 
 ### 3.3 Service layer
 
@@ -410,6 +420,16 @@ Invalidation: domain mutations call `revalidateTag("dashboard", …)` / `revalid
 | **Dependencies** | Existing join tables consumed by tickets/ops |
 | **Extension points** | Do not invent a second routing model |
 
+### 4.13 Licensing (deployment entitlements)
+
+| | |
+|--|--|
+| **Purpose** | Gate product modules per deployment without redeploy; trial/full SKUs via signed keys |
+| **Capabilities** | Ed25519 verify; `LicenseRecord` history; service-layer `MODULE_LOCKED`; SUPER_ADMIN apply UI; bootstrap deny-all; landing-route resolver; sidebar lock badges |
+| **Important files** | `lib/services/licensing/**`, `lib/constants/licensed-modules.ts`, `app/(app)/admin/license/**`, `app/api/admin/license/**`, `lib/navigation/resolve-app-landing.ts`, ADR-037 |
+| **Dependencies** | Env public key(s); SUPER_ADMIN actor; audit `SYSTEM` / `LICENSE_APPLIED` on apply |
+| **Extension points** | Optional M5 hybrid online refresh (shrink-only); new modules default locked until in vendor key |
+
 ---
 
 ## 5. Important ADR Decisions
@@ -437,6 +457,7 @@ Future developers must **preserve** these unless a new ADR explicitly supersedes
 | **027** | Shared finance filter pipeline; streaming CSV; ACCOUNTANT export ACL | HTML/CSV totals must not drift |
 | **028** | Hybrid `AuditEvent` ledger; fail-closed dual-write; SUPER_ADMIN global feed | Domain events ≠ global ledger |
 | **029** | Federated global search; optional FTS only after measurement | No remote search engine in v1 |
+| **037** | Offline signed deployment licensing; module-level assert; bootstrap deny-all; `/admin/license` exempt | Do not enforce in middleware/UI only; never delete data on lock |
 
 **Note:** There is **no ADR-026**; User Admin audit is folded into ADR-028 `USER_ADMIN` emissions.
 

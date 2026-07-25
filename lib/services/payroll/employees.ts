@@ -28,7 +28,7 @@ const employeeInclude = {
 } satisfies Prisma.EmployeeProfileInclude;
 
 export async function listEmployees(actor: Actor, raw: unknown) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const parsed = employeeListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid query", "VALIDATION");
@@ -68,7 +68,7 @@ export async function listEmployees(actor: Actor, raw: unknown) {
 }
 
 export async function getEmployee(actor: Actor, id: string) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const row = await prisma.employeeProfile.findUnique({
     where: { id },
     include: {
@@ -85,7 +85,7 @@ export async function getEmployee(actor: Actor, id: string) {
 }
 
 export async function createEmployee(actor: Actor, raw: unknown) {
-  assertManageEmployees(actor);
+  await assertManageEmployees(actor);
   const parsed = employeeProfileCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -140,7 +140,7 @@ export async function createEmployee(actor: Actor, raw: unknown) {
 }
 
 export async function updateEmployee(actor: Actor, id: string, raw: unknown) {
-  assertManageEmployees(actor);
+  await assertManageEmployees(actor);
   const parsed = employeeProfileUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -198,7 +198,7 @@ export async function updateEmployee(actor: Actor, id: string, raw: unknown) {
 
 /** Staff users eligible to become payroll employees (no profile yet). */
 export async function listEligibleUsers(actor: Actor) {
-  assertManageEmployees(actor);
+  await assertManageEmployees(actor);
   return prisma.user.findMany({
     where: {
       isActive: true,

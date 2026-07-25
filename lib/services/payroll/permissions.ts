@@ -1,7 +1,12 @@
-import type { Role } from "@prisma/client";
+import { LicensedModule, type Role } from "@prisma/client";
 
 import type { Actor } from "@/lib/services/crm/visibility";
+import { assertModuleLicensed } from "@/lib/services/licensing";
 import { PayrollServiceError } from "./errors";
+
+async function assertPayrollLicensed() {
+  await assertModuleLicensed(LicensedModule.PAYROLL);
+}
 
 /** HR + finance + admin may enter payroll admin area. */
 export function canAccessPayroll(role: Role): boolean {
@@ -101,97 +106,113 @@ export function canExportPayroll(role: Role): boolean {
   );
 }
 
-export function assertPayrollAccess(actor: Actor) {
+export async function assertPayrollAccess(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canAccessPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertPayrollReportAccess(actor: Actor) {
+export async function assertPayrollReportAccess(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canAccessPayrollReports(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertPayrollExportAccess(actor: Actor) {
+export async function assertPayrollExportAccess(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canExportPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManageEmployees(actor: Actor) {
+export async function assertManageEmployees(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canManageEmployees(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManageCompensation(actor: Actor) {
+export async function assertManageCompensation(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canManageCompensation(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManageAdvances(actor: Actor) {
+export async function assertManageAdvances(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canManageAdvances(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertManagePeriods(actor: Actor) {
+export async function assertManagePeriods(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canManagePeriods(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertGeneratePayroll(actor: Actor) {
+export async function assertGeneratePayroll(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canGeneratePayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertAdjustPayrollRun(actor: Actor) {
+export async function assertAdjustPayrollRun(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canAdjustPayrollRun(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertSubmitPayrollForReview(actor: Actor) {
+export async function assertSubmitPayrollForReview(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canSubmitPayrollForReview(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertApprovePayroll(actor: Actor) {
+export async function assertApprovePayroll(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canApprovePayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertRejectPayroll(actor: Actor) {
+export async function assertRejectPayroll(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canRejectPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertLockPayroll(actor: Actor) {
+export async function assertLockPayroll(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canLockPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertVoidPayroll(actor: Actor) {
+export async function assertVoidPayroll(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canVoidPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertReopenPayroll(actor: Actor) {
+export async function assertReopenPayroll(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canReopenPayroll(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertPayPayrollRun(actor: Actor) {
+export async function assertPayPayrollRun(actor: Actor) {
+  await assertPayrollLicensed();
   if (!canPayPayrollRun(actor.role)) {
     throw new PayrollServiceError("Forbidden", "FORBIDDEN");
   }

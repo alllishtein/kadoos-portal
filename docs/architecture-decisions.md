@@ -4,8 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-18 (ADR-021 N4b multi-gateway note; ADR-029 accepted;
-production readiness pass: shared CSV util `lib/utils/csv-stream.ts`)
+**Last updated:** 2026-07-21 (ADR-037 licensing M3)
 
 ---
 
@@ -564,6 +563,63 @@ and `disposition` to `ResponseContentDisposition` / `ResponseContentType` on
 the underlying `GetObjectCommand`.
 
 **Status:** Accepted (shipped 2026-07-20).
+
+---
+
+## ADR-037 — Deployment licensing via offline signed keys
+
+**Decision:** Entitlements are enforced **deployment-wide** (single customer per
+deployment) via cryptographically signed license strings. The vendor signs a
+compact JSON payload (`customerLabel`, `modules[]`, `issuedAt`, optional
+`expiresAt`, optional `tier`, required `keyId`) with an Ed25519 private key
+held **outside the repo**. Wire format is
+`base64url(payloadUtf8).base64url(signature)` — not JWT. The portal loads
+public key(s) from env (`LICENSE_PUBLIC_KEYS_JSON` map preferred;
+`LICENSE_PUBLIC_KEY_PEM` only when `keyId === "default"`). SUPER_ADMIN applies
+a key through `/admin/license` (M3 UI); `applyLicense` verifies, transactionally
+supersedes prior `ACTIVE` rows, and inserts a new `LicenseRecord`. Enforcement
+calls `assertModuleLicensed()` from domain service permission entry points
+(ADR-004) in M2+ — not middleware and not UI-only gates. Module granularity
+matches `LicensedModule`. Locking hides access; **never deletes** domain data on
+downgrade.
+
+**Bootstrap (L15):** A fresh deployment with **no** ACTIVE `LicenseRecord`
+denies every module (`isModuleLicensed` → false; `assertModuleLicensed` →
+`MODULE_LOCKED`). **No grace timer.** The following paths are **exempt** from
+license checks (deliberate — not incidental public-path handling):
+
+| Exemption | Rationale |
+|-----------|-----------|
+| Authentication (`/login`, `/api/auth/**`, OTP/session flows) | Must sign in before any license can be applied |
+| `/api/health` | Infra probe |
+| `/admin/license` (view + apply — M3 UI) | Bootstrap surface for SUPER_ADMIN |
+| `logoutAction` | Session teardown |
+| `/api/cron/notifications/dispatch` | Infra cron (`CRON_SECRET`; no user actor) |
+| Notifications **inbox** (`/notifications`, `/api/notifications/**` except admin templates/deliveries/dispatch) | Delivery surface for licensed modules; unread bell in layout |
+| `/profile/activity` | Personal staff history (account self-service), not global audit |
+| `/welcome` | Neutral empty state when no licensed module matches the signed-in role (post-login landing UX) |
+| Public marketing site `(marketing)/**` | Live public site must serve regardless of ERP license |
+| Public `/api/website/**` (media, forms, analytics, search suggest) | Same — public website infrastructure |
+| Recruitment public intake **is NOT exempt** — `/cooperate` and `/api/recruitment/**` gate on `RECRUITMENT` (blocked when locked so applications are not accepted into an unreviewable pipeline) |
+
+**Why:** Post-sale unlock must not require redeploy or developer involvement;
+env flags alone are trivially bypassed by anyone with server access. Documented
+deployments are standalone instances per customer, favoring offline verification
+without a runtime license-server dependency (Option A). Option B/C deferred.
+
+**Implications:**
+
+- Additive migration: `LicensedModule`, `LicenseStatus`, `LicenseRecord`; optional
+  `User.licensesApplied` relation.
+- New bounded context: `lib/services/licensing/` — `verifyLicenseKey`,
+  `applyLicense`, `getLicenseSnapshot`, `isModuleLicensed`, `assertModuleLicensed`.
+- Node built-in `crypto` only — no `jsonwebtoken` / `jose`.
+- API error code `MODULE_LOCKED` (403); verify failures use `VALIDATION`.
+- Request-scoped memo + short process TTL for snapshot; invalidate on apply.
+- Vendor keygen CLI stays out-of-repo (plan appendix §13).
+- M2: `lib/api/license-error.ts` maps `LicenseServiceError` in domain API helpers.
+
+**Status:** Accepted (Licensing M1 shipped 2026-07-21; M2 enforcement wiring shipped 2026-07-21; M3 admin UI shipped 2026-07-21).
 
 ---
 

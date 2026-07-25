@@ -1,9 +1,14 @@
-import type { Role } from "@prisma/client";
+import { LicensedModule, type Role } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { assertModuleLicensed } from "@/lib/services/licensing";
 import type { DbClient } from "@/lib/services/recruitment/repository";
 import { OperationsServiceError } from "./errors";
+
+async function assertOperationsLicensed() {
+  await assertModuleLicensed(LicensedModule.OPERATIONS);
+}
 
 export function canManageMissions(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "OPERATIONS_MANAGER";
@@ -21,13 +26,15 @@ export function canBypassProjectAssignment(role: Role): boolean {
   return role === "SUPER_ADMIN" || role === "OPERATIONS_MANAGER";
 }
 
-export function assertMissionAccess(actor: Actor) {
+export async function assertMissionAccess(actor: Actor) {
+  await assertOperationsLicensed();
   if (!canManageMissions(actor.role)) {
     throw new OperationsServiceError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertSiteVisitAccess(actor: Actor) {
+export async function assertSiteVisitAccess(actor: Actor) {
+  await assertOperationsLicensed();
   if (!canAccessSiteVisits(actor.role)) {
     throw new OperationsServiceError("Forbidden", "FORBIDDEN");
   }
@@ -49,6 +56,7 @@ export async function assertInspectorCanAccessProject(
   projectId: string,
   db: DbClient = prisma,
 ) {
+  await assertOperationsLicensed();
   if (canBypassProjectAssignment(actor.role)) return;
 
   if (actor.role !== "FIELD_INSPECTOR") {

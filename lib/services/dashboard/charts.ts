@@ -8,11 +8,13 @@ import { getFinanceReports } from "@/lib/services/financial/reports";
 import { getOperationsReadScope } from "@/lib/services/operations/calendar/permissions";
 import { getHistoricalPayrollReport } from "@/lib/services/payroll/reports/summary";
 import { getPersianMonthBounds } from "@/lib/utils/persian-date";
+import type { LicenseSnapshot } from "@/lib/services/licensing";
 import { listRecentPersianMonthKeys } from "./cache";
 import {
   canViewOperationsWidget,
   canViewPayrollWidget,
   canViewTicketWidget,
+  isWidgetLicensed,
 } from "./permissions";
 
 export type ChartDataset = {
@@ -44,10 +46,36 @@ function emptyBundle(): DashboardChartBundle {
   };
 }
 
+function canViewPayrollChart(role: Role, snapshot: LicenseSnapshot): boolean {
+  return (
+    canViewPayrollWidget(role) && isWidgetLicensed(snapshot, "payroll")
+  );
+}
+
+function canViewFinanceChart(role: Role, snapshot: LicenseSnapshot): boolean {
+  return (
+    canAccessFinancialReports(role) && isWidgetLicensed(snapshot, "finance")
+  );
+}
+
+function canViewTicketChart(role: Role, snapshot: LicenseSnapshot): boolean {
+  return canViewTicketWidget(role) && isWidgetLicensed(snapshot, "tickets");
+}
+
+function canViewOperationsChart(
+  role: Role,
+  snapshot: LicenseSnapshot,
+): boolean {
+  return (
+    canViewOperationsWidget(role) && isWidgetLicensed(snapshot, "operations")
+  );
+}
+
 async function buildPayrollTrend(
   actor: Actor,
+  snapshot: LicenseSnapshot,
 ): Promise<ChartReadySeries | null> {
-  if (!canViewPayrollWidget(actor.role)) return null;
+  if (!canViewPayrollChart(actor.role, snapshot)) return null;
 
   const history = await getHistoricalPayrollReport(actor, {
     page: 1,
@@ -87,8 +115,9 @@ async function buildPayrollTrend(
 
 async function buildFinanceTrend(
   actor: Actor,
+  snapshot: LicenseSnapshot,
 ): Promise<ChartReadySeries | null> {
-  if (!canAccessFinancialReports(actor.role)) return null;
+  if (!canViewFinanceChart(actor.role, snapshot)) return null;
 
   const reports = await getFinanceReports(actor);
   return {
@@ -112,8 +141,9 @@ async function buildFinanceTrend(
 
 async function buildTicketTrend(
   actor: Actor,
+  snapshot: LicenseSnapshot,
 ): Promise<ChartReadySeries | null> {
-  if (!canViewTicketWidget(actor.role)) return null;
+  if (!canViewTicketChart(actor.role, snapshot)) return null;
 
   const visibility = await ticketWhereForRole(actor);
   const months = listRecentPersianMonthKeys(6);
@@ -147,8 +177,9 @@ async function buildTicketTrend(
 
 async function buildOperationsTrend(
   actor: Actor,
+  snapshot: LicenseSnapshot,
 ): Promise<ChartReadySeries | null> {
-  if (!canViewOperationsWidget(actor.role)) return null;
+  if (!canViewOperationsChart(actor.role, snapshot)) return null;
 
   const scope = await getOperationsReadScope(actor);
   const months = listRecentPersianMonthKeys(6);
@@ -209,26 +240,27 @@ async function buildOperationsTrend(
 
 /**
  * Chart-ready series only. No chart library and no rendering.
- * Each series is null when the actor's ACL forbids that domain.
+ * Each series is null when the actor's ACL or license forbids that domain.
  */
 export async function getDashboardChartBundle(
   actor: Actor,
+  snapshot: LicenseSnapshot,
 ): Promise<DashboardChartBundle> {
   const role: Role = actor.role;
   if (
-    !canViewPayrollWidget(role) &&
-    !canAccessFinancialReports(role) &&
-    !canViewTicketWidget(role) &&
-    !canViewOperationsWidget(role)
+    !canViewPayrollChart(role, snapshot) &&
+    !canViewFinanceChart(role, snapshot) &&
+    !canViewTicketChart(role, snapshot) &&
+    !canViewOperationsChart(role, snapshot)
   ) {
     return emptyBundle();
   }
 
   const [payroll, finance, tickets, operations] = await Promise.all([
-    buildPayrollTrend(actor),
-    buildFinanceTrend(actor),
-    buildTicketTrend(actor),
-    buildOperationsTrend(actor),
+    buildPayrollTrend(actor, snapshot),
+    buildFinanceTrend(actor, snapshot),
+    buildTicketTrend(actor, snapshot),
+    buildOperationsTrend(actor, snapshot),
   ]);
 
   return { payroll, finance, tickets, operations };

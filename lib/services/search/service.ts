@@ -1,4 +1,9 @@
 import type { Actor } from "@/lib/services/crm/visibility";
+import { LicensedModule } from "@prisma/client";
+import {
+  assertModuleLicensed,
+  getLicenseSnapshot,
+} from "@/lib/services/licensing";
 import {
   normalizeScores,
   parseSearchTypes,
@@ -39,11 +44,13 @@ export async function globalSearch(
   actor: Actor,
   raw: unknown,
 ): Promise<SearchResponse> {
+  await assertModuleLicensed(LicensedModule.SEARCH);
   const query = parseSearchQuery(raw);
-  const adapters = adaptersForRequest(actor, query.types);
+  const snapshot = await getLicenseSnapshot();
+  const adapters = adaptersForRequest(actor, query.types, snapshot);
 
   const [exact, batches] = await Promise.all([
-    resolveExactHits(actor, query.q, query.types).catch((error) => {
+    resolveExactHits(actor, query.q, query.types, snapshot).catch((error) => {
       console.error("[search.exact]", error);
       return [] as SearchHit[];
     }),

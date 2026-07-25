@@ -8,7 +8,7 @@ import { assertCrmAdminAccess } from "../permissions";
 import { companyDetailSelect, companyListSelect, findCompanyById } from "./repository";
 
 export async function listCompanies(actor: Actor, raw: unknown) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = companyListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid query", "VALIDATION");
@@ -48,7 +48,7 @@ export async function listCompanies(actor: Actor, raw: unknown) {
 }
 
 export async function getCompany(actor: Actor, id: string) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const company = await findCompanyById(prisma, id);
   if (!company) {
     throw new CrmAdminServiceError("Company not found", "NOT_FOUND");

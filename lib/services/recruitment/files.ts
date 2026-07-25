@@ -10,6 +10,7 @@ import { prisma } from "@/lib/db/prisma";
 import { getStorageProvider } from "@/lib/providers/storage";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { RecruitmentServiceError } from "@/lib/services/recruitment/errors";
+import { assertRecruitmentOwner } from "@/lib/services/recruitment/permissions";
 import {
   countFilesOfType,
   createFileRecord,
@@ -17,17 +18,12 @@ import {
   findFileById,
   findSubmissionById,
 } from "@/lib/services/recruitment/repository";
+import { assertReviewAdmin } from "@/lib/services/recruitment/review/permissions";
 import {
   ALLOWED_UPLOAD_EXTENSIONS,
   ALLOWED_UPLOAD_MIMES,
   FILE_LIMITS,
 } from "@/lib/validations/recruitment";
-
-function assertOwner(actor: Actor, userId: string | null) {
-  if (!userId || userId !== actor.id) {
-    throw new RecruitmentServiceError("Forbidden", "FORBIDDEN");
-  }
-}
 
 function canDownload(actor: Actor, submissionUserId: string | null): boolean {
   if (actor.role === "SUPER_ADMIN" || actor.role === "CRM_SUPPORT_AGENT") {
@@ -55,7 +51,7 @@ export async function uploadSubmissionFile(
   if (!submission) {
     throw new RecruitmentServiceError("Not found", "NOT_FOUND");
   }
-  assertOwner(actor, submission.userId);
+  await assertRecruitmentOwner(actor, submission.userId);
   if (submission.status !== "DRAFT") {
     throw new RecruitmentServiceError("Submission is immutable", "IMMUTABLE");
   }
@@ -109,7 +105,7 @@ export async function deleteSubmissionFile(
   if (!file || file.submissionId !== submissionId) {
     throw new RecruitmentServiceError("Not found", "NOT_FOUND");
   }
-  assertOwner(actor, file.submission.userId);
+  await assertRecruitmentOwner(actor, file.submission.userId);
   if (file.submission.status !== "DRAFT") {
     throw new RecruitmentServiceError("Submission is immutable", "IMMUTABLE");
   }
@@ -124,8 +120,12 @@ export async function getDownloadableFile(actor: Actor, fileId: string) {
   if (!file) {
     throw new RecruitmentServiceError("Not found", "NOT_FOUND");
   }
-  if (!canDownload(actor, file.submission.userId)) {
+  if (isAdminRecruitmentRole(actor.role)) {
+    await assertReviewAdmin(actor);
+  } else if (!canDownload(actor, file.submission.userId)) {
     throw new RecruitmentServiceError("Forbidden", "FORBIDDEN");
+  } else {
+    await assertRecruitmentOwner(actor, file.submission.userId);
   }
 
   const storage = getStorageProvider();

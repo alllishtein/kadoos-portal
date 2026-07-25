@@ -13,13 +13,8 @@ import {
 } from "@/lib/services/recruitment/repository";
 import { notifyTicketCreated } from "@/lib/services/tickets/notify";
 import { createTicketInTransaction } from "@/lib/services/tickets/tickets";
+import { assertRecruitmentOwner } from "@/lib/services/recruitment/permissions";
 import { submitDraftSchema } from "@/lib/validations/recruitment";
-
-function assertOwner(actor: Actor, userId: string | null) {
-  if (!userId || userId !== actor.id) {
-    throw new RecruitmentServiceError("Forbidden", "FORBIDDEN");
-  }
-}
 
 /**
  * Finalize draft → SUBMITTED and ensure exactly one related ticket.
@@ -30,7 +25,7 @@ export async function submitDraft(actor: Actor, submissionId: string) {
     if (!submission) {
       throw new RecruitmentServiceError("Not found", "NOT_FOUND");
     }
-    assertOwner(actor, submission.userId);
+    await assertRecruitmentOwner(actor, submission.userId);
 
     if (submission.status !== "DRAFT") {
       // Idempotent re-submit: return existing ticket if any

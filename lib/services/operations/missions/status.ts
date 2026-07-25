@@ -23,7 +23,7 @@ export async function transitionMissionStatus(
   missionId: string,
   raw: unknown,
 ) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = missionStatusSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid status", "VALIDATION");

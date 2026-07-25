@@ -26,7 +26,7 @@ export async function assignDepartmentOperator(
   departmentId: string,
   raw: unknown,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = departmentOperatorCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid operator input", "VALIDATION");

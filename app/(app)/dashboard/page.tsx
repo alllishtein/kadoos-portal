@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { LicensedModule } from "@prisma/client";
 
 import { LazyFinanceTrendChart } from "@/components/dashboard/charts/lazy-finance-trend-chart";
 import { LazyOperationsTrendChart } from "@/components/dashboard/charts/lazy-operations-trend-chart";
@@ -16,7 +18,9 @@ import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
+import { resolveAppLandingRoute } from "@/lib/navigation/resolve-app-landing";
 import { getDashboardOverview } from "@/lib/services/dashboard/overview";
+import { getLicenseSnapshot, isModuleLicensed } from "@/lib/services/licensing";
 
 export const metadata: Metadata = {
   title: "داشبورد",
@@ -24,10 +28,14 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const user = await requireAuth();
-  const overview = await getDashboardOverview({
-    id: user.id,
-    role: user.role,
-  });
+  const snapshot = await getLicenseSnapshot();
+  const actor = { id: user.id, role: user.role };
+
+  if (!isModuleLicensed(snapshot, LicensedModule.DASHBOARD)) {
+    redirect(resolveAppLandingRoute(actor, snapshot));
+  }
+
+  const overview = await getDashboardOverview(actor);
 
   return (
     <div className="flex flex-col gap-8">

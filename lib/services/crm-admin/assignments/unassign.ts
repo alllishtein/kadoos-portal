@@ -18,7 +18,7 @@ export async function unassignProjectMember(
   projectId: string,
   assignmentId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
 
   return prisma.$transaction(async (tx) => {
     const [project, assignment] = await Promise.all([

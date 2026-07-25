@@ -12,7 +12,7 @@ export async function promoteExternalUser(
   id: string,
   raw: unknown,
 ) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userPromoteSchema.safeParse(raw);
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid input", "VALIDATION");

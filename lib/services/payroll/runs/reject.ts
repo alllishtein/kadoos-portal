@@ -16,7 +16,7 @@ export async function rejectPayrollRun(
   runId: string,
   raw: unknown,
 ) {
-  assertRejectPayroll(actor);
+  await assertRejectPayroll(actor);
 
   const parsed = payrollRunRejectSchema.safeParse(raw);
   if (!parsed.success) {

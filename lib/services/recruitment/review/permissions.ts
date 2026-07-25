@@ -1,6 +1,7 @@
 import type { CooperationSubmissionStatus, Role } from "@prisma/client";
 
 import type { Actor } from "@/lib/services/crm/visibility";
+import { assertRecruitmentModule } from "@/lib/services/recruitment/permissions";
 import { RecruitmentReviewError } from "./errors";
 
 export function isReviewAdmin(role: Role): boolean {
@@ -35,16 +36,18 @@ export function canMutateReviewContent(actor: Actor): boolean {
   return isReviewAdmin(actor.role);
 }
 
-export function assertCanChangeStatus(
+export async function assertCanChangeStatus(
   actor: Actor,
   assignedReviewerId: string | null,
 ) {
+  await assertRecruitmentModule(actor);
   if (!canChangeStatus(actor, assignedReviewerId)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
 }
 
-export function assertReviewAdmin(actor: Actor) {
+export async function assertReviewAdmin(actor: Actor) {
+  await assertRecruitmentModule(actor);
   if (!isReviewAdmin(actor.role)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }

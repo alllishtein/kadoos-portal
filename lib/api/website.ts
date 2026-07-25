@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
+
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { WebsiteServiceError } from "@/lib/services/website/errors";
@@ -35,6 +37,9 @@ export async function requireWebsiteActor(): Promise<
 }
 
 export function websiteErrorResponse(error: unknown): NextResponse {
+  const licenseResponse = mapLicenseServiceError(error);
+  if (licenseResponse) return licenseResponse;
+
   if (error instanceof WebsiteServiceError) {
     const status =
       error.code === "NOT_FOUND"

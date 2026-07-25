@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
+
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { CrmAdminServiceError } from "@/lib/services/crm-admin/errors";
@@ -51,6 +53,9 @@ function codeFromError(error: unknown): string | null {
 }
 
 export function dashboardErrorResponse(error: unknown): NextResponse {
+  const licenseResponse = mapLicenseServiceError(error);
+  if (licenseResponse) return licenseResponse;
+
   const code = codeFromError(error);
   if (code) {
     const status =

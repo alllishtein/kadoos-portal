@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
+
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { TicketServiceError } from "@/lib/services/tickets/tickets";
@@ -35,6 +37,9 @@ export async function requireApiActor(): Promise<
 }
 
 export function ticketErrorResponse(error: unknown): NextResponse {
+  const licenseResponse = mapLicenseServiceError(error);
+  if (licenseResponse) return licenseResponse;
+
   if (error instanceof TicketServiceError) {
     const status =
       error.code === "NOT_FOUND"

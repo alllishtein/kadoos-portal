@@ -11,7 +11,7 @@ import {
 
 /** GENERATED → IN_REVIEW. HR_MANAGER + SUPER_ADMIN. */
 export async function submitForReview(actor: Actor, runId: string) {
-  assertSubmitPayrollForReview(actor);
+  await assertSubmitPayrollForReview(actor);
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({

@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-20  
+> Last updated: 2026-07-21  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
@@ -12,6 +12,7 @@
 > **Finance Phase 2: COMPLETE (M1–M4)**  
 > **Search & Global Audit: COMPLETE (M0–M4)**  
 > **Global Search & Discovery: M0–M2 COMPLETE** (M3 optional; M4 docs pending)  
+> **Licensing: COMPLETE (M1–M4)** — ADR-037  
 > **Production readiness audit: 2026-07-18** (stabilization pass; no new features)  
 > **Production hardening: 2026-07-18** — OTP console restored; v1.0.0  
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
@@ -25,7 +26,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Licensing M1–M4** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs) |
 
@@ -84,6 +85,18 @@
 ---
 
 ## ✅ Completed
+
+### Licensing — COMPLETE (M1–M4)
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/licensing-implementation-plan.md` · **ADR:** ADR-037
+
+Module-level offline signed license enforcement (Ed25519, DB-backed
+`LicenseRecord`); service-layer `assertModuleLicensed` across 12 modules;
+SUPER_ADMIN apply UI at `/admin/license` (`LIC-01`). Zero migration beyond
+M1 additive schema. Fresh deploy is deny-all until first key; a license with
+all 12 modules behaves like pre-licensing for entitled paths once applied.
+
+---
 
 ### Storage provider (S3-compatible) — COMPLETE
 **STATUS: COMPLETE · CODE WRITTEN: YES**  

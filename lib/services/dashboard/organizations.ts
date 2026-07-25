@@ -13,7 +13,7 @@ export type DashboardOrganizationOverview = {
 export async function getDashboardOrganizationOverview(
   actor: Actor,
 ): Promise<DashboardOrganizationOverview> {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
 
   const [
     totalCompanies,

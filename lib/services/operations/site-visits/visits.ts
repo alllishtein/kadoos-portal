@@ -30,7 +30,7 @@ function parseOptionalDate(value: string | null | undefined): Date | null {
 }
 
 export async function createSiteVisit(actor: Actor, raw: unknown) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const parsed = createSiteVisitSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid site visit", "VALIDATION");
@@ -84,7 +84,7 @@ export async function updateSiteVisit(
   siteVisitId: string,
   raw: unknown,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const parsed = updateSiteVisitSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid site visit", "VALIDATION");
@@ -145,7 +145,7 @@ export async function updateSiteVisit(
 }
 
 export async function getSiteVisit(actor: Actor, siteVisitId: string) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const row = await findSiteVisitById(prisma, siteVisitId);
   if (!row) {
     throw new OperationsServiceError("Not found", "NOT_FOUND");

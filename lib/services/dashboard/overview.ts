@@ -9,6 +9,7 @@ import { canManageMissions } from "@/lib/services/operations/permissions";
 import type { RecruitmentCounters } from "@/lib/services/recruitment/review/counters";
 import { getRecruitmentCounters } from "@/lib/services/recruitment/review/counters";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { getLicenseSnapshot } from "@/lib/services/licensing";
 import {
   DASHBOARD_CACHE_TAG,
   DASHBOARD_CACHE_TTL_SECONDS,
@@ -31,6 +32,7 @@ import {
   getDashboardTicketOverview,
   type DashboardTicketOverview,
 } from "./tickets";
+import { assertDashboardAccess } from "./permissions";
 import {
   getDashboardWidgetsForRole,
   type DashboardWidgetDefinition,
@@ -54,9 +56,9 @@ export type DashboardOverview = {
 async function loadDashboardOverview(
   actor: Actor,
 ): Promise<DashboardOverview> {
-  // Widget registry / permissions are always evaluated live inside the loader
-  // from the actor role — never cached as a separate auth object.
-  const widgets = getDashboardWidgetsForRole(actor.role);
+  await assertDashboardAccess(actor);
+  const licenseSnapshot = await getLicenseSnapshot();
+  const widgets = getDashboardWidgetsForRole(actor.role, licenseSnapshot);
   const enabled = new Set<DashboardWidgetId>(
     widgets.map((widget) => widget.id),
   );
@@ -86,7 +88,7 @@ async function loadDashboardOverview(
     enabled.has("recruitment")
       ? getRecruitmentCounters(actor)
       : Promise.resolve(null),
-    getDashboardChartBundle(actor),
+    getDashboardChartBundle(actor, licenseSnapshot),
   ]);
 
   return {

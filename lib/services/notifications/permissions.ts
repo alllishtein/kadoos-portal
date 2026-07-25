@@ -1,4 +1,8 @@
-import type { Role } from "@prisma/client";
+import { LicensedModule, type Role } from "@prisma/client";
+
+import type { Actor } from "@/lib/services/crm/visibility";
+import { assertModuleLicensed } from "@/lib/services/licensing";
+import { NotificationServiceError } from "@/lib/services/notifications/errors";
 
 export function canManageNotificationTemplates(role: Role): boolean {
   return role === "SUPER_ADMIN";
@@ -21,4 +25,12 @@ export function canManageNotificationDeliveries(role: Role): boolean {
 export function canAccessOwnNotifications(role: Role): boolean {
   void role;
   return true;
+}
+
+/** Templates, deliveries, dispatch admin UI — licensed; inbox/prefs exempt. */
+export async function assertNotificationsAdminAccess(actor: Actor) {
+  await assertModuleLicensed(LicensedModule.NOTIFICATIONS);
+  if (actor.role !== "SUPER_ADMIN") {
+    throw new NotificationServiceError("FORBIDDEN", "FORBIDDEN");
+  }
 }

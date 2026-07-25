@@ -1,6 +1,7 @@
-import type { Role } from "@prisma/client";
+import { LicensedModule, type Role } from "@prisma/client";
 
 import type { Actor } from "@/lib/services/crm/visibility";
+import { assertModuleLicensed } from "@/lib/services/licensing";
 
 export type AuditServiceErrorCode =
   | "FORBIDDEN"
@@ -22,7 +23,8 @@ export function canAccessAuditAdmin(role: Role): boolean {
   return role === "SUPER_ADMIN";
 }
 
-export function assertAuditAdmin(actor: Actor): void {
+export async function assertAuditAdmin(actor: Actor): Promise<void> {
+  await assertModuleLicensed(LicensedModule.AUDIT);
   if (!canAccessAuditAdmin(actor.role)) {
     throw new AuditServiceError("Forbidden", "FORBIDDEN");
   }
@@ -30,7 +32,7 @@ export function assertAuditAdmin(actor: Actor): void {
 
 /**
  * Profile activity is actor-only self history for active staff.
- * EXTERNAL_USER has no audit access (ADR-028).
+ * EXTERNAL_USER has no audit access (ADR-028). Exempt from license gating (M2).
  */
 export function canAccessProfileActivity(role: Role): boolean {
   return role !== "EXTERNAL_USER";

@@ -4,178 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@prisma/client";
 
+import { APP_NAV_ITEMS } from "@/lib/navigation/app-nav-items";
 import { cn } from "@/lib/utils/cn";
-
-type NavItem = {
-  href: string;
-  label: string;
-  code: string;
-  enabled: boolean;
-  roles?: Role[];
-};
-
-const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "داشبورد", code: "A-01", enabled: true },
-  {
-    href: "/notifications",
-    label: "اعلان‌ها",
-    code: "N-01",
-    enabled: true,
-  },
-  {
-    href: "/profile/activity",
-    label: "فعالیت‌های من",
-    code: "PRF-01",
-    enabled: true,
-    roles: [
-      "SUPER_ADMIN",
-      "ACCOUNTANT",
-      "CRM_SUPPORT_AGENT",
-      "DEPARTMENT_LEADER",
-      "FIELD_INSPECTOR",
-      "OPERATIONS_MANAGER",
-      "HR_MANAGER",
-      "FINANCE_MANAGER",
-    ],
-  },
-  {
-    href: "/payroll",
-    label: "فیش حقوقی من",
-    code: "P-SELF",
-    enabled: true,
-  },
-  {
-    href: "/tickets",
-    label: "تیکت‌ها",
-    code: "B-01",
-    enabled: true,
-    roles: [
-      "SUPER_ADMIN",
-      "CRM_SUPPORT_AGENT",
-      "DEPARTMENT_LEADER",
-      "EXTERNAL_USER",
-    ],
-  },
-  {
-    href: "/admin/recruitment",
-    label: "همکاری‌ها",
-    code: "C-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "CRM_SUPPORT_AGENT"],
-  },
-  {
-    href: "/admin/financial",
-    label: "مالی",
-    code: "D-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "ACCOUNTANT", "FINANCE_MANAGER"],
-  },
-  {
-    href: "/admin/payroll",
-    label: "حقوق و دستمزد",
-    code: "P-00",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "HR_MANAGER", "FINANCE_MANAGER", "ACCOUNTANT"],
-  },
-  {
-    href: "/admin/organizations",
-    label: "سازمان‌ها",
-    code: "ORG-00",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "HR_MANAGER"],
-  },
-  {
-    href: "/admin/organizations/companies",
-    label: "شرکت‌ها",
-    code: "ORG-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "HR_MANAGER"],
-  },
-  {
-    href: "/admin/organizations/projects",
-    label: "پروژه‌ها",
-    code: "ORG-02",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "HR_MANAGER"],
-  },
-  {
-    href: "/admin/organizations/departments",
-    label: "دپارتمان‌ها",
-    code: "ORG-03",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "HR_MANAGER"],
-  },
-  {
-    href: "/admin/missions",
-    label: "مأموریت‌ها",
-    code: "E-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER"],
-  },
-  {
-    href: "/admin/site-visits",
-    label: "بازدید کارگاه",
-    code: "F-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
-  },
-  {
-    href: "/admin/operations/calendar",
-    label: "تقویم عملیات",
-    code: "E-05",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
-  },
-  {
-    href: "/admin/operations/reports",
-    label: "گزارش عملیات",
-    code: "E-06",
-    enabled: true,
-    roles: ["SUPER_ADMIN", "OPERATIONS_MANAGER", "FIELD_INSPECTOR"],
-  },
-  {
-    href: "/admin/notifications/templates",
-    label: "قالب اعلان",
-    code: "N-02",
-    enabled: true,
-    roles: ["SUPER_ADMIN"],
-  },
-  {
-    href: "/admin/notifications/deliveries",
-    label: "تحویل اعلان",
-    code: "N-03",
-    enabled: true,
-    roles: ["SUPER_ADMIN"],
-  },
-  {
-    href: "/admin/users",
-    label: "کاربران",
-    code: "G-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN"],
-  },
-  {
-    href: "/admin/audit",
-    label: "حسابرسی سراسری",
-    code: "AUD-01",
-    enabled: true,
-    roles: ["SUPER_ADMIN"],
-  },
-  {
-    href: "/admin/website",
-    label: "وب‌سایت",
-    code: "W-00",
-    enabled: true,
-    roles: ["SUPER_ADMIN"],
-  },
-];
+import type { LicenseSnapshot } from "@/lib/services/licensing";
 
 type Props = {
   role: Role;
+  licenseSnapshot: LicenseSnapshot;
 };
 
-export function AppSidebar({ role }: Props) {
+export function AppSidebar({ role, licenseSnapshot }: Props) {
   const pathname = usePathname();
+  const licensedSet = new Set(licenseSnapshot.modules);
 
   return (
     <aside className="flex w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
@@ -186,11 +26,38 @@ export function AppSidebar({ role }: Props) {
         <p className="text-sm font-bold text-ink">پورتال کادوس</p>
       </div>
       <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
-        {NAV_ITEMS.map((item) => {
+        {APP_NAV_ITEMS.map((item) => {
           const roleAllowed = !item.roles || item.roles.includes(role);
-          const visible = item.enabled && roleAllowed;
+          const moduleLocked =
+            item.licenseModule != null &&
+            !licensedSet.has(item.licenseModule);
+          const visible = item.enabled && roleAllowed && !moduleLocked;
+          const showLockedBadge =
+            item.enabled &&
+            roleAllowed &&
+            moduleLocked &&
+            role === "SUPER_ADMIN";
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+          if (showLockedBadge) {
+            return (
+              <Link
+                key={item.href}
+                href="/admin/license"
+                className="flex min-w-fit items-center justify-between gap-2 border border-dashed border-ink/20 px-3 py-2 text-sm text-ink-soft/70"
+                title="ماژول در مجوز فعلی فعال نیست"
+              >
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden>🔒</span>
+                  <span>{item.label} (قفل)</span>
+                </span>
+                <span className="font-mono text-[10px]" data-latin-nums="true">
+                  {item.code}
+                </span>
+              </Link>
+            );
+          }
 
           if (!visible) {
             if (!item.enabled) {

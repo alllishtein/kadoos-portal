@@ -30,7 +30,7 @@ export async function getAdvanceRecoveryRegister(
   actor: Actor,
   raw: unknown,
 ) {
-  assertPayrollReportAccess(actor);
+  await assertPayrollReportAccess(actor);
   const parsed = payrollAdvanceReportQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid advance filters", "VALIDATION");

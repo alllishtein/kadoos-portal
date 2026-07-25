@@ -13,7 +13,7 @@ export async function addMissionComment(
   missionId: string,
   raw: unknown,
 ) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = missionCommentSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid comment", "VALIDATION");
@@ -61,7 +61,7 @@ export async function updateMissionComment(
   commentId: string,
   raw: unknown,
 ) {
-  assertMissionAccess(actor);
+  await assertMissionAccess(actor);
   const parsed = missionCommentSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid comment", "VALIDATION");

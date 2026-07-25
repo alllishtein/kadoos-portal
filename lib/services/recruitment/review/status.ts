@@ -18,7 +18,7 @@ export async function changeSubmissionStatus(
   submissionId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
   const parsed = changeStatusSchema.safeParse(raw);
   if (!parsed.success) {
     throw new RecruitmentReviewError("Invalid status", "VALIDATION");
@@ -30,7 +30,7 @@ export async function changeSubmissionStatus(
       throw new RecruitmentReviewError("Not found", "NOT_FOUND");
     }
     assertNotArchived(submission.status);
-    assertCanChangeStatus(actor, submission.assignedReviewerId);
+    await assertCanChangeStatus(actor, submission.assignedReviewerId);
 
     const from = submission.status;
     const to = parsed.data.status;

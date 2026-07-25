@@ -91,7 +91,7 @@ function assertNotPayrollSourced(source: TransactionSource) {
 }
 
 export async function createTransaction(actor: Actor, raw: unknown) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
   const parsed = createTransactionSchema.safeParse(raw);
   if (!parsed.success) {
     throw new FinancialServiceError("Invalid transaction", "VALIDATION");
@@ -146,7 +146,7 @@ export async function createTransaction(actor: Actor, raw: unknown) {
 }
 
 export async function getTransaction(actor: Actor, id: string) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
   const row = await findTransactionById(prisma, id);
   if (!row) {
     throw new FinancialServiceError("Not found", "NOT_FOUND");
@@ -159,7 +159,7 @@ export async function updateTransaction(
   id: string,
   raw: unknown,
 ) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
   const parsed = updateTransactionSchema.safeParse(raw);
   if (!parsed.success) {
     throw new FinancialServiceError("Invalid update", "VALIDATION");
@@ -255,7 +255,7 @@ export async function updateTransaction(
 }
 
 export async function voidTransaction(actor: Actor, id: string) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
 
   const row = await prisma.$transaction(async (tx) => {
     const existing = await findTransactionById(tx, id);

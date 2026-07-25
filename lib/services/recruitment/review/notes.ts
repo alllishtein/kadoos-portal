@@ -18,7 +18,7 @@ export async function addNote(
   submissionId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
   if (!canMutateReviewContent(actor)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
@@ -59,7 +59,7 @@ export async function updateNote(
   noteId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
   if (!canMutateReviewContent(actor)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }

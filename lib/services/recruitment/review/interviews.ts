@@ -32,7 +32,7 @@ export async function scheduleInterview(
   submissionId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
   if (!canMutateReviewContent(actor)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
@@ -76,7 +76,7 @@ export async function scheduleInterview(
 
     // First interview while UNDER_REVIEW → auto INTERVIEW (needs status permission)
     if (isFirst && submission.status === "UNDER_REVIEW") {
-      assertCanChangeStatus(actor, submission.assignedReviewerId);
+      await assertCanChangeStatus(actor, submission.assignedReviewerId);
       assertReviewTransition("UNDER_REVIEW", "INTERVIEW");
       await tx.cooperationSubmission.update({
         where: { id: submissionId },
@@ -128,7 +128,7 @@ export async function updateInterview(
   interviewId: string,
   raw: unknown,
 ) {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
   if (!canMutateReviewContent(actor)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }
@@ -180,7 +180,7 @@ export async function cancelInterview(
   submissionId: string,
   interviewId: string,
 ) {
-  assertReviewAdmin(actor);
+  await assertReviewAdmin(actor);
   if (!canMutateReviewContent(actor)) {
     throw new RecruitmentReviewError("Forbidden", "FORBIDDEN");
   }

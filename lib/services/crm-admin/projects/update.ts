@@ -16,7 +16,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 export async function updateProject(actor: Actor, id: string, raw: unknown) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = projectUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid input", "VALIDATION");

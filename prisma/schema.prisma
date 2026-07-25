@@ -552,6 +552,7 @@ model User {
   payslipArtifactsGenerated PayslipArtifact[]     @relation("PayslipArtifactGenerator")
   payrollAccessEvents       PayrollAccessEvent[]  @relation("PayrollAccessEventActor")
   auditEvents               AuditEvent[]          @relation("AuditEventActor")
+  licensesApplied           LicenseRecord[]       @relation("LicenseAppliedBy")
 
   @@index([role])
 }
@@ -2022,4 +2023,53 @@ model WebsiteAnnouncement {
   @@index([startsAt, endsAt])
   @@index([deletedAt])
   @@index([locale, isActive])
+}
+
+// ─── Licensing (M1 — offline signed keys) ────────────────────────────────────
+
+/// Product modules that can be entitled or locked (deployment-wide).
+enum LicensedModule {
+  DASHBOARD
+  NOTIFICATIONS
+  TICKETS
+  RECRUITMENT
+  FINANCE
+  OPERATIONS
+  PAYROLL
+  CRM_ADMIN
+  USER_ADMIN
+  AUDIT
+  SEARCH
+  WEBSITE
+}
+
+enum LicenseStatus {
+  ACTIVE
+  SUPERSEDED
+  EXPIRED
+  INVALID
+}
+
+/// One row per license application event (history preserved).
+model LicenseRecord {
+  id             String           @id @default(cuid())
+  licenseKey     String           @db.Text
+  licenseKeyHash String
+  status         LicenseStatus    @default(ACTIVE)
+  customerLabel  String?
+  modules        LicensedModule[]
+  tier           String?
+  issuedAt       DateTime
+  expiresAt      DateTime?
+  keyId          String?
+  claimsJson     Json
+  appliedById    String
+  appliedBy      User             @relation("LicenseAppliedBy", fields: [appliedById], references: [id], onDelete: Restrict)
+  supersededAt   DateTime?
+  lastVerifiedAt DateTime         @default(now())
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([licenseKeyHash])
 }

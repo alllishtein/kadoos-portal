@@ -56,7 +56,7 @@ export async function addSiteVisitParticipant(
   siteVisitId: string,
   raw: unknown,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
   const parsed = siteVisitParticipantSchema.safeParse(raw);
   if (!parsed.success) {
     throw new OperationsServiceError("Invalid participant", "VALIDATION");
@@ -122,7 +122,7 @@ export async function removeSiteVisitParticipant(
   siteVisitId: string,
   userId: string,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
 
   return prisma.$transaction(async (tx) => {
     const visit = await findSiteVisitForMutation(tx, siteVisitId);

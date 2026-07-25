@@ -11,7 +11,7 @@ export async function addTransactionNote(
   transactionId: string,
   raw: unknown,
 ) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
   const parsed = transactionNoteSchema.safeParse(raw);
   if (!parsed.success) {
     throw new FinancialServiceError("Invalid note", "VALIDATION");
@@ -49,7 +49,7 @@ export async function updateTransactionNote(
   noteId: string,
   raw: unknown,
 ) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
   const parsed = transactionNoteSchema.safeParse(raw);
   if (!parsed.success) {
     throw new FinancialServiceError("Invalid note", "VALIDATION");

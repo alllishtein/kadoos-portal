@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAuditFeed } from "@/lib/services/audit/feed";
 import {
@@ -36,6 +37,13 @@ export async function GET(request: Request) {
     );
     return NextResponse.json(feed, { headers: NO_STORE_HEADERS });
   } catch (error) {
+    const licenseResponse = mapLicenseServiceError(error);
+    if (licenseResponse) {
+      return new NextResponse(licenseResponse.body, {
+        status: licenseResponse.status,
+        headers: NO_STORE_HEADERS,
+      });
+    }
     if (error instanceof AuditServiceError) {
       const status = error.code === "FORBIDDEN" ? 403 : 400;
       const message =

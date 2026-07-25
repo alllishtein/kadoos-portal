@@ -26,7 +26,7 @@ export async function removeDepartmentOperator(
   departmentId: string,
   userId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {

@@ -11,7 +11,7 @@ import {
 } from "./repository";
 
 export async function deactivateProject(actor: Actor, id: string) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
 
   const existing = await findProjectById(prisma, id);
   if (!existing) {

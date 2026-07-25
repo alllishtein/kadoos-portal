@@ -1,4 +1,6 @@
 import type { Actor } from "@/lib/services/crm/visibility";
+import { LicensedModule } from "@prisma/client";
+import { isModuleLicensed, type LicenseSnapshot } from "@/lib/services/licensing";
 import type { SearchEntityType, SearchHit } from "./dto";
 import { searchAudit } from "./adapters/audit";
 import { searchCompanies } from "./adapters/companies";
@@ -88,13 +90,28 @@ export const SEARCH_ADAPTERS: SearchAdapter[] = [
   },
 ];
 
+export const ADAPTER_MODULE: Record<SearchAdapterId, LicensedModule> = {
+  users: LicensedModule.USER_ADMIN,
+  companies: LicensedModule.CRM_ADMIN,
+  projects: LicensedModule.CRM_ADMIN,
+  tickets: LicensedModule.TICKETS,
+  recruitment: LicensedModule.RECRUITMENT,
+  missions: LicensedModule.OPERATIONS,
+  "site-visits": LicensedModule.OPERATIONS,
+  payroll: LicensedModule.PAYROLL,
+  finance: LicensedModule.FINANCE,
+  audit: LicensedModule.AUDIT,
+};
+
 export function adaptersForRequest(
   actor: Actor,
-  types?: SearchEntityType[],
+  types: SearchEntityType[] | undefined,
+  snapshot: LicenseSnapshot,
 ): SearchAdapter[] {
   return SEARCH_ADAPTERS.filter((adapter) => {
+    if (!isModuleLicensed(snapshot, ADAPTER_MODULE[adapter.id])) return false;
     const allowedTypes = adapter.types.filter((type) =>
-      canSearchType(actor, type),
+      canSearchType(actor, type, snapshot),
     );
     if (allowedTypes.length === 0) return false;
     if (!types || types.length === 0) return true;

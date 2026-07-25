@@ -20,7 +20,7 @@ function parseDate(value: string, field: string): Date {
 }
 
 export async function listPeriods(actor: Actor, raw: unknown) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const parsed = periodListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid query", "VALIDATION");
@@ -46,7 +46,7 @@ export async function listPeriods(actor: Actor, raw: unknown) {
 }
 
 export async function getPeriod(actor: Actor, id: string) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const row = await prisma.payrollPeriod.findUnique({
     where: { id },
     include: {
@@ -58,7 +58,7 @@ export async function getPeriod(actor: Actor, id: string) {
 }
 
 export async function createPeriod(actor: Actor, raw: unknown) {
-  assertManagePeriods(actor);
+  await assertManagePeriods(actor);
   const parsed = payrollPeriodCreateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");
@@ -100,7 +100,7 @@ export async function createPeriod(actor: Actor, raw: unknown) {
 }
 
 export async function updatePeriod(actor: Actor, id: string, raw: unknown) {
-  assertManagePeriods(actor);
+  await assertManagePeriods(actor);
   const parsed = payrollPeriodUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid input", "VALIDATION");

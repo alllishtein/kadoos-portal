@@ -6,7 +6,7 @@ import { assertUserAdminAccess } from "./permissions";
 import { findUserById, userDetailSelect } from "./repository";
 
 export async function activateUser(actor: Actor, id: string) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
 
   const existing = await findUserById(prisma, id);
   if (!existing) {

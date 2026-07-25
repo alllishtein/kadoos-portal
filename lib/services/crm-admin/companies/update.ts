@@ -7,7 +7,7 @@ import { assertCrmAdminAccess } from "../permissions";
 import { companyDetailSelect, findCompanyById } from "./repository";
 
 export async function updateCompany(actor: Actor, id: string, raw: unknown) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const parsed = companyUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new CrmAdminServiceError("Invalid input", "VALIDATION");

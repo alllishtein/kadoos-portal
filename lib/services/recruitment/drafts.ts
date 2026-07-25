@@ -11,21 +11,17 @@ import {
   scalarPatchFromInput,
   updateDraftScalars,
 } from "@/lib/services/recruitment/repository";
+import { assertRecruitmentOwner } from "@/lib/services/recruitment/permissions";
 import {
   draftPatchSchema,
   type DraftPatchInput,
 } from "@/lib/validations/recruitment";
 
-function assertOwner(actor: Actor, userId: string | null) {
-  if (!userId || userId !== actor.id) {
-    throw new RecruitmentServiceError("Forbidden", "FORBIDDEN");
-  }
-}
-
 export async function getOrCreateDraft(
   actor: Actor & { name?: string | null; mobile: string },
   discipline: Discipline,
 ) {
+  await assertRecruitmentOwner(actor, actor.id);
   const existing = await findUserDraft(prisma, actor.id);
   if (existing) {
     if (existing.discipline !== discipline) {
@@ -68,7 +64,7 @@ export async function getOwnedDraft(actor: Actor, submissionId: string) {
   if (!submission) {
     throw new RecruitmentServiceError("Not found", "NOT_FOUND");
   }
-  assertOwner(actor, submission.userId);
+  await assertRecruitmentOwner(actor, submission.userId);
   return submission;
 }
 
@@ -86,7 +82,7 @@ export async function saveDraft(
   if (!submission) {
     throw new RecruitmentServiceError("Not found", "NOT_FOUND");
   }
-  assertOwner(actor, submission.userId);
+  await assertRecruitmentOwner(actor, submission.userId);
   if (submission.status !== "DRAFT") {
     throw new RecruitmentServiceError("Submission is immutable", "IMMUTABLE");
   }

@@ -4,10 +4,11 @@
  * Does not alter ERP Role enum / User Admin.
  */
 
-import type { Role, WebsiteCmsRole } from "@prisma/client";
+import { LicensedModule, type Role, type WebsiteCmsRole } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { assertModuleLicensed } from "@/lib/services/licensing";
 
 import { WebsiteServiceError } from "./errors";
 
@@ -104,6 +105,7 @@ export async function canAccessWebsiteCmsAsync(actor: Actor): Promise<boolean> {
 }
 
 export async function assertWebsiteCmsAccess(actor: Actor) {
+  await assertModuleLicensed(LicensedModule.WEBSITE);
   const ok = await canAccessWebsiteCmsAsync(actor);
   if (!ok) {
     throw new WebsiteServiceError("Forbidden", "FORBIDDEN");
@@ -114,6 +116,7 @@ export async function assertWebsiteCapability(
   actor: Actor,
   capability: WebsiteCapability,
 ) {
+  await assertModuleLicensed(LicensedModule.WEBSITE);
   const ok = await hasWebsiteCapability(actor, capability);
   if (!ok) {
     throw new WebsiteServiceError("Forbidden", "FORBIDDEN");

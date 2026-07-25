@@ -17,7 +17,7 @@ import {
  * Creates one aggregate STAFF_SALARY / PAYROLL Transaction (idempotent fail on retry).
  */
 export async function payPayrollRun(actor: Actor, runId: string) {
-  assertPayPayrollRun(actor);
+  await assertPayPayrollRun(actor);
 
   await prisma.$transaction(async (tx) => {
     const run = await tx.payrollRun.findUnique({

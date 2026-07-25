@@ -77,7 +77,7 @@ function buildWhere(
  * Does not include raw metadata or identifiers.
  */
 export async function exportAuditEventsCsv(actor: Actor, raw: unknown) {
-  assertAuditAdmin(actor);
+  await assertAuditAdmin(actor);
 
   const parsed = auditExportQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {

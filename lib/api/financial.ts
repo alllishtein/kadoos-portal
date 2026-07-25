@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
+
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { FinancialServiceError } from "@/lib/services/financial/errors";
@@ -33,6 +35,9 @@ export async function requireFinanceActor(): Promise<
 }
 
 export function financeErrorResponse(error: unknown): NextResponse {
+  const licenseResponse = mapLicenseServiceError(error);
+  if (licenseResponse) return licenseResponse;
+
   if (error instanceof FinancialServiceError) {
     const status =
       error.code === "NOT_FOUND"

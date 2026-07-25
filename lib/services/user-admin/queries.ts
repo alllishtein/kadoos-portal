@@ -12,7 +12,7 @@ import {
 } from "./repository";
 
 export async function listUsers(actor: Actor, raw: unknown) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid query", "VALIDATION");
@@ -53,7 +53,7 @@ export async function listUsers(actor: Actor, raw: unknown) {
 }
 
 export async function getUser(actor: Actor, id: string) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const user = await findUserById(prisma, id);
   if (!user) {
     throw new UserAdminServiceError("User not found", "NOT_FOUND");

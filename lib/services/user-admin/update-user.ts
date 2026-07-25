@@ -11,7 +11,7 @@ export async function updateUserProfile(
   id: string,
   raw: unknown,
 ) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userUpdateSchema.safeParse(raw);
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid input", "VALIDATION");

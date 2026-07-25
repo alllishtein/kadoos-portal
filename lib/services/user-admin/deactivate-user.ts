@@ -21,7 +21,7 @@ function isTransactionConflict(error: unknown): boolean {
 }
 
 export async function deactivateUser(actor: Actor, id: string) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
 
   if (actor.id === id) {
     throw new UserAdminServiceError(

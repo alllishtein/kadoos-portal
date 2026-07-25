@@ -8,6 +8,7 @@ import {
   type AddTicketReplyInput,
 } from "@/lib/validations/tickets";
 
+import { assertTicketsModule } from "./permissions";
 import { TicketServiceError } from "./errors";
 import { appendComment } from "./events";
 import {
@@ -21,6 +22,7 @@ export async function addTicketReply(
   ticketId: string,
   raw: AddTicketReplyInput,
 ) {
+  await assertTicketsModule(actor);
   const parsed = addTicketReplySchema.safeParse(raw);
   if (!parsed.success) {
     throw new TicketServiceError("Invalid reply input", "VALIDATION");

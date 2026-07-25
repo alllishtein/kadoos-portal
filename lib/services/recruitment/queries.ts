@@ -4,16 +4,11 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { RecruitmentServiceError } from "@/lib/services/recruitment/errors";
 import { findSubmissionById } from "@/lib/services/recruitment/repository";
+import { assertReviewAdmin } from "@/lib/services/recruitment/review/permissions";
 import {
   adminRecruitmentFilterSchema,
   type AdminRecruitmentFilters,
 } from "@/lib/validations/recruitment";
-
-function assertAdmin(actor: Actor) {
-  if (actor.role !== "SUPER_ADMIN" && actor.role !== "CRM_SUPPORT_AGENT") {
-    throw new RecruitmentServiceError("Forbidden", "FORBIDDEN");
-  }
-}
 
 export function buildRecruitmentWhere(
   filters: AdminRecruitmentFilters,
@@ -97,7 +92,7 @@ export async function listSubmissions(
   actor: Actor,
   rawFilters: unknown,
 ) {
-  assertAdmin(actor);
+  await assertReviewAdmin(actor);
   const parsed = adminRecruitmentFilterSchema.safeParse(rawFilters ?? {});
   if (!parsed.success) {
     throw new RecruitmentServiceError("Invalid filters", "VALIDATION");
@@ -133,7 +128,7 @@ export async function listSubmissions(
 }
 
 export async function getSubmissionAdmin(actor: Actor, id: string) {
-  assertAdmin(actor);
+  await assertReviewAdmin(actor);
   const submission = await findSubmissionById(prisma, id);
   if (!submission) {
     throw new RecruitmentServiceError("Not found", "NOT_FOUND");

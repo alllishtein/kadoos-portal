@@ -22,6 +22,7 @@ import {
   canBypassProjectAssignment,
   listAssignedProjectIds,
 } from "@/lib/services/operations/permissions";
+import type { LicenseSnapshot } from "@/lib/services/licensing";
 import {
   canSearchAudit,
   canSearchCompanies,
@@ -480,7 +481,8 @@ async function resolveExactAudit(
 export async function resolveExactHits(
   actor: Actor,
   q: string,
-  types?: SearchEntityType[],
+  types: SearchEntityType[] | undefined,
+  snapshot: LicenseSnapshot,
 ): Promise<SearchHit[]> {
   const needle = q.trim();
   if (!needle) return [];
@@ -490,17 +492,25 @@ export async function resolveExactHits(
   const payLike = /^pay-/i.test(needle);
   const cuidLike = isCuid(needle);
 
-  if (wantsType(types, "TRANSACTION") && (trxLike || cuidLike)) {
+  if (
+    wantsType(types, "TRANSACTION") &&
+    (trxLike || cuidLike) &&
+    canSearchType(actor, "TRANSACTION", snapshot)
+  ) {
     tasks.push(resolveExactTransaction(actor, needle));
   }
-  if (wantsType(types, "PAYROLL_RUN") && (payLike || cuidLike)) {
+  if (
+    wantsType(types, "PAYROLL_RUN") &&
+    (payLike || cuidLike) &&
+    canSearchType(actor, "PAYROLL_RUN", snapshot)
+  ) {
     tasks.push(resolveExactPayrollRun(actor, needle));
   }
   if (
     wantsType(types, "EMPLOYEE") &&
     !trxLike &&
     !payLike &&
-    canSearchType(actor, "EMPLOYEE")
+    canSearchType(actor, "EMPLOYEE", snapshot)
   ) {
     tasks.push(resolveExactEmployee(actor, needle));
   }
@@ -508,29 +518,29 @@ export async function resolveExactHits(
     wantsType(types, "PROJECT") &&
     !trxLike &&
     !payLike &&
-    canSearchType(actor, "PROJECT")
+    canSearchType(actor, "PROJECT", snapshot)
   ) {
     tasks.push(resolveExactProject(actor, needle));
   }
-  if (wantsType(types, "COMPANY") && cuidLike) {
+  if (wantsType(types, "COMPANY") && cuidLike && canSearchType(actor, "COMPANY", snapshot)) {
     tasks.push(resolveExactCompany(actor, needle));
   }
-  if (wantsType(types, "USER") && cuidLike) {
+  if (wantsType(types, "USER") && cuidLike && canSearchType(actor, "USER", snapshot)) {
     tasks.push(resolveExactUser(actor, needle));
   }
-  if (wantsType(types, "TICKET") && cuidLike) {
+  if (wantsType(types, "TICKET") && cuidLike && canSearchType(actor, "TICKET", snapshot)) {
     tasks.push(resolveExactTicket(actor, needle));
   }
-  if (wantsType(types, "RECRUITMENT") && cuidLike) {
+  if (wantsType(types, "RECRUITMENT") && cuidLike && canSearchType(actor, "RECRUITMENT", snapshot)) {
     tasks.push(resolveExactRecruitment(actor, needle));
   }
-  if (wantsType(types, "MISSION") && cuidLike) {
+  if (wantsType(types, "MISSION") && cuidLike && canSearchType(actor, "MISSION", snapshot)) {
     tasks.push(resolveExactMission(actor, needle));
   }
-  if (wantsType(types, "SITE_VISIT") && cuidLike) {
+  if (wantsType(types, "SITE_VISIT") && cuidLike && canSearchType(actor, "SITE_VISIT", snapshot)) {
     tasks.push(resolveExactSiteVisit(actor, needle));
   }
-  if (wantsType(types, "AUDIT_EVENT") && cuidLike) {
+  if (wantsType(types, "AUDIT_EVENT") && cuidLike && canSearchType(actor, "AUDIT_EVENT", snapshot)) {
     tasks.push(resolveExactAudit(actor, needle));
   }
 

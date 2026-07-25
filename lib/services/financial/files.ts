@@ -23,7 +23,7 @@ export async function uploadTransactionFile(
   transactionId: string,
   input: { fileName: string; mimeType: string | null; buffer: Buffer },
 ) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
 
   const row = await findTransactionById(prisma, transactionId);
   if (!row) throw new FinancialServiceError("Not found", "NOT_FOUND");
@@ -79,7 +79,7 @@ export async function deleteTransactionFile(
   transactionId: string,
   fileId: string,
 ) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
 
   return prisma.$transaction(async (tx) => {
     const row = await findTransactionById(tx, transactionId);
@@ -109,7 +109,7 @@ export async function deleteTransactionFile(
 }
 
 export async function getDownloadableFinanceFile(actor: Actor, fileId: string) {
-  assertFinanceAccess(actor);
+  await assertFinanceAccess(actor);
 
   const file = await prisma.transactionFile.findUnique({
     where: { id: fileId },

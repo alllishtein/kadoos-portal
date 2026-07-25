@@ -37,7 +37,7 @@ export async function uploadSiteVisitFile(
   siteVisitId: string,
   input: { fileName: string; mimeType: string | null; buffer: Buffer },
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
 
   const visit = await findSiteVisitForMutation(prisma, siteVisitId);
   if (!visit) {
@@ -113,7 +113,7 @@ export async function removeSiteVisitFile(
   siteVisitId: string,
   fileId: string,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
 
   return prisma.$transaction(async (tx) => {
     const visit = await findSiteVisitForMutation(tx, siteVisitId);
@@ -157,7 +157,7 @@ export async function getSiteVisitFileForDownload(
   actor: Actor,
   fileId: string,
 ) {
-  assertSiteVisitAccess(actor);
+  await assertSiteVisitAccess(actor);
 
   const file = await prisma.siteVisitAttachment.findUnique({
     where: { id: fileId },

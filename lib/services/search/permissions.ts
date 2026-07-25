@@ -1,4 +1,4 @@
-import type { Role } from "@prisma/client";
+import { LicensedModule, type Role } from "@prisma/client";
 
 import type { Actor } from "@/lib/services/crm/visibility";
 import { canAccessAuditAdmin } from "@/lib/services/audit/permissions";
@@ -10,7 +10,32 @@ import {
 } from "@/lib/services/operations/permissions";
 import { canAccessPayroll } from "@/lib/services/payroll/permissions";
 import { canAccessUserAdmin } from "@/lib/services/user-admin/permissions";
+import {
+  isModuleLicensed,
+  type LicenseSnapshot,
+} from "@/lib/services/licensing";
 import type { SearchEntityType } from "./dto";
+
+export const MODULE_BY_TYPE: Record<SearchEntityType, LicensedModule> = {
+  USER: LicensedModule.USER_ADMIN,
+  COMPANY: LicensedModule.CRM_ADMIN,
+  PROJECT: LicensedModule.CRM_ADMIN,
+  TICKET: LicensedModule.TICKETS,
+  RECRUITMENT: LicensedModule.RECRUITMENT,
+  MISSION: LicensedModule.OPERATIONS,
+  SITE_VISIT: LicensedModule.OPERATIONS,
+  EMPLOYEE: LicensedModule.PAYROLL,
+  PAYROLL_RUN: LicensedModule.PAYROLL,
+  TRANSACTION: LicensedModule.FINANCE,
+  AUDIT_EVENT: LicensedModule.AUDIT,
+};
+
+export function isSearchTypeLicensed(
+  snapshot: LicenseSnapshot,
+  type: SearchEntityType,
+): boolean {
+  return isModuleLicensed(snapshot, MODULE_BY_TYPE[type]);
+}
 
 /** Roles that can list tickets via ticketWhereForRole (non-empty scope). */
 export function canSearchTickets(role: Role): boolean {
@@ -72,6 +97,12 @@ const TYPE_GATE: Record<SearchEntityType, (role: Role) => boolean> = {
   AUDIT_EVENT: canSearchAudit,
 };
 
-export function canSearchType(actor: Actor, type: SearchEntityType): boolean {
-  return TYPE_GATE[type](actor.role);
+export function canSearchType(
+  actor: Actor,
+  type: SearchEntityType,
+  snapshot?: LicenseSnapshot,
+): boolean {
+  if (!TYPE_GATE[type](actor.role)) return false;
+  if (snapshot && !isSearchTypeLicensed(snapshot, type)) return false;
+  return true;
 }

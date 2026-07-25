@@ -101,16 +101,24 @@ export function LoginForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ mobile, code: trimmed }),
+        body: JSON.stringify({
+          mobile,
+          code: trimmed,
+          callbackUrl: searchParams.get("callbackUrl") ?? undefined,
+        }),
       });
-      const data = (await response.json()) as { ok?: boolean; error?: string };
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        redirectTo?: string;
+      };
 
       if (!response.ok || !data.ok) {
         setServerError(mapError(data.error));
         return;
       }
 
-      router.push(callbackUrl);
+      router.push(safeCallbackUrl(data.redirectTo ?? callbackUrl));
       router.refresh();
     } catch {
       setServerError(ERROR_MESSAGES.INTERNAL_ERROR);

@@ -26,7 +26,7 @@ export async function changeUserRole(
   id: string,
   raw: unknown,
 ) {
-  assertUserAdminAccess(actor);
+  await assertUserAdminAccess(actor);
   const parsed = userChangeRoleSchema.safeParse(raw);
   if (!parsed.success) {
     throw new UserAdminServiceError("Invalid input", "VALIDATION");

@@ -34,7 +34,7 @@ export async function exportFinanceTransactionsCsv(
   actor: Actor,
   raw: unknown,
 ) {
-  assertFinanceExportAccess(actor);
+  await assertFinanceExportAccess(actor);
   const { where } = parseFinanceReportQuery(raw);
 
   const rows = await prisma.transaction.findMany({
@@ -100,7 +100,7 @@ export async function exportFinanceTransactionsCsv(
 }
 
 export async function exportFinanceSummaryCsv(actor: Actor, raw: unknown) {
-  assertFinanceExportAccess(actor);
+  await assertFinanceExportAccess(actor);
   const { filters, range, where } = parseFinanceReportQuery(raw);
   const aggregates = await aggregateFinanceReports(where);
   const described = describeReportFilters(filters, range);

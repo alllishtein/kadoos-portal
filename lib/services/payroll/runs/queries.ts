@@ -14,7 +14,7 @@ import {
 } from "./repository";
 
 export async function listPayrollRuns(actor: Actor, raw: unknown) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const parsed = runListQuerySchema.safeParse(raw ?? {});
   if (!parsed.success) {
     throw new PayrollServiceError("Invalid query", "VALIDATION");
@@ -41,7 +41,7 @@ export async function listPayrollRuns(actor: Actor, raw: unknown) {
 }
 
 export async function getPayrollRun(actor: Actor, id: string) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const row = await prisma.payrollRun.findUnique({
     where: { id },
     include: payrollRunDetailInclude,
@@ -55,7 +55,7 @@ export async function listPayrollRunLines(
   runId: string,
   raw: unknown,
 ) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const run = await prisma.payrollRun.findUnique({
     where: { id: runId },
     select: { id: true },
@@ -109,7 +109,7 @@ export async function getPayrollRunLine(
   runId: string,
   lineId: string,
 ) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const line = await prisma.payrollLine.findFirst({
     where: { id: lineId, runId },
     include: {
@@ -129,7 +129,7 @@ export async function getPayrollRunLine(
 }
 
 export async function listPayrollRunEvents(actor: Actor, runId: string) {
-  assertPayrollAccess(actor);
+  await assertPayrollAccess(actor);
   const run = await prisma.payrollRun.findUnique({
     where: { id: runId },
     select: { id: true },

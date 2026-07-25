@@ -31,6 +31,7 @@ import {
   extraEventForStatusChange,
   TicketLifecycleError,
 } from "./lifecycle";
+import { assertTicketsModule } from "./permissions";
 import { TicketServiceError } from "./errors";
 import type { DbClient } from "./events.repository";
 import {
@@ -139,6 +140,7 @@ export async function createTicketInTransaction(
 }
 
 export async function createTicket(actor: Actor, raw: CreateTicketInput) {
+  await assertTicketsModule(actor);
   const ticket = await prisma.$transaction(async (tx) =>
     createTicketInTransaction(tx, actor, raw),
   );
@@ -157,6 +159,7 @@ export async function listTickets(
     status?: TicketStatus;
   },
 ) {
+  await assertTicketsModule(actor);
   const visibility = await ticketWhereForRole(actor);
   const and: Prisma.TicketWhereInput[] = [visibility];
 
@@ -184,6 +187,7 @@ export async function listTickets(
 }
 
 export async function getTicket(actor: Actor, ticketId: string) {
+  await assertTicketsModule(actor);
   const ticket = await findTicketById(prisma, ticketId);
   if (!ticket) {
     throw new TicketServiceError("Ticket not found", "NOT_FOUND");
@@ -199,6 +203,7 @@ export async function updateTicketStatus(
   ticketId: string,
   raw: UpdateTicketStatusInput,
 ) {
+  await assertTicketsModule(actor);
   if (!canMutateTicketStatus(actor)) {
     throw new TicketServiceError("Cannot change status", "FORBIDDEN");
   }
@@ -257,6 +262,7 @@ export async function reassignTicket(
   ticketId: string,
   raw: ReassignTicketInput,
 ) {
+  await assertTicketsModule(actor);
   if (!canReassignTicket(actor)) {
     throw new TicketServiceError("Cannot reassign tickets", "FORBIDDEN");
   }

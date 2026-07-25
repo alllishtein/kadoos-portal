@@ -10,7 +10,7 @@ import {
 } from "./repository";
 
 export async function listDepartments(actor: Actor) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   return prisma.department.findMany({
     select: departmentListSelect,
     orderBy: [{ nameFa: "asc" }, { slug: "asc" }],
@@ -18,7 +18,7 @@ export async function listDepartments(actor: Actor) {
 }
 
 export async function getDepartment(actor: Actor, departmentId: string) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const department = await findDepartmentForOperators(prisma, departmentId);
   if (!department) {
     throw new CrmAdminServiceError("Department not found", "NOT_FOUND");
@@ -30,7 +30,7 @@ export async function listDepartmentOperators(
   actor: Actor,
   departmentId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const department = await findDepartmentForOperators(prisma, departmentId);
   if (!department) {
     throw new CrmAdminServiceError("Department not found", "NOT_FOUND");
@@ -48,7 +48,7 @@ export async function listAssignableOperatorUsers(
   actor: Actor,
   departmentId: string,
 ) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
   const department = await findDepartmentForOperators(prisma, departmentId);
   if (!department) {
     throw new CrmAdminServiceError("Department not found", "NOT_FOUND");

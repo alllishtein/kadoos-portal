@@ -10,7 +10,7 @@ import {
 } from "./repository";
 
 export async function deactivateCompany(actor: Actor, id: string) {
-  assertCrmAdminAccess(actor);
+  await assertCrmAdminAccess(actor);
 
   const existing = await findCompanyById(prisma, id);
   if (!existing) {

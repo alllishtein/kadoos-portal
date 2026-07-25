@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getLicenseSnapshot } from "@/lib/services/licensing";
 import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
 
 export default async function AppLayout({
@@ -17,6 +19,18 @@ export default async function AppLayout({
     redirect("/login");
   }
 
+  const licenseSnapshot = await getLicenseSnapshot();
+  const headerList = await headers();
+  const pathname = headerList.get("x-pathname") ?? "/";
+
+  if (
+    user.role === "SUPER_ADMIN" &&
+    !licenseSnapshot.active &&
+    !pathname.startsWith("/admin/license")
+  ) {
+    redirect("/admin/license");
+  }
+
   const { name, mobile, role, id } = user;
   const roleLabel = ROLE_LABELS_FA[role] ?? role;
   const unreadCount = await getUnreadCountForRequest(id);
@@ -25,7 +39,7 @@ export default async function AppLayout({
     <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
       <SheetFrame sheetNo="APP" projectCode="KDS-PORTAL" className="mx-auto max-w-7xl">
         <div className="flex min-h-[calc(100vh-3rem)] flex-col md:flex-row">
-          <AppSidebar role={role} />
+          <AppSidebar role={role} licenseSnapshot={licenseSnapshot} />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader
               name={name}

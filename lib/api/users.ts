@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
+
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
@@ -43,6 +45,9 @@ export async function requireUsersActor(): Promise<
 }
 
 export function usersErrorResponse(error: unknown): NextResponse {
+  const licenseResponse = mapLicenseServiceError(error);
+  if (licenseResponse) return licenseResponse;
+
   if (error instanceof UserAdminServiceError) {
     const status =
       error.code === "NOT_FOUND"

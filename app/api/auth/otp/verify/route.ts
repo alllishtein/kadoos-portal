@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 
 import { signIn } from "@/auth";
 import { OtpServiceError, verifyOtpAndEnsureUser } from "@/lib/auth/otp";
+import { resolvePostLoginRedirect } from "@/lib/navigation/resolve-app-landing";
+import { getLicenseSnapshot } from "@/lib/services/licensing";
+import { safeCallbackUrl } from "@/lib/utils/safe-callback-url";
 import { otpVerifySchema } from "@/lib/validations/auth";
 
 export async function POST(request: Request) {
@@ -36,8 +39,17 @@ export async function POST(request: Request) {
       redirect: false,
     });
 
+    const snapshot = await getLicenseSnapshot();
+    const redirectTo = safeCallbackUrl(
+      resolvePostLoginRedirect(parsed.data.callbackUrl, {
+        id: user.id,
+        role: user.role,
+      }, snapshot),
+    );
+
     return NextResponse.json({
       ok: true,
+      redirectTo,
       user: {
         id: user.id,
         mobile: user.mobile,

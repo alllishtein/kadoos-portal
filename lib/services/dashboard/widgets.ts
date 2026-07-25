@@ -7,7 +7,9 @@ import {
   canViewPayrollWidget,
   canViewRecruitmentWidget,
   canViewTicketWidget,
+  isWidgetLicensed,
 } from "./permissions";
+import type { LicenseSnapshot } from "@/lib/services/licensing";
 
 export type DashboardWidgetId =
   | "organizations"
@@ -109,8 +111,10 @@ const DOMAIN_PERMISSION: Record<
 
 export function getDashboardWidgetsForRole(
   role: Role,
+  snapshot: LicenseSnapshot,
 ): DashboardWidgetDefinition[] {
   return DASHBOARD_WIDGETS_BY_ROLE[role]
     .filter((widgetId) => DOMAIN_PERMISSION[widgetId](role))
+    .filter((widgetId) => isWidgetLicensed(snapshot, widgetId))
     .map((widgetId) => DASHBOARD_WIDGET_DEFINITIONS[widgetId]);
 }

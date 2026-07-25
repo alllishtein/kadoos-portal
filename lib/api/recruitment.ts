@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { mapLicenseServiceError } from "@/lib/api/license-error";
+
 import { auth } from "@/auth";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { RecruitmentServiceError } from "@/lib/services/recruitment/errors";
@@ -43,6 +45,9 @@ export async function requireRecruitmentActor(): Promise<
 }
 
 export function recruitmentErrorResponse(error: unknown): NextResponse {
+  const licenseResponse = mapLicenseServiceError(error);
+  if (licenseResponse) return licenseResponse;
+
   if (
     error instanceof RecruitmentServiceError ||
     error instanceof TicketServiceError
