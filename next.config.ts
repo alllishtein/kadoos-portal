@@ -21,7 +21,18 @@ const nextConfig: NextConfig = {
    * Put the Wi‑Fi IP of the machine running `next dev` here (see Network URL
    * / terminal warning). Hotspot IPs change often — update and restart.
    */
-  allowedDevOrigins: ["192.168.43.165"],
+  allowedDevOrigins: [
+    '192.168.10.73',
+    '192.168.10.71',
+    '192.168.10.75',
+    '192.168.10.64',
+    'localhost',
+    '192.168.1.19',
+    '192.168.43.165',
+    // آی‌پی خودت رو هم اضافه کن (آی‌پی ماشینت)
+    '192.168.1.100', // <-- این رو با آی‌پی واقعی خودت عوض کن
+  ],
+  
   // Keep heavy/native Node packages out of the Turbopack/Webpack server graph.
   // @prisma/client is already on Next's default external list.
   serverExternalPackages: [
@@ -31,12 +42,14 @@ const nextConfig: NextConfig = {
     "@aws-sdk/client-s3",
     "@aws-sdk/s3-request-presigner",
   ],
+  
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24,
   },
+  
   // Sprint 15 — Core Web Vitals oriented caching for static assets
   async headers() {
     return [
@@ -46,6 +59,28 @@ const nextConfig: NextConfig = {
           {
             key: "X-DNS-Prefetch-Control",
             value: "on",
+          },
+          // اضافه کردن CORS headers برای API
+          {
+            key: "Access-Control-Allow-Origin",
+            value: "*",
+          },
+        ],
+      },
+      {
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "Access-Control-Allow-Origin",
+            value: "*",
+          },
+          {
+            key: "Access-Control-Allow-Methods",
+            value: "GET,POST,PUT,DELETE,OPTIONS",
+          },
+          {
+            key: "Access-Control-Allow-Headers",
+            value: "Content-Type, Authorization, X-Requested-With",
           },
         ],
       },
@@ -60,6 +95,22 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+  },
+  
+  // اضافه کردن experimental برای Server Actions
+  experimental: {
+    serverActions: {
+      allowedOrigins: [
+        '192.168.10.73:3000',
+        '192.168.10.71:3000',
+        '192.168.10.75:3000',
+        '192.168.10.64:3000',
+        'localhost:3000',
+        '192.168.1.19:3000',
+        '192.168.43.165:3000',
+        '192.168.10.73:3000',
+      ],
+    },
   },
 };
 
