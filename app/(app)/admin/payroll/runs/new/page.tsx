@@ -21,8 +21,8 @@ export default async function NewPayrollRunPage() {
   if (!canGeneratePayroll(user.role)) redirect("/admin/payroll/runs");
 
   const [periods, runs] = await Promise.all([
-    listPeriods(actor, { page: "1", pageSize: "100", status: "OPEN" }),
-    listPayrollRuns(actor, { page: "1", pageSize: "100" }),
+    listPeriods(actor, { page: "1", pageSize: "50", status: "OPEN" }),
+    listPayrollRuns(actor, { page: "1", pageSize: "50" }),
   ]);
 
   const usedPeriodIds = new Set(runs.items.map((r) => r.periodId));

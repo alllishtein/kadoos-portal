@@ -32,16 +32,19 @@ function compareSubscribe(cb: () => void) {
   };
 }
 
+const EMPTY_FAVORITES: CxContentRef[] = [];
+const EMPTY_COMPARE: string[] = [];
+
 export function WebsiteFavoritesPageView() {
   const favorites = useSyncExternalStore(
     favSubscribe,
     listFavorites,
-    () => [] as CxContentRef[],
+    () => EMPTY_FAVORITES,
   );
   const compare = useSyncExternalStore(
     compareSubscribe,
     listCompareServiceSlugs,
-    () => [] as string[],
+    () => EMPTY_COMPARE,
   );
 
   return (

@@ -20,28 +20,75 @@ const MAX_RECENT = 12;
 const MAX_FAVORITES = 40;
 const MAX_COMPARE = 3;
 
-function readJson<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+/** Stable empties for useSyncExternalStore getSnapshot / SSR. */
+const EMPTY_RECENT: CxContentRef[] = [];
+const EMPTY_FAVORITES: CxContentRef[] = [];
+const EMPTY_COMPARE: string[] = [];
+
+type SnapshotCache<T> = { raw: string | null; value: T };
+
+let recentCache: SnapshotCache<CxContentRef[]> = {
+  raw: null,
+  value: EMPTY_RECENT,
+};
+let favoritesCache: SnapshotCache<CxContentRef[]> = {
+  raw: null,
+  value: EMPTY_FAVORITES,
+};
+let compareCache: SnapshotCache<string[]> = {
+  raw: null,
+  value: EMPTY_COMPARE,
+};
+
+function readCachedJson<T>(
+  key: string,
+  cache: SnapshotCache<T>,
+  empty: T,
+  parse: (raw: string) => T,
+): T {
+  if (typeof window === "undefined") return empty;
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    if (raw === cache.raw) return cache.value;
+    if (!raw) {
+      cache.raw = null;
+      cache.value = empty;
+      return empty;
+    }
+    const parsed = parse(raw);
+    cache.raw = raw;
+    cache.value = parsed;
+    return parsed;
   } catch {
-    return fallback;
+    cache.raw = null;
+    cache.value = empty;
+    return empty;
   }
 }
 
-function writeJson(key: string, value: unknown) {
+function writeCachedJson<T>(
+  key: string,
+  value: T,
+  cache: SnapshotCache<T>,
+  empty: T,
+) {
   if (typeof window === "undefined") return;
+  const stable = Array.isArray(value) && value.length === 0 ? empty : value;
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    const raw = JSON.stringify(stable);
+    window.localStorage.setItem(key, raw);
+    cache.raw = raw;
+    cache.value = stable;
   } catch {
     // quota / private mode
   }
 }
 
 export function listRecentlyViewed(): CxContentRef[] {
-  return readJson<CxContentRef[]>(RECENT_KEY, []);
+  return readCachedJson(RECENT_KEY, recentCache, EMPTY_RECENT, (raw) => {
+    const parsed = JSON.parse(raw) as CxContentRef[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : EMPTY_RECENT;
+  });
 }
 
 export function pushRecentlyViewed(item: CxContentRef) {
@@ -49,12 +96,15 @@ export function pushRecentlyViewed(item: CxContentRef) {
     { ...item, viewedAt: new Date().toISOString() },
     ...listRecentlyViewed().filter((row) => row.id !== item.id),
   ].slice(0, MAX_RECENT);
-  writeJson(RECENT_KEY, next);
-  return next;
+  writeCachedJson(RECENT_KEY, next, recentCache, EMPTY_RECENT);
+  return recentCache.value;
 }
 
 export function listFavorites(): CxContentRef[] {
-  return readJson<CxContentRef[]>(FAVORITES_KEY, []);
+  return readCachedJson(FAVORITES_KEY, favoritesCache, EMPTY_FAVORITES, (raw) => {
+    const parsed = JSON.parse(raw) as CxContentRef[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : EMPTY_FAVORITES;
+  });
 }
 
 export function isFavorite(id: string): boolean {
@@ -67,29 +117,29 @@ export function toggleFavorite(item: CxContentRef): CxContentRef[] {
   const next = exists
     ? current.filter((row) => row.id !== item.id)
     : [{ ...item }, ...current].slice(0, MAX_FAVORITES);
-  writeJson(FAVORITES_KEY, next);
-  return next;
+  writeCachedJson(FAVORITES_KEY, next, favoritesCache, EMPTY_FAVORITES);
+  return favoritesCache.value;
 }
 
 export function listCompareServiceSlugs(): string[] {
-  return readJson<string[]>(COMPARE_KEY, []);
+  return readCachedJson(COMPARE_KEY, compareCache, EMPTY_COMPARE, (raw) => {
+    const parsed = JSON.parse(raw) as string[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : EMPTY_COMPARE;
+  });
 }
 
 export function toggleCompareService(slug: string): string[] {
   const current = listCompareServiceSlugs();
   const exists = current.includes(slug);
-  let next: string[];
-  if (exists) {
-    next = current.filter((item) => item !== slug);
-  } else {
-    next = [...current, slug].slice(-MAX_COMPARE);
-  }
-  writeJson(COMPARE_KEY, next);
-  return next;
+  const next = exists
+    ? current.filter((item) => item !== slug)
+    : [...current, slug].slice(-MAX_COMPARE);
+  writeCachedJson(COMPARE_KEY, next, compareCache, EMPTY_COMPARE);
+  return compareCache.value;
 }
 
 export function clearCompareServices() {
-  writeJson(COMPARE_KEY, []);
+  writeCachedJson(COMPARE_KEY, EMPTY_COMPARE, compareCache, EMPTY_COMPARE);
 }
 
 export function isBannerDismissed(id: string): boolean {

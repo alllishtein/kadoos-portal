@@ -35,7 +35,7 @@ export default async function PayrollRunsPage({ searchParams }: PageProps) {
       periodId: params.periodId,
       status: params.status,
     }),
-    listPeriods(actor, { page: "1", pageSize: "100" }),
+    listPeriods(actor, { page: "1", pageSize: "50" }),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(list.total / pageSize));

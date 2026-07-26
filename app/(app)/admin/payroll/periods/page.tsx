@@ -22,7 +22,7 @@ export default async function PayrollPeriodsPage() {
 
   const [list, runs] = await Promise.all([
     listPeriods(actor, { page: 1, pageSize: 50 }),
-    listPayrollRuns(actor, { page: 1, pageSize: 100 }),
+    listPayrollRuns(actor, { page: 1, pageSize: 50 }),
   ]);
 
   const runsByPeriodId: Record<

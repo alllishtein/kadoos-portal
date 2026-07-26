@@ -21,7 +21,7 @@ export default async function PayrollAdvancesPage() {
 
   const [advances, employees] = await Promise.all([
     listAdvances(actor, { page: 1, pageSize: 50 }),
-    listEmployees(actor, { page: 1, pageSize: 100, isPayrollActive: "true" }),
+    listEmployees(actor, { page: 1, pageSize: 50, isPayrollActive: "true" }),
   ]);
 
   return (

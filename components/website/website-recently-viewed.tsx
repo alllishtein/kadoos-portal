@@ -33,6 +33,8 @@ export function WebsiteRecentlyViewedTracker({ item }: { item: CxContentRef }) {
   return null;
 }
 
+const EMPTY_RECENT: CxContentRef[] = [];
+
 export function WebsiteRecentlyViewedList({
   title = "بازدیدهای اخیر",
 }: {
@@ -41,7 +43,7 @@ export function WebsiteRecentlyViewedList({
   const items = useSyncExternalStore(
     subscribe,
     listRecentlyViewed,
-    () => [] as CxContentRef[],
+    () => EMPTY_RECENT,
   );
 
   if (items.length === 0) return null;

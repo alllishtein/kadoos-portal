@@ -9,6 +9,8 @@ import {
 } from "@/lib/website/cx-storage";
 import { cn } from "@/lib/utils/cn";
 
+const EMPTY_COMPARE: string[] = [];
+
 function subscribe(cb: () => void) {
   if (typeof window === "undefined") return () => undefined;
   const h = () => cb();
@@ -29,8 +31,8 @@ export function WebsiteServiceCompareToggle({
 }) {
   const selected = useSyncExternalStore(
     subscribe,
-    () => listCompareServiceSlugs(),
-    () => [] as string[],
+    listCompareServiceSlugs,
+    () => EMPTY_COMPARE,
   );
   const isSelected = selected.includes(slug);
   const count = selected.length;
