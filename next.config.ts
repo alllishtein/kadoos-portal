@@ -10,9 +10,16 @@ import { fileURLToPath } from "node:url";
 const appRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  // Smaller production Docker image (see Dockerfile).
+  output: "standalone",
+  // Ensure Prisma query engine is included in standalone output.
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/.prisma/**/*", "./node_modules/@prisma/client/**/*"],
+  },
   turbopack: {
     root: appRoot,
   },
+
   /**
    * Allow other devices on the LAN to load Next.js dev assets (/_next/*).
    * Without this, `next dev -H 0.0.0.0` serves HTML but blocks JS/HMR for
@@ -22,15 +29,16 @@ const nextConfig: NextConfig = {
    * / terminal warning). Hotspot IPs change often — update and restart.
    */
   allowedDevOrigins: [
-    '192.168.10.73',
-    '192.168.10.71',
-    '192.168.10.75',
-    '192.168.10.64',
-    'localhost',
-    '192.168.1.19',
-    '192.168.43.165',
-    // آی‌پی خودت رو هم اضافه کن (آی‌پی ماشینت)
-    '192.168.1.100', // <-- این رو با آی‌پی واقعی خودت عوض کن
+    "localhost",
+    // Personal Hotspot / current LAN IP of this Mac (next dev host)
+    "172.20.10.2",
+    "172.20.10.3",
+    "192.168.10.73",
+    "192.168.10.71",
+    "192.168.10.75",
+    "192.168.10.64",
+    "192.168.1.19",
+    "192.168.43.165",
   ],
   
   // Keep heavy/native Node packages out of the Turbopack/Webpack server graph.
@@ -101,14 +109,15 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: [
-        '192.168.10.73:3000',
-        '192.168.10.71:3000',
-        '192.168.10.75:3000',
-        '192.168.10.64:3000',
-        'localhost:3000',
-        '192.168.1.19:3000',
-        '192.168.43.165:3000',
-        '192.168.10.73:3000',
+        "localhost:3000",
+        "172.20.10.2:3000",
+        "172.20.10.3:3000",
+        "192.168.10.73:3000",
+        "192.168.10.71:3000",
+        "192.168.10.75:3000",
+        "192.168.10.64:3000",
+        "192.168.1.19:3000",
+        "192.168.43.165:3000",
       ],
     },
   },

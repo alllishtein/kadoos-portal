@@ -1,0 +1,15 @@
+# Install Caddy on VPS, then:
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#
+# Replace kadooseng.com if using www or subdomain.
+
+kadooseng.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Optional: redirect www → apex
+# www.kadooseng.com {
+# 	redir https://kadooseng.com{uri} permanent
+# }

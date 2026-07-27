@@ -1,0 +1,67 @@
+# Production stack: PostgreSQL + Kadoos Portal app
+#
+# Usage (on VPS):
+#   cp .env.production.example .env.production
+#   # edit .env.production
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Logs:
+#   docker compose -f docker-compose.prod.yml logs -f app
+#
+# Migrate manually (usually entrypoint does it):
+#   docker compose -f docker-compose.prod.yml exec app prisma migrate deploy
+#
+# One-time bootstrap super-admin (set SEED_* in .env.production first):
+#   ./deploy/seed-once.sh
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kadoos-portal-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kadoos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: ${POSTGRES_DB:-kadoos_portal}
+    volumes:
+      - kadoos_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-kadoos} -d ${POSTGRES_DB:-kadoos_portal}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - kadoos
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kadoos-portal-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.production
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kadoos}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-kadoos_portal}?schema=public
+    ports:
+      # Bind localhost only — put Caddy/Nginx on host in front for HTTPS
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - kadoos_uploads:/app/storage/uploads
+    networks:
+      - kadoos
+
+volumes:
+  kadoos_pg_data:
+  kadoos_uploads:
+
+networks:
+  kadoos:
+    driver: bridge

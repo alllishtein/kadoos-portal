@@ -1,0 +1,34 @@
+# Dependencies & build output
+node_modules
+.next
+out
+
+# Local env & secrets (never bake into image)
+.env
+.env.*
+!.env.production.example
+
+# Git & IDE
+.git
+.gitignore
+.cursor
+.vscode
+*.md
+!README.md
+
+# Local storage & logs
+storage
+*.log
+npm-debug.log*
+
+# Dev-only compose (DB local)
+docker-compose.local-dev.yml
+
+# Docs & scripts not needed at runtime
+docs
+scripts
+agent-transcripts
+
+# OS junk
+.DS_Store
+Thumbs.db

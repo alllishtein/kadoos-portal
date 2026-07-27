@@ -36,6 +36,7 @@ yarn-error.log*
 .env*
 !.env.example
 !.env.local-dev.example
+!.env.production.example
 
 # local uploads (keep directory via .gitkeep)
 /public/uploads/*
