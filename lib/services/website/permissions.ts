@@ -88,6 +88,9 @@ export async function resolveWebsiteCapabilities(
   if (await hasPermission(actor, "website.admin")) {
     return [...ALL_CAPABILITIES];
   }
+  if (await hasPermission(actor, "website.forms")) {
+    return ["VIEW", "MANAGE_FORMS"];
+  }
   const membership = await getWebsiteMembership(actor.id);
   if (!membership) return [];
   return [...ROLE_CAPABILITIES[membership.role]];
@@ -104,6 +107,7 @@ export async function hasWebsiteCapability(
 export async function canAccessWebsiteCmsAsync(actor: Actor): Promise<boolean> {
   if (actor.role === "SUPER_ADMIN") return true;
   if (await hasPermission(actor, "website.admin")) return true;
+  if (await hasPermission(actor, "website.forms")) return true;
   const membership = await getWebsiteMembership(actor.id);
   return Boolean(membership);
 }

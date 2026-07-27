@@ -8,6 +8,10 @@ import { UserTable } from "@/components/users/user-table";
 import { UsersPagination } from "@/components/users/users-pagination";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
+import {
+  rolesVisibleInFilters,
+  staffRolesVisibleTo,
+} from "@/lib/constants/roles";
 import { hasUserAdminAccess } from "@/lib/services/user-admin/permissions";
 import { listUsers } from "@/lib/services/user-admin/queries";
 
@@ -31,6 +35,8 @@ export default async function UsersPage({ searchParams }: PageProps) {
     role: params.role,
     isActive: params.isActive,
   });
+  const filterRoles = rolesVisibleInFilters(user.role);
+  const createRoles = staffRolesVisibleTo(user.role);
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,11 +76,11 @@ export default async function UsersPage({ searchParams }: PageProps) {
       {createMode ? (
         <section className="border border-ink/20 p-4">
           <h2 className="mb-4 text-sm font-semibold">ایجاد کاربر داخلی</h2>
-          <UserForm mode="create" />
+          <UserForm mode="create" assignableRoles={createRoles} />
         </section>
       ) : null}
 
-      <UserFilters values={params} />
+      <UserFilters values={params} roleOptions={filterRoles} />
       <UserTable items={list.items} />
       <UsersPagination
         basePath="/admin/users"

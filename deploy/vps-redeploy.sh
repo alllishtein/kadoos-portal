@@ -1,8 +1,8 @@
 #!/bin/bash
+# Safe update redeploy — does NOT wipe Docker volumes/DB.
 set -euo pipefail
 cd /opt/kadoos-portal
 tar -xzf /root/kadoos-portal.tar.gz
-docker compose -f docker-compose.prod.yml --env-file .env.production down -v
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 
 echo "waiting for health..."
@@ -16,14 +16,11 @@ for i in $(seq 1 60); do
   sleep 5
 done
 
-docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml --env-file .env.production ps
 cp deploy/Caddyfile /etc/caddy/Caddyfile
 systemctl reload caddy || systemctl restart caddy
-chmod +x deploy/seed-once.sh
-./deploy/seed-once.sh || true
 
-CRON_SECRET=$(grep '^CRON_SECRET=' .env.production | cut -d= -f2-)
-(crontab -l 2>/dev/null | grep -v notifications/dispatch || true; \
-  echo "*/2 * * * * curl -fsS -X POST -H \"Authorization: Bearer ${CRON_SECRET}\" https://kadooseng.com/api/cron/notifications/dispatch >/dev/null 2>&1") | crontab -
+chmod +x deploy/seed-rbac-features.sh
+./deploy/seed-rbac-features.sh || echo "SEED_RBAC_WARN"
 
 echo ALL_SETUP_COMPLETE

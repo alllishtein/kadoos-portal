@@ -8,6 +8,7 @@ import { UserForm } from "@/components/users/user-form";
 import { UserHeader } from "@/components/users/user-header";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
+import { staffRolesVisibleTo } from "@/lib/constants/roles";
 import { listAssignableAppRoles } from "@/lib/services/rbac/queries";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
 import { hasUserAdminAccess } from "@/lib/services/user-admin/permissions";
@@ -48,7 +49,8 @@ export default async function UserDetailPage({ params }: PageProps) {
     role: actorUser.role,
     appRoleId: actorUser.appRoleId,
   };
-  const assignableRoles = await listAssignableAppRoles(actor);
+  const assignableAppRoles = await listAssignableAppRoles(actor);
+  const assignableStaffRoles = staffRolesVisibleTo(actorUser.role);
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,7 +69,11 @@ export default async function UserDetailPage({ params }: PageProps) {
         </Link>
       </div>
 
-      <UserHeader user={user} actorId={actorUser.id} />
+      <UserHeader
+        user={user}
+        actorId={actorUser.id}
+        assignableRoles={assignableStaffRoles}
+      />
 
       <UserDetailPanel
         employeeProfile={user.employeeProfile}
@@ -95,7 +101,7 @@ export default async function UserDetailPage({ params }: PageProps) {
         <AssignAppRoleForm
           userId={user.id}
           currentAppRoleId={user.appRoleId}
-          roles={assignableRoles}
+          roles={assignableAppRoles}
         />
       </section>
 

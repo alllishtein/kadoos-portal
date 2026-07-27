@@ -9,11 +9,19 @@ import { cn } from "@/lib/utils/cn";
 type Props = {
   /** Permission keys resolved for the current session (ADR-037). */
   permissions: string[];
+  /** Enabled site feature keys (SUPER_ADMIN sees all). */
+  enabledFeatures: string[];
+  isSuperAdmin?: boolean;
 };
 
-export function AppSidebar({ permissions }: Props) {
+export function AppSidebar({
+  permissions,
+  enabledFeatures,
+  isSuperAdmin = false,
+}: Props) {
   const pathname = usePathname();
   const set = new Set(permissions);
+  const features = new Set(enabledFeatures);
 
   return (
     <aside className="flex w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
@@ -30,7 +38,9 @@ export function AppSidebar({ permissions }: Props) {
         {APP_NAV_ITEMS.map((item) => {
           const roleAllowed =
             !item.anyOf || item.anyOf.some((key) => set.has(key));
-          const visible = item.enabled && roleAllowed;
+          const featureAllowed =
+            isSuperAdmin || !item.feature || features.has(item.feature);
+          const visible = item.enabled && roleAllowed && featureAllowed;
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
 

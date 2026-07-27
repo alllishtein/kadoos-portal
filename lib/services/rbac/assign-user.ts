@@ -23,9 +23,22 @@ export async function assignAppRoleToUser(
   if (!appRole || !appRole.isActive) {
     throw new RbacServiceError("Role not found or inactive", "NOT_FOUND");
   }
+  if (
+    actor.role !== "SUPER_ADMIN" &&
+    (appRole.compatibilityRole === "SUPER_ADMIN" ||
+      appRole.code === "system.super_admin")
+  ) {
+    throw new RbacServiceError("Forbidden", "FORBIDDEN");
+  }
 
   const existing = await prisma.user.findUnique({ where: { id: userId } });
   if (!existing) {
+    throw new RbacServiceError("User not found", "NOT_FOUND");
+  }
+  if (
+    actor.role !== "SUPER_ADMIN" &&
+    existing.role === "SUPER_ADMIN"
+  ) {
     throw new RbacServiceError("User not found", "NOT_FOUND");
   }
   if (!existing.isActive) {

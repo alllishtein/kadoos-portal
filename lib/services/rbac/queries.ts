@@ -5,10 +5,16 @@ import { appRoleDetailSelect, appRoleListSelect } from "./repository";
 
 export async function listAppRoles(actor: Actor & { appRoleId?: string | null }) {
   await assertCanManageRbac(actor);
-  return prisma.appRole.findMany({
+  const roles = await prisma.appRole.findMany({
     select: appRoleListSelect,
     orderBy: [{ isSystem: "desc" }, { nameFa: "asc" }, { code: "asc" }],
   });
+  if (actor.role === "SUPER_ADMIN") return roles;
+  return roles.filter(
+    (role) =>
+      role.compatibilityRole !== "SUPER_ADMIN" &&
+      role.code !== "system.super_admin",
+  );
 }
 
 export async function getAppRole(
@@ -16,17 +22,26 @@ export async function getAppRole(
   id: string,
 ) {
   await assertCanManageRbac(actor);
-  return prisma.appRole.findUnique({
+  const role = await prisma.appRole.findUnique({
     where: { id },
     select: appRoleDetailSelect,
   });
+  if (
+    role &&
+    actor.role !== "SUPER_ADMIN" &&
+    (role.compatibilityRole === "SUPER_ADMIN" ||
+      role.code === "system.super_admin")
+  ) {
+    return null;
+  }
+  return role;
 }
 
 export async function listAssignableAppRoles(
   actor: Actor & { appRoleId?: string | null },
 ) {
   await assertCanManageRbac(actor);
-  return prisma.appRole.findMany({
+  const roles = await prisma.appRole.findMany({
     where: { isActive: true },
     select: {
       id: true,
@@ -37,4 +52,10 @@ export async function listAssignableAppRoles(
     },
     orderBy: [{ isSystem: "desc" }, { nameFa: "asc" }],
   });
+  if (actor.role === "SUPER_ADMIN") return roles;
+  return roles.filter(
+    (role) =>
+      role.compatibilityRole !== "SUPER_ADMIN" &&
+      role.code !== "system.super_admin",
+  );
 }

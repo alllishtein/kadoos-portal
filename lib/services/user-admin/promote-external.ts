@@ -1,4 +1,4 @@
-import { isExternalPortalRole } from "@/lib/constants/roles";
+import { isExternalPortalRole, isPlatformRole } from "@/lib/constants/roles";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
@@ -20,6 +20,9 @@ export async function promoteExternalUser(
   }
 
   const { role: nextRole } = parsed.data;
+  if (isPlatformRole(nextRole) && actor.role !== "SUPER_ADMIN") {
+    throw new UserAdminServiceError("Forbidden", "FORBIDDEN");
+  }
   const existing = await findUserById(prisma, id);
   if (!existing) {
     throw new UserAdminServiceError("User not found", "NOT_FOUND");

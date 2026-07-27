@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { createUserAction, updateUserAction } from "@/lib/actions/users";
-import { ROLE_LABELS_FA, STAFF_ROLES } from "@/lib/constants/roles";
+import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 
 const ACCOUNT_KIND_LABELS_FA: Record<AccountKind, string> = {
   ENGINEER: "مهندس",
@@ -17,6 +17,7 @@ const ACCOUNT_KIND_LABELS_FA: Record<AccountKind, string> = {
 
 type CreateProps = {
   mode: "create";
+  assignableRoles: Role[];
 };
 
 type EditProps = {
@@ -33,6 +34,7 @@ type Props = CreateProps | EditProps;
 
 export function UserForm(props: Props) {
   const isCreate = props.mode === "create";
+  const assignableRoles = isCreate ? props.assignableRoles : [];
   const [name, setName] = useState(
     isCreate ? "" : (props.initial.name ?? ""),
   );
@@ -40,7 +42,13 @@ export function UserForm(props: Props) {
   const [email, setEmail] = useState(
     isCreate ? "" : (props.initial.email ?? ""),
   );
-  const [role, setRole] = useState<Role>("CRM_SUPPORT_AGENT");
+  const [role, setRole] = useState<Role>(
+    isCreate
+      ? (assignableRoles.find((r) => r === "CRM_SUPPORT_AGENT") ??
+          assignableRoles[0] ??
+          "CRM_SUPPORT_AGENT")
+      : "CRM_SUPPORT_AGENT",
+  );
   const [accountKind, setAccountKind] = useState<string>(
     isCreate ? "" : (props.initial.accountKind ?? ""),
   );
@@ -135,7 +143,7 @@ export function UserForm(props: Props) {
             onChange={(e) => setRole(e.target.value as Role)}
             required
           >
-            {STAFF_ROLES.map((r) => (
+            {assignableRoles.map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABELS_FA[r]}
               </option>

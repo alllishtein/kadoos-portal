@@ -38,9 +38,10 @@ type Props = {
     };
   };
   actorId: string;
+  assignableRoles: Role[];
 };
 
-export function UserHeader({ user, actorId }: Props) {
+export function UserHeader({ user, actorId, assignableRoles }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
@@ -200,12 +201,14 @@ export function UserHeader({ user, actorId }: Props) {
         projectAssignsCount={user._count.projectAssigns}
         open={roleOpen}
         onClose={() => setRoleOpen(false)}
+        assignableRoles={assignableRoles}
       />
       <PromoteDialog
         userId={user.id}
         userName={displayName}
         open={promoteOpen}
         onClose={() => setPromoteOpen(false)}
+        assignableRoles={assignableRoles}
       />
     </div>
   );

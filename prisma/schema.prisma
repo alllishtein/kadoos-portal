@@ -11,6 +11,8 @@ datasource db {
 
 enum Role {
   SUPER_ADMIN
+  /// Customer top role (مدیرعامل) — almost-all access within site features; cannot see SUPER_ADMIN
+  MANAGING_DIRECTOR
   ACCOUNTANT
   CRM_SUPPORT_AGENT
   DEPARTMENT_LEADER
@@ -1822,6 +1824,14 @@ model WebsiteSetting {
   value     Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Platform-owned module switches (SUPER_ADMIN only). Gates nav + permission intersection.
+model SiteFeatureFlag {
+  key         String   @id
+  enabled     Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+  updatedById String?
 }
 
 /// Conceptual name in sprint specs: RedirectRule.

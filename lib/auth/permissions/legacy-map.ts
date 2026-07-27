@@ -18,12 +18,39 @@ const COLLABORATOR: PermissionKey[] = [
   "dashboard.tickets",
 ];
 
+/** Customer CEO pack — full within site features; no platform-only keys beyond rbac/users. */
+const MANAGING_DIRECTOR_PACK: PermissionKey[] = [
+  "users.read",
+  "users.manage",
+  "rbac.manage",
+  "tickets.read_own",
+  "tickets.read_dept",
+  "tickets.read_all",
+  "tickets.create",
+  "tickets.manage_status",
+  "tickets.reassign",
+  "recruitment.submit",
+  "recruitment.review",
+  "org.companies",
+  "org.projects",
+  "org.departments",
+  "notifications.self",
+  "notifications.admin",
+  "website.forms",
+  "search.global",
+  "dashboard.tickets",
+  "dashboard.recruitment",
+  "dashboard.organizations",
+];
+
 /**
  * Built-in Role → permission pack. Used to seed system AppRoles and as
  * dual-read fallback when User.appRoleId is null (ADR-037).
  */
 export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
   SUPER_ADMIN: ALL_PERMISSION_KEYS,
+
+  MANAGING_DIRECTOR: MANAGING_DIRECTOR_PACK,
 
   HR_MANAGER: [
     "org.companies",
@@ -107,6 +134,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
 
 export const SYSTEM_APP_ROLE_CODES: Record<Role, string> = {
   SUPER_ADMIN: "system.super_admin",
+  MANAGING_DIRECTOR: "system.managing_director",
   ACCOUNTANT: "system.accountant",
   CRM_SUPPORT_AGENT: "system.crm_support_agent",
   DEPARTMENT_LEADER: "system.department_leader",

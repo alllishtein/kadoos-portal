@@ -20,8 +20,17 @@ export async function listUsers(actor: Actor, raw: unknown) {
 
   const { page, pageSize, q, role, isActive } = parsed.data;
   const skip = (page - 1) * pageSize;
+  const hidePlatform = actor.role !== "SUPER_ADMIN";
+  if (hidePlatform && role === "SUPER_ADMIN") {
+    return { items: [], total: 0, page, pageSize };
+  }
+
   const where: Prisma.UserWhereInput = {
-    ...(role ? { role } : {}),
+    ...(role
+      ? { role }
+      : hidePlatform
+        ? { role: { not: "SUPER_ADMIN" } }
+        : {}),
     ...(isActive === "true"
       ? { isActive: true }
       : isActive === "false"
@@ -56,6 +65,9 @@ export async function getUser(actor: Actor, id: string) {
   await assertUserAdminAccess(actor);
   const user = await findUserById(prisma, id);
   if (!user) {
+    throw new UserAdminServiceError("User not found", "NOT_FOUND");
+  }
+  if (actor.role !== "SUPER_ADMIN" && user.role === "SUPER_ADMIN") {
     throw new UserAdminServiceError("User not found", "NOT_FOUND");
   }
   return user;

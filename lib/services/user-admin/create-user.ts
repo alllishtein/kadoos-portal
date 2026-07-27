@@ -18,6 +18,9 @@ export async function createStaffUser(actor: Actor, raw: unknown) {
   }
 
   const data = parsed.data;
+  if (data.role === "SUPER_ADMIN" && actor.role !== "SUPER_ADMIN") {
+    throw new UserAdminServiceError("Forbidden", "FORBIDDEN");
+  }
   const existing = await findUserByMobile(prisma, data.mobile);
   if (existing) {
     throw new UserAdminServiceError("Mobile already registered", "CONFLICT");

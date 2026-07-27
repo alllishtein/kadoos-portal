@@ -326,6 +326,10 @@ async function main() {
   });
 
   await seedSystemAppRoles(prisma);
+  const { ensureSiteFeatureDefaults } = await import(
+    "../lib/services/site-features"
+  );
+  await ensureSiteFeatureDefaults();
 
   console.log("Seed complete:");
   console.log(`  - Departments: ${SEED_DEPARTMENTS.length}`);

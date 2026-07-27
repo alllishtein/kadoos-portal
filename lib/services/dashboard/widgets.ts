@@ -87,6 +87,7 @@ export const DASHBOARD_WIDGETS_BY_ROLE: Record<
     "payroll",
     "recruitment",
   ],
+  MANAGING_DIRECTOR: ["organizations", "tickets", "recruitment"],
   HR_MANAGER: ["payroll", "organizations"],
   FINANCE_MANAGER: ["finance", "payroll"],
   ACCOUNTANT: ["finance", "payroll"],

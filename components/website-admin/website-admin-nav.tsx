@@ -28,15 +28,23 @@ const WEBSITE_ADMIN_NAV = [
   { href: "/admin/website/announcements", label: "اعلان‌ها", code: "W-19" },
 ] as const;
 
-export function WebsiteAdminNav() {
+type Props = {
+  /** When true, only the forms entry is shown (Managing Director / forms feature). */
+  formsOnly?: boolean;
+};
+
+export function WebsiteAdminNav({ formsOnly = false }: Props) {
   const pathname = usePathname();
+  const items = formsOnly
+    ? WEBSITE_ADMIN_NAV.filter((item) => item.href === "/admin/website/forms")
+    : WEBSITE_ADMIN_NAV;
 
   return (
     <nav
       aria-label="ماژول‌های وب‌سایت"
       className="flex flex-wrap gap-1 border border-ink/15 bg-paper-dim/40 p-2"
     >
-      {WEBSITE_ADMIN_NAV.map((item) => {
+      {items.map((item) => {
         const active =
           item.href === "/admin/website"
             ? pathname === item.href

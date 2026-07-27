@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { changeUserRoleAction } from "@/lib/actions/users";
-import { ROLE_LABELS_FA, STAFF_ROLES } from "@/lib/constants/roles";
+import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 
 type Props = {
   userId: string;
@@ -19,6 +19,7 @@ type Props = {
   projectAssignsCount: number;
   open: boolean;
   onClose: () => void;
+  assignableRoles: Role[];
 };
 
 export function RoleChangeDialog({
@@ -30,6 +31,7 @@ export function RoleChangeDialog({
   projectAssignsCount,
   open,
   onClose,
+  assignableRoles,
 }: Props) {
   const router = useRouter();
   const [role, setRole] = useState<Role>(currentRole);
@@ -105,7 +107,7 @@ export function RoleChangeDialog({
               onChange={(e) => setRole(e.target.value as Role)}
               disabled={isSelf && currentRole === "SUPER_ADMIN"}
             >
-              {STAFF_ROLES.map((r) => (
+              {assignableRoles.map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS_FA[r]}
                 </option>

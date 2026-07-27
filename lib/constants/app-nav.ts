@@ -1,4 +1,5 @@
 import type { PermissionKey } from "@/lib/auth/permissions/catalog";
+import type { SiteFeatureKey } from "@/lib/constants/site-features";
 
 export type NavItem = {
   href: string;
@@ -10,10 +11,12 @@ export type NavItem = {
    * If null/undefined and no legacyRoles, item is visible to all authenticated users.
    */
   anyOf?: PermissionKey[];
+  /** If set, site feature must be enabled (SUPER_ADMIN bypasses in layout). */
+  feature?: SiteFeatureKey;
 };
 
 /**
- * Shell navigation — visibility driven by permission catalog (M2).
+ * Shell navigation — visibility driven by permission catalog (M2) ∩ site features.
  * Service ACL must still re-check; this is UX only (ADR-004).
  */
 export const APP_NAV_ITEMS: NavItem[] = [
@@ -23,6 +26,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "اعلان‌ها",
     code: "N-01",
     enabled: true,
+    feature: "notifications",
     anyOf: ["notifications.self", "notifications.admin"],
   },
   {
@@ -37,6 +41,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "فیش حقوقی من",
     code: "P-SELF",
     enabled: true,
+    feature: "payroll",
     anyOf: ["payroll.self", "payroll.admin"],
   },
   {
@@ -44,6 +49,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "تیکت‌ها",
     code: "B-01",
     enabled: true,
+    feature: "tickets",
     anyOf: [
       "tickets.read_own",
       "tickets.read_dept",
@@ -56,6 +62,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "همکاری",
     code: "C-00",
     enabled: true,
+    feature: "recruitment",
     anyOf: ["recruitment.submit"],
   },
   {
@@ -63,6 +70,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "همکاری‌ها",
     code: "C-01",
     enabled: true,
+    feature: "recruitment",
     anyOf: ["recruitment.review"],
   },
   {
@@ -70,6 +78,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "مالی",
     code: "D-01",
     enabled: true,
+    feature: "finance",
     anyOf: ["finance.read", "finance.write"],
   },
   {
@@ -77,6 +86,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "حقوق و دستمزد",
     code: "P-00",
     enabled: true,
+    feature: "payroll",
     anyOf: ["payroll.admin"],
   },
   {
@@ -84,6 +94,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "سازمان‌ها",
     code: "ORG-00",
     enabled: true,
+    feature: "organizations",
     anyOf: ["org.companies", "org.projects", "org.departments"],
   },
   {
@@ -91,6 +102,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "شرکت‌ها",
     code: "ORG-01",
     enabled: true,
+    feature: "organizations",
     anyOf: ["org.companies"],
   },
   {
@@ -98,6 +110,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "پروژه‌ها",
     code: "ORG-02",
     enabled: true,
+    feature: "organizations",
     anyOf: ["org.projects"],
   },
   {
@@ -105,6 +118,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "دپارتمان‌ها",
     code: "ORG-03",
     enabled: true,
+    feature: "organizations",
     anyOf: ["org.departments"],
   },
   {
@@ -112,6 +126,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "مأموریت‌ها",
     code: "E-01",
     enabled: true,
+    feature: "operations",
     anyOf: ["ops.missions"],
   },
   {
@@ -119,6 +134,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "بازدید کارگاه",
     code: "F-01",
     enabled: true,
+    feature: "operations",
     anyOf: ["ops.site_visits"],
   },
   {
@@ -126,6 +142,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "تقویم عملیات",
     code: "E-05",
     enabled: true,
+    feature: "operations",
     anyOf: ["ops.site_visits", "ops.missions"],
   },
   {
@@ -133,6 +150,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "گزارش عملیات",
     code: "E-06",
     enabled: true,
+    feature: "operations",
     anyOf: ["ops.reports"],
   },
   {
@@ -140,6 +158,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "قالب اعلان",
     code: "N-02",
     enabled: true,
+    feature: "notifications",
     anyOf: ["notifications.admin"],
   },
   {
@@ -147,6 +166,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "تحویل اعلان",
     code: "N-03",
     enabled: true,
+    feature: "notifications",
     anyOf: ["notifications.admin"],
   },
   {
@@ -154,6 +174,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "کاربران",
     code: "G-01",
     enabled: true,
+    feature: "users",
     anyOf: ["users.read", "users.manage"],
   },
   {
@@ -161,20 +182,38 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "نقش‌ها و دسترسی",
     code: "G-02",
     enabled: true,
+    feature: "rbac",
     anyOf: ["rbac.manage"],
+  },
+  {
+    href: "/admin/site-features",
+    label: "امکانات سایت",
+    code: "SF-01",
+    enabled: true,
+    anyOf: ["platform.features"],
   },
   {
     href: "/admin/audit",
     label: "حسابرسی سراسری",
     code: "AUD-01",
     enabled: true,
+    feature: "audit",
     anyOf: ["audit.read"],
+  },
+  {
+    href: "/admin/website/forms",
+    label: "فرم‌ها",
+    code: "W-F",
+    enabled: true,
+    feature: "forms",
+    anyOf: ["website.forms", "website.admin"],
   },
   {
     href: "/admin/website",
     label: "وب‌سایت",
     code: "W-00",
     enabled: true,
+    feature: "website",
     anyOf: ["website.admin"],
   },
 ];

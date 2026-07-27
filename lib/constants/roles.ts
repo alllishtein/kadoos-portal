@@ -2,6 +2,7 @@ import type { Role } from "@prisma/client";
 
 export const ROLE_LABELS_FA: Record<Role, string> = {
   SUPER_ADMIN: "مدیر ارشد",
+  MANAGING_DIRECTOR: "مدیرعامل",
   ACCOUNTANT: "حسابدار",
   CRM_SUPPORT_AGENT: "پشتیبان CRM",
   DEPARTMENT_LEADER: "مسئول دپارتمان",
@@ -13,9 +14,13 @@ export const ROLE_LABELS_FA: Record<Role, string> = {
   FINANCE_MANAGER: "مدیر مالی",
 };
 
+/** Platform owner — invisible to customer admins. */
+export const PLATFORM_ROLES: Role[] = ["SUPER_ADMIN"];
+
 /** Internal staff roles (User Admin create / promote targets). */
 export const STAFF_ROLES: Role[] = [
   "SUPER_ADMIN",
+  "MANAGING_DIRECTOR",
   "ACCOUNTANT",
   "CRM_SUPPORT_AGENT",
   "DEPARTMENT_LEADER",
@@ -29,6 +34,25 @@ export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export function isStaffRole(role: Role): role is StaffRole {
   return STAFF_ROLES.includes(role);
+}
+
+export function isPlatformRole(role: Role): boolean {
+  return PLATFORM_ROLES.includes(role);
+}
+
+/**
+ * Roles an actor may assign / filter in customer-facing admin UI.
+ * SUPER_ADMIN sees everyone; others never see platform roles.
+ */
+export function staffRolesVisibleTo(actorRole: Role): Role[] {
+  if (actorRole === "SUPER_ADMIN") return [...STAFF_ROLES];
+  return STAFF_ROLES.filter((role) => !isPlatformRole(role));
+}
+
+export function rolesVisibleInFilters(actorRole: Role): Role[] {
+  const all = Object.keys(ROLE_LABELS_FA) as Role[];
+  if (actorRole === "SUPER_ADMIN") return all;
+  return all.filter((role) => !isPlatformRole(role));
 }
 
 /**

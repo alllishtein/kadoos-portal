@@ -8,13 +8,14 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { promoteExternalUserAction } from "@/lib/actions/users";
-import { ROLE_LABELS_FA, STAFF_ROLES } from "@/lib/constants/roles";
+import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 
 type Props = {
   userId: string;
   userName: string;
   open: boolean;
   onClose: () => void;
+  assignableRoles: Role[];
 };
 
 export function PromoteDialog({
@@ -22,9 +23,12 @@ export function PromoteDialog({
   userName,
   open,
   onClose,
+  assignableRoles,
 }: Props) {
   const router = useRouter();
-  const [role, setRole] = useState<Role>("FIELD_INSPECTOR");
+  const [role, setRole] = useState<Role>(
+    assignableRoles[0] ?? "FIELD_INSPECTOR",
+  );
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
 
@@ -77,7 +81,7 @@ export function PromoteDialog({
               value={role}
               onChange={(e) => setRole(e.target.value as Role)}
             >
-              {STAFF_ROLES.map((r) => (
+              {assignableRoles.map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS_FA[r]}
                 </option>

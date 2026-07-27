@@ -5,11 +5,12 @@ import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 
 type Props = {
   values: Record<string, string | undefined>;
+  /** Roles shown in filter; defaults to all labels. */
+  roleOptions?: Role[];
 };
 
-const ROLE_OPTIONS = Object.keys(ROLE_LABELS_FA) as Role[];
-
-export function UserFilters({ values }: Props) {
+export function UserFilters({ values, roleOptions }: Props) {
+  const ROLE_OPTIONS = roleOptions ?? (Object.keys(ROLE_LABELS_FA) as Role[]);
   return (
     <form
       method="get"

@@ -14,13 +14,25 @@ export const ROLE_ACCESS_MATRIX: RoleAccessRow[] = [
   {
     role: "SUPER_ADMIN",
     label: ROLE_LABELS_FA.SUPER_ADMIN,
-    summary: "دسترسی کامل به همه ماژول‌ها و تنظیمات.",
+    summary: "مالک پلتفرم — دسترسی کامل و کنترل امکانات سایت (مخفی از مشتری).",
     capabilities: [
+      "امکانات سایت (feature flags)",
       "کاربران و تغییر نقش",
       "سازمان‌ها / دپارتمان‌ها",
       "تیکت و همکاری‌ها",
       "مالی، حقوق، عملیات",
       "اعلان‌ها، حسابرسی، وب‌سایت",
+    ],
+  },
+  {
+    role: "MANAGING_DIRECTOR",
+    label: ROLE_LABELS_FA.MANAGING_DIRECTOR,
+    summary: "بالاترین نقش مشتری — در محدوده امکانات فعال سایت.",
+    capabilities: [
+      "کاربران و نقش‌ها (بدون دیدن مدیر ارشد)",
+      "تیکت، همکاری، اعلان",
+      "سازمان / شرکت / پروژه / دپارتمان",
+      "فرم‌های وب‌سایت",
     ],
   },
   {

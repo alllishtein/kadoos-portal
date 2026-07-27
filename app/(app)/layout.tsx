@@ -4,8 +4,10 @@ import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
+import { SITE_FEATURE_KEYS } from "@/lib/constants/site-features";
 import { resolvePermissionSet } from "@/lib/auth/permissions/resolve";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getEnabledSiteFeatures } from "@/lib/services/site-features";
 import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
 
 export default async function AppLayout({
@@ -24,12 +26,20 @@ export default async function AppLayout({
   const permissions = [
     ...(await resolvePermissionSet({ id, role, appRoleId })),
   ];
+  const isSuperAdmin = role === "SUPER_ADMIN";
+  const enabledFeatures = isSuperAdmin
+    ? [...SITE_FEATURE_KEYS]
+    : [...(await getEnabledSiteFeatures())];
 
   return (
     <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
       <SheetFrame sheetNo="APP" projectCode="KDS-PORTAL" className="mx-auto max-w-7xl">
         <div className="flex min-h-[calc(100vh-3rem)] flex-col md:flex-row">
-          <AppSidebar permissions={permissions} />
+          <AppSidebar
+            permissions={permissions}
+            enabledFeatures={enabledFeatures}
+            isSuperAdmin={isSuperAdmin}
+          />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader
               name={name}
