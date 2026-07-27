@@ -14,8 +14,13 @@ type BlogArticlePageProps = {
 };
 
 export async function generateStaticParams() {
-  const slugs = await getPublicBlogSlugs();
-  return slugs.map((slug) => ({ slug }));
+  try {
+    const slugs = await getPublicBlogSlugs();
+    return slugs.map((slug) => ({ slug }));
+  } catch {
+    // Build without live DB (Docker image) — pages render on demand.
+    return [];
+  }
 }
 
 export async function generateMetadata({
