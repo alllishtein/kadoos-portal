@@ -74,8 +74,20 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Module | Summary |
 |--------|---------|
 | **Global Search M3–M4** | Optional `SearchDocument` / FTS; M4 docs closeout |
-| **Advanced analytics** | Optional chart rendering over existing dashboard DTOs |
-| **Public marketing** | Full home/about/contact port of static HTML |
+| **Post-v1 candidates (prioritized)** | See `docs/product-roadmap-v2-candidates.md` — SLA, Project Hub, cashflow forecast, field PWA, ops Kanban, employee hub, talent matching, two-way messaging, AI copilot, owner portal + 10 quick wins |
+| **Ticket SLA + Escalation** | Due dates, priority, department SLA, escalate; replaces 7-day overdue proxy |
+| **Project Command Center** | Soft-composed 360° project view (visits, missions, tickets, assignees) |
+| **Cashflow Forecast** | Check calendar + 30/60/90 projections over ledger/payroll periods |
+| **Field Inspector PWA** | Mobile/offline site-visit & mission UX |
+| **Ops Live Board** | Kanban over mission/visit status machines |
+| **Employee Self-Service Hub** | Beyond PAID payslips (advances, profile, ops visibility) |
+| **Talent → Project matching** | Score cooperate profiles against project needs |
+| **Two-way SMS/WhatsApp tickets** | External create/reply via messaging gateways |
+| **AI Copilot (ACL-safe)** | Query/draft over federated search adapters |
+| **Client / Owner Portal** | Phase 2 vision; `AccountKind` (`OWNER_BUILDER`) external surface |
+| **Phase 2 platform vision** | Per-company queues/ledgers; project identification matrix; separate talent DB; multi-step registration wizard |
+
+> Chart rendering over dashboard DTOs and public marketing CMS are **largely shipped** (dashboard recharts follow-on; Website v1.1). Older “deferred” wording for those two items is historical.
 
 ### Readiness (as of 2026-07-18)
 
@@ -88,9 +100,11 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | Maintainability | 90 |
 
 Daily Operations P1–P5, Notifications N1–N4 **and N4b**, Payroll P1–P5, CRM Admin
-M1–M4, Dashboard & Insights M1–M4, User Administration M1–M3, Finance
-Phase 2 M1–M4, Search & Global Audit M0–M4, and Global Search M0–M2 are shipped.
-Optional FTS, chart rendering, and public marketing remain deferred. Production
+M1–M4, Dashboard & Insights M1–M4 (+ chart rendering), User Administration M1–M3, Finance
+Phase 2 M1–M4, Search & Global Audit M0–M4, Global Search M0–M2, Website CMS v1.1,
+Storage S3 provider, and Configurable RBAC M0–M4 are shipped.
+Optional FTS remains deferred. Post-v1 candidate backlog captured
+2026-07-28 in `docs/product-roadmap-v2-candidates.md`. Production
 hardening and performance sprints 1–4 (2026-07-18) restored console OTP logging,
 tightened callback/admin/bank-mask validation, optimized client bundles, and
 set package version **1.0.0**.

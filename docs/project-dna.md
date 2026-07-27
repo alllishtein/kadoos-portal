@@ -468,7 +468,14 @@ Imagine the project at **v3**. Based only on the current architecture, what fits
 - Deeper HR/payroll rules still ending in a narrow finance bridge.  
 - More field-ops projections (calendars, workloads) over existing rows.  
 - Accessibility and UX polish inside the blueprint system.  
-- Stronger observability around dispatch and audit without changing Option A.
+- Stronger observability around dispatch and audit without changing Option A.  
+- Soft-composed surfaces (Project Command Center, “My day”, Kanban) over
+  existing domain services — same pattern as the dashboard.  
+- Ticket SLA / due dates as ticket-domain extensions (no cross-BC hard FKs).  
+- Finance projections (check calendar / cashflow) as report projections inside
+  the finance BC.
+
+Candidate backlog (prioritized, not approved): `docs/product-roadmap-v2-candidates.md`.
 
 ### Directions that conflict (require explicit ADRs / likely pain)
 

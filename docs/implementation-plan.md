@@ -269,14 +269,21 @@ dual-write, gap-domain emissions, profile activity, retention ops entrypoint.
 
 # Recommended next modules
 
-1. **Global Search M3 (optional)** — measure federation first; FTS needs ADR
+Canonical post-v1 candidate backlog (ranked large features + quick wins):
+**`docs/product-roadmap-v2-candidates.md`** (2026-07-28). Status pointer:
+`docs/progress.md` → Recommended Next Step.
+
+1. **Preferred product path (not yet kicked off):** Ticket SLA → Cashflow
+   forecast → Ops Kanban → Project Command Center → Employee self-service hub
+   (see candidate doc for full #1–#10 + quick wins)
+2. **Global Search M3 (optional)** — measure federation first; FTS needs ADR
    amendment + kickoff; or Global Search M4 docs closeout
-2. Optional: Dashboard charts, public marketing, delivery CSV follow-on
-3. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
+3. Optional: notification delivery CSV follow-on; Website accepted debt
+   (privacy/terms, slug detail pages)
+4. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
    an explicit ADR amendment
-4. On `v1.0.0` deploy: confirm production secrets (`AUTH_SECRET`, `CRON_SECRET`,
+5. On `v1.0.0` deploy: confirm production secrets (`AUTH_SECRET`, `CRON_SECRET`,
    SMS, SMTP); rotate if session material was ever exposed
-   and production env checklist (`AUTH_SECRET`, `CRON_SECRET`, SMS/SMTP)
 
 ---
 

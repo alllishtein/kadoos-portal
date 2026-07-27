@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-22  
+> Last updated: 2026-07-28  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
@@ -18,7 +18,8 @@
 > **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
 > **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/website-release-audit-v1.1.md`
 > **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036  
-> **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/rbac-m4-verification-report.md`
+> **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/rbac-m4-verification-report.md`  
+> **Post-v1 product candidates: CAPTURED** (2026-07-28) — `docs/product-roadmap-v2-candidates.md`
 
 ---
 
@@ -28,7 +29,7 @@
 |--------|--------|
 | ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4** |
 | 🚧 In Progress | — |
-| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage) |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/product-roadmap-v2-candidates.md`) |
 
 ---
 
@@ -456,8 +457,32 @@ ERP unchanged. Sprint 16 and ERP RBAC **not** started.
 
 ## Recommended Next Step
 
-**Website Sprint 15 + release audit v1.1 are complete.** Eligible for Website milestone freeze documentation. Do **not** start Sprint 16 or ERP RBAC unless planned.
+**Website Sprint 15 + release audit v1.1 are complete.** Eligible for Website milestone freeze documentation. Do **not** start Sprint 16 unless planned. Configurable RBAC M0–M4 is already shipped.
 
 **Global Search M3 is optional** — measure federation p95 / Persian quality
 before any `SearchDocument`/FTS work. Alternatively close Global Search M4
-docs, or optional dashboard charts / delivery CSV.
+docs, or optional delivery CSV.
+
+### Post-v1 product candidates (2026-07-28)
+
+Canonical backlog: **`docs/product-roadmap-v2-candidates.md`** (not approved
+kickoff — plan/ADR still required per feature).
+
+**Preferred large-feature order (impact × effort × DNA fit):**
+
+1. Ticket SLA + Escalation (replace 7-day overdue proxy)
+2. Project Command Center 360° (soft composition)
+3. Cashflow Forecast + Check Calendar
+4. Field Inspector PWA / mobile mode
+5. Ops Live Board (Kanban)
+6. Employee Self-Service Hub
+7. Smart Matching Talent → Project
+8. WhatsApp / SMS two-way tickets
+9. AI Copilot (ACL-safe)
+10. Client / Owner Portal (`AccountKind` / Phase 2)
+
+**Suggested bands:** Now = #1 → #3 → #5 · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
+
+**Quick wins (10):** ticket due/priority chips · dashboard “My day” · bulk ticket actions · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages · search recent/pinned.
+
+Also see: `docs/project-spec.md` §3 Future · `docs/implementation-plan.md` · `docs/master-project-handoff.md` §10 · `docs/project-dna.md` §9.

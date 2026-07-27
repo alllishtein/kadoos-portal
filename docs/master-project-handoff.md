@@ -5,6 +5,7 @@
 > Companion living docs remain authoritative for their scopes:  
 > `docs/project-spec.md`, `docs/progress.md`, `docs/architecture-decisions.md`,  
 > `docs/implementation-plan.md`, `docs/handoff.md`, `docs/website-release-audit-v1.1.md`,  
+> `docs/product-roadmap-v2-candidates.md` (post-v1 candidate backlog),  
 > and per-module implementation plans.
 
 | Field | Value |
@@ -555,10 +556,15 @@ Feature-complete freeze for v1 core ERP/CRM. Architecture frozen. Production rea
 ### Known deferred features
 
 - Global Search M3 (optional `SearchDocument` / FTS) and M4 docs closeout
-- Dashboard chart rendering (DTOs already exist)
-- Public marketing site
 - Optional notification delivery CSV
 - Broader Future Phase 2 vision items in `docs/project-spec.md`
+- Post-v1 product candidates (ranked backlog): `docs/product-roadmap-v2-candidates.md`
+  (2026-07-28) — SLA, Project Hub, cashflow forecast, field PWA, ops Kanban,
+  employee hub, talent matching, two-way messaging, AI copilot, owner portal +
+  quick wins
+
+> Note: dashboard chart rendering and public marketing CMS shipped after the
+> original v1 deferral list (recharts follow-on; Website v1.1).
 
 ### Technical debt (intentional / non-blocking)
 
@@ -661,25 +667,47 @@ See `.env.example` for the full template. Critical groups:
 
 ## 10. Future Roadmap
 
-High-level only — **not** designs or implementation plans.
+High-level only — **not** designs or implementation plans.  
+Detailed candidate backlog: **`docs/product-roadmap-v2-candidates.md`** (2026-07-28).
 
-### Version 1.1
+### Near-term product candidates (preferred order)
+
+1. Ticket SLA + Escalation
+2. Project Command Center (360°, soft composition)
+3. Cashflow Forecast + Check Calendar
+4. Field Inspector PWA / mobile mode
+5. Ops Live Board (Kanban)
+6. Employee Self-Service Hub
+7. Smart Matching Talent → Project
+8. WhatsApp / SMS two-way tickets
+9. AI Copilot (ACL-safe)
+10. Client / Owner Portal
+
+Plus ten quick wins (due/priority chips, “My day”, bulk tickets, saved filters,
+company reactivation, daily digest, payslip SMS opt-in, audit detail page,
+website privacy/terms + slugs, search recent/pinned) — same candidate doc.
+
+### Version 1.1 / polish
 
 - Optional Global Search M3 measurement and (if justified) FTS path
 - Global Search M4 documentation closeout
-- Chart rendering over existing dashboard DTOs
+- Website accepted technical debt (privacy/terms, optional slug pages)
 - Dependency advisory follow-ups (e.g. nodemailer) under controlled upgrades
 
 ### Version 1.2
 
 - Optional notification delivery CSV / deeper ops tooling
 - Additional report shortcuts and polish within existing bounded contexts
+- Near-term candidates #1–#5 / quick wins as approved plans land
 
 ### Version 2.0
 
-- Future Phase 2 product vision from `docs/project-spec.md` (broader platform capabilities)
+- Later/vision candidates (#6–#10) and Future Phase 2 product vision from
+  `docs/project-spec.md` (broader platform capabilities)
 - Possible new bounded contexts only with explicit ADR kickoff
 - Any remote search engine or analytics warehouse would be a major architectural decision (new ADRs)
+
+Architecture fit vs conflict: `docs/project-dna.md` §9.
 
 ---
 
