@@ -35,10 +35,14 @@ COPY --from=builder /app/prisma ./prisma
 # Prisma engines (standalone tracing can miss these)
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+# Native image/password deps (standalone NFT can miss optional platform binaries)
+COPY --from=builder /app/node_modules/sharp ./node_modules/sharp
+COPY --from=builder /app/node_modules/@img ./node_modules/@img
+COPY --from=builder /app/node_modules/@node-rs ./node_modules/@node-rs
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \
   && mkdir -p /app/storage/uploads \
-  && chown -R nextjs:nodejs /app/prisma /app/storage /app/node_modules/.prisma /app/node_modules/@prisma
+  && chown -R nextjs:nodejs /app/prisma /app/storage /app/node_modules/.prisma /app/node_modules/@prisma /app/node_modules/sharp /app/node_modules/@img /app/node_modules/@node-rs
 
 EXPOSE 3000
 ENTRYPOINT ["/entrypoint.sh"]

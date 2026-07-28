@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { profileErrorResponse } from "@/lib/api/profile";
 import { requireAuth } from "@/lib/auth/session";
 import { privateFileDownloadResponse } from "@/lib/providers/storage/download";
-import { getDownloadableAvatar } from "@/lib/services/profile";
+import { getDownloadableAvatar } from "@/lib/services/profile/get-downloadable-avatar";
 
 type Ctx = { params: Promise<{ userId: string }> };
 

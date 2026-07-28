@@ -1,5 +1,3 @@
-import sharp from "sharp";
-
 import {
   AVATAR_MAX_BYTES,
   AVATAR_MAX_INPUT_BYTES,
@@ -73,6 +71,8 @@ export async function optimizeAvatarImage(input: {
   }
 
   try {
+    // Dynamic import keeps native sharp out of route page-data collection.
+    const { default: sharp } = await import("sharp");
     const pipeline = sharp(input.bytes, { failOn: "error" })
       .rotate()
       .resize(512, 512, {

@@ -14,7 +14,13 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Ensure Prisma query engine is included in standalone output.
   outputFileTracingIncludes: {
-    "/**": ["./node_modules/.prisma/**/*", "./node_modules/@prisma/client/**/*"],
+    "/**": [
+      "./node_modules/.prisma/**/*",
+      "./node_modules/@prisma/client/**/*",
+      "./node_modules/sharp/**/*",
+      "./node_modules/@img/**/*",
+      "./node_modules/@node-rs/argon2*/**/*",
+    ],
   },
   turbopack: {
     root: appRoot,
@@ -49,6 +55,8 @@ const nextConfig: NextConfig = {
     "arabic-persian-reshaper",
     "@aws-sdk/client-s3",
     "@aws-sdk/s3-request-presigner",
+    "sharp",
+    "@node-rs/argon2",
   ],
   
   images: {
