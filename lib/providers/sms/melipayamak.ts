@@ -1,5 +1,6 @@
 import https from "node:https";
 
+import { resolveMelipayamakConsoleToken } from "./melipayamak-config";
 import {
   SmsProviderError,
   type SendSmsParams,
@@ -16,6 +17,14 @@ type MelipayamakSendResponse = {
 };
 
 /** Provider error codes returned in `recId` on failure (Melipayamak REST/SOAP). */
+/** Console REST messages that usually mean panel misconfiguration, not bad code. */
+const MELIPAYAMAK_CONSOLE_HINTS: Record<string, string> = {
+  "به تنظیمات کنسول مراجعه کنید":
+    "قالب OTP در کنسول ثبت شده؛ send/shared ممکن است برای این نوع قالب فعال نباشد.",
+  "مستلزم تنظیم و تأیید مدیر":
+    "ارسال OTP با کد سفارشی در کنسول ملی‌پیامک نیاز به تأیید مدیر دارد؛ از API خودکار OTP استفاده کنید.",
+};
+
 const MELIPAYAMAK_ERROR_CODES: Record<number, string> = {
   0: "نام کاربری یا رمز عبور اشتباه می‌باشد",
   2: "اعتبار کافی نمی‌باشد",
@@ -58,6 +67,19 @@ function interpretMelipayamakResponse(
   }
 
   return { ok: true, recId: String(recId) };
+}
+
+function formatMelipayamakFailure(
+  message: string,
+  context?: { bodyId?: number; argCount?: number },
+): string {
+  const hint = MELIPAYAMAK_CONSOLE_HINTS[message.trim()];
+  const parts = [message];
+  if (hint) parts.push(hint);
+  if (context?.bodyId != null) {
+    parts.push(`bodyId=${context.bodyId}, args=${context.argCount ?? 0}`);
+  }
+  return parts.join(" — ");
 }
 
 function classifyHttp(statusCode: number): "transient" | "permanent" {
@@ -121,31 +143,37 @@ function serviceLineRequiresTemplate(sender: string, templateId?: number): boole
   return isMelipayamakServiceLine(sender) && templateId == null;
 }
 
-function assertProviderConfigured(apiKey: string | undefined, from: string | undefined): {
-  apiKey: string;
-  from: string;
-} {
+function assertProviderConfigured(
+  apiKey: string | undefined,
+  from: string | undefined,
+  useShared: boolean,
+): { apiKey: string; from: string | undefined } {
   if (!apiKey) {
     throw new SmsProviderError("SMS provider not configured", "permanent", "CONFIG");
   }
-  if (!from) {
+  if (!useShared && !from) {
     throw new SmsProviderError("SMS provider not configured", "permanent", "CONFIG");
   }
   return { apiKey, from };
 }
 
 export function createMelipayamakProvider(): SmsProvider {
-  const apiKey = process.env.MELIPAYAMAK_API_KEY?.trim();
+  const apiKey = resolveMelipayamakConsoleToken();
   const from = process.env.SMS_SENDER_NUMBER?.trim();
-  const { apiKey: key, from: sender } = assertProviderConfigured(apiKey, from);
 
   return {
     name: "melipayamak",
 
     async send(params: SendSmsParams): Promise<SendSmsResult> {
       const { to, body, templateId, templateArgs } = params;
+      const useShared = templateId != null;
+      const { apiKey: key, from: sender } = assertProviderConfigured(
+        apiKey,
+        from,
+        useShared,
+      );
 
-      if (serviceLineRequiresTemplate(sender, templateId)) {
+      if (sender && serviceLineRequiresTemplate(sender, templateId)) {
         throw new SmsProviderError(
           "خط خدماتی 5000 فقط با قالب تأیید‌شده (MELIPAYAMAK_OTP_BODY_ID) قابل ارسال است",
           "permanent",
@@ -153,7 +181,6 @@ export function createMelipayamakProvider(): SmsProvider {
         );
       }
 
-      const useShared = templateId != null;
       const path = useShared
         ? `/api/send/shared/${encodeURIComponent(key)}`
         : `/api/send/simple/${encodeURIComponent(key)}`;
@@ -195,11 +222,18 @@ export function createMelipayamakProvider(): SmsProvider {
         throw new SmsProviderError("Invalid SMS response", classifyHttp(statusCode), "PARSE");
       }
 
+      const failureContext = useShared
+        ? { bodyId: templateId, argCount: (templateArgs ?? []).length }
+        : undefined;
+
       if (statusCode < 200 || statusCode >= 300) {
         const apiStatus = parsed.status ?? `HTTP ${statusCode}`;
-        console.error(`Melipayamak: Failed to send to ${to}: SMS failed: ${apiStatus}`);
+        const detail = formatMelipayamakFailure(String(apiStatus), failureContext);
+        console.error(
+          `Melipayamak: Failed to send to ${to}: SMS failed: ${detail} (raw: ${rawBody})`,
+        );
         throw new SmsProviderError(
-          `SMS failed: ${apiStatus}`,
+          `SMS failed: ${detail}`,
           classifyHttp(statusCode),
           "HTTP",
         );
@@ -207,9 +241,12 @@ export function createMelipayamakProvider(): SmsProvider {
 
       const outcome = interpretMelipayamakResponse(parsed);
       if (!outcome.ok) {
-        console.error(`Melipayamak: Failed to send to ${to}: SMS failed: ${outcome.message}`);
+        const detail = formatMelipayamakFailure(outcome.message, failureContext);
+        console.error(
+          `Melipayamak: Failed to send to ${to}: SMS failed: ${detail} (raw: ${rawBody})`,
+        );
         throw new SmsProviderError(
-          `SMS failed: ${outcome.message}`,
+          `SMS failed: ${detail}`,
           "permanent",
           "PROVIDER",
         );

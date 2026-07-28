@@ -17,6 +17,7 @@ export const SITE_FEATURE_KEYS = [
   "operations",
   "audit",
   "website",
+  "messenger",
 ] as const;
 
 export type SiteFeatureKey = (typeof SITE_FEATURE_KEYS)[number];
@@ -34,6 +35,7 @@ export const SITE_FEATURE_LABELS_FA: Record<SiteFeatureKey, string> = {
   operations: "عملیات (مأموریت / بازدید)",
   audit: "حسابرسی سراسری",
   website: "مدیریت کامل وب‌سایت",
+  messenger: "پیام‌رسان",
 };
 
 /** Default ON for a new customer deployment (per product agreement). */
@@ -45,6 +47,7 @@ export const DEFAULT_ENABLED_SITE_FEATURES: readonly SiteFeatureKey[] = [
   "users",
   "rbac",
   "forms",
+  "messenger",
 ] as const;
 
 /** Permission keys granted only when the feature is enabled. */
@@ -92,6 +95,12 @@ export const FEATURE_PERMISSION_MAP: Record<
   ],
   audit: ["audit.read", "audit.export"],
   website: ["website.admin"],
+  messenger: [
+    "messenger.read",
+    "messenger.send",
+    "messenger.manage_rooms",
+    "messenger.manage_dept_rooms",
+  ],
 };
 
 export function isSiteFeatureKey(value: string): value is SiteFeatureKey {

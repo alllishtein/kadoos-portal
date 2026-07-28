@@ -126,6 +126,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "پیام‌رسان",
     code: "MSG-01",
     enabled: true,
+    feature: "messenger",
     anyOf: ["messenger.read"],
   },
   {
@@ -133,6 +134,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
     label: "مدیریت پیام‌رسان",
     code: "MSG-ADMIN-01",
     enabled: true,
+    feature: "messenger",
     anyOf: ["messenger.manage_rooms", "messenger.manage_dept_rooms"],
   },
   {

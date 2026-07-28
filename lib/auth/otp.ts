@@ -5,6 +5,11 @@ import { Role } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { getSmsProvider } from "@/lib/providers/sms";
 import { consoleSmsProvider } from "@/lib/providers/sms/console";
+import {
+  deliverMelipayamakOtp,
+  isMelipayamakDedicatedOtpConfigured,
+  isMelipayamakOtpConsoleConfigured,
+} from "@/lib/providers/sms/melipayamak-otp";
 import { SmsProviderError } from "@/lib/providers/sms/types";
 import { assertIranMobile } from "@/lib/utils/mobile";
 
@@ -84,6 +89,10 @@ async function deliverOtpSms(mobile: string, code: string): Promise<void> {
           body: `کد ورود کادوس: ${code}`,
         };
 
+  console.info(
+    `[otp] delivering via provider=${sms.name} templateId=${templateId ?? "none"} to=${mobile}`,
+  );
+
   try {
     await sms.send(payload);
   } catch (error) {
@@ -100,6 +109,20 @@ async function deliverOtpSms(mobile: string, code: string): Promise<void> {
     }
     throw error;
   }
+}
+
+async function obtainOtpCode(mobile: string): Promise<string> {
+  if (isMelipayamakOtpConsoleConfigured()) {
+    return deliverMelipayamakOtp(mobile, resolveOtpTemplateId());
+  }
+
+  if (isMelipayamakDedicatedOtpConfigured()) {
+    return deliverMelipayamakOtp(mobile);
+  }
+
+  const code = generateOtpCode();
+  await deliverOtpSms(mobile, code);
+  return code;
 }
 
 export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }> {
@@ -126,33 +149,29 @@ export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }
     throw new OtpServiceError("RATE_LIMITED");
   }
 
-  const code = generateOtpCode();
-  const expiresAt = new Date(Date.now() + OTP_TTL_MS);
-
-  if (isMelipayamakServiceLineConfigured() && !resolveOtpTemplateId() && !otpConsoleFallbackEnabled()) {
+  if (
+    !isMelipayamakDedicatedOtpConfigured() &&
+    isMelipayamakServiceLineConfigured() &&
+    !resolveOtpTemplateId() &&
+    !otpConsoleFallbackEnabled()
+  ) {
     throw new SmsProviderError(
-      "برای خط خدماتی 5000 باید MELIPAYAMAK_OTP_BODY_ID را در .env تنظیم کنید",
+      "برای خط خدماتی 5000 باید MELIPAYAMAK_OTP_BODY_ID یا MELIPAYAMAK_OTP_TOKEN را در .env تنظیم کنید",
       "permanent",
       "CONFIG",
     );
   }
 
-  const challenge = await prisma.otpChallenge.create({
+  const expiresAt = new Date(Date.now() + OTP_TTL_MS);
+  const code = await obtainOtpCode(mobile);
+
+  await prisma.otpChallenge.create({
     data: {
       mobile,
       codeHash: hashOtp(mobile, code),
       expiresAt,
     },
   });
-
-  try {
-    await deliverOtpSms(mobile, code);
-  } catch (error) {
-    await prisma.otpChallenge
-      .delete({ where: { id: challenge.id } })
-      .catch(() => undefined);
-    throw error;
-  }
 
   return { expiresAt };
 }
