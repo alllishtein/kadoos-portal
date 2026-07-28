@@ -22,6 +22,8 @@
 
 # misc
 .DS_Store
+kadoos-portal.tar.gz
+*.tar.gz
 *.pem
 cookies.txt
 *.cookies.txt

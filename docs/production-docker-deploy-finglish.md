@@ -260,7 +260,47 @@ Volume name: `kadoos_uploads` — backup az tarigh volume ya copy az container.
 
 ---
 
-## 11) Troubleshooting
+## 11) Update az Mac ya Windows (tarball deploy)
+
+VPS shoma ba **tarball** update mishe (na `git pull`). Script-ha dar `deploy/` baraye har do OS hast.
+
+**Yek bar — SSH key (behtar az password):**
+
+```bash
+# Mac/Linux
+ssh-copy-id root@VPS_IP
+
+# Windows (PowerShell, age ssh-keygen nadari)
+ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@VPS_IP "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+```
+
+**Har bar ke code push kardi:**
+
+```bash
+# Mac / Linux
+export VPS_HOST=185.231.112.240
+./deploy/deploy-to-vps.sh
+```
+
+```powershell
+# Windows (PowerShell)
+$env:VPS_HOST = "185.231.112.240"
+.\deploy\deploy-to-vps.ps1
+```
+
+In script-ha:
+1. `kadoos-portal.tar.gz` misazan (bedune `.env`, `node_modules`, `.next`)
+2. upload be `/root/kadoos-portal.tar.gz`
+3. roye VPS `deploy/vps-redeploy.sh` ro ejra mikonan (extract + docker build + health + caddy + seed)
+
+**Mohem:** file-haye `.sh` va `docker/entrypoint.sh` hatman **LF** hastan (`.gitattributes` + `.editorconfig`). Age az Windows commit mikoni, CRLF nabayad be repo bere — vagarna container crash mikone (`exec /entrypoint.sh: no such file or directory`).
+
+**Secrets:** `.env.production` faghat roye VPS mimune; to repo commit nemishe. Baraye taghir SMS/OTP, `nano /opt/kadoos-portal/.env.production` roye server.
+
+---
+
+## 12) Troubleshooting
 
 | Moshkel | Hal |
 |---------|-----|
@@ -273,7 +313,7 @@ Volume name: `kadoos_uploads` — backup az tarigh volume ya copy az container.
 
 ---
 
-## 12) Copy-paste — kol flow
+## 13) Copy-paste — kol flow
 
 ```bash
 # === roye VPS ===
@@ -309,6 +349,9 @@ sudo systemctl reload caddy
 | `docker-compose.prod.yml` | app + db |
 | `.env.production.example` | template env |
 | `deploy/Caddyfile` | HTTPS reverse proxy |
-| `deploy/seed-once.sh` | bootstrap users |
+| `deploy/vps-redeploy.sh` | tarball extract + rebuild (roye VPS) |
+| `deploy/deploy-to-vps.sh` | pack + upload + redeploy (Mac/Linux) |
+| `deploy/deploy-to-vps.ps1` | pack + upload + redeploy (Windows) |
+| `deploy/pack-tarball.sh` | faghat tarball besaz |
 
 **Last updated:** 2026-07-27
