@@ -68,6 +68,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **User Administration M1–M3** | SUPER_ADMIN staff lifecycle: list/create/update, role/promote, soft `isActive`, session freshness, named membership details; lifecycle audit via Search M3 `USER_ADMIN` |
 | **Search & Global Audit M0–M4** | Hybrid ledger, SUPER_ADMIN feed + CSV export, domain dual-write, gap-domain admin emissions, staff `/profile/activity`, retention ops entrypoint |
 | **Global Search M0–M2** | Federated `GET /api/search`, exact identifier priority, `/search` page, Ctrl/Cmd+K palette (ACL per domain) |
+| **Messenger M1–M6** | Staff department/group/channel chat: receipts, presence, admin rooms, inbox/thread UI, `MESSAGE_RECEIVED` (IN_APP), best-effort CRM dept sync; ADR-038 |
 
 ### Future (not built)
 

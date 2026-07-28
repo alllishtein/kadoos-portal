@@ -2,6 +2,7 @@ import { isStaffRole } from "@/lib/constants/roles";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { ensureDepartmentChatRoomBestEffort } from "@/lib/services/messenger/rooms/sync-department";
 import { departmentUpdateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
@@ -53,8 +54,8 @@ export async function updateDepartment(
     await assertAssignableManager(data.managerId);
   }
 
-  return prisma.$transaction(async (tx) => {
-    const department = await tx.department.update({
+  const department = await prisma.$transaction(async (tx) => {
+    const row = await tx.department.update({
       where: { id },
       data: {
         ...(data.nameFa !== undefined ? { nameFa: data.nameFa } : {}),
@@ -80,14 +81,20 @@ export async function updateDepartment(
       module: "CRM_ADMIN",
       eventType: "DEPARTMENT_UPDATED",
       entityType: "Department",
-      entityId: department.id,
+      entityId: row.id,
       actorId: actor.id,
       metadata: {
         fields: Object.keys(data),
-        managerId: department.managerId,
+        managerId: row.managerId,
       },
     });
 
-    return department;
+    return row;
   });
+
+  if (data.managerId !== undefined) {
+    ensureDepartmentChatRoomBestEffort(id);
+  }
+
+  return department;
 }

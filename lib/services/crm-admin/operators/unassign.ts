@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { ensureDepartmentChatRoomBestEffort } from "@/lib/services/messenger/rooms/sync-department";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
 import {
@@ -30,7 +31,7 @@ export async function removeDepartmentOperator(
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      return await prisma.$transaction(
+      const operator = await prisma.$transaction(
         async (tx) => {
           const [department, operator, operatorCount, activeOperatorCount] =
             await Promise.all([
@@ -86,6 +87,9 @@ export async function removeDepartmentOperator(
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
+
+      ensureDepartmentChatRoomBestEffort(departmentId);
+      return operator;
     } catch (error) {
       if (isTransactionConflict(error) && attempt < 2) continue;
       throw error;

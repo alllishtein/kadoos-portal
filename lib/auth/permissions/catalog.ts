@@ -45,6 +45,12 @@ export const PERMISSION_KEYS = [
   "notifications.self",
   "notifications.admin",
 
+  // Messenger
+  "messenger.read",
+  "messenger.send",
+  "messenger.manage_rooms",
+  "messenger.manage_dept_rooms",
+
   // Audit / search / website / dashboard
   "audit.read",
   "audit.export",
@@ -77,6 +83,7 @@ export type PermissionGroupId =
   | "payroll"
   | "operations"
   | "notifications"
+  | "messenger"
   | "platform";
 
 export type PermissionMeta = {
@@ -119,6 +126,11 @@ export const PERMISSION_CATALOG: PermissionMeta[] = [
   { key: "notifications.self", group: "notifications", labelFa: "اعلان‌های خود" },
   { key: "notifications.admin", group: "notifications", labelFa: "مدیریت اعلان‌ها" },
 
+  { key: "messenger.read", group: "messenger", labelFa: "مشاهده پیام‌رسان" },
+  { key: "messenger.send", group: "messenger", labelFa: "ارسال پیام" },
+  { key: "messenger.manage_rooms", group: "messenger", labelFa: "مدیریت اتاق‌های گفتگو" },
+  { key: "messenger.manage_dept_rooms", group: "messenger", labelFa: "مدیریت گفتگوی دپارتمان" },
+
   { key: "audit.read", group: "platform", labelFa: "مشاهده حسابرسی" },
   { key: "audit.export", group: "platform", labelFa: "خروجی حسابرسی" },
   { key: "search.global", group: "platform", labelFa: "جستجوی سراسری" },
@@ -142,6 +154,7 @@ export const PERMISSION_GROUP_LABELS_FA: Record<PermissionGroupId, string> = {
   payroll: "حقوق و دستمزد",
   operations: "عملیات",
   notifications: "اعلان‌ها",
+  messenger: "پیام‌رسان",
   platform: "پلتفرم",
 };
 

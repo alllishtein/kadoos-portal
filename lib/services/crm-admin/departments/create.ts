@@ -2,6 +2,7 @@ import { isStaffRole } from "@/lib/constants/roles";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { ensureDepartmentChatRoomBestEffort } from "@/lib/services/messenger/rooms/sync-department";
 import { departmentCreateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
@@ -47,8 +48,8 @@ export async function createDepartment(actor: Actor, raw: unknown) {
     throw new CrmAdminServiceError("Department slug already exists", "CONFLICT");
   }
 
-  return prisma.$transaction(async (tx) => {
-    const department = await tx.department.create({
+  const department = await prisma.$transaction(async (tx) => {
+    const row = await tx.department.create({
       data: {
         nameFa: data.nameFa,
         slug: data.slug,
@@ -62,12 +63,12 @@ export async function createDepartment(actor: Actor, raw: unknown) {
       await tx.departmentOperator.upsert({
         where: {
           departmentId_userId: {
-            departmentId: department.id,
+            departmentId: row.id,
             userId: data.managerId,
           },
         },
         create: {
-          departmentId: department.id,
+          departmentId: row.id,
           userId: data.managerId,
         },
         update: {},
@@ -78,15 +79,18 @@ export async function createDepartment(actor: Actor, raw: unknown) {
       module: "CRM_ADMIN",
       eventType: "DEPARTMENT_CREATED",
       entityType: "Department",
-      entityId: department.id,
+      entityId: row.id,
       actorId: actor.id,
       metadata: {
-        slug: department.slug,
-        nameFa: department.nameFa,
-        managerId: department.managerId,
+        slug: row.slug,
+        nameFa: row.nameFa,
+        managerId: row.managerId,
       },
     });
 
-    return department;
+    return row;
   });
+
+  ensureDepartmentChatRoomBestEffort(department.id);
+  return department;
 }

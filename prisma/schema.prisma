@@ -289,6 +289,7 @@ enum NotificationCategory {
   FINANCE
   OPERATIONS
   PAYROLL
+  MESSENGER
 }
 
 enum NotificationEventKey {
@@ -315,6 +316,8 @@ enum NotificationEventKey {
   PAYROLL_PAYSLIP_READY
   /// Website CMS — emit only on publish (Sprint 7). Catalog uses SYSTEM category.
   WEBSITE_CONTENT_PUBLISHED
+  /// Messenger — in-app only (M5). Catalog uses MESSENGER category.
+  MESSAGE_RECEIVED
 }
 
 enum PayrollPeriodStatus {
@@ -560,6 +563,11 @@ model User {
   payslipArtifactsGenerated PayslipArtifact[]     @relation("PayslipArtifactGenerator")
   payrollAccessEvents       PayrollAccessEvent[]  @relation("PayrollAccessEventActor")
   auditEvents               AuditEvent[]          @relation("AuditEventActor")
+  chatRoomMemberships       ChatRoomMember[]
+  chatMessages              ChatMessage[]
+  chatRoomsCreated          ChatRoom[]            @relation("ChatRoomCreator")
+  chatMessageReceipts       ChatMessageReceipt[]
+  userPresence              UserPresence?
 
   @@index([role])
   @@index([appRoleId])
@@ -640,6 +648,7 @@ model Department {
   operators DepartmentOperator[]
   tickets   Ticket[]
   employeeProfiles EmployeeProfile[]
+  chatRoom ChatRoom?
 
   @@index([lastAssignedUserId])
   @@index([managerId])
@@ -2072,4 +2081,97 @@ model WebsiteAnnouncement {
   @@index([startsAt, endsAt])
   @@index([deletedAt])
   @@index([locale, isActive])
+}
+
+// ─── Messenger (internal chat) ───────────────────────────────────────────────
+
+enum ChatRoomKind {
+  DEPARTMENT
+  GROUP
+  CHANNEL
+}
+
+enum ChatPostPolicy {
+  ALL_MEMBERS
+  ADMINS_ONLY
+}
+
+enum ChatMemberRole {
+  MEMBER
+  ADMIN
+}
+
+model ChatRoom {
+  id           String         @id @default(cuid())
+  kind         ChatRoomKind
+  nameFa       String
+  departmentId String?        @unique
+  department   Department?    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  postPolicy   ChatPostPolicy @default(ALL_MEMBERS)
+  isActive     Boolean        @default(true)
+  createdById  String?
+  createdBy    User?          @relation("ChatRoomCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  members  ChatRoomMember[]
+  messages ChatMessage[]
+
+  @@index([kind, isActive])
+  @@index([createdById])
+}
+
+model ChatRoomMember {
+  roomId   String
+  userId   String
+  role     ChatMemberRole @default(MEMBER)
+  joinedAt DateTime       @default(now())
+
+  room ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  roomId    String
+  authorId  String
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  author User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  receipts ChatMessageReceipt[]
+
+  @@index([roomId, createdAt])
+  @@index([authorId])
+}
+
+enum UserPresenceStatus {
+  ONLINE
+  OFFLINE
+}
+
+model ChatMessageReceipt {
+  messageId   String
+  userId      String
+  deliveredAt DateTime?
+  readAt      DateTime?
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId, readAt])
+}
+
+model UserPresence {
+  userId     String             @id
+  status     UserPresenceStatus @default(OFFLINE)
+  lastSeenAt DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

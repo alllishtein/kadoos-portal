@@ -15,6 +15,7 @@ export const NOTIFICATION_CATEGORY_LABELS_FA: Record<
   FINANCE: "مالی",
   OPERATIONS: "عملیات",
   PAYROLL: "حقوق و دستمزد",
+  MESSENGER: "پیام‌رسان",
 };
 
 export const NOTIFICATION_CHANNEL_LABELS_FA: Record<
@@ -51,6 +52,7 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     PAYROLL_PAID: "پرداخت حقوق",
     PAYROLL_PAYSLIP_READY: "فیش حقوقی آماده",
     WEBSITE_CONTENT_PUBLISHED: "انتشار محتوای وب‌سایت",
+    MESSAGE_RECEIVED: "پیام جدید",
   };
 
 export const NOTIFICATION_DELIVERY_STATUS_LABELS_FA: Record<
@@ -81,4 +83,5 @@ export const PREFERENCE_CATEGORIES: NotificationCategory[] = [
   "FINANCE",
   "OPERATIONS",
   "PAYROLL",
+  "MESSENGER",
 ];

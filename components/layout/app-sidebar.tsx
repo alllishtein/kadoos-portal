@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { MessengerUnreadBadge } from "@/components/messenger/messenger-unread-badge";
 import { APP_NAV_ITEMS } from "@/lib/constants/app-nav";
 import { cn } from "@/lib/utils/cn";
 
@@ -12,12 +13,14 @@ type Props = {
   /** Enabled site feature keys (SUPER_ADMIN sees all). */
   enabledFeatures: string[];
   isSuperAdmin?: boolean;
+  messengerUnreadCount?: number;
 };
 
 export function AppSidebar({
   permissions,
   enabledFeatures,
   isSuperAdmin = false,
+  messengerUnreadCount = 0,
 }: Props) {
   const pathname = usePathname();
   const set = new Set(permissions);
@@ -76,7 +79,12 @@ export function AppSidebar({
                   : "border-transparent text-ink-soft hover:border-ink/15 hover:bg-paper-dim/60",
               )}
             >
-              <span>{item.label}</span>
+              <span className="flex items-center gap-2">
+                <span>{item.label}</span>
+                {item.href === "/messenger" ? (
+                  <MessengerUnreadBadge initialCount={messengerUnreadCount} />
+                ) : null}
+              </span>
               <span className="font-mono text-[10px]" data-latin-nums="true">
                 {item.code}
               </span>

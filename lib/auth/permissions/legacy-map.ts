@@ -16,6 +16,8 @@ const PORTAL_BASE: PermissionKey[] = [
 const COLLABORATOR: PermissionKey[] = [
   ...PORTAL_BASE,
   "dashboard.tickets",
+  "messenger.read",
+  "messenger.send",
 ];
 
 /** Customer CEO pack — full within site features; no platform-only keys beyond rbac/users. */
@@ -41,6 +43,20 @@ const MANAGING_DIRECTOR_PACK: PermissionKey[] = [
   "dashboard.tickets",
   "dashboard.recruitment",
   "dashboard.organizations",
+  "messenger.read",
+  "messenger.send",
+];
+
+const MESSENGER_STAFF: PermissionKey[] = ["messenger.read", "messenger.send"];
+
+const MESSENGER_MANAGE_ROOMS: PermissionKey[] = [
+  ...MESSENGER_STAFF,
+  "messenger.manage_rooms",
+];
+
+const MESSENGER_DEPT_LEADER: PermissionKey[] = [
+  ...MESSENGER_STAFF,
+  "messenger.manage_dept_rooms",
 ];
 
 /**
@@ -62,6 +78,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.organizations",
     "dashboard.payroll",
+    ...MESSENGER_STAFF,
   ],
 
   FINANCE_MANAGER: [
@@ -75,6 +92,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.finance",
     "dashboard.payroll",
+    ...MESSENGER_STAFF,
   ],
 
   ACCOUNTANT: [
@@ -86,6 +104,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "notifications.self",
     "dashboard.finance",
     "dashboard.payroll",
+    ...MESSENGER_STAFF,
   ],
 
   CRM_SUPPORT_AGENT: [
@@ -98,6 +117,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.tickets",
     "dashboard.recruitment",
+    ...MESSENGER_STAFF,
   ],
 
   DEPARTMENT_LEADER: [
@@ -107,6 +127,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "notifications.self",
     "payroll.self",
     "dashboard.tickets",
+    ...MESSENGER_DEPT_LEADER,
   ],
 
   OPERATIONS_MANAGER: [
@@ -117,6 +138,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "payroll.self",
     "search.global",
     "dashboard.operations",
+    ...MESSENGER_MANAGE_ROOMS,
   ],
 
   FIELD_INSPECTOR: [
@@ -125,6 +147,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "notifications.self",
     "payroll.self",
     "dashboard.operations",
+    ...MESSENGER_STAFF,
   ],
 
   COLLABORATING_ENGINEER: COLLABORATOR,

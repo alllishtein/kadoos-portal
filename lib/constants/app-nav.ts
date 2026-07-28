@@ -122,6 +122,20 @@ export const APP_NAV_ITEMS: NavItem[] = [
     anyOf: ["org.departments"],
   },
   {
+    href: "/messenger",
+    label: "پیام‌رسان",
+    code: "MSG-01",
+    enabled: true,
+    anyOf: ["messenger.read"],
+  },
+  {
+    href: "/admin/messenger",
+    label: "مدیریت پیام‌رسان",
+    code: "MSG-ADMIN-01",
+    enabled: true,
+    anyOf: ["messenger.manage_rooms", "messenger.manage_dept_rooms"],
+  },
+  {
     href: "/admin/missions",
     label: "مأموریت‌ها",
     code: "E-01",

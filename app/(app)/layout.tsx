@@ -7,6 +7,7 @@ import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { SITE_FEATURE_KEYS } from "@/lib/constants/site-features";
 import { resolvePermissionSet } from "@/lib/auth/permissions/resolve";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getMessengerUnreadCountForRequest } from "@/lib/services/messenger/request-cache";
 import { getEnabledSiteFeatures } from "@/lib/services/site-features";
 import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
 
@@ -22,7 +23,6 @@ export default async function AppLayout({
 
   const { name, mobile, role, id, appRoleId } = user;
   const roleLabel = ROLE_LABELS_FA[role] ?? role;
-  const unreadCount = await getUnreadCountForRequest(id);
   const permissions = [
     ...(await resolvePermissionSet({ id, role, appRoleId })),
   ];
@@ -30,6 +30,10 @@ export default async function AppLayout({
   const enabledFeatures = isSuperAdmin
     ? [...SITE_FEATURE_KEYS]
     : [...(await getEnabledSiteFeatures())];
+  const unreadCount = await getUnreadCountForRequest(id);
+  const messengerUnreadCount = permissions.includes("messenger.read")
+    ? await getMessengerUnreadCountForRequest(id)
+    : 0;
 
   return (
     <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
@@ -39,6 +43,7 @@ export default async function AppLayout({
             permissions={permissions}
             enabledFeatures={enabledFeatures}
             isSuperAdmin={isSuperAdmin}
+            messengerUnreadCount={messengerUnreadCount}
           />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader

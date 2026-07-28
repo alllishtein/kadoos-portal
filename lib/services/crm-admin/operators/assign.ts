@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import { isStaffRole } from "@/lib/constants/roles";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { ensureDepartmentChatRoomBestEffort } from "@/lib/services/messenger/rooms/sync-department";
 import { departmentOperatorCreateSchema } from "@/lib/validations/organizations";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
@@ -67,8 +68,8 @@ export async function assignDepartmentOperator(
   }
 
   try {
-    return await prisma.$transaction(async (tx) => {
-      const operator = await tx.departmentOperator.create({
+    const operator = await prisma.$transaction(async (tx) => {
+      const row = await tx.departmentOperator.create({
         data: { departmentId, userId },
         select: departmentOperatorSelect,
       });
@@ -82,8 +83,11 @@ export async function assignDepartmentOperator(
         metadata: { departmentId, userId },
       });
 
-      return operator;
+      return row;
     });
+
+    ensureDepartmentChatRoomBestEffort(departmentId);
+    return operator;
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new CrmAdminServiceError(

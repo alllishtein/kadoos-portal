@@ -4,8 +4,9 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-22 (ADR-037 Configurable RBAC; ADR-021 N4b multi-gateway note;
-ADR-029 accepted; production readiness pass: shared CSV util `lib/utils/csv-stream.ts`)
+**Last updated:** 2026-07-28 (ADR-038 Messenger bounded context; ADR-037 Configurable RBAC;
+ADR-021 N4b multi-gateway note; ADR-029 accepted; production readiness pass:
+shared CSV util `lib/utils/csv-stream.ts`)
 
 ---
 
@@ -587,6 +588,35 @@ membership models (DepartmentOperator, ProjectAssignment) stay outside RBAC
 (ADR-024). Verify scripts: `scripts/verify-rbac-m2.ts` … `m4.ts`.
 
 **Status:** Accepted (2026-07-22) — **M0–M4 COMPLETE**.
+
+---
+
+## ADR-038 — Messenger bounded context
+
+**Decision:** Internal staff messenger is a dedicated bounded context under
+`lib/services/messenger/` (thin APIs + `/messenger` end-user UI +
+`/admin/messenger` admin). Room kinds are `DEPARTMENT` (synced from org
+membership), `GROUP`, and `CHANNEL`, with `postPolicy` `ALL_MEMBERS` |
+`ADMINS_ONLY` (composer gated). Active `OPERATIONS_MANAGER` / `SUPER_ADMIN`
+users are omnipresent ADMIN members on every room and cannot be removed.
+Receipts (`ChatMessageReceipt`) and presence (`UserPresence` + heartbeat;
+online ≈ lastSeen within 2 minutes) use polling — no WebSocket in v1.
+`MESSAGE_RECEIVED` is IN_APP-only under `NotificationCategory.MESSENGER`
+(Option A emit after `sendMessage` commits). CRM Admin stays frozen: only
+best-effort, non-blocking `ensureDepartmentChatRoom` hooks after operator /
+manager mutations. Full design:
+`docs/architecture-decisions/ADR-038-messenger-bounded-context.md`. Plan:
+`docs/messenger-implementation-plan.md`. QA: `docs/messenger-m6-qa-checklist.md`.
+
+**Why:** Staff need department and ad-hoc chat with read/unread and presence
+without realtime transport, SMS noise, or CRM Admin rewrites.
+
+**Implications:** Permission keys `messenger.*` (ADR-037); EXTERNAL_USER has no
+access; SMS/EMAIL chat channels or WebSocket require a new ADR; CRM sync
+failures must never fail org mutations.
+
+**Status:** Accepted (2026-07-28) — **Messenger M1–M6 COMPLETE** (pending
+stakeholder review of ADR-038).
 
 ---
 

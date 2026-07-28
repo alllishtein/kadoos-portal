@@ -193,4 +193,11 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "«{{title}}» ({{kind}} / {{slug}}) منتشر شد.",
       [],
     ),
+    MESSAGE_RECEIVED: entry(
+      "MESSENGER",
+      ["roomName", "authorName", "bodyPreview", "href"],
+      "پیام جدید",
+      "{{authorName}} در «{{roomName}}»: {{bodyPreview}}",
+      [],
+    ),
   };

@@ -20,6 +20,7 @@
 > **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036  
 > **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/rbac-m4-verification-report.md`  
 > **Post-v1 product candidates: CAPTURED** (2026-07-28) — `docs/product-roadmap-v2-candidates.md`
+> **Messenger: M1–M6 COMPLETE** (2026-07-28) — ADR-038; plan + QA checklist; see `docs/messenger-implementation-plan.md`
 
 ---
 
@@ -27,7 +28,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/product-roadmap-v2-candidates.md`) |
 
@@ -86,6 +87,120 @@
 ---
 
 ## ✅ Completed
+
+### Messenger M1 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/messenger-implementation-plan.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Schema + permission catalog + core services + thin API | ✅ DONE |
+
+#### M1 delivered
+
+- Migration `20260727120000_messenger_m1_foundation` — `ChatRoom`, `ChatRoomMember`, `ChatMessage` (+ enums). `Department.managerId` already existed; no CRM schema change.
+- Permission keys: `messenger.read`, `messenger.send`, `messenger.manage_rooms`, `messenger.manage_dept_rooms` (catalog + `LEGACY_ROLE_PERMISSIONS`).
+- Services: `ensureDepartmentChatRoom`, `createChatRoom`, `listRoomsForActor`, `sendMessage`, `listMessages`, ops-manager omnipresence helper.
+- API: `GET/POST /api/messenger/rooms`, `GET/POST /api/messenger/rooms/[id]/messages` (private `no-store`).
+- **Not in M1:** receipts, presence, UI, notifications, CRM admin sync hooks, bulk department seed.
+
+---
+
+### Messenger M2 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/messenger-implementation-plan.md` · **Report:** `docs/messenger-m2-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M2 | Receipts + presence + read/heartbeat APIs | ✅ DONE |
+
+#### M2 delivered
+
+- Migration `20260727140000_messenger_m2_receipts_presence` — `ChatMessageReceipt`, `UserPresence`, `UserPresenceStatus`.
+- Services: `markDelivered`, `markRead`, `getUnreadCount`, `heartbeat`, `setOffline`, `getPresenceBatch`.
+- API: `POST /api/messenger/rooms/[id]/read`, `POST /api/messenger/presence/heartbeat`, `GET /api/messenger/presence`.
+- **Not in M2:** auto-deliver on message list GET, messenger UI, notifications, CRM sync hooks.
+
+---
+
+### Messenger M3 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/messenger-implementation-plan.md` · **Report:** `docs/messenger-m3-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M3 | Admin room management UI + member/update/deactivate services + APIs | ✅ DONE |
+
+#### M3 delivered
+
+- Services: `addMember`, `removeMember`, `updateRoom`, `deactivateRoom`, admin list/detail queries.
+- APIs: `PATCH /rooms/[id]`, `POST /rooms/[id]/deactivate`, `GET/POST/DELETE /rooms/[id]/members`.
+- Admin UI: `/admin/messenger`, `/admin/messenger/[id]`; sidebar `MSG-ADMIN-01`.
+- Omnipresence invariant enforced on member removal (OPERATIONS_MANAGER / SUPER_ADMIN).
+- **No migration.** **Not in M3:** messenger chat UI (M4), notifications (M5).
+
+---
+
+### Messenger M4 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/messenger-implementation-plan.md` · **Report:** `docs/messenger-m4-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M4 | End-user inbox + thread UI, polling, presence, sidebar unread badge | ✅ DONE |
+
+#### M4 delivered
+
+- Pages: `/messenger` (inbox), `/messenger/[roomId]` (thread); sidebar `MSG-01`.
+- Thin read helpers: `listInboxForActor`, `getThreadRoomForActor`, `listRoomParticipantsForActor`, request-cache unread.
+- APIs: `GET /api/messenger/inbox`, `GET /api/messenger/unread-count`, `GET /api/messenger/rooms/[id]/participants`.
+- Client: 8s thread poll (visibility-gated), 30s heartbeat under `/messenger/**`, `markRead` on load/poll, postPolicy composer gate.
+- **No migration.** **Not in M4:** `MESSAGE_RECEIVED` notifications, CRM sync hooks (M5).
+
+---
+
+### Messenger M5 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/messenger-implementation-plan.md` · **Report:** `docs/messenger-m5-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M5 | `MESSAGE_RECEIVED` in-app notification + CRM Admin department room sync hooks | ✅ DONE |
+
+#### M5 delivered
+
+- Migration `20260727160000_messenger_m5_notifications` — `NotificationCategory.MESSENGER`, `NotificationEventKey.MESSAGE_RECEIVED`.
+- `notifyMessageReceived` via `safeEmitNotification` after `sendMessage` TX; IN_APP only.
+- CRM Admin post-commit hooks: operator assign/unassign, department create, managerId update → `ensureDepartmentChatRoomBestEffort`.
+- Ops backfill: `syncAllDepartmentChatRooms()` + `scripts/sync-department-chat-rooms.ts`.
+- **Not in M5:** manual QA checklist (M6).
+
+---
+
+### Messenger M1–M6 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES (M1–M5) · DOCS CLOSEOUT: YES (M6)**  
+**Plan:** `docs/messenger-implementation-plan.md` · **ADR:** ADR-038  
+**QA:** `docs/messenger-m6-qa-checklist.md` · **Reports:** `docs/messenger-m2-report.md` … `docs/messenger-m5-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Schema + permissions + core services + thin API | ✅ DONE |
+| M2 | Receipts + presence + read/heartbeat APIs | ✅ DONE |
+| M3 | Admin room management UI + member APIs | ✅ DONE |
+| M4 | End-user inbox/thread UI + nav badge | ✅ DONE |
+| M5 | `MESSAGE_RECEIVED` + CRM Admin sync hooks | ✅ DONE |
+| M6 | Manual QA checklist + ADR-038 + handoff/progress/spec | ✅ DONE |
+
+#### M6 delivered (docs only)
+
+- `docs/messenger-m6-qa-checklist.md` — operator smoke (sync, omnipresence, postPolicy, dept-leader scope, receipts/unread, presence, notifications/prefs, EXTERNAL_USER denial, CRM Admin regression).
+- ADR-038 Accepted — `docs/architecture-decisions/ADR-038-messenger-bounded-context.md` (+ index entry).
+- Plan marked **M1–M6 COMPLETE**; known shadow-DB `migrate dev` P3006 documented as infra follow-up (no fix in M6).
+- `docs/handoff.md`, `docs/project-spec.md`, `docs/progress.md` updated.
+
+**Module complete** pending stakeholder review of ADR-038 and operator QA sign-off.
+
+---
 
 ### Storage provider (S3-compatible) — COMPLETE
 **STATUS: COMPLETE · CODE WRITTEN: YES**  

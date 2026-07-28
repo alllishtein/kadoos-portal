@@ -1,14 +1,15 @@
 # Kadoos Portal — AI / Developer Handoff
 
 > Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`,
-> ADR-022/023/024/025, `payroll-p5-implementation-plan.md`,
+> ADR-022/023/024/025/037/038, `payroll-p5-implementation-plan.md`,
 > `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
 > `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`,
 > `search-audit-implementation-plan.md`,
 > `notifications-n4b-implementation-plan.md`,
-> `global-search-implementation-plan.md`.
+> `global-search-implementation-plan.md`,
+> `messenger-implementation-plan.md`.
 
-**Last updated:** 2026-07-22  
+**Last updated:** 2026-07-28  
 **Codebase root:** `kadoos-portal/` (repository root)
 
 ---
@@ -26,8 +27,9 @@
 | **User Administration M1–M3** | **COMPLETE** (M4 audit folded into Search M3) |
 | **Finance Phase 2 M1–M4** | **COMPLETE** |
 | **Search & Global Audit M0–M4** | **COMPLETE** |
-| **Global Search & Discovery M0–M2** | **M2 COMPLETE** |
+| **Global Search & Discovery** | **M0–M2 COMPLETE** (M3 optional; M4 docs pending) |
 | **Configurable RBAC (ADR-037)** | **COMPLETE (M0–M4)** — verify `scripts/verify-rbac-m2.ts`…`m4.ts` |
+| **Messenger M1–M6** | **COMPLETE** — ADR-038; `docs/messenger-implementation-plan.md` |
 | **Production readiness** | **Release audit 2026-07-18** — score **95/100**; `tsc` / eslint / build pass; **v1.0.0** |
 | **Performance sprints 1–4** | **COMPLETE** (infra → auth → business → client) |
 
@@ -35,6 +37,38 @@ Core ERP/CRM product scope is complete. Do **not** add features without an
 approved plan/ADR. Deferred by product decision: Global Search M3 (FTS),
 dashboard chart rendering (library), Future Phase 2 vision; optional RBAC
 follow-ups (`appRoleId` NOT NULL, strict role-enum coverage).
+
+---
+
+## Messenger M1–M6 — COMPLETE
+
+```
+lib/services/messenger/                     # rooms, messages, receipts, presence, notify
+lib/services/messenger/rooms/sync-department.ts  # ensureDepartmentChatRoom + best-effort + backfill
+lib/actions/messenger.ts                    # admin server actions
+lib/constants/messenger.ts                  # FA labels
+lib/validations/messenger.ts                # Zod
+lib/api/messenger.ts                        # HTTP error mapper
+app/api/messenger/**                        # rooms, messages, read, presence, inbox, unread
+app/(app)/messenger/**                      # end-user inbox + thread
+app/(app)/admin/messenger/**                # admin room management
+components/messenger/*                      # inbox/thread/composer + admin room panels
+scripts/sync-department-chat-rooms.ts       # manual ops backfill (not request-wired)
+```
+
+M1–M2: additive Prisma models (`ChatRoom`, `ChatRoomMember`, `ChatMessage`,
+`ChatMessageReceipt`, `UserPresence`) + permission keys + core APIs. M3: admin
+UI and member lifecycle with omnipresence protection. M4: staff inbox/thread,
+polling, heartbeat, sidebar unread badge. M5: `MESSAGE_RECEIVED` (IN_APP,
+`MESSENGER` category) + best-effort CRM Admin sync hooks after operator /
+manager mutations. M6: QA checklist, ADR-038, docs closeout only.
+
+CRM Admin remains frozen — messenger sync must stay post-commit, fail-open.
+No WebSocket / SMS-EMAIL chat channels without a new ADR. Local
+`prisma migrate dev` shadow-DB P3006 is a known infra follow-up (see plan §11).
+
+Verification historically: `tsc --noEmit` + scoped eslint per milestone; M6
+touches docs only.
 
 ---
 
@@ -374,7 +408,7 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Rules
 
-1. Follow ADR-022/023/024/025/027/028/029 and the payroll/operations P5 plans.
+1. Follow ADR-022/023/024/025/027/028/029/037/038 and the payroll/operations P5 plans.
 2. Additive migrations only.
 3. Option A notifications.
 4. Commit only when asked.
@@ -410,3 +444,7 @@ Dashboard M1–M4 requires no migration and is complete.
     via `lib/providers/sms` (`SMS_PROVIDER`, optional `SMS_PROVIDER_FALLBACK`);
     do not hardcode gateway names in dispatch. Melipayamak remains supported;
     IPPanel/Faraz is optional. Do not change N1–N4 claim/send semantics.
+15. Messenger M1–M6 is complete (ADR-038). CRM Admin sync hooks must remain
+    best-effort / non-blocking — never fail org mutations on messenger sync
+    errors. Do not add SMS/EMAIL channels for chat or WebSocket/SSE transport
+    without a new ADR. EXTERNAL_USER stays out of messenger.
