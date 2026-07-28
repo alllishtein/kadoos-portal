@@ -35,6 +35,7 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 | RBAC | [features/rbac/](features/rbac/) |
 | User admin | [features/user-admin/](features/user-admin/) |
 | Website | [features/website/](features/website/) |
+| Website floating ticketing widget | [features/website-ticketing-widget/](features/website-ticketing-widget/) |
 | … | See subfolders under `features/` |
 
 ## Ops

@@ -22,6 +22,7 @@
 > **Post-v1 product candidates: CAPTURED** (2026-07-28) — `docs/canon/product-roadmap-v2-candidates.md`
 > **Messenger: M1–M6 COMPLETE** (2026-07-28) — ADR-038; plan + QA checklist; see `docs/features/messenger/messenger-implementation-plan.md`
 > **Profile + Avatar + Password Login: M0–M6 COMPLETE** (2026-07-28) — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/`
+> **Website floating ticketing widget: M0–M5 COMPLETE** (2026-07-28) — ADR-041; `docs/features/website-ticketing-widget/`
 > **Docs tree reorganized** (2026-07-28) — `docs/canon|architecture|features|ops` (see `docs/README.md`)
 
 ---
@@ -30,7 +31,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 

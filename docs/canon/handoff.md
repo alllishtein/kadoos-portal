@@ -31,12 +31,15 @@
 | **Configurable RBAC (ADR-037)** | **COMPLETE (M0–M4)** — verify `scripts/verify-rbac-m2.ts`…`m4.ts` |
 | **Messenger M1–M6** | **COMPLETE** — ADR-038; `docs/features/messenger/messenger-implementation-plan.md` |
 | **Profile + Avatar + Password Login** | **M0–M6 COMPLETE** — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/` |
+| **Website floating ticketing widget** | **M0–M5 COMPLETE** — ADR-041; `docs/features/website-ticketing-widget/` (marketing shell only) |
 | **Docs layout** | **`docs/canon|architecture|features|ops`** — see `docs/README.md` |
 | **Production readiness** | **Release audit 2026-07-18** — score **95/100**; `tsc` / eslint / build pass; **v1.0.0** |
 | **Performance sprints 1–4** | **COMPLETE** (infra → auth → business → client) |
 
 Profile self-service (`/profile`), private circular avatars in messenger, and
 secondary password login (per-user SUPER_ADMIN entitlement) are shipped.
+Marketing pages mount an OTP-gated floating support widget (ADR-041) that
+creates session-owned `SUPPORT` tickets — portal chrome unchanged.
 OTP remains the default auth path. Deferred: Global Search M3 (FTS), Future
 Phase 2 vision; optional RBAC follow-ups.
 

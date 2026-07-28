@@ -16,6 +16,7 @@ import { WebsiteFooter } from "./website-footer";
 import { WebsiteHeader } from "./website-header";
 import { WebsiteMaintenanceView } from "./website-maintenance-view";
 import { WebsiteSkipLink } from "./website-skip-link";
+import { WebsiteSupportWidget } from "./website-support-widget";
 
 type WebsiteShellProps = {
   children: ReactNode;
@@ -79,6 +80,18 @@ export async function WebsiteShell({ children }: WebsiteShellProps) {
           contentLinks={footer.content}
           connectLinks={footer.connect}
           socialLinks={footer.socialLinks}
+        />
+      ) : null}
+      {!showMaintenance ? (
+        <WebsiteSupportWidget
+          initialUser={
+            user
+              ? {
+                  name: user.name,
+                  mobile: user.mobile,
+                }
+              : null
+          }
         />
       ) : null}
     </div>

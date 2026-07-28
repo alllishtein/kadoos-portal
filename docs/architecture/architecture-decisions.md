@@ -4,9 +4,9 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-28 (ADR-040 secondary password login; ADR-039 profile/avatar;
-ADR-038 Messenger; ADR-037 Configurable RBAC; docs tree reorganized under
-`docs/canon|architecture|features|ops`)
+**Last updated:** 2026-07-28 (ADR-041 website floating ticketing widget; ADR-040
+secondary password login; ADR-039 profile/avatar; ADR-038 Messenger; ADR-037
+Configurable RBAC; docs tree reorganized under `docs/canon|architecture|features|ops`)
 
 ---
 
@@ -643,6 +643,25 @@ stakeholder review of ADR-038).
 **Implications:** Hash with argon2id (or bcrypt); rate-limit failures; see `docs/architecture/ADR-040-secondary-password-login.md` and `docs/features/password-login/implementation-plan.md`.
 
 **Status:** Accepted (2026-07-28).
+
+---
+
+## ADR-041 — Floating website ticketing widget (OTP-gated)
+
+**Decision:** Always-on floating support widget on marketing/public pages only
+(`WebsiteShell`). CSS 3D launcher (no Three.js). OTP via existing auth APIs;
+then name + question → session-owned `Ticket` with `TicketSource.SUPPORT`.
+Portal `(app)` chrome unchanged. Anonymous contact intake remains parallel.
+Full design: `docs/architecture/ADR-041-website-floating-ticketing-widget.md`.
+Plan: `docs/features/website-ticketing-widget/implementation-plan.md`.
+
+**Why:** Landing visitors need a persistent, eye-catching ticket path with
+verified mobile ownership without polluting ERP UI or inventing a second auth stack.
+
+**Implications:** Mount only outside `(app)`; reuse OTP + `createTicket`;
+coordinate z-index with sticky CTA; respect `prefers-reduced-motion`.
+
+**Status:** Accepted (2026-07-28) — **M0–M5 COMPLETE**.
 
 ---
 
