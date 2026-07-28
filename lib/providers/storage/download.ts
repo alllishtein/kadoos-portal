@@ -20,17 +20,22 @@ export type PrivateFileDescriptor = {
  */
 export async function privateFileDownloadResponse(
   file: PrivateFileDescriptor,
-  options?: { extraHeaders?: Record<string, string> },
+  options?: {
+    extraHeaders?: Record<string, string>;
+    disposition?: "attachment" | "inline";
+    cacheControl?: string;
+  },
 ): Promise<NextResponse> {
   const storage = getStorageProvider();
-  const cacheControl = "private, no-store";
-  const disposition = `attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`;
+  const cacheControl = options?.cacheControl ?? "private, no-store";
+  const dispositionKind = options?.disposition ?? "attachment";
+  const disposition = `${dispositionKind}; filename*=UTF-8''${encodeURIComponent(file.fileName)}`;
 
   if (storage.mode === "s3") {
     const url = await storage.getPresignedDownloadUrl(file.relativePath, {
       fileName: file.fileName,
       mimeType: file.mimeType,
-      disposition: "attachment",
+      disposition: dispositionKind,
     });
     return NextResponse.redirect(url, {
       status: 302,

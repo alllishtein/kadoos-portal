@@ -3,6 +3,10 @@ import type { Actor } from "@/lib/services/crm/visibility";
 
 import { MessengerServiceError } from "../errors";
 import { assertMessengerAccess, assertRoomMember } from "../permissions";
+import {
+  messengerUserIdentitySelect,
+  toMessengerUserIdentity,
+} from "../user-identity";
 import type { ChatMessageDto } from "./send";
 
 export type ListMessagesResult = {
@@ -51,7 +55,7 @@ export async function listMessages(
     take: take + 1,
     include: {
       author: {
-        select: { id: true, name: true, mobile: true },
+        select: messengerUserIdentitySelect,
       },
     },
   });
@@ -65,7 +69,7 @@ export async function listMessages(
     authorId: message.authorId,
     body: message.body,
     createdAt: message.createdAt.toISOString(),
-    author: message.author,
+    author: toMessengerUserIdentity(message.author),
   }));
 
   messages.reverse();

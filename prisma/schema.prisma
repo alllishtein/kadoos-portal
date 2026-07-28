@@ -517,6 +517,15 @@ model User {
   appRole     AppRole?     @relation(fields: [appRoleId], references: [id], onDelete: SetNull)
   accountKind AccountKind?
   isActive    Boolean      @default(true)
+  /// Private storage key for profile avatar (ADR-039).
+  avatarStorageKey String?
+  /// Password login entitlement — SUPER_ADMIN only (ADR-040).
+  passwordLoginEnabled Boolean @default(false)
+  /// argon2id hash; never returned to clients.
+  passwordHash         String?
+  passwordUpdatedAt    DateTime?
+  passwordFailedCount  Int       @default(0)
+  passwordLockedUntil  DateTime?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
@@ -568,9 +577,64 @@ model User {
   chatRoomsCreated          ChatRoom[]            @relation("ChatRoomCreator")
   chatMessageReceipts       ChatMessageReceipt[]
   userPresence              UserPresence?
+  staffProfile              UserStaffProfile?
+  profileFiles              UserProfileFile[]
+  profileSoftwareSkills     UserProfileSoftwareSkill[]
 
   @@index([role])
   @@index([appRoleId])
+}
+
+/// Self-service personal + professional profile (ADR-039 extension).
+/// Payroll HR stays on EmployeeProfile — not editable here.
+model UserStaffProfile {
+  userId             String              @id
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio                String?             @db.VarChar(1000)
+  cityArea           String?             @db.VarChar(120)
+  tehranDistrict     String?             @db.VarChar(8)
+  titleFa            String?             @db.VarChar(120)
+  discipline         Discipline?
+  yearsExperience    Int?
+  licenseCompetence  LicenseCompetence?
+  licenseGrade       LicenseGrade?
+  portfolioUrl       String?             @db.VarChar(500)
+  workSummary        String?             @db.VarChar(2000)
+  specialties        SpecialtyCode[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model UserProfileSoftwareSkill {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tool        SoftwareTool
+  proficiency Proficiency
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([userId, tool])
+  @@index([userId])
+}
+
+enum UserProfileFileKind {
+  RESUME
+  CERTIFICATE
+}
+
+model UserProfileFile {
+  id          String              @id @default(cuid())
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        UserProfileFileKind
+  storageKey  String
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  createdAt   DateTime            @default(now())
+
+  @@index([userId, kind])
 }
 
 /// Admin-managed role pack (ADR-037). System rows mirror Prisma `Role`.

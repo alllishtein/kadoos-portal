@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { CHAT_ROOM_KIND_LABELS_FA } from "@/lib/constants/messenger";
 import { cn } from "@/lib/utils/cn";
 
@@ -16,7 +17,9 @@ export type InboxRoomItem = {
   lastMessage: {
     id: string;
     body: string;
+    authorId: string;
     authorName: string | null;
+    authorHasAvatar: boolean;
     createdAt: string;
   } | null;
   unreadCount: number;
@@ -121,6 +124,22 @@ export function MessengerInboxList({ initialRooms }: Props) {
                 : "border-ink/15 hover:bg-paper-dim/60",
             )}
           >
+            {room.lastMessage ? (
+              <UserAvatar
+                userId={room.lastMessage.authorId}
+                name={room.lastMessage.authorName}
+                hasAvatar={room.lastMessage.authorHasAvatar}
+                size="sm"
+                className="mt-0.5"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink/10 text-[10px] text-ink ring-1 ring-ink/15"
+              >
+                #
+              </span>
+            )}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-ink">{room.nameFa}</span>

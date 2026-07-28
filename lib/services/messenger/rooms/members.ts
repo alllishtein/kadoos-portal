@@ -12,6 +12,33 @@ import {
 } from "../permissions";
 import type { AdminChatRoomMember } from "./admin-queries";
 
+const memberUserSelect = {
+  id: true,
+  name: true,
+  mobile: true,
+  role: true,
+  isActive: true,
+  avatarStorageKey: true,
+} as const;
+
+function mapMemberUser(user: {
+  id: string;
+  name: string | null;
+  mobile: string;
+  role: Role;
+  isActive: boolean;
+  avatarStorageKey: string | null;
+}) {
+  return {
+    id: user.id,
+    name: user.name,
+    mobile: user.mobile,
+    role: user.role,
+    isActive: user.isActive,
+    hasAvatar: Boolean(user.avatarStorageKey),
+  };
+}
+
 function isOmnipresenceRole(role: Role): boolean {
   return role === "OPERATIONS_MANAGER" || role === "SUPER_ADMIN";
 }
@@ -50,13 +77,7 @@ export async function listRoomMembers(
     orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
     include: {
       user: {
-        select: {
-          id: true,
-          name: true,
-          mobile: true,
-          role: true,
-          isActive: true,
-        },
+        select: memberUserSelect,
       },
     },
   });
@@ -65,7 +86,7 @@ export async function listRoomMembers(
     userId: member.userId,
     role: member.role,
     joinedAt: member.joinedAt.toISOString(),
-    user: member.user,
+    user: mapMemberUser(member.user),
   }));
 }
 
@@ -82,13 +103,7 @@ export async function listRoomParticipantsForActor(
     orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
     include: {
       user: {
-        select: {
-          id: true,
-          name: true,
-          mobile: true,
-          role: true,
-          isActive: true,
-        },
+        select: memberUserSelect,
       },
     },
   });
@@ -97,7 +112,7 @@ export async function listRoomParticipantsForActor(
     userId: member.userId,
     role: member.role,
     joinedAt: member.joinedAt.toISOString(),
-    user: member.user,
+    user: mapMemberUser(member.user),
   }));
 }
 
@@ -135,13 +150,7 @@ export async function addMember(
     },
     include: {
       user: {
-        select: {
-          id: true,
-          name: true,
-          mobile: true,
-          role: true,
-          isActive: true,
-        },
+        select: memberUserSelect,
       },
     },
   });
@@ -150,7 +159,7 @@ export async function addMember(
     userId: member.userId,
     role: member.role,
     joinedAt: member.joinedAt.toISOString(),
-    user: member.user,
+    user: mapMemberUser(member.user),
   };
 }
 

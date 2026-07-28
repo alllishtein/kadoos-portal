@@ -34,6 +34,7 @@ export type AdminChatRoomMember = {
     mobile: string;
     role: Role;
     isActive: boolean;
+    hasAvatar: boolean;
   };
 };
 
@@ -121,6 +122,7 @@ export async function getAdminRoom(
               mobile: true,
               role: true,
               isActive: true,
+              avatarStorageKey: true,
             },
           },
         },
@@ -138,7 +140,14 @@ export async function getAdminRoom(
       userId: member.userId,
       role: member.role,
       joinedAt: member.joinedAt.toISOString(),
-      user: member.user,
+      user: {
+        id: member.user.id,
+        name: member.user.name,
+        mobile: member.user.mobile,
+        role: member.user.role,
+        isActive: member.user.isActive,
+        hasAvatar: Boolean(member.user.avatarStorageKey),
+      },
     })),
   };
 }

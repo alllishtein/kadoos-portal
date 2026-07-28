@@ -9,6 +9,8 @@ export type ActiveSessionUser = {
   role: Role;
   name: string | null;
   appRoleId: string | null;
+  hasAvatar: boolean;
+  passwordLoginEnabled: boolean;
 };
 
 /**
@@ -29,6 +31,8 @@ export const loadActiveSessionUser = cache(
         name: true,
         isActive: true,
         appRoleId: true,
+        avatarStorageKey: true,
+        passwordLoginEnabled: true,
       },
     });
 
@@ -42,6 +46,8 @@ export const loadActiveSessionUser = cache(
       role: user.role,
       name: user.name,
       appRoleId: user.appRoleId,
+      hasAvatar: Boolean(user.avatarStorageKey),
+      passwordLoginEnabled: user.passwordLoginEnabled,
     };
   },
 );

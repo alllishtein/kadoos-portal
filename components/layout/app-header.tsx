@@ -5,16 +5,20 @@ import { TitleBlock } from "@/components/ui/title-block";
 import { UserMenu } from "./user-menu";
 
 type AppHeaderProps = {
+  userId: string;
   name?: string | null;
   mobile: string;
   roleLabel: string;
+  hasAvatar?: boolean;
   unreadCount: number;
 };
 
 export function AppHeader({
+  userId,
   name,
   mobile,
   roleLabel,
+  hasAvatar = false,
   unreadCount,
 }: AppHeaderProps) {
   return (
@@ -29,7 +33,13 @@ export function AppHeader({
         <TitleBlock sheetNo="APP" projectCode="KDS-PORTAL" className="hidden sm:block" />
         <SearchPalette />
         <NotificationBell initialCount={unreadCount} />
-        <UserMenu name={name} mobile={mobile} roleLabel={roleLabel} />
+        <UserMenu
+          userId={userId}
+          name={name}
+          mobile={mobile}
+          roleLabel={roleLabel}
+          hasAvatar={hasAvatar}
+        />
       </div>
     </header>
   );

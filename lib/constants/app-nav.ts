@@ -22,6 +22,12 @@ export type NavItem = {
 export const APP_NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "داشبورد", code: "A-01", enabled: true },
   {
+    href: "/profile",
+    label: "پروفایل من",
+    code: "PRF-00",
+    enabled: true,
+  },
+  {
     href: "/notifications",
     label: "اعلان‌ها",
     code: "N-01",

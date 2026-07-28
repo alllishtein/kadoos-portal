@@ -21,7 +21,7 @@ export default async function AppLayout({
     redirect("/login");
   }
 
-  const { name, mobile, role, id, appRoleId } = user;
+  const { name, mobile, role, id, appRoleId, hasAvatar } = user;
   const roleLabel = ROLE_LABELS_FA[role] ?? role;
   const permissions = [
     ...(await resolvePermissionSet({ id, role, appRoleId })),
@@ -47,9 +47,11 @@ export default async function AppLayout({
           />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader
+              userId={id}
               name={name}
               mobile={mobile}
               roleLabel={roleLabel}
+              hasAvatar={hasAvatar}
               unreadCount={unreadCount}
             />
             <main className="flex-1 px-4 py-5 sm:px-6">{children}</main>

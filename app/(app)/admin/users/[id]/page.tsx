@@ -6,6 +6,7 @@ import { AssignAppRoleForm } from "@/components/rbac/assign-app-role-form";
 import { UserDetailPanel } from "@/components/users/user-detail-panel";
 import { UserForm } from "@/components/users/user-form";
 import { UserHeader } from "@/components/users/user-header";
+import { UserPasswordAdminPanel } from "@/components/users/user-password-admin-panel";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { staffRolesVisibleTo } from "@/lib/constants/roles";
@@ -74,6 +75,15 @@ export default async function UserDetailPage({ params }: PageProps) {
         actorId={actorUser.id}
         assignableRoles={assignableStaffRoles}
       />
+
+      {actorUser.role === "SUPER_ADMIN" ? (
+        <UserPasswordAdminPanel
+          userId={user.id}
+          passwordLoginEnabled={user.passwordLoginEnabled}
+          hasPassword={user.hasPassword}
+          passwordUpdatedAt={user.passwordUpdatedAt}
+        />
+      ) : null}
 
       <UserDetailPanel
         employeeProfile={user.employeeProfile}

@@ -7,6 +7,7 @@ import { MessengerComposer } from "@/components/messenger/messenger-composer";
 import { MessengerPresenceBadge } from "@/components/messenger/messenger-presence-badge";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   CHAT_POST_POLICY_LABELS_FA,
   CHAT_ROOM_KIND_LABELS_FA,
@@ -25,6 +26,7 @@ export type ThreadMessage = {
     id: string;
     name: string | null;
     mobile: string;
+    hasAvatar: boolean;
   };
 };
 
@@ -43,6 +45,7 @@ type Participant = {
     id: string;
     name: string | null;
     mobile: string;
+    hasAvatar?: boolean;
   };
 };
 
@@ -277,6 +280,13 @@ export function MessengerThread({
                 key={participant.userId}
                 className="flex items-center gap-2 border border-ink/10 px-2 py-1 text-xs"
               >
+                <UserAvatar
+                  userId={participant.user.id}
+                  name={participant.user.name}
+                  mobile={participant.user.mobile}
+                  hasAvatar={participant.user.hasAvatar ?? false}
+                  size="sm"
+                />
                 <span>{participant.user.name ?? participant.user.mobile}</span>
                 <MessengerPresenceBadge
                   status={row?.status ?? "OFFLINE"}
@@ -314,22 +324,39 @@ export function MessengerThread({
                 <div
                   key={message.id}
                   className={cn(
-                    "max-w-[85%] border px-3 py-2 text-sm",
-                    own
-                      ? "ms-auto border-blueprint/30 bg-paper-dim"
-                      : "me-auto border-ink/15 bg-paper",
+                    "flex max-w-[85%] gap-2",
+                    own ? "ms-auto flex-row-reverse" : "me-auto",
                   )}
                 >
-                  <p className="mb-1 text-xs font-medium text-ink-soft">
-                    {own ? "شما" : authorLabel(message)}
-                    <span
-                      className="ms-2 font-mono text-[10px]"
-                      data-latin-nums="true"
-                    >
-                      {formatWhen(message.createdAt)}
-                    </span>
-                  </p>
-                  <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                  <UserAvatar
+                    userId={message.author.id}
+                    name={message.author.name}
+                    mobile={message.author.mobile}
+                    hasAvatar={message.author.hasAvatar}
+                    size="sm"
+                    className="mt-0.5"
+                  />
+                  <div
+                    className={cn(
+                      "border px-3 py-2 text-sm",
+                      own
+                        ? "border-blueprint/30 bg-paper-dim"
+                        : "border-ink/15 bg-paper",
+                    )}
+                  >
+                    <p className="mb-1 text-xs font-medium text-ink-soft">
+                      {own ? "شما" : authorLabel(message)}
+                      <span
+                        className="ms-2 font-mono text-[10px]"
+                        data-latin-nums="true"
+                      >
+                        {formatWhen(message.createdAt)}
+                      </span>
+                    </p>
+                    <p className="whitespace-pre-wrap break-words">
+                      {message.body}
+                    </p>
+                  </div>
                 </div>
               );
             })

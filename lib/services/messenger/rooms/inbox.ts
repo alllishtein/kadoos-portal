@@ -17,6 +17,7 @@ export type MessengerInboxItemDto = {
     body: string;
     authorId: string;
     authorName: string | null;
+    authorHasAvatar: boolean;
     createdAt: string;
   } | null;
   unreadCount: number;
@@ -55,7 +56,7 @@ export async function listInboxForActor(
               body: true,
               authorId: true,
               createdAt: true,
-              author: { select: { name: true } },
+              author: { select: { name: true, avatarStorageKey: true } },
             },
           },
         },
@@ -106,6 +107,7 @@ export async function listInboxForActor(
             body: last.body,
             authorId: last.authorId,
             authorName: last.author.name,
+            authorHasAvatar: Boolean(last.author.avatarStorageKey),
             createdAt: last.createdAt.toISOString(),
           }
         : null,

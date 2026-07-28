@@ -10,6 +10,10 @@ import { changeUserRole } from "@/lib/services/user-admin/change-role";
 import { createStaffUser } from "@/lib/services/user-admin/create-user";
 import { deactivateUser } from "@/lib/services/user-admin/deactivate-user";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
+import {
+  adminSetUserPassword,
+  setUserPasswordLoginEnabled,
+} from "@/lib/services/user-admin/password";
 import { promoteExternalUser } from "@/lib/services/user-admin/promote-external";
 import { updateUserProfile } from "@/lib/services/user-admin/update-user";
 
@@ -59,6 +63,9 @@ function conflictFa(message: string): string {
   }
   if (message.includes("Cannot promote an inactive")) {
     return "کاربر غیرفعال قابل ارتقا نیست.";
+  }
+  if (message.includes("Set a password before enabling")) {
+    return "ابتدا رمز عبور را تنظیم کنید، سپس ورود با رمز را فعال کنید.";
   }
   return FA.CONFLICT;
 }
@@ -156,6 +163,31 @@ export async function promoteExternalUserAction(id: string, raw: unknown) {
   try {
     const a = await actor();
     const data = await promoteExternalUser(a, id, raw);
+    revalidateUsers(id);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function setUserPasswordAction(id: string, raw: unknown) {
+  try {
+    const a = await actor();
+    const data = await adminSetUserPassword(a, id, raw);
+    revalidateUsers(id);
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function setPasswordLoginEnabledAction(
+  id: string,
+  enabled: boolean,
+) {
+  try {
+    const a = await actor();
+    const data = await setUserPasswordLoginEnabled(a, id, { enabled });
     revalidateUsers(id);
     return { ok: true as const, data };
   } catch (error) {

@@ -5,22 +5,29 @@ import type { JWT } from "next-auth/jwt";
 import { authConfig } from "@/auth.config";
 import { loadActiveSessionUser } from "@/lib/auth/active-user";
 import { OtpServiceError, redeemOtpSessionTicket } from "@/lib/auth/otp";
+import {
+  authenticateWithPassword,
+  PasswordAuthError,
+} from "@/lib/auth/password-login";
 
 /**
  * Node-runtime Auth.js config.
  * JWT callback reloads role/isActive from DB on every session access so
  * privilege changes take effect immediately (zero-migration session freshness).
  * Edge middleware keeps using `auth.config.ts` without Prisma.
+ *
+ * Credentials accept either OTP session ticket OR mobile+password (ADR-040).
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
       id: "credentials",
-      name: "OTP",
+      name: "Credentials",
       credentials: {
         mobile: { label: "Mobile", type: "text" },
         otpChallengeId: { label: "OTP Challenge ID", type: "text" },
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         const mobile =
@@ -29,6 +36,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           typeof credentials?.otpChallengeId === "string"
             ? credentials.otpChallengeId
             : "";
+        const password =
+          typeof credentials?.password === "string" ? credentials.password : "";
+
+        if (password) {
+          try {
+            const user = await authenticateWithPassword(mobile, password);
+            return {
+              id: user.id,
+              mobile: user.mobile,
+              role: user.role,
+              name: user.name,
+            };
+          } catch (error) {
+            if (error instanceof PasswordAuthError) {
+              return null;
+            }
+            throw error;
+          }
+        }
 
         if (!mobile || !otpChallengeId) {
           return null;
@@ -67,7 +93,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       const live = await loadActiveSessionUser(token.id);
       if (!live) {
-        // Invalidate JWT immediately on deactivation / missing user.
         return null;
       }
 

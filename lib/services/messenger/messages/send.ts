@@ -10,6 +10,11 @@ import {
   assertRoomMember,
   getRoomMemberRole,
 } from "../permissions";
+import {
+  messengerUserIdentitySelect,
+  toMessengerUserIdentity,
+  type MessengerUserIdentity,
+} from "../user-identity";
 
 export type ChatMessageDto = {
   id: string;
@@ -17,11 +22,7 @@ export type ChatMessageDto = {
   authorId: string;
   body: string;
   createdAt: string;
-  author: {
-    id: string;
-    name: string | null;
-    mobile: string;
-  };
+  author: MessengerUserIdentity;
 };
 
 export async function sendMessage(
@@ -70,7 +71,7 @@ export async function sendMessage(
       },
       include: {
         author: {
-          select: { id: true, name: true, mobile: true },
+          select: messengerUserIdentitySelect,
         },
       },
     });
@@ -89,7 +90,7 @@ export async function sendMessage(
     authorId: message.authorId,
     body: message.body,
     createdAt: message.createdAt.toISOString(),
-    author: message.author,
+    author: toMessengerUserIdentity(message.author),
   };
 
   notifyMessageReceived(

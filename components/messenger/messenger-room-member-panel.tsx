@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   addMessengerRoomMemberAction,
   removeMessengerRoomMemberAction,
@@ -29,6 +30,7 @@ type Member = {
     mobile: string;
     role: Role;
     isActive: boolean;
+    hasAvatar?: boolean;
   };
 };
 
@@ -174,7 +176,16 @@ export function MessengerRoomMemberPanel({
                     className="border-b border-ink/10 last:border-b-0"
                   >
                     <td className="px-3 py-2">
-                      {member.user.name ?? member.user.mobile}
+                      <span className="inline-flex items-center gap-2">
+                        <UserAvatar
+                          userId={member.user.id}
+                          name={member.user.name}
+                          mobile={member.user.mobile}
+                          hasAvatar={member.user.hasAvatar ?? false}
+                          size="sm"
+                        />
+                        {member.user.name ?? member.user.mobile}
+                      </span>
                     </td>
                     <td className="px-3 py-2 text-ink-soft">
                       {ROLE_LABELS_FA[member.user.role]}

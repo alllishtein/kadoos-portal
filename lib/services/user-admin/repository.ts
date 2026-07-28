@@ -26,6 +26,8 @@ export const userListSelect = {
 
 export const userDetailSelect = {
   ...userListSelect,
+  passwordLoginEnabled: true,
+  passwordUpdatedAt: true,
   employeeProfile: {
     select: {
       id: true,

@@ -70,7 +70,14 @@ export async function getUser(actor: Actor, id: string) {
   if (actor.role !== "SUPER_ADMIN" && user.role === "SUPER_ADMIN") {
     throw new UserAdminServiceError("User not found", "NOT_FOUND");
   }
-  return user;
+  const hashRow = await prisma.user.findUnique({
+    where: { id },
+    select: { passwordHash: true },
+  });
+  return {
+    ...user,
+    hasPassword: Boolean(hashRow?.passwordHash),
+  };
 }
 
 export { userDetailSelect, userListSelect };

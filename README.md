@@ -2,10 +2,10 @@
 
 Internal ERP / CRM for **Kadoos Engineering Group** (Persian fa-IR, RTL).
 
-Living product docs: **`docs/master-project-handoff.md`** (engineering handoff),
-**`docs/functional-usage-guide.md`** (business usage handbook), plus
-`docs/project-spec.md`, `docs/progress.md`, `docs/handoff.md`,
-`docs/implementation-plan.md`, `docs/architecture-decisions.md`.
+Living product docs: see **[`docs/README.md`](docs/README.md)** for the folder index.
+Canon: **`docs/canon/master-project-handoff.md`**, **`docs/canon/functional-usage-guide.md`**,
+`docs/canon/project-spec.md`, `docs/canon/progress.md`, `docs/canon/handoff.md`,
+`docs/canon/implementation-plan.md`, ADRs under `docs/architecture/`.
 
 ## Stack
 
