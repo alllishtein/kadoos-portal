@@ -6,6 +6,7 @@ import type {
   TransactionType,
 } from "@prisma/client";
 
+import { DatePickerInput } from "@/components/ui/date-picker";
 import {
   EXPENSE_CATEGORY_LABELS_FA,
   INCOME_CATEGORY_LABELS_FA,
@@ -40,21 +41,15 @@ export function FinanceReportFilters({ values }: Props) {
     >
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         از تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="from"
           defaultValue={values.from ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm text-ink"
+          size="sm"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         تا تاریخ
-        <input
-          type="date"
-          name="to"
-          defaultValue={values.to ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm text-ink"
-        />
+        <DatePickerInput name="to" defaultValue={values.to ?? ""} size="sm" />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         نوع

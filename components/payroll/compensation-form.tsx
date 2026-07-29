@@ -7,6 +7,7 @@ import type { CompensationComponentType } from "@prisma/client";
 import { createCompensationAction } from "@/lib/actions/payroll";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { COMPENSATION_COMPONENT_TYPE_LABELS_FA } from "@/lib/constants/payroll";
@@ -109,20 +110,18 @@ export function CompensationForm({ employeeId }: Props) {
           />
         </FormField>
         <FormField id="effectiveFrom" label="از تاریخ">
-          <Input
+          <DatePickerInput
             id="effectiveFrom"
-            type="date"
             value={effectiveFrom}
-            onChange={(e) => setEffectiveFrom(e.target.value)}
+            onChange={setEffectiveFrom}
             required
           />
         </FormField>
         <FormField id="effectiveTo" label="تا تاریخ">
-          <Input
+          <DatePickerInput
             id="effectiveTo"
-            type="date"
             value={effectiveTo}
-            onChange={(e) => setEffectiveTo(e.target.value)}
+            onChange={setEffectiveTo}
           />
         </FormField>
       </div>

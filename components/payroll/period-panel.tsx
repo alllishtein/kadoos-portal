@@ -11,6 +11,7 @@ import {
 } from "@/lib/actions/payroll";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
@@ -151,20 +152,18 @@ export function PeriodPanel({
             />
           </FormField>
           <FormField id="periodStart" label="شروع (بازه واقعی)">
-            <Input
+            <DatePickerInput
               id="periodStart"
-              type="date"
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={setStartDate}
               required
             />
           </FormField>
           <FormField id="periodEnd" label="پایان (بازه واقعی)">
-            <Input
+            <DatePickerInput
               id="periodEnd"
-              type="date"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={setEndDate}
               required
             />
           </FormField>

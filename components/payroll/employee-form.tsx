@@ -6,6 +6,7 @@ import type { Role } from "@prisma/client";
 import { createEmployeeAction } from "@/lib/actions/payroll";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
@@ -104,11 +105,10 @@ export function EmployeeForm({ eligibleUsers, departments }: Props) {
         </select>
       </FormField>
       <FormField id="hireDate" label="تاریخ استخدام">
-        <Input
+        <DatePickerInput
           id="hireDate"
-          type="date"
           value={hireDate}
-          onChange={(e) => setHireDate(e.target.value)}
+          onChange={setHireDate}
         />
       </FormField>
       <FormField id="bankAccountMasked" label="شماره حساب (ماسک)">

@@ -73,21 +73,37 @@ function otpConsoleFallbackEnabled(): boolean {
   return process.env.SMS_OTP_CONSOLE_FALLBACK?.trim().toLowerCase() === "true";
 }
 
+/**
+ * Local `next dev` (and any non-production runtime) always prints OTP to the
+ * server console. Production VPS (`NODE_ENV=production`) uses real SMS gateways.
+ * Melipayamak keys in a local `.env` must not send live SMS during development.
+ */
+export function isOtpDevConsoleMode(): boolean {
+  return process.env.NODE_ENV !== "production";
+}
+
+function otpConsolePayload(mobile: string, code: string) {
+  return { to: mobile, body: `کد ورود کادوس: ${code}` };
+}
+
+async function deliverOtpViaConsole(mobile: string, code: string): Promise<void> {
+  console.info(
+    `[otp] delivering via provider=console (dev) templateId=none to=${mobile}`,
+  );
+  await consoleSmsProvider.send(otpConsolePayload(mobile, code));
+}
+
 async function deliverOtpSms(mobile: string, code: string): Promise<void> {
   const sms = getSmsProvider();
   const templateId = resolveOtpTemplateId();
   const payload =
     templateId != null
       ? {
-          to: mobile,
-          body: `کد ورود کادوس: ${code}`,
+          ...otpConsolePayload(mobile, code),
           templateId,
           templateArgs: [code],
         }
-      : {
-          to: mobile,
-          body: `کد ورود کادوس: ${code}`,
-        };
+      : otpConsolePayload(mobile, code);
 
   console.info(
     `[otp] delivering via provider=${sms.name} templateId=${templateId ?? "none"} to=${mobile}`,
@@ -112,6 +128,12 @@ async function deliverOtpSms(mobile: string, code: string): Promise<void> {
 }
 
 async function obtainOtpCode(mobile: string): Promise<string> {
+  if (isOtpDevConsoleMode()) {
+    const code = generateOtpCode();
+    await deliverOtpViaConsole(mobile, code);
+    return code;
+  }
+
   if (isMelipayamakOtpConsoleConfigured()) {
     return deliverMelipayamakOtp(mobile, resolveOtpTemplateId());
   }
@@ -150,6 +172,7 @@ export async function requestOtp(rawMobile: string): Promise<{ expiresAt: Date }
   }
 
   if (
+    !isOtpDevConsoleMode() &&
     !isMelipayamakDedicatedOtpConfigured() &&
     isMelipayamakServiceLineConfigured() &&
     !resolveOtpTemplateId() &&

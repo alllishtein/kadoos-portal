@@ -7,6 +7,7 @@ import type {
   TicketStatus,
 } from "@prisma/client";
 
+import { DatePickerInput } from "@/components/ui/date-picker";
 import {
   DISCIPLINE_LABELS_FA,
   SOFTWARE_LABELS,
@@ -148,20 +149,18 @@ export function SubmissionFilters({ values }: SubmissionFiltersProps) {
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         از تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="createdFrom"
           defaultValue={values.createdFrom ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm text-ink"
+          size="sm"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         تا تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="createdTo"
           defaultValue={values.createdTo ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm text-ink"
+          size="sm"
         />
       </label>
       <div className="flex items-end gap-2">

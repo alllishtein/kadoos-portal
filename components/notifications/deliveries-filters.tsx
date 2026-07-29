@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { NotificationEventKey, NotificationTemplate } from "@prisma/client";
 
+import { DatePickerInput } from "@/components/ui/date-picker";
 import {
   DELIVERY_ADMIN_CHANNELS,
   NOTIFICATION_CHANNEL_LABELS_FA,
@@ -119,24 +120,12 @@ export function DeliveriesFilters({ values, templates }: Props) {
 
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         از تاریخ
-        <input
-          type="date"
-          name="from"
-          defaultValue={values.from}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm text-ink"
-          dir="ltr"
-        />
+        <DatePickerInput name="from" defaultValue={values.from} size="sm" />
       </label>
 
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         تا تاریخ
-        <input
-          type="date"
-          name="to"
-          defaultValue={values.to}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm text-ink"
-          dir="ltr"
-        />
+        <DatePickerInput name="to" defaultValue={values.to} size="sm" />
       </label>
 
       <label className="flex flex-col gap-1 text-xs text-ink-soft">

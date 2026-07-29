@@ -10,8 +10,13 @@ import {
 } from "@/lib/actions/missions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DateTimePickerInput } from "@/components/ui/datetime-picker";
 import { FormField } from "@/components/ui/form-field";
 import { MISSION_AGENCY_LABELS_FA } from "@/lib/constants/operations";
+import {
+  isoToLocalDateTime,
+  localDateTimeToIso,
+} from "@/lib/utils/date-input";
 
 type Option = { id: string; name: string };
 
@@ -33,18 +38,11 @@ type Props = {
 };
 
 function toLocalInput(iso: string | null | undefined) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return isoToLocalDateTime(iso);
 }
 
 function fromLocalInput(value: string): string | null {
-  if (!value) return null;
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toISOString();
+  return localDateTimeToIso(value);
 }
 
 export function MissionForm({
@@ -157,39 +155,30 @@ export function MissionForm({
       </FormField>
 
       <FormField id="scheduledAt" label="زمان‌بندی">
-        <input
+        <DateTimePickerInput
           id="scheduledAt"
-          type="datetime-local"
-          className="h-11 w-full border border-ink/25 bg-paper px-3 text-sm"
           value={scheduledAt}
           disabled={readOnly}
-          onChange={(e) => setScheduledAt(e.target.value)}
-          data-latin-nums="true"
+          onChange={setScheduledAt}
         />
       </FormField>
 
       {mode === "edit" ? (
         <>
           <FormField id="departedAt" label="ساعت خروج">
-            <input
+            <DateTimePickerInput
               id="departedAt"
-              type="datetime-local"
-              className="h-11 w-full border border-ink/25 bg-paper px-3 text-sm"
               value={departedAt}
               disabled={readOnly}
-              onChange={(e) => setDepartedAt(e.target.value)}
-              data-latin-nums="true"
+              onChange={setDepartedAt}
             />
           </FormField>
           <FormField id="returnedAt" label="ساعت بازگشت">
-            <input
+            <DateTimePickerInput
               id="returnedAt"
-              type="datetime-local"
-              className="h-11 w-full border border-ink/25 bg-paper px-3 text-sm"
               value={returnedAt}
               disabled={readOnly}
-              onChange={(e) => setReturnedAt(e.target.value)}
-              data-latin-nums="true"
+              onChange={setReturnedAt}
             />
           </FormField>
         </>

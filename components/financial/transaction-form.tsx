@@ -15,6 +15,7 @@ import {
 } from "@/lib/actions/financial";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
@@ -217,12 +218,11 @@ export function TransactionForm({
 
       {paymentMethod === "CHECK" ? (
         <FormField id="checkDueDate" label="سررسید چک" hint="برای چک الزامی است.">
-          <Input
+          <DatePickerInput
             id="checkDueDate"
-            type="date"
-            required
             value={checkDueDate}
-            onChange={(e) => setCheckDueDate(e.target.value)}
+            onChange={setCheckDueDate}
+            required
           />
         </FormField>
       ) : null}

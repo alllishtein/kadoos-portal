@@ -29,8 +29,10 @@
     "nodemailer": "^7.0.13",
     "pdfkit": "^0.19.1",
     "react": "19.2.4",
+    "react-date-object": "^2.1.9",
     "react-dom": "19.2.4",
     "react-is": "^19.2.4",
+    "react-multi-date-picker": "^4.5.2",
     "recharts": "^3.9.2",
     "sharp": "^0.35.3",
     "zod": "^4.4.3"

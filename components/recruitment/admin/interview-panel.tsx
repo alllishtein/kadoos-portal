@@ -9,6 +9,8 @@ import {
 } from "@/lib/actions/recruitment-review";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DateTimePickerInput } from "@/components/ui/datetime-picker";
+import { localDateTimeToIso } from "@/lib/utils/date-input";
 
 type Interview = {
   id: string;
@@ -37,7 +39,11 @@ export function InterviewPanel({ submissionId, interviews, readOnly }: Props) {
     setLoading(true);
     setError(undefined);
     try {
-      const iso = new Date(scheduledAt).toISOString();
+      const iso = localDateTimeToIso(scheduledAt);
+      if (!iso) {
+        setError("زمان مصاحبه نامعتبر است.");
+        return;
+      }
       const result = await scheduleInterviewAction(submissionId, {
         scheduledAt: iso,
         location: location || null,
@@ -112,13 +118,13 @@ export function InterviewPanel({ submissionId, interviews, readOnly }: Props) {
         <form onSubmit={onSchedule} className="flex flex-col gap-2 border-t border-ink/10 pt-3">
           <label className="text-xs text-ink-soft">
             زمان مصاحبه
-            <input
-              type="datetime-local"
-              required
-              className="mt-1 h-10 w-full border border-ink/25 bg-paper px-2 text-sm"
-              value={scheduledAt}
-              onChange={(e) => setScheduledAt(e.target.value)}
-            />
+            <div className="mt-1">
+              <DateTimePickerInput
+                required
+                value={scheduledAt}
+                onChange={setScheduledAt}
+              />
+            </div>
           </label>
           <input
             className="h-10 border border-ink/25 bg-paper px-2 text-sm"

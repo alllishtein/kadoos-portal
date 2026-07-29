@@ -13,7 +13,9 @@ import {
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DateTimePickerInput } from "@/components/ui/datetime-picker";
 import { Input } from "@/components/ui/input";
+import { isoToLocalDateTime } from "@/lib/utils/date-input";
 import { useCmsToast } from "@/components/website-admin/cms-toast";
 import { CmsConfirmButton } from "@/components/website-admin/cms-ui";
 import { WebsiteRevisionHistory } from "@/components/website-admin/website-revision-history";
@@ -457,29 +459,25 @@ export function WebsitePostForm({
           </label>
           <label className="flex flex-col gap-1 text-sm">
             زمان انتشار برنامه‌ای
-            <Input
+            <DateTimePickerInput
               name="scheduledAt"
-              type="datetime-local"
               disabled={status !== "SCHEDULED"}
               defaultValue={
                 initial?.scheduledAt
-                  ? initial.scheduledAt.slice(0, 16)
+                  ? isoToLocalDateTime(String(initial.scheduledAt))
                   : undefined
               }
-              dir="ltr"
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             انقضا
-            <Input
+            <DateTimePickerInput
               name="expiresAt"
-              type="datetime-local"
               defaultValue={
                 initial && "expiresAt" in initial && initial.expiresAt
-                  ? String(initial.expiresAt).slice(0, 16)
+                  ? isoToLocalDateTime(String(initial.expiresAt))
                   : undefined
               }
-              dir="ltr"
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">

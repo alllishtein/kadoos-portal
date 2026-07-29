@@ -148,7 +148,11 @@ export function WebsiteSupportWidget({
       setServerError(mapError(data.error));
       return false;
     }
-    setInfo("کد تأیید ارسال شد.");
+    setInfo(
+      process.env.NODE_ENV === "production"
+        ? "کد تأیید ارسال شد."
+        : "کد تأیید در ترمینال سرور (console) چاپ شد.",
+    );
     return true;
   }
 

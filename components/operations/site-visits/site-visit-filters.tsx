@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteVisitStatus, VisitDiscipline } from "@prisma/client";
 
+import { DatePickerInput } from "@/components/ui/date-picker";
 import {
   SITE_VISIT_STATUS_LABELS_FA,
   VISIT_DISCIPLINE_LABELS_FA,
@@ -76,22 +77,18 @@ export function SiteVisitFilters({ values, projects }: Props) {
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         از تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="dateFrom"
           defaultValue={values.dateFrom ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm"
-          data-latin-nums="true"
+          size="sm"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         تا تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="dateTo"
           defaultValue={values.dateTo ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm"
-          data-latin-nums="true"
+          size="sm"
         />
       </label>
       <div className="flex items-end gap-2 md:col-span-3">

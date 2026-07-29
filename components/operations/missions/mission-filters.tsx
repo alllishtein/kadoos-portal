@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { FieldMissionStatus, MissionAgency } from "@prisma/client";
 
+import { DatePickerInput } from "@/components/ui/date-picker";
 import {
   FIELD_MISSION_STATUS_LABELS_FA,
   MISSION_AGENCY_LABELS_FA,
@@ -74,22 +75,18 @@ export function MissionFilters({ values, companies }: Props) {
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         از تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="dateFrom"
           defaultValue={values.dateFrom ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm"
-          data-latin-nums="true"
+          size="sm"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-soft">
         تا تاریخ
-        <input
-          type="date"
+        <DatePickerInput
           name="dateTo"
           defaultValue={values.dateTo ?? ""}
-          className="h-9 border border-ink/25 bg-paper px-2 text-sm"
-          data-latin-nums="true"
+          size="sm"
         />
       </label>
       <div className="flex items-end gap-2 md:col-span-3">
