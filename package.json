@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:clean": "rm -rf .next && next dev",
+    "sync:local": "bash scripts/pull-apply-local.sh",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
