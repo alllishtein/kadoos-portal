@@ -25,6 +25,7 @@ type DepartmentValues = {
   nameFa: string;
   slug: string;
   managerId: string | null;
+  defaultSlaHours: number | null;
 };
 
 type Props = {
@@ -33,10 +34,21 @@ type Props = {
   managers: ManagerOption[];
 };
 
+function parseSlaHoursInput(raw: string): number | null | undefined {
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const n = Number(trimmed);
+  if (!Number.isInteger(n) || n < 1 || n > 8760) return undefined;
+  return n;
+}
+
 export function DepartmentForm({ mode, initial, managers }: Props) {
   const [nameFa, setNameFa] = useState(initial?.nameFa ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [managerId, setManagerId] = useState(initial?.managerId ?? "");
+  const [defaultSlaHours, setDefaultSlaHours] = useState(
+    initial?.defaultSlaHours != null ? String(initial.defaultSlaHours) : "",
+  );
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
   const [loading, setLoading] = useState(false);
@@ -47,16 +59,25 @@ export function DepartmentForm({ mode, initial, managers }: Props) {
     setError(undefined);
     setSuccess(undefined);
 
+    const slaHours = parseSlaHoursInput(defaultSlaHours);
+    if (slaHours === undefined) {
+      setError("ساعات SLA باید عدد صحیح بین ۱ تا ۸۷۶۰ باشد، یا خالی.");
+      setLoading(false);
+      return;
+    }
+
     const result =
       mode === "create"
         ? await createDepartmentAction({
             nameFa,
             slug,
             managerId: managerId || null,
+            defaultSlaHours: slaHours,
           })
         : await updateDepartmentAction(initial!.id!, {
             nameFa,
             managerId: managerId || null,
+            defaultSlaHours: slaHours,
           });
 
     if (result && !result.ok) {
@@ -126,6 +147,26 @@ export function DepartmentForm({ mode, initial, managers }: Props) {
             </option>
           ))}
         </select>
+      </FormField>
+
+      <FormField
+        id="defaultSlaHours"
+        label="ساعات پایه SLA"
+        hint="خالی = بدون موعد خودکار. اولویت تیکت این عدد را ضرب می‌کند (فوری ۰٫۲۵× … کم ۱٫۵×)."
+      >
+        <Input
+          id="defaultSlaHours"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={8760}
+          step={1}
+          value={defaultSlaHours}
+          onChange={(e) => setDefaultSlaHours(e.target.value)}
+          placeholder="مثلاً 168"
+          data-latin-nums="true"
+          className="font-mono"
+        />
       </FormField>
 
       <Button type="submit" disabled={loading}>

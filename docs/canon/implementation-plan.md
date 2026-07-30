@@ -6,6 +6,7 @@
 > **Payroll P1–P5: COMPLETE.**  
 > **Daily Operations P1–P5: COMPLETE.**  
 > **CRM Admin M1–M4: COMPLETE.**
+> **Ticket SLA (ADR-044): COMPLETE** (2026-07-31) — 7-day overdue proxy retired.
 > **Finance Phase 2 M1–M4: COMPLETE.**
 > **Search & Global Audit M0–M4: COMPLETE.**
 > **Global Search M0–M2: COMPLETE** (M3 optional; M4 docs pending).
@@ -246,6 +247,25 @@ Dashboard M6 widget gates (ADR-042) unchanged.
 
 ---
 
+# Ticket SLA + Escalation (ADR-044) — SHIPPED
+
+**ADR:** `docs/architecture/ADR-044-ticket-sla-and-escalation.md`  
+**Plan:** `docs/features/tickets/ticket-sla-implementation-plan.md`
+
+| Milestone | Status | Code written |
+|-----------|--------|--------------|
+| Schema + policy (`dueAt` / `dueAtSource` / dept hours) | ✅ COMPLETE | YES |
+| Sweep cron + Option A escalate notifications | ✅ COMPLETE | YES |
+| Dashboard dueAt KPIs/charts (proxy retired) | ✅ COMPLETE | YES |
+| UI chips, dept form, live verify | ✅ COMPLETE | YES |
+
+Replaces the temporary **7-day non-closed age proxy** for ticket overdue KPIs.
+Null `dueAt` = un-SLA'd (excluded). Cron: `POST /api/cron/tickets/sla-sweep`
+alongside notification dispatch. Ops note (not part of this feature):
+`docs/ops/incident-cron-middleware-auth-bypass.md`.
+
+---
+
 # Finance Phase 2 — SHIPPED
 
 **Plan:** `docs/features/finance/finance-p2-implementation-plan.md`
@@ -298,17 +318,19 @@ Canonical post-v1 candidate backlog (ranked large features + quick wins):
 **`docs/canon/product-roadmap-v2-candidates.md`** (2026-07-28). Status pointer:
 `docs/canon/progress.md` → Recommended Next Step.
 
-1. **Preferred product path (not yet kicked off):** Ticket SLA → Cashflow
-   forecast → Ops Kanban → Project Command Center → Employee self-service hub
-   (see candidate doc for full #1–#10 + quick wins)
+1. **Preferred product path:** Cashflow forecast → Ops Kanban → Project
+   Command Center → Employee self-service hub (Ticket SLA **SHIPPED** —
+   ADR-044; see candidate doc for remaining #2–#10 + quick wins)
 2. **Global Search M3 (optional)** — measure federation first; FTS needs ADR
    amendment + kickoff; or Global Search M4 docs closeout
 3. Optional: notification delivery CSV follow-on; Website accepted debt
    (privacy/terms, slug detail pages)
 4. Audit follow-ons (manager feeds / detail / FTS / SYSTEM / backfill) only with
    an explicit ADR amendment
-5. On `v1.0.0` deploy: confirm production secrets (`AUTH_SECRET`, `CRON_SECRET`,
-   SMS, SMTP); rotate if session material was ever exposed
+5. On deploy: confirm production secrets (`AUTH_SECRET`, `CRON_SECRET`,
+   SMS, SMTP); rotate if session material was ever exposed; **verify cron
+   middleware allowlist** —
+   `docs/ops/incident-cron-middleware-auth-bypass.md`
 
 ---
 

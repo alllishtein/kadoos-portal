@@ -257,39 +257,70 @@ External Users (own tickets), CRM Support Agents, Department Leaders, Super Admi
 
 1. Create ticket (manual or from another process such as recruitment handoff).  
 2. System may auto-assign via department operators.  
-3. Agent replies, changes status (open / pending / closed), or reassigns.  
-4. Timeline shows what happened.  
-5. Close when complete.
+3. If the department has **ساعات پایه SLA**, a **موعد** (due date) is set
+   automatically from that policy (`از سیاست دپارتمان`); agents can also set a
+   **manual** due date.  
+4. Agent replies, changes status (open / pending / closed), or reassigns.  
+5. Timeline shows what happened (including SLA at-risk / breach / escalation
+   events when the sweep cron runs).  
+6. Close when complete.
+
+**SLA chips & labels (operators)**
+
+| UI | Meaning |
+|----|---------|
+| **موعد** | Due instant for the ticket. Missing = no SLA on this ticket (legacy / dept without hours). |
+| **از سیاست دپارتمان** | Due was computed from department base hours × priority (not typed by hand). |
+| **دستی** | Someone set or edited the due date manually; policy will not overwrite it. |
+| Chip **در خطر** | Still before due, but under 20% of the SLA window remains. |
+| Chip **نقض‌شده** | Now is past due (open/pending). Closed tickets drop out of SLA KPI chips. |
+| Dashboard **نقض‌شده / در خطر** | Counts use the same rules; agents see only their assigned scope. |
+
+**Escalation notifications**  
+When a ticket enters at-risk or breaches, the system notifies the department
+**manager** if set; otherwise all **active operators** of that department
+(in-app / SMS / email per preferences). Business work is not rolled back if SMS
+fails (Option A).
 
 **Common scenarios**
 
 - Partner asks a technical question.  
 - Ticket opened from a recruitment submission for follow-up.  
-- Leader reassigns overload within the department.
+- Leader reassigns overload within the department.  
+- Manager is notified when a ticket is about to miss or has missed its SLA.
 
 **Expected outputs**
 
-- Ticket record with status and history.  
-- Notifications to relevant parties on create/assign/reply/status (when channels are enabled).  
+- Ticket record with status, history, and optional SLA due/breach fields.  
+- Notifications to relevant parties on create/assign/reply/status **and**
+  SLA at-risk/breach (when channels are enabled).  
 - Searchable ticket in global search for users who may see it.
 
 **Interactions**
 
-- Organizations (operators, departments).  
+- Organizations (operators, departments, `defaultSlaHours`, manager).  
 - Recruitment (optional linked ticket).  
-- Notifications and audit/activity.
+- Notifications and audit/activity.  
+- Dashboard ticket KPIs / SLA trend chart.
 
 **Best practices**
 
 - Keep subject and description clear for handoff.  
 - Use pending when waiting on the customer.  
-- Reassign with a short note in replies when context matters.
+- Reassign with a short note in replies when context matters.  
+- Set department SLA hours thoughtfully; leave blank only if that queue should
+  stay without automatic dues.  
+- Prefer manual due dates when a specific customer commitment differs from
+  the department default.
 
 **Potential mistakes**
 
 - Closing without confirming the requester.  
 - Creating duplicates instead of searching first.  
-- External users trying to open other people’s tickets (blocked).
+- External users trying to open other people’s tickets (blocked).  
+- Expecting tickets with no موعد to appear in SLA “breached/at-risk” KPIs
+  (they are intentionally excluded).  
+- Expecting a failed SMS to undo ticket work (it does not).
 
 ---
 

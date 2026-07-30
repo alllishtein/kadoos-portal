@@ -4,6 +4,7 @@ import { TicketStatusBadge } from "@/components/tickets/ticket-status-badge";
 import {
   isTicketOverdue,
   TicketPriorityBadge,
+  TicketSlaBadge,
 } from "@/components/tickets/ticket-priority-badge";
 import {
   displayUserName,
@@ -104,7 +105,14 @@ export function TicketList({ tickets, emptyMessage }: TicketListProps) {
                 </span>
               </td>
               <td className="px-3 py-2.5">
-                <TicketPriorityBadge priority={ticket.priority} />
+                <div className="flex flex-wrap items-center gap-1">
+                  <TicketPriorityBadge priority={ticket.priority} />
+                  <TicketSlaBadge
+                    dueAt={ticket.dueAt}
+                    createdAt={ticket.createdAt}
+                    status={ticket.status}
+                  />
+                </div>
               </td>
               <td
                 className="px-3 py-2.5 font-mono text-xs text-ink-soft"

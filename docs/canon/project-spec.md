@@ -77,7 +77,7 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 |--------|---------|
 | **Global Search M3–M4** | Optional `SearchDocument` / FTS; M4 docs closeout |
 | **Post-v1 candidates (prioritized)** | See `docs/canon/product-roadmap-v2-candidates.md` — SLA, Project Hub, cashflow forecast, field PWA, ops Kanban, employee hub, talent matching, two-way messaging, AI copilot, owner portal + 10 quick wins |
-| **Ticket SLA + Escalation** | Due dates, priority, department SLA, escalate; replaces 7-day overdue proxy |
+| **Ticket SLA + Escalation** | **Shipped (ADR-044)** — due dates, priority, department SLA, escalate; replaced 7-day overdue proxy |
 | **Project Command Center** | Soft-composed 360° project view (visits, missions, tickets, assignees) |
 | **Cashflow Forecast** | Check calendar + 30/60/90 projections over ledger/payroll periods |
 | **Field Inspector PWA** | Mobile/offline site-visit & mission UX |

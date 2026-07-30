@@ -72,10 +72,11 @@ chmod +x /opt/kadoos-portal/deploy/seed-once.sh || true
 # seed may need network for npm install tsx - run and tolerate if already seeded
 /opt/kadoos-portal/deploy/seed-once.sh || echo "SEED_WARN: seed failed or already exists"
 
-# cron for notifications
+# cron for notifications + ticket SLA sweep (ADR-044)
 CRON_SECRET=$(grep '^CRON_SECRET=' /opt/kadoos-portal/.env.production | cut -d= -f2-)
-(crontab -l 2>/dev/null | grep -v 'notifications/dispatch' || true; \
-  echo "*/2 * * * * curl -fsS -X POST -H \"Authorization: Bearer ${CRON_SECRET}\" https://kadooseng.com/api/cron/notifications/dispatch >/dev/null 2>&1") | crontab -
+(crontab -l 2>/dev/null | grep -v 'notifications/dispatch' | grep -v 'tickets/sla-sweep' || true; \
+  echo "*/2 * * * * curl -fsS -X POST -H \"Authorization: Bearer ${CRON_SECRET}\" https://kadooseng.com/api/cron/notifications/dispatch >/dev/null 2>&1"; \
+  echo "*/2 * * * * curl -fsS -X POST -H \"Authorization: Bearer ${CRON_SECRET}\" -H \"Content-Type: application/json\" -d '{\"batchSize\":100}' https://kadooseng.com/api/cron/tickets/sla-sweep >/dev/null 2>&1") | crontab -
 
 echo "==> DONE"
 docker compose -f /opt/kadoos-portal/docker-compose.prod.yml ps

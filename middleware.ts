@@ -20,6 +20,11 @@ export default auth(async (req) => {
     return NextResponse.next();
   }
 
+  // Cron endpoints authenticate via CRON_SECRET bearer (ADR-021 / ADR-044).
+  if (pathname.startsWith("/api/cron/")) {
+    return NextResponse.next();
+  }
+
   const redirectRule = await lookupWebsiteRedirect(pathname, req.nextUrl.origin);
   if (redirectRule && redirectRule.fromPath !== redirectRule.toPath) {
     const target = req.nextUrl.clone();

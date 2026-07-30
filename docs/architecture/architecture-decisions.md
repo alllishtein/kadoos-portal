@@ -4,10 +4,11 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-30 (ADR-043 ERP analytics capture + `analytics.read`;
-ADR-042 dashboard today’s activity; ADR-041 website floating ticketing widget;
-ADR-040 secondary password login; ADR-039 profile/avatar; ADR-038 Messenger;
-ADR-037 Configurable RBAC; docs tree under `docs/canon|architecture|features|ops`)
+**Last updated:** 2026-07-31 (ADR-044 Ticket SLA + escalation; ADR-043 ERP
+analytics capture + `analytics.read`; ADR-042 dashboard today’s activity;
+ADR-041 website floating ticketing widget; ADR-040 secondary password login;
+ADR-039 profile/avatar; ADR-038 Messenger; ADR-037 Configurable RBAC; docs tree
+under `docs/canon|architecture|features|ops`)
 
 ---
 
@@ -721,6 +722,32 @@ until post-deploy traffic + consent. Unique visitors under-count without
 consent.
 
 **Status:** Accepted (2026-07-30) — capture + API + `/admin/analytics` UI.
+
+---
+
+## ADR-044 — Ticket SLA, due dates, and escalation
+
+**Decision:** Ticket-domain SLA with `Department.defaultSlaHours` × priority
+multipliers, stored `dueAt` + `dueAtSource` (`MANUAL` \| `SLA`),
+`slaHoursApplied` snapshot, set-once `slaBreachedAt`. Manual dues are never
+overwritten by policy recompute. Null `dueAt` = un-SLA'd (excluded from KPIs;
+no backfill). Buckets: on-track / at-risk (&lt;20% remaining) / breached.
+Cron `POST /api/cron/tickets/sla-sweep` idempotently emits
+`TICKET_SLA_AT_RISK` / `TICKET_SLA_BREACHED` (Option A) to department manager
+(else operators); timeline events `SLA_AT_RISK` / `SLA_BREACHED` / `ESCALATED`.
+Dashboard replaces the 7-day age proxy with dueAt predicates; `charts.tickets`
+gains `breached` + `at_risk` datasets (documented, not silent).
+
+Full text: `docs/architecture/ADR-044-ticket-sla-and-escalation.md`.
+Plan: `docs/features/tickets/ticket-sla-implementation-plan.md`.
+
+**Why:** Roadmap #1; remove temporary overdue proxy; keep soft BC boundaries.
+
+**Implications:** Additive migration only; schedule sla-sweep cron alongside
+notification dispatch; ensure `/api/cron/*` is middleware-allowlisted (see
+ops incident doc if deploying to an environment that ran cron before 2026-07-31).
+
+**Status:** Accepted (2026-07-31) — **COMPLETE** (backend + UI + live verify).
 
 ---
 

@@ -142,3 +142,59 @@ export function notifyTicketStatusChanged(
     payload: { from, to },
   });
 }
+
+/**
+ * ADR-044 escalation recipients: department manager, else active operators.
+ */
+export async function resolveSlaEscalationRecipientIds(
+  departmentId: string,
+): Promise<string[]> {
+  const department = await prisma.department.findUnique({
+    where: { id: departmentId },
+    select: {
+      managerId: true,
+      manager: { select: { id: true, isActive: true } },
+    },
+  });
+
+  if (department?.managerId && department.manager?.isActive) {
+    return [department.managerId];
+  }
+
+  const operators = await findActiveOperators(prisma, departmentId);
+  return operators.map((op) => op.userId);
+}
+
+export function notifyTicketSlaAtRisk(
+  ticket: TicketNotifyShape,
+  recipientUserIds: string[],
+) {
+  if (recipientUserIds.length === 0) return;
+
+  safeEmitNotification({
+    recipientUserIds,
+    eventKey: "TICKET_SLA_AT_RISK",
+    vars: ticketVars(ticket),
+    entityType: "Ticket",
+    entityId: ticket.id,
+    href: ticketHref(ticket.id),
+    payload: { departmentId: ticket.departmentId, kind: "at_risk" },
+  });
+}
+
+export function notifyTicketSlaBreached(
+  ticket: TicketNotifyShape,
+  recipientUserIds: string[],
+) {
+  if (recipientUserIds.length === 0) return;
+
+  safeEmitNotification({
+    recipientUserIds,
+    eventKey: "TICKET_SLA_BREACHED",
+    vars: ticketVars(ticket),
+    entityType: "Ticket",
+    entityId: ticket.id,
+    href: ticketHref(ticket.id),
+    payload: { departmentId: ticket.departmentId, kind: "breached" },
+  });
+}

@@ -92,6 +92,15 @@ export const departmentCreateSchema = z.object({
       z.string().cuid().nullable(),
     )
     .optional(),
+  defaultSlaHours: z
+    .preprocess(
+      (value) => {
+        if (value === "" || value == null) return null;
+        return value;
+      },
+      z.coerce.number().int().min(1).max(8760).nullable(),
+    )
+    .optional(),
 });
 
 export const departmentUpdateSchema = z
@@ -103,9 +112,21 @@ export const departmentUpdateSchema = z
         z.string().cuid().nullable(),
       )
       .optional(),
+    defaultSlaHours: z
+      .preprocess(
+        (value) => {
+          if (value === "" || value == null) return null;
+          return value;
+        },
+        z.coerce.number().int().min(1).max(8760).nullable(),
+      )
+      .optional(),
   })
   .refine(
-    (data) => data.nameFa !== undefined || data.managerId !== undefined,
+    (data) =>
+      data.nameFa !== undefined ||
+      data.managerId !== undefined ||
+      data.defaultSlaHours !== undefined,
     { message: "EMPTY_UPDATE" },
   );
 

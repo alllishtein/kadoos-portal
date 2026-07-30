@@ -9,6 +9,7 @@ import {
 } from "@prisma/client";
 
 import { SEED_DEPARTMENTS } from "../lib/constants/departments";
+import { SEED_DEPARTMENT_SLA_HOURS } from "../lib/constants/ticket-sla";
 import { seedSystemAppRoles } from "../lib/auth/permissions/seed-system-roles";
 import { NOTIFICATION_CATALOG } from "../lib/services/notifications/catalog";
 import { emitNotification } from "../lib/services/notifications/emit";
@@ -75,10 +76,15 @@ const SEED_COMPANIES: {
 
 async function main() {
   for (const dept of SEED_DEPARTMENTS) {
+    const defaultSlaHours = SEED_DEPARTMENT_SLA_HOURS[dept.slug] ?? null;
     await prisma.department.upsert({
       where: { slug: dept.slug },
-      update: { nameFa: dept.nameFa },
-      create: { slug: dept.slug, nameFa: dept.nameFa },
+      update: { nameFa: dept.nameFa, defaultSlaHours },
+      create: {
+        slug: dept.slug,
+        nameFa: dept.nameFa,
+        defaultSlaHours,
+      },
     });
   }
 

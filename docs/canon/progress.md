@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-30  
+> Last updated: 2026-07-31  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
@@ -9,6 +9,7 @@
 > **CRM Admin: M1–M4 COMPLETE**  
 > **Dashboard & Insights: M1–M4 COMPLETE** (+ chart rendering M5 · **Today’s Activity M6**)  
 > **ERP Analytics (ADR-043): COMPLETE** (2026-07-30) — enriched page-view capture + `/admin/analytics` + `analytics.read`  
+> **Ticket SLA + Escalation (ADR-044): COMPLETE** (2026-07-31) — dueAt policy, sweep cron, dashboard KPIs/charts, UI chips  
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
 > **Search & Global Audit: COMPLETE (M0–M4)**  
@@ -18,6 +19,12 @@
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
 > **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
 > **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/features/website/website-release-audit-v1.1.md`
+
+> **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
+> session middleware since N4 — see
+> [`docs/ops/incident-cron-middleware-auth-bypass.md`](../ops/incident-cron-middleware-auth-bypass.md).
+> Production owner: deploy middleware allowlist, verify dispatch JSON (not
+> login HTML), and catch up any `PENDING` deliveries.
 > **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036  
 > **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/features/rbac/rbac-m4-verification-report.md`  
 > **Post-v1 product candidates: CAPTURED** (2026-07-28) — `docs/canon/product-roadmap-v2-candidates.md`
@@ -487,8 +494,9 @@ Delivered in M3:
   hidden under the existing ACL
 - M2 adds ACL-scoped ticket counters for SUPER_ADMIN / CRM_SUPPORT_AGENT
   and organization totals for SUPER_ADMIN / HR_MANAGER
-- Ticket “overdue” is explicitly a seven-day, non-closed age proxy because the
-  schema has no SLA or due-date field
+- Ticket “overdue” dashboard KPI uses **dueAt-based breach** (ADR-044); null
+  `dueAt` tickets are un-SLA'd and excluded. The former seven-day age proxy is
+  removed.
 - M3 adds 45s `unstable_cache` composition (user-keyed; inspector bypass),
   chart-ready DTOs (no library/render), and `GET /api/dashboard/summary`
 - M4 adds an accessible loading state, screen-reader empty state, semantic
@@ -538,6 +546,29 @@ Delivered in M3:
 - KPIs: page views (all `page_view`), unique visitors (distinct non-null `visitorHash` only — under-counts without consent), top pages/referrers/devices, trends incl. signups/tickets
 - Verify scripts: `scripts/seed-analytics-verify.ts`, `scripts/live-verify-analytics.ts`
 - **Does not** close post-v1 quick win #9 (Website privacy/terms + slug pages) — unrelated debt remains deferred
+
+---
+
+### Ticket SLA + Escalation (ADR-044) — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES** (2026-07-31)  
+**ADR:** `docs/architecture/ADR-044-ticket-sla-and-escalation.md`  
+**Plan:** `docs/features/tickets/ticket-sla-implementation-plan.md`
+
+| Area | Scope | Status |
+|------|--------|--------|
+| Schema | `dueAtSource`, `slaHoursApplied`, `slaBreachedAt`, `Department.defaultSlaHours` | ✅ DONE |
+| Policy | Dept hours × priority multipliers; MANUAL lock; null due = un-SLA'd | ✅ DONE |
+| Sweep | `POST /api/cron/tickets/sla-sweep`; at-risk + breach notify (idempotent) | ✅ DONE |
+| Dashboard | dueAt breach/at-risk KPIs; chart series created/breached/at_risk | ✅ DONE |
+| UI | Dept form field; list/detail chips; multi-series ticket chart | ✅ DONE |
+
+#### Delivered
+- Replaces the temporary **7-day non-closed age proxy** for ticket overdue KPIs
+- Escalation recipients: `Department.managerId`, else active operators
+- Live verification + operator fallback + Playwright UI smoke completed 2026-07-31
+
+**Ops note (separate):** cron middleware incident —
+`docs/ops/incident-cron-middleware-auth-bypass.md`.
 
 ---
 
@@ -617,7 +648,17 @@ ERP unchanged. Sprint 16 and ERP RBAC **not** started.
 
 ## Recommended Next Step
 
-**Website Sprint 15 + release audit v1.1 are complete.** Eligible for Website milestone freeze documentation. Do **not** start Sprint 16 unless planned. Configurable RBAC M0–M4 is already shipped.
+**Ticket SLA + Escalation (ADR-044) is COMPLETE** (2026-07-31) — model,
+sweep cron, dashboard KPIs/charts, department `defaultSlaHours`, UI chips.
+See `docs/features/tickets/ticket-sla-implementation-plan.md`.
+
+**OPS (not product backlog):** after deploying the cron middleware allowlist,
+verify production dispatch —  
+`docs/ops/incident-cron-middleware-auth-bypass.md`.
+
+**Website Sprint 15 + release audit v1.1 are complete.** Eligible for Website
+milestone freeze documentation. Do **not** start Sprint 16 unless planned.
+Configurable RBAC M0–M4 is already shipped.
 
 **Global Search M3 is optional** — measure federation p95 / Persian quality
 before any `SearchDocument`/FTS work. Alternatively close Global Search M4
@@ -625,12 +666,11 @@ docs, or optional delivery CSV.
 
 ### Post-v1 product candidates (2026-07-28)
 
-Canonical backlog: **`docs/canon/product-roadmap-v2-candidates.md`** (not approved
-kickoff — plan/ADR still required per feature).
+Canonical backlog: **`docs/canon/product-roadmap-v2-candidates.md`**.
 
 **Preferred large-feature order (impact × effort × DNA fit):**
 
-1. Ticket SLA + Escalation (replace 7-day overdue proxy)
+1. ~~Ticket SLA + Escalation~~ — **SHIPPED (ADR-044, 2026-07-31)**
 2. Project Command Center 360° (soft composition)
 3. Cashflow Forecast + Check Calendar
 4. Field Inspector PWA / mobile mode
@@ -641,12 +681,13 @@ kickoff — plan/ADR still required per feature).
 9. AI Copilot (ACL-safe)
 10. Client / Owner Portal (`AccountKind` / Phase 2)
 
-**Suggested bands:** Now = #1 → #3 → #5 · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
+**Suggested bands:** Now = #3 → #5 · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
 
-**Quick wins (10):** ticket due/priority chips · dashboard “My day” · **bulk ticket actions ✓** · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages (**still open**; ADR-043 ERP analytics does not close this) · search recent/pinned.
+**Quick wins (10):** ~~ticket due/priority chips~~ ✓ · dashboard “My day” · **bulk ticket actions ✓** · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages (**still open**) · search recent/pinned.
 
 **Also shipped (extended quick wins):** finance ledger CSV shortcut · notification delivery CSV · CMS nav membership · service/project slug detail pages · WebsiteRedirect middleware enforcement.
 
-See `docs/features/tickets/bulk-ticket-actions.md` for bulk actions.
+See `docs/features/tickets/ticket-sla-implementation-plan.md` and
+`docs/features/tickets/bulk-ticket-actions.md`.
 
 Also see: `docs/canon/project-spec.md` §3 Future · `docs/canon/implementation-plan.md` · `docs/canon/master-project-handoff.md` §10 · `docs/canon/project-dna.md` §9.

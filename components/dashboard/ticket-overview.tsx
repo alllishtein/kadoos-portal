@@ -1,22 +1,20 @@
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
-import {
-  TICKET_OVERDUE_AFTER_DAYS,
-  type DashboardTicketOverview,
-} from "@/lib/services/dashboard/tickets";
+import type { DashboardTicketOverview } from "@/lib/services/dashboard/tickets";
 
 type Props = {
   overview: DashboardTicketOverview;
 };
 
 export function TicketOverview({ overview }: Props) {
-  const overdueDetail = `بسته‌نشده و قدیمی‌تر از ${new Intl.NumberFormat("fa-IR").format(TICKET_OVERDUE_AFTER_DAYS)} روز`;
+  const breachedDetail = "سررسید گذشته (دارای موعد SLA)";
+  const atRiskDetail = "کمتر از ۲۰٪ زمان SLA باقی‌مانده";
 
   if (overview.mode === "agent") {
     return (
       <div
         role="group"
         aria-label="شاخص‌های تیکت‌های من"
-        className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-3"
+        className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-2 lg:grid-cols-4"
       >
         <DashboardCard
           code="T-01"
@@ -30,9 +28,15 @@ export function TicketOverview({ overview }: Props) {
         />
         <DashboardCard
           code="T-03"
-          label="تیکت‌های معوق من"
+          label="تیکت‌های نقض‌شده من"
           value={overview.overdueAssignedTickets}
-          detail={overdueDetail}
+          detail={breachedDetail}
+        />
+        <DashboardCard
+          code="T-04"
+          label="تیکت‌های در خطر من"
+          value={overview.atRiskAssignedTickets}
+          detail={atRiskDetail}
         />
       </div>
     );
@@ -42,7 +46,7 @@ export function TicketOverview({ overview }: Props) {
     <div
       role="group"
       aria-label="شاخص‌های تیکت"
-      className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
     >
       <DashboardCard
         code="T-01"
@@ -56,12 +60,18 @@ export function TicketOverview({ overview }: Props) {
       />
       <DashboardCard
         code="T-03"
-        label="تیکت‌های معوق"
+        label="تیکت‌های نقض‌شده"
         value={overview.overdueTickets}
-        detail={overdueDetail}
+        detail={breachedDetail}
       />
       <DashboardCard
         code="T-04"
+        label="تیکت‌های در خطر"
+        value={overview.atRiskTickets}
+        detail={atRiskDetail}
+      />
+      <DashboardCard
+        code="T-05"
         label="ایجادشده در این ماه"
         value={overview.createdThisMonth}
       />

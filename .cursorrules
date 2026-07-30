@@ -46,3 +46,79 @@ If any step above was skipped (e.g., no tests existed to run), explicitly say so
 - Never guess at project conventions — check docs/existing code first.
 - Never leave the app in a broken/non-building state.
 - Keep responses and doc updates concise; avoid redundant explanations already covered in existing docs.
+
+## Multi-Layer Feature Workflow (mandatory for anything touching schema + backend + UI + docs together)
+
+If a task requires changes across more than one of these layers —
+database/schema, backend services/API, frontend UI, and RBAC/access
+control — do NOT implement it in a single pass. Break it into sequential
+stages and stop for user review between each one. Do not proceed to the
+next stage without explicit user approval, even if you're confident the
+plan is correct.
+
+### Stage 0 — Investigate & Plan (no code)
+- Read only the doc files relevant to this feature area (not the whole
+  docs folder).
+- Report: what already exists and can be reused vs. what's genuinely new,
+  what schema changes would be needed (must be additive-only, per this
+  project's migration conventions), what ADR (if any) is needed, and any
+  product/privacy/access-control decisions that need a human choice
+  rather than an assumption.
+- List open decisions explicitly and wait for answers before writing code.
+
+### Stage 1 — Backend Only
+- Schema migration, services, API routes, ADR, permission registration.
+- Do not build any UI in this stage.
+- Run tsc/eslint/build. Update only backend/ADR-relevant docs.
+- Report back and wait for review before touching the UI.
+
+### Stage 2 — Frontend Only
+- Build UI consuming the Stage 1 API. Do not modify backend/service logic
+  in this stage — if the API seems wrong or incomplete, report it instead
+  of silently patching it.
+- Run tsc/eslint/build.
+- Report back and wait for review before live verification.
+
+### Stage 3 — Live Verification (do not skip, do not treat build-pass as sufficient)
+- Actually start the local database and app if not running.
+- Apply the migration for real and confirm it's in the applied set.
+- Seed or create real data if needed so the feature isn't tested against
+  an empty state.
+- Exercise every significant code path with real requests/real UI, not
+  just type-checking: main flow, edge cases explicitly called out in the
+  plan (e.g. missing data, permission-denied path, fallback recipients),
+  and any background job/cron by triggering it manually and checking
+  observed output — not "should work."
+- Explicitly test idempotency for anything that runs repeatedly (cron
+  jobs, retries): run it twice and confirm no duplicate side effects.
+- If you find a bug — even one unrelated to this feature, like a
+  pre-existing infrastructure issue — do not silently fix and fold it
+  into this feature's changes. Stop, report it clearly as a separate
+  finding, and ask whether to address it now or separately. Check git
+  history to determine whether it's pre-existing or introduced by your
+  own changes, and say which.
+- Clean up any test/scratch data created during verification, unless
+  told to leave it.
+- Report actual observed values/results, not assumptions.
+
+### Stage 4 — Docs & Final Closeout
+- Update all relevant docs (status/progress trackers, ADR index,
+  implementation plans, operator-facing usage docs, roadmap/candidate
+  docs if this closes a tracked item).
+- If Stage 3 surfaced an unrelated bug or incident, document it in its
+  own dedicated doc (not folded into this feature's changelog), and
+  point to it from the main status docs.
+- Re-run tsc/eslint/build one final time.
+- Do a final regression check against at least two different
+  roles/permission levels to confirm nothing else broke.
+- Report: files changed with one-line summaries, final test/build
+  results, and two short summaries in plain language — one describing
+  what shipped (for anyone reading product docs) and, separately, one
+  for any operational/incident finding (for whoever's on call), since
+  these have different audiences and should not be merged into one
+  paragraph.
+
+For small, single-layer changes (a copy fix, a one-file bug fix, a query
+tweak with no schema/UI impact), this staged workflow is unnecessary
+overhead — use judgment and just make the change, following the existing
+mandatory doc-update and testing rules from the top of this file.

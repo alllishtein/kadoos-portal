@@ -5,6 +5,7 @@ import { hasFinanceReportsAccess } from "@/lib/services/financial/permissions";
 import { getFinanceReports } from "@/lib/services/financial/reports";
 import { getOperationsReadScope } from "@/lib/services/operations/calendar/permissions";
 import { getHistoricalPayrollReport } from "@/lib/services/payroll/reports/summary";
+import { computeTicketSlaBucket } from "@/lib/services/tickets/sla";
 import { getPersianMonthBounds } from "@/lib/utils/persian-date";
 import { listRecentPersianMonthKeys } from "./cache";
 import {
@@ -120,17 +121,57 @@ async function buildTicketTrend(
 
   const visibility = await ticketWhereForRole(actor);
   const months = listRecentPersianMonthKeys(6);
-  const counts = await Promise.all(
+  const now = new Date();
+
+  const monthStats = await Promise.all(
     months.map(async (month) => {
       const bounds = getPersianMonthBounds(month.year, month.month);
-      return prisma.ticket.count({
+      const [created, breached] = await Promise.all([
+        prisma.ticket.count({
+          where: {
+            AND: [
+              visibility,
+              { createdAt: { gte: bounds.from, lte: bounds.to } },
+            ],
+          },
+        }),
+        prisma.ticket.count({
+          where: {
+            AND: [
+              visibility,
+              {
+                slaBreachedAt: { gte: bounds.from, lte: bounds.to },
+              },
+            ],
+          },
+        }),
+      ]);
+
+      // At-risk is a live window: count currently at-risk tickets created in month.
+      const atRiskCandidates = await prisma.ticket.findMany({
         where: {
           AND: [
             visibility,
             { createdAt: { gte: bounds.from, lte: bounds.to } },
+            { status: { not: "CLOSED" } },
+            { dueAt: { not: null, gt: now } },
           ],
         },
+        select: { dueAt: true, createdAt: true, status: true },
       });
+      const atRisk = atRiskCandidates.filter(
+        (row) =>
+          computeTicketSlaBucket(
+            {
+              dueAt: row.dueAt,
+              createdAt: row.createdAt,
+              status: row.status,
+            },
+            now,
+          ) === "at_risk",
+      ).length;
+
+      return { created, breached, atRisk };
     }),
   );
 
@@ -142,7 +183,17 @@ async function buildTicketTrend(
       {
         id: "created",
         label: "ایجاد شده",
-        data: counts,
+        data: monthStats.map((row) => row.created),
+      },
+      {
+        id: "breached",
+        label: "نقض SLA",
+        data: monthStats.map((row) => row.breached),
+      },
+      {
+        id: "at_risk",
+        label: "در خطر",
+        data: monthStats.map((row) => row.atRisk),
       },
     ],
   };

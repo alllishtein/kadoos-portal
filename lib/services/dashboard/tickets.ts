@@ -4,20 +4,22 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { ticketWhereForRole } from "@/lib/services/crm/visibility";
 import { TicketServiceError } from "@/lib/services/tickets/errors";
+import { computeTicketSlaBucket } from "@/lib/services/tickets/sla";
 import {
   getPersianDateParts,
   getPersianMonthBounds,
 } from "@/lib/utils/persian-date";
 import { hasTicketWidgetAccess } from "./permissions";
 
-export const TICKET_OVERDUE_AFTER_DAYS = 7;
-
 export type DashboardTicketOverview =
   | {
       mode: "admin";
       totalTickets: number;
       openTickets: number;
+      /** Non-closed tickets with dueAt in the past (ADR-044). */
       overdueTickets: number;
+      /** Non-closed tickets in at-risk SLA window (ADR-044). */
+      atRiskTickets: number;
       createdThisMonth: number;
     }
   | {
@@ -25,6 +27,7 @@ export type DashboardTicketOverview =
       myTickets: number;
       assignedTickets: number;
       overdueAssignedTickets: number;
+      atRiskAssignedTickets: number;
     };
 
 function scoped(
@@ -34,16 +37,51 @@ function scoped(
   return { AND: [visibility, filter] };
 }
 
-export function overdueTicketWhere(
+/** True breached: non-closed, dueAt set and dueAt ≤ now (excludes un-SLA'd). */
+export function breachedTicketWhere(
   now = new Date(),
 ): Prisma.TicketWhereInput {
-  const cutoff = new Date(
-    now.getTime() - TICKET_OVERDUE_AFTER_DAYS * 24 * 60 * 60 * 1000,
-  );
   return {
     status: { not: "CLOSED" },
-    createdAt: { lt: cutoff },
+    dueAt: { not: null, lte: now },
   };
+}
+
+/** Candidates that may be at-risk (future dueAt); refine with computeTicketSlaBucket. */
+export function atRiskCandidateWhere(
+  now = new Date(),
+): Prisma.TicketWhereInput {
+  return {
+    status: { not: "CLOSED" },
+    dueAt: { not: null, gt: now },
+  };
+}
+
+async function countAtRisk(
+  visibility: Prisma.TicketWhereInput,
+  extra: Prisma.TicketWhereInput | undefined,
+  now: Date,
+): Promise<number> {
+  const where = extra
+    ? scoped(visibility, { AND: [atRiskCandidateWhere(now), extra] })
+    : scoped(visibility, atRiskCandidateWhere(now));
+
+  const rows = await prisma.ticket.findMany({
+    where,
+    select: { dueAt: true, createdAt: true, status: true },
+  });
+
+  return rows.filter(
+    (row) =>
+      computeTicketSlaBucket(
+        {
+          dueAt: row.dueAt,
+          createdAt: row.createdAt,
+          status: row.status,
+        },
+        now,
+      ) === "at_risk",
+  ).length;
 }
 
 export async function getDashboardTicketOverview(
@@ -70,7 +108,7 @@ export async function getDashboardTicketOverview(
           where: scoped(visibility, { status: "OPEN" }),
         }),
         prisma.ticket.count({
-          where: scoped(visibility, overdueTicketWhere(now)),
+          where: scoped(visibility, breachedTicketWhere(now)),
         }),
         prisma.ticket.count({
           where: scoped(visibility, {
@@ -79,11 +117,14 @@ export async function getDashboardTicketOverview(
         }),
       ]);
 
+    const atRiskTickets = await countAtRisk(visibility, undefined, now);
+
     return {
       mode: "admin",
       totalTickets,
       openTickets,
       overdueTickets,
+      atRiskTickets,
       createdThisMonth,
     };
   }
@@ -98,15 +139,22 @@ export async function getDashboardTicketOverview(
       }),
       prisma.ticket.count({
         where: scoped(visibility, {
-          AND: [{ assignedToId: actor.id }, overdueTicketWhere(now)],
+          AND: [{ assignedToId: actor.id }, breachedTicketWhere(now)],
         }),
       }),
     ]);
+
+  const atRiskAssignedTickets = await countAtRisk(
+    visibility,
+    { assignedToId: actor.id },
+    now,
+  );
 
   return {
     mode: "agent",
     myTickets,
     assignedTickets,
     overdueAssignedTickets,
+    atRiskAssignedTickets,
   };
 }

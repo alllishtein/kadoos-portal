@@ -328,8 +328,8 @@ cache or realtime behavior.
 - HR_MANAGER organization widgets; recruitment remains excluded by the
   unchanged review ACL
 - Reusable Persian ticket and organization overview components
-- Explicit zero-migration overdue proxy: non-closed tickets created more than
-  seven days ago (the schema has no due date or SLA)
+- Explicit zero-migration overdue proxy: ~~non-closed tickets created more than
+  seven days ago~~ **Superseded by ADR-044** — dueAt breach + at-risk KPIs.
 
 **Exit:** met — ticket backlog KPIs do not load full ticket lists, organization
 counts do not load list rows, and no API, migration, cache or chart was added.
@@ -540,8 +540,8 @@ Dashboard M4.
 - ~~Select and render a chart library only after separate approval.~~ **Done (M5 / ADR-026).**
 - ~~Add per-widget error isolation if individual loaders must fail independently.~~ **Done (chart-shell error boundary).**
 - Measure cache hit rate before considering role-shared non-personal fragments.
-- Replace the temporary seven-day ticket-overdue proxy with an approved SLA or
-  `dueAt` model.
+- ~~Replace the temporary seven-day ticket-overdue proxy with an approved SLA or
+  `dueAt` model.~~ **Done (ADR-044 COMPLETE)** — dueAt KPIs, sweep, UI chips.
 - Add authenticated mobile-client contract tests for the summary API.
 - Address platform-wide build warnings (deprecated middleware convention and
   broad storage tracing) outside Dashboard scope.

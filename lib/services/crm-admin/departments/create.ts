@@ -55,6 +55,7 @@ export async function createDepartment(actor: Actor, raw: unknown) {
         slug: data.slug,
         isActive: true,
         managerId: data.managerId ?? null,
+        defaultSlaHours: data.defaultSlaHours ?? null,
       },
       select: departmentDetailSelect,
     });
@@ -85,6 +86,7 @@ export async function createDepartment(actor: Actor, raw: unknown) {
         slug: row.slug,
         nameFa: row.nameFa,
         managerId: row.managerId,
+        defaultSlaHours: row.defaultSlaHours,
       },
     });
 

@@ -88,6 +88,7 @@ export default async function DepartmentDetailPage({ params }: PageProps) {
               nameFa: department.nameFa,
               slug: department.slug,
               managerId: department.managerId,
+              defaultSlaHours: department.defaultSlaHours,
             }}
           />
         </section>

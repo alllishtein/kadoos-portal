@@ -63,6 +63,17 @@ enum TicketEventType {
   CLOSED
   REOPENED
   DEPARTMENT_CHANGED
+  /// ADR-044 — first time ticket entered at-risk window (idempotent notify).
+  SLA_AT_RISK
+  /// ADR-044 — dueAt passed; paired with Ticket.slaBreachedAt.
+  SLA_BREACHED
+  /// ADR-044 — manager/operator escalation notify after breach.
+  ESCALATED
+}
+
+enum TicketDueAtSource {
+  MANUAL
+  SLA
 }
 
 enum Discipline {
@@ -306,6 +317,10 @@ enum NotificationEventKey {
   TICKET_REASSIGNED
   TICKET_REPLY
   TICKET_STATUS_CHANGED
+  /// ADR-044 — at-risk SLA window (idempotent via TicketEvent SLA_AT_RISK).
+  TICKET_SLA_AT_RISK
+  /// ADR-044 — dueAt breached (idempotent via Ticket.slaBreachedAt).
+  TICKET_SLA_BREACHED
   RECRUITMENT_SUBMITTED
   RECRUITMENT_ASSIGNED
   RECRUITMENT_STATUS_CHANGED
@@ -713,6 +728,8 @@ model Department {
   manager            User?    @relation("DepartmentManager", fields: [managerId], references: [id], onDelete: SetNull)
   lastAssignedUserId String?
   lastAssignedUser   User?    @relation("DepartmentRoundRobin", fields: [lastAssignedUserId], references: [id], onDelete: SetNull)
+  /// ADR-044 — base SLA hours for auto dueAt; null = no auto-SLA for this dept.
+  defaultSlaHours    Int?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -775,6 +792,12 @@ model Ticket {
   status                  TicketStatus           @default(OPEN)
   priority                TicketPriority         @default(NORMAL)
   dueAt                   DateTime?
+  /// ADR-044 — MANUAL edits are never overwritten by policy recompute.
+  dueAtSource             TicketDueAtSource?
+  /// ADR-044 — hours snapshot used when dueAt was auto-set from SLA policy.
+  slaHoursApplied         Int?
+  /// ADR-044 — set once on first breach (sweep / escalation).
+  slaBreachedAt           DateTime?
   source                  TicketSource           @default(MANUAL)
   departmentId            String
   department              Department             @relation(fields: [departmentId], references: [id])
@@ -795,6 +818,7 @@ model Ticket {
   @@index([departmentId, status])
   @@index([priority])
   @@index([dueAt])
+  @@index([slaBreachedAt])
   @@index([createdById])
   @@index([assignedToId])
   @@index([companyId])

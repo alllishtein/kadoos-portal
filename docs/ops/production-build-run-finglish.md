@@ -136,6 +136,16 @@ Age SMS/email dispatch mikhay, bayad cron be `POST /api/cron/notifications/dispa
 
 bezane (mesalan har 1–2 daghighe).
 
+Baraye Ticket SLA (ADR-044) hamoon `CRON_SECRET` ro baraye
+`POST /api/cron/tickets/sla-sweep` schedule kon (hamoon interval, masalan `*/2`):
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"batchSize":100}' \
+  https://your-domain.com/api/cron/tickets/sla-sweep
+```
+
 ### 3.5 File storage
 
 Local (sade):

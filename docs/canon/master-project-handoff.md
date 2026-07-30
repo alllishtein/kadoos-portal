@@ -111,7 +111,9 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 - Platform: `lib/services/notifications/`
 - Providers: `lib/providers/sms/`, `lib/providers/email/`
 - Async dispatch with `FOR UPDATE SKIP LOCKED` claim pattern
-- Cron: `POST /api/cron/notifications/dispatch` (`CRON_SECRET`)
+- Cron: `POST /api/cron/notifications/dispatch` and
+  `POST /api/cron/tickets/sla-sweep` (`CRON_SECRET`) — require middleware
+  `/api/cron/*` allowlist (see §8 operational incidents)
 
 ### Storage
 
@@ -146,7 +148,9 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 - Node.js: **`^20.19.0 || ^22.13.0 || >=24`** (avoid unsupported odd lines such as Node 23)
 - Process: `npm run build` then `npm start` (or equivalent host)
 - Run `npx prisma migrate deploy` (and seed only when intended)
-- Schedule notification dispatch cron with bearer `CRON_SECRET`
+- Schedule notification dispatch **and** ticket SLA sweep crons with bearer
+  `CRON_SECRET` (middleware must allow `/api/cron/*` — see
+  `docs/ops/incident-cron-middleware-auth-bypass.md`)
 - Writable private storage directory for uploads / payslip cache
 - Set production `AUTH_URL` / `NEXTAUTH_URL` to public origin; strong `AUTH_SECRET`
 
@@ -316,11 +320,11 @@ Invalidation: domain mutations call `revalidateTag("dashboard", …)` / `revalid
 
 | | |
 |--|--|
-| **Purpose** | Support tickets with department routing and timelines |
-| **Capabilities** | Create/list/detail; replies; status; reassign; round-robin via department operators; `TicketEvent` timeline |
-| **Important files** | `lib/services/tickets/**`, `lib/actions/tickets.ts`, `components/tickets/**`, `app/(app)/tickets/**` |
-| **Dependencies** | Departments/operators, notifications, CRM visibility |
-| **Extension points** | Ticket sources; department slugs in `lib/constants/departments.ts` |
+| **Purpose** | Support tickets with department routing, timelines, and SLA |
+| **Capabilities** | Create/list/detail; replies; status; reassign; round-robin via department operators; `TicketEvent` timeline; **ADR-044 SLA** (`dueAt` / priority / dept hours / at-risk & breach chips / sweep escalate) |
+| **Important files** | `lib/services/tickets/**`, `lib/actions/tickets.ts`, `components/tickets/**`, `app/(app)/tickets/**`, `app/api/cron/tickets/sla-sweep/` |
+| **Dependencies** | Departments/operators (`defaultSlaHours`, manager), notifications, CRM visibility, dashboard composition |
+| **Extension points** | Ticket sources; department slugs in `lib/constants/departments.ts`; SLA multipliers in `lib/constants/ticket-sla.ts` |
 
 ### 4.4 Finance
 
@@ -574,6 +578,12 @@ Feature-complete freeze for v1 core ERP/CRM. Architecture frozen. Production rea
 - Edge JWT alone is not full role freshness (Node `auth()` reloads DB)
 - `nodemailer` npm advisory exists; major bump not taken in v1.0.0 freeze
 
+### Operational incidents / debt
+
+| Incident | Doc | Action |
+|----------|-----|--------|
+| Cron routes redirected to `/login` (no session) — silent dispatch failure since N4 | `docs/ops/incident-cron-middleware-auth-bypass.md` | Deploy middleware allowlist; verify crontab; catch up `PENDING` deliveries |
+
 ### Minor release notes
 
 - Unused Next.js boilerplate SVGs removed from `public/`
@@ -673,7 +683,7 @@ Detailed candidate backlog: **`docs/canon/product-roadmap-v2-candidates.md`** (2
 
 ### Near-term product candidates (preferred order)
 
-1. Ticket SLA + Escalation
+1. ~~Ticket SLA + Escalation~~ **SHIPPED (ADR-044)**
 2. Project Command Center (360°, soft composition)
 3. Cashflow Forecast + Check Calendar
 4. Field Inspector PWA / mobile mode
@@ -684,9 +694,10 @@ Detailed candidate backlog: **`docs/canon/product-roadmap-v2-candidates.md`** (2
 9. AI Copilot (ACL-safe)
 10. Client / Owner Portal
 
-Plus ten quick wins (due/priority chips, “My day”, bulk tickets, saved filters,
-company reactivation, daily digest, payslip SMS opt-in, audit detail page,
-website privacy/terms + slugs, search recent/pinned) — same candidate doc.
+Plus quick wins (due/priority chips **shipped with SLA**; “My day”; bulk tickets
+**shipped**; saved filters, company reactivation, daily digest, payslip SMS
+opt-in, audit detail page, website privacy/terms + slugs, search recent/pinned)
+— same candidate doc.
 
 ### Version 1.1 / polish
 

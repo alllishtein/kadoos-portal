@@ -8,6 +8,7 @@ export const departmentListSelect = {
   nameFa: true,
   isActive: true,
   managerId: true,
+  defaultSlaHours: true,
   createdAt: true,
   updatedAt: true,
   manager: {

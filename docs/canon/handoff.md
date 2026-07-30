@@ -375,9 +375,10 @@ does not allow it.
 
 M2 adds ticket cards for SUPER_ADMIN and CRM_SUPPORT_AGENT. Every count is
 intersected with `ticketWhereForRole`; CRM agent counts therefore remain in
-the general-department scope. Because `Ticket` has no due date or SLA, the M2
-“overdue” KPI is an explicit proxy: non-closed tickets created more than seven
-days ago. Organization cards use direct count/group queries after
+the general-department scope. Ticket overdue KPIs use **dueAt-based breach /
+at-risk** predicates (ADR-044); tickets with null `dueAt` are un-SLA'd and
+excluded. The former seven-day age proxy is retired. Organization cards use
+direct count/group queries after
 `assertCrmAdminAccess`, so only SUPER_ADMIN and HR_MANAGER receive company,
 project, and distinct assigned-employee totals.
 

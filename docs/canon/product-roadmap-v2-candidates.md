@@ -21,7 +21,7 @@ Build order preference (highest leverage first):
 
 | Rank | Feature | Impact | Effort | Fit | Notes |
 |------|---------|--------|--------|-----|-------|
-| **1** | Ticket SLA + Escalation | ★★★★★ | ★★☆ | ★★★★★ | Replaces 7-day overdue proxy; due dates, priority, escalate to leader |
+| **1** | ~~Ticket SLA + Escalation~~ **SHIPPED (ADR-044, 2026-07-31)** | ★★★★★ | ★★☆ | ★★★★★ | Replaced 7-day overdue proxy; due dates, priority, escalate to leader |
 | **2** | Project Command Center (360°) | ★★★★★ | ★★★ | ★★★★★ | Soft composition of visits/missions/tickets/assignees — no hard FK required |
 | **3** | Cashflow Forecast + Check Calendar | ★★★★☆ | ★★☆ | ★★★★★ | Projections over CHECK due dates + payroll periods + categories |
 | **4** | Field Inspector PWA / mobile mode | ★★★★★ | ★★★★ | ★★★★☆ | Offline draft, camera upload, GPS, one-hand status transitions |
@@ -36,14 +36,15 @@ Build order preference (highest leverage first):
 
 | Band | Features | Horizon |
 |------|----------|---------|
-| **Now** | #1 SLA → #3 Forecast → #5 Kanban | ~2–4 weeks |
+| **Now** | #3 Forecast → #5 Kanban (#1 SLA **shipped**) | ~2–4 weeks |
 | **Next** | #2 Project Hub → #6 Self-service | Mid-term |
 | **Later** | #4 PWA → #7 Matching → #8 Messaging | Larger programs |
 | **Vision** | #9 AI → #10 Owner portal | Explicit ADR / Phase 2 |
 
 ### Large feature sketches
 
-1. **Ticket SLA + Escalation** — `dueAt`, priority, per-department SLA, auto-escalate, at-risk/breached KPIs (docs already call out the 7-day proxy as temporary).
+1. ~~**Ticket SLA + Escalation**~~ **SHIPPED (ADR-044)** — `dueAt`, priority,
+   per-department SLA, auto-escalate, at-risk/breached KPIs.
 2. **Project Command Center** — one project page composing site visits, missions, related tickets, assignees, timeline, files, health (dashboard-style soft composition).
 3. **Cashflow Forecast + Check Calendar** — 30/60/90-day forecast and alerts from CHECK dues + payroll periods + recurring categories.
 4. **Field Inspector PWA** — mobile-first site visit/mission UX: offline drafts, camera, GPS tag, quick transitions.
@@ -62,7 +63,7 @@ Ship between larger programs; low effort, high polish:
 
 | # | Feature | Why |
 |---|---------|-----|
-| 1 | Ticket due date + priority chips | Foundation for SLA; sort/filter immediately useful |
+| 1 | ~~Ticket due date + priority chips~~ **SHIPPED** (foundation for ADR-044) | Due/priority + SLA chips |
 | 2 | Dashboard “My day” strip | Assigned tickets, today’s visits, overdue missions |
 | 3 | Bulk ticket actions | Multi-select status / reassign / close — **shipped** (`docs/features/tickets/bulk-ticket-actions.md`) |
 | 4 | Saved filters / views | Tickets, finance, ops (local or persisted) |

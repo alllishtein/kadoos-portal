@@ -113,3 +113,39 @@ export async function appendDepartmentChanged(
     },
   });
 }
+
+export async function appendSlaAtRisk(
+  db: DbClient,
+  input: { ticketId: string; meta?: Prisma.InputJsonValue },
+) {
+  return createTicketEvent(db, {
+    ticketId: input.ticketId,
+    actorId: null,
+    type: "SLA_AT_RISK",
+    meta: input.meta,
+  });
+}
+
+export async function appendSlaBreached(
+  db: DbClient,
+  input: { ticketId: string; meta?: Prisma.InputJsonValue },
+) {
+  return createTicketEvent(db, {
+    ticketId: input.ticketId,
+    actorId: null,
+    type: "SLA_BREACHED",
+    meta: input.meta,
+  });
+}
+
+export async function appendEscalated(
+  db: DbClient,
+  input: { ticketId: string; meta?: Prisma.InputJsonValue },
+) {
+  return createTicketEvent(db, {
+    ticketId: input.ticketId,
+    actorId: null,
+    type: "ESCALATED",
+    meta: input.meta,
+  });
+}

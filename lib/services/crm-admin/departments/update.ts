@@ -60,6 +60,9 @@ export async function updateDepartment(
       data: {
         ...(data.nameFa !== undefined ? { nameFa: data.nameFa } : {}),
         ...(data.managerId !== undefined ? { managerId: data.managerId } : {}),
+        ...(data.defaultSlaHours !== undefined
+          ? { defaultSlaHours: data.defaultSlaHours }
+          : {}),
       },
       select: departmentDetailSelect,
     });

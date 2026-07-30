@@ -37,4 +37,7 @@ export const TICKET_EVENT_TYPE_LABELS_FA: Record<TicketEventType, string> = {
   CLOSED: "بستن",
   REOPENED: "بازگشایی",
   DEPARTMENT_CHANGED: "تغییر دپارتمان",
+  SLA_AT_RISK: "نزدیک به سررسید SLA",
+  SLA_BREACHED: "نقض SLA",
+  ESCALATED: "تشدید / ارجاع به مدیر",
 };

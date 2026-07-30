@@ -85,6 +85,18 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "وضعیت تیکت",
       "وضعیت تیکت «{{subject}}» به {{status}} تغییر کرد.",
     ),
+    TICKET_SLA_AT_RISK: entry(
+      "TICKET",
+      ["ticketId", "subject"],
+      "تیکت نزدیک به سررسید",
+      "تیکت «{{subject}}» در پنجره خطر SLA است.",
+    ),
+    TICKET_SLA_BREACHED: entry(
+      "TICKET",
+      ["ticketId", "subject"],
+      "نقض مهلت تیکت",
+      "مهلت تیکت «{{subject}}» سپری شد و به مدیر دپارتمان ارجاع شد.",
+    ),
     RECRUITMENT_SUBMITTED: entry(
       "RECRUITMENT",
       ["submissionId"],

@@ -1,5 +1,6 @@
 import type {
   Prisma,
+  TicketDueAtSource,
   TicketPriority,
   TicketSource,
   TicketStatus,
@@ -13,6 +14,8 @@ export type TicketCreateData = {
   status?: TicketStatus;
   priority?: TicketPriority;
   dueAt?: Date | null;
+  dueAtSource?: TicketDueAtSource | null;
+  slaHoursApplied?: number | null;
   source: TicketSource;
   departmentId: string;
   createdById: string;
@@ -64,6 +67,8 @@ export async function createTicketRecord(db: DbClient, data: TicketCreateData) {
       status: data.status ?? "OPEN",
       priority: data.priority ?? "NORMAL",
       dueAt: data.dueAt ?? null,
+      dueAtSource: data.dueAtSource ?? null,
+      slaHoursApplied: data.slaHoursApplied ?? null,
       source: data.source,
       departmentId: data.departmentId,
       createdById: data.createdById,

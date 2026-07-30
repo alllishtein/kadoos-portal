@@ -97,12 +97,12 @@ download matching Excel-compatible CSV without re-keying report data.
 | Dimension | Assessment |
 |-----------|------------|
 | **1. Current status** | Dashboard M1–M4 ships role-composed KPIs, 45s cache, chart-ready DTOs, summary API. **No chart library / no rendered charts.** |
-| **2. Missing capabilities** | Client chart rendering; deeper cross-module trends; SLA-based ticket overdue (today: 7-day age proxy). |
+| **2. Missing capabilities** | ~~SLA-based ticket overdue~~ **Done (ADR-044)**. Remaining: deeper cross-module trends beyond existing charts. |
 | **3. Dependencies** | ADR-025 DTOs ✅; domain report services ✅. |
 | **4. Risks** | Library lock-in; cache/ACL regressions; treating dashboard as analytics warehouse. |
 | **5. Recommended order** | **Optional follow-on** after Finance P2 (or after Search if exec charts are prioritized). |
-| **6. Suggested milestones** | A1 library spike + ADR amendment; A2 render existing DTOs; A3 optional ticket `dueAt` (migration). |
-| **7. Migrations** | Charts: **no**. True ticket SLA: **yes** (`dueAt` / SLA model). |
+| **6. Suggested milestones** | A1–A2 charts **shipped** (ADR-026). A3 ticket `dueAt` / SLA **shipped** (ADR-044). |
+| **7. Migrations** | Charts: **no**. Ticket SLA: **done** (`dueAt` / ADR-044). |
 
 ---
 

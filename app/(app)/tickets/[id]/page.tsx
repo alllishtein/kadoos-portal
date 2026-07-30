@@ -9,6 +9,8 @@ import { TicketMetaForm } from "@/components/tickets/ticket-meta-form";
 import {
   isTicketOverdue,
   TicketPriorityBadge,
+  TicketSlaBadge,
+  TICKET_DUE_AT_SOURCE_LABELS_FA,
 } from "@/components/tickets/ticket-priority-badge";
 import { TicketReplies } from "@/components/tickets/ticket-replies";
 import { TicketStatusBadge } from "@/components/tickets/ticket-status-badge";
@@ -105,12 +107,36 @@ export default async function TicketDetailPage({ params }: PageProps) {
       <div className="flex flex-wrap items-center gap-2">
         <TicketStatusBadge status={ticket.status} />
         <TicketPriorityBadge priority={ticket.priority} />
+        <TicketSlaBadge
+          dueAt={ticket.dueAt}
+          createdAt={ticket.createdAt}
+          status={ticket.status}
+        />
         {ticket.dueAt ? (
           <span
             className={`text-xs ${isTicketOverdue(ticket.dueAt) ? "text-signal" : "text-ink-soft"}`}
             data-latin-nums="true"
+            title={
+              ticket.dueAtSource
+                ? TICKET_DUE_AT_SOURCE_LABELS_FA[ticket.dueAtSource]
+                : undefined
+            }
           >
             موعد: {formatTicketDate(ticket.dueAt)}
+            {ticket.dueAtSource ? (
+              <span className="ms-1 font-mono text-[10px] text-ink-soft">
+                ({TICKET_DUE_AT_SOURCE_LABELS_FA[ticket.dueAtSource]})
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+        {ticket.slaBreachedAt ? (
+          <span
+            className="text-xs text-signal"
+            data-latin-nums="true"
+            title="زمان ثبت نقض SLA"
+          >
+            نقض از: {formatTicketDate(ticket.slaBreachedAt)}
           </span>
         ) : null}
         <span className="text-xs text-ink-soft">
