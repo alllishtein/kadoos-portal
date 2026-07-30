@@ -98,6 +98,7 @@ export async function saveDraft(
     }
     await replaceJoinTables(tx, submissionId, {
       cooperationTypes: parsed.data.cooperationTypes,
+      licenseEntries: parsed.data.licenseEntries,
       specialties: parsed.data.specialties,
       softwareSkills: parsed.data.softwareSkills,
     });

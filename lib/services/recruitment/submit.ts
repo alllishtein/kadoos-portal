@@ -14,6 +14,7 @@ import {
 import { notifyTicketCreated } from "@/lib/services/tickets/notify";
 import { createTicketInTransaction } from "@/lib/services/tickets/tickets";
 import { submitDraftSchema } from "@/lib/validations/recruitment";
+import { normalizeLicenseMatrix } from "@/lib/recruitment/license-entries";
 
 function assertOwner(actor: Actor, userId: string | null) {
   if (!userId || userId !== actor.id) {
@@ -56,8 +57,7 @@ export async function submitDraft(actor: Actor, submissionId: string) {
       tehranDistrict: submission.tehranDistrict,
       officeDistance: submission.officeDistance,
       yearsExperience: submission.yearsExperience,
-      licenseCompetence: submission.licenseCompetence,
-      licenseGrade: submission.licenseGrade,
+      licenseEntries: normalizeLicenseMatrix(submission.licenses),
       proposedRateToman: submission.proposedRateToman,
       portfolioUrl: submission.portfolioUrl,
       notes: submission.notes,

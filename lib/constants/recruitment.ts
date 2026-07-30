@@ -44,6 +44,19 @@ export const LICENSE_GRADE_LABELS_FA: Record<LicenseGrade, string> = {
   NONE_ORG_MEMBER: "بدون پروانه / عضو سازمان",
 };
 
+/** Grades shown in cooperation forms (ندارد → null). */
+export const LICENSE_GRADE_FORM_OPTIONS: LicenseGrade[] = [
+  "SENIOR",
+  "GRADE_1",
+  "GRADE_2",
+  "GRADE_3",
+];
+
+/** Per-row «رشته» options in cooperation forms (each with its own پایه پروانه). */
+export const LICENSE_MATRIX_COMPETENCES = ["DESIGN", "SUPERVISION"] as const;
+
+export type LicenseMatrixCompetence = (typeof LICENSE_MATRIX_COMPETENCES)[number];
+
 export const SPECIALTY_LABELS_FA: Record<SpecialtyCode, string> = {
   ARCH_PHASE_1: "طراح معماری فاز یک",
   ARCH_PHASE_2: "طراح معماری فاز دو",

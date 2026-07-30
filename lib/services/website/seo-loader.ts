@@ -3,6 +3,8 @@
  */
 
 import type { Metadata } from "next";
+
+import { COMPANY_LOGO_PATH } from "@/lib/brand/constants";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
@@ -106,7 +108,7 @@ export async function resolveOrganizationExtras(): Promise<{
   );
 
   return {
-    logoUrl: defaultSeo.logoUrl?.trim() || null,
+    logoUrl: defaultSeo.logoUrl?.trim() || COMPANY_LOGO_PATH,
     sameAs,
     email: contact.email?.trim() || null,
     telephone: contact.phone?.trim() || null,

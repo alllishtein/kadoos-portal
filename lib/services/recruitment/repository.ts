@@ -2,6 +2,7 @@ import type {
   CooperationSubmissionFileType,
   CooperationType,
   Discipline,
+  LicenseGrade,
   Prisma,
   Proficiency,
   SoftwareTool,
@@ -9,11 +10,16 @@ import type {
 } from "@prisma/client";
 
 import type { DraftPatchInput } from "@/lib/validations/recruitment";
+import {
+  deriveLegacyLicenseScalars,
+  type LicenseEntry,
+} from "@/lib/recruitment/license-entries";
 
 export type DbClient = Prisma.TransactionClient | typeof import("@/lib/db/prisma").prisma;
 
 export const submissionDetailInclude = {
   cooperationTypes: true,
+  licenses: true,
   specialties: true,
   softwareSkills: true,
   files: { orderBy: { createdAt: "asc" as const } },
@@ -95,6 +101,7 @@ export async function replaceJoinTables(
   submissionId: string,
   patch: {
     cooperationTypes?: CooperationType[];
+    licenseEntries?: LicenseEntry[];
     specialties?: SpecialtyCode[];
     softwareSkills?: Array<{ software: SoftwareTool; proficiency: Proficiency }>;
   },
@@ -106,6 +113,27 @@ export async function replaceJoinTables(
         data: patch.cooperationTypes.map((type) => ({ submissionId, type })),
       });
     }
+  }
+  if (patch.licenseEntries) {
+    await db.cooperationSubmissionLicense.deleteMany({ where: { submissionId } });
+    const rows = patch.licenseEntries.filter(
+      (entry): entry is LicenseEntry & { grade: LicenseGrade } =>
+        entry.grade != null,
+    );
+    if (rows.length > 0) {
+      await db.cooperationSubmissionLicense.createMany({
+        data: rows.map((entry) => ({
+          submissionId,
+          competence: entry.competence,
+          grade: entry.grade,
+        })),
+      });
+    }
+    const legacy = deriveLegacyLicenseScalars(patch.licenseEntries);
+    await db.cooperationSubmission.update({
+      where: { id: submissionId },
+      data: legacy,
+    });
   }
   if (patch.specialties) {
     await db.cooperationSubmissionSpecialty.deleteMany({
@@ -152,12 +180,6 @@ export function scalarPatchFromInput(
   }
   if (patch.yearsExperience !== undefined) {
     data.yearsExperience = patch.yearsExperience;
-  }
-  if (patch.licenseCompetence !== undefined) {
-    data.licenseCompetence = patch.licenseCompetence;
-  }
-  if (patch.licenseGrade !== undefined) {
-    data.licenseGrade = patch.licenseGrade;
   }
   if (patch.proposedRateToman !== undefined) {
     data.proposedRateToman = patch.proposedRateToman;

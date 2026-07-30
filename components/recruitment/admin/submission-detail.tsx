@@ -3,6 +3,8 @@ import type {
   CooperationSubmissionFileType,
   CooperationSubmissionStatus,
   Discipline,
+  LicenseCompetence,
+  LicenseGrade,
   RecruitmentEventType,
   Role,
   SpecialtyCode,
@@ -20,7 +22,8 @@ import {
   COOPERATION_FILE_TYPE_LABELS_FA,
   COOPERATION_STATUS_LABELS_FA,
 } from "@/lib/constants/cooperation";
-import { DISCIPLINE_LABELS_FA, SPECIALTY_LABELS_FA } from "@/lib/constants/recruitment";
+import { DISCIPLINE_LABELS_FA, LICENSE_COMPETENCE_LABELS_FA, LICENSE_GRADE_LABELS_FA, SPECIALTY_LABELS_FA } from "@/lib/constants/recruitment";
+import { normalizeLicenseMatrix, licenseMatrixFromLegacy } from "@/lib/recruitment/license-entries";
 import { canChangeStatus } from "@/lib/services/recruitment/review/permissions";
 
 type DetailProps = {
@@ -38,6 +41,9 @@ type DetailProps = {
     portfolioUrl: string | null;
     notes: string | null;
     assignedReviewerId: string | null;
+    licenses: Array<{ competence: LicenseCompetence; grade: LicenseGrade | null }>;
+    licenseCompetence: LicenseCompetence | null;
+    licenseGrade: LicenseGrade | null;
     specialties: Array<{ specialty: SpecialtyCode }>;
     files: Array<{
       id: string;
@@ -81,6 +87,13 @@ export async function SubmissionDetail({
 }: DetailProps) {
   const ticket = submission.tickets[0] ?? null;
   const readOnly = submission.status === "ARCHIVED";
+  const licenseRows =
+    submission.licenses.length > 0
+      ? normalizeLicenseMatrix(submission.licenses).filter((row) => row.grade != null)
+      : licenseMatrixFromLegacy(
+          submission.licenseCompetence,
+          submission.licenseGrade,
+        ).filter((row) => row.grade != null);
   const statusAllowed = await canChangeStatus(
     actor,
     submission.assignedReviewerId,
@@ -109,6 +122,18 @@ export async function SubmissionDetail({
               </dd>
             </div>
           </dl>
+          {licenseRows.length > 0 ? (
+            <ul className="mt-3 text-sm text-ink-soft">
+              {licenseRows.map((row) => (
+                <li key={row.competence}>
+                  {LICENSE_COMPETENCE_LABELS_FA[row.competence]}:{" "}
+                  {LICENSE_GRADE_LABELS_FA[row.grade!]}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-ink-soft">صلاحیت و پایه پروانه: ندارد</p>
+          )}
           <p className="mt-3 text-sm text-ink-soft">
             تخصص‌ها:{" "}
             {submission.specialties

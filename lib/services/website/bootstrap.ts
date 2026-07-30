@@ -47,6 +47,7 @@ const DEFAULT_SETTINGS: { key: string; value: Prisma.InputJsonValue }[] = [
       metaTitle: "گروه مهندسین کادوس",
       metaDescription:
         "وب‌سایت رسمی گروه مهندسین کادوس — خدمات مهندسی، پروژه‌ها و فرصت‌های همکاری.",
+      logoUrl: "/brand/kadoos-logo.png",
     },
   },
   { key: "socialLinks", value: {} },

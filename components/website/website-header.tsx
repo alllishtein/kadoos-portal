@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { CompanyLogo } from "@/components/brand/company-logo";
 import { logoutAction } from "@/lib/actions/auth";
 import type { PublicNavLink } from "@/lib/services/website/menu-loader";
 import {
@@ -87,14 +88,7 @@ export function WebsiteHeader({
       data-scrolled={scrolled ? "true" : "false"}
     >
       <WebsiteContainer className="flex items-center justify-between gap-4 py-3 lg:py-4">
-        <div className="min-w-0">
-          <p className="website-eyebrow text-line" data-latin-nums="true">
-            {"// KADOOS ENG"}
-          </p>
-          <Link href="/" className="block truncate text-base font-bold text-ink sm:text-lg">
-            گروه مهندسین کادوس
-          </Link>
-        </div>
+        <CompanyLogo href="/" priority className="max-w-[11rem] sm:max-w-[12.5rem]" />
 
         <nav aria-label="منوی اصلی" className="hidden items-center gap-1 lg:flex">
           {PRIMARY_NAV.map((item) => (

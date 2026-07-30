@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
+import { CompanyLogo } from "@/components/brand/company-logo";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -243,6 +244,9 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <div className="flex justify-center">
+        <CompanyLogo href="/" imageClassName="h-14" />
+      </div>
       <SectionHeader
         eyebrow="AUTH"
         title="ورود"

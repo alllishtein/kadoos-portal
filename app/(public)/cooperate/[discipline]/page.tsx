@@ -6,6 +6,10 @@ import {
   type WizardDraft,
 } from "@/components/recruitment/cooperation-wizard";
 import { requireAuth } from "@/lib/auth/session";
+import {
+  licenseMatrixFromLegacy,
+  normalizeLicenseMatrix,
+} from "@/lib/recruitment/license-entries";
 import { getOrCreateDraft } from "@/lib/services/recruitment/drafts";
 import {
   DISCIPLINE_FROM_SLUG,
@@ -58,8 +62,13 @@ export default async function CooperateDisciplinePage({ params }: PageProps) {
     tehranDistrict: draft.tehranDistrict,
     officeDistance: draft.officeDistance,
     yearsExperience: draft.yearsExperience,
-    licenseCompetence: draft.licenseCompetence,
-    licenseGrade: draft.licenseGrade,
+    licenseEntries:
+      draft.licenses.length > 0
+        ? normalizeLicenseMatrix(draft.licenses)
+        : licenseMatrixFromLegacy(
+            draft.licenseCompetence,
+            draft.licenseGrade,
+          ),
     proposedRateToman: draft.proposedRateToman,
     portfolioUrl: draft.portfolioUrl,
     notes: draft.notes,

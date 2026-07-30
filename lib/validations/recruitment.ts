@@ -3,7 +3,6 @@ import {
   CooperationSubmissionStatus,
   CooperationType,
   Discipline,
-  LicenseCompetence,
   LicenseGrade,
   OfficeDistance,
   Proficiency,
@@ -70,6 +69,13 @@ const mobileSchema = z
   .transform((v) => normalizeMobile(v))
   .refine((v) => isValidIranMobile(v), { message: "INVALID_MOBILE" });
 
+const licenseMatrixCompetenceSchema = z.enum(["DESIGN", "SUPERVISION"]);
+
+const licenseEntrySchema = z.object({
+  competence: licenseMatrixCompetenceSchema,
+  grade: z.nativeEnum(LicenseGrade).nullable(),
+});
+
 export const draftPatchSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
   mobile: mobileSchema.optional(),
@@ -78,8 +84,7 @@ export const draftPatchSchema = z.object({
   tehranDistrict: tehranDistrictCodeSchema.optional().nullable(),
   officeDistance: z.nativeEnum(OfficeDistance).optional().nullable(),
   yearsExperience: z.number().int().min(0).max(80).optional().nullable(),
-  licenseCompetence: z.nativeEnum(LicenseCompetence).optional().nullable(),
-  licenseGrade: z.nativeEnum(LicenseGrade).optional().nullable(),
+  licenseEntries: z.array(licenseEntrySchema).optional(),
   proposedRateToman: z.number().int().min(0).max(1_000_000_000).optional().nullable(),
   portfolioUrl: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
   notes: z.string().trim().max(5_000).optional().nullable(),
@@ -111,8 +116,7 @@ export const submitDraftSchema = z
     tehranDistrict: tehranDistrictCodeSchema.optional().nullable(),
     officeDistance: z.nativeEnum(OfficeDistance).optional().nullable(),
     yearsExperience: z.number().int().min(0).max(80).optional().nullable(),
-    licenseCompetence: z.nativeEnum(LicenseCompetence).optional().nullable(),
-    licenseGrade: z.nativeEnum(LicenseGrade).optional().nullable(),
+    licenseEntries: z.array(licenseEntrySchema).default([]),
     proposedRateToman: z.number().int().min(0).max(1_000_000_000).optional().nullable(),
     portfolioUrl: z
       .string()

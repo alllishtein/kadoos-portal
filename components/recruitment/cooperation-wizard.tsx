@@ -5,8 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   CooperationType,
   Discipline,
-  LicenseCompetence,
-  LicenseGrade,
   OfficeDistance,
   Proficiency,
   SoftwareTool,
@@ -37,6 +35,8 @@ import {
   SPECIALTY_LABELS_FA,
   TEHRAN_DISTRICTS,
 } from "@/lib/constants/recruitment";
+import { LicenseCompetenceMatrix } from "@/components/recruitment/license-competence-matrix";
+import type { LicenseEntry } from "@/lib/recruitment/license-entries";
 import { COOPERATION_FILE_TYPE_LABELS_FA } from "@/lib/constants/cooperation";
 
 export type WizardFile = {
@@ -57,8 +57,7 @@ export type WizardDraft = {
 
   officeDistance: OfficeDistance | null;
   yearsExperience: number | null;
-  licenseCompetence: LicenseCompetence | null;
-  licenseGrade: LicenseGrade | null;
+  licenseEntries: LicenseEntry[];
   proposedRateToman: number | null;
   portfolioUrl: string | null;
   notes: string | null;
@@ -105,8 +104,7 @@ export function CooperationWizard({ initialDraft }: CooperationWizardProps) {
         | null,
       officeDistance: d.officeDistance,
       yearsExperience: d.yearsExperience,
-      licenseCompetence: d.licenseCompetence,
-      licenseGrade: d.licenseGrade,
+      licenseEntries: d.licenseEntries,
       proposedRateToman: d.proposedRateToman,
       portfolioUrl: d.portfolioUrl,
       notes: d.notes,
@@ -393,48 +391,10 @@ export function CooperationWizard({ initialDraft }: CooperationWizardProps) {
               )}
             </div>
           </fieldset>
-          <FormField id="competence" label="نوع صلاحیت پروانه">
-            <select
-              id="competence"
-              className="h-11 w-full border border-ink/25 bg-paper px-3 text-sm"
-              value={draft.licenseCompetence ?? ""}
-              onChange={(e) =>
-                markDirty(
-                  "licenseCompetence",
-                  (e.target.value || null) as LicenseCompetence | null,
-                )
-              }
-            >
-              <option value="">—</option>
-              {(Object.keys(LICENSE_COMPETENCE_LABELS_FA) as LicenseCompetence[]).map(
-                (k) => (
-                  <option key={k} value={k}>
-                    {LICENSE_COMPETENCE_LABELS_FA[k]}
-                  </option>
-                ),
-              )}
-            </select>
-          </FormField>
-          <FormField id="grade" label="پایه پروانه">
-            <select
-              id="grade"
-              className="h-11 w-full border border-ink/25 bg-paper px-3 text-sm"
-              value={draft.licenseGrade ?? ""}
-              onChange={(e) =>
-                markDirty(
-                  "licenseGrade",
-                  (e.target.value || null) as LicenseGrade | null,
-                )
-              }
-            >
-              <option value="">—</option>
-              {(Object.keys(LICENSE_GRADE_LABELS_FA) as LicenseGrade[]).map((k) => (
-                <option key={k} value={k}>
-                  {LICENSE_GRADE_LABELS_FA[k]}
-                </option>
-              ))}
-            </select>
-          </FormField>
+          <LicenseCompetenceMatrix
+            entries={draft.licenseEntries}
+            onChange={(licenseEntries) => markDirty("licenseEntries", licenseEntries)}
+          />
           <FormField id="rate" label="تعرفه پیشنهادی (تومان / م²)">
             <Input
               id="rate"
@@ -580,6 +540,22 @@ export function CooperationWizard({ initialDraft }: CooperationWizardProps) {
           <p>
             <strong>{draft.fullName}</strong> — {draft.mobile}
           </p>
+          <div className="mt-2 text-ink-soft">
+            {draft.licenseEntries.some((entry) => entry.grade != null) ? (
+              <ul className="mt-1 flex flex-col gap-1">
+                {draft.licenseEntries
+                  .filter((entry) => entry.grade != null)
+                  .map((entry) => (
+                    <li key={entry.competence}>
+                      {LICENSE_COMPETENCE_LABELS_FA[entry.competence]}:{" "}
+                      {LICENSE_GRADE_LABELS_FA[entry.grade!]}
+                    </li>
+                  ))}
+              </ul>
+            ) : (
+              <p>صلاحیت و پایه پروانه: ندارد</p>
+            )}
+          </div>
           <p className="mt-2 text-ink-soft">
             تخصص‌ها:{" "}
             {draft.specialties.map((s) => SPECIALTY_LABELS_FA[s]).join("، ") ||

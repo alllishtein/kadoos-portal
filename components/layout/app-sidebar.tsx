@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { CompanyLogo } from "@/components/brand/company-logo";
 import { MessengerUnreadBadge } from "@/components/messenger/messenger-unread-badge";
 import { APP_NAV_ITEMS } from "@/lib/constants/app-nav";
 import { cn } from "@/lib/utils/cn";
@@ -32,13 +33,7 @@ export function AppSidebar({
   return (
     <aside className="flex w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
       <div className="border-b border-ink/15 px-4 py-4">
-        <p
-          className="font-mono text-[10px] tracking-widest text-line"
-          data-latin-nums="true"
-        >
-          {"// NAV"}
-        </p>
-        <p className="text-sm font-bold text-ink">پورتال کادوس</p>
+        <CompanyLogo href="/dashboard" showName imageClassName="h-10 sm:h-11" />
       </div>
       <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
         {APP_NAV_ITEMS.map((item) => {
