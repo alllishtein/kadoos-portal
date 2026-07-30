@@ -5,6 +5,10 @@
 import type { Metadata } from "next";
 
 import { COMPANY_LOGO_PATH } from "@/lib/brand/constants";
+import {
+  COMPANY_ADDRESS_FA,
+  COMPANY_PRIMARY_PHONE,
+} from "@/lib/constants/company";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
@@ -96,10 +100,14 @@ export async function resolveOrganizationExtras(): Promise<{
   sameAs: string[];
   email: string | null;
   telephone: string | null;
+  address: string | null;
 }> {
   const [social, contact, defaultSeo] = await Promise.all([
     getWebsiteSettingJson<Record<string, string>>("socialLinks", {}),
-    getWebsiteSettingJson<{ email?: string; phone?: string }>("contactInfo", {}),
+    getWebsiteSettingJson<{ email?: string; phone?: string; address?: string }>(
+      "contactInfo",
+      {},
+    ),
     getWebsiteSettingJson<{ logoUrl?: string }>("defaultSeo", {}),
   ]);
 
@@ -111,7 +119,8 @@ export async function resolveOrganizationExtras(): Promise<{
     logoUrl: defaultSeo.logoUrl?.trim() || COMPANY_LOGO_PATH,
     sameAs,
     email: contact.email?.trim() || null,
-    telephone: contact.phone?.trim() || null,
+    telephone: contact.phone?.trim() || COMPANY_PRIMARY_PHONE.tel,
+    address: contact.address?.trim() || COMPANY_ADDRESS_FA,
   };
 }
 

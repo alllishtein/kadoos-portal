@@ -1,5 +1,9 @@
 import Link from "next/link";
 
+import {
+  COMPANY_ADDRESS_FA,
+  COMPANY_PHONES,
+} from "@/lib/constants/company";
 import type { PublicNavLink } from "@/lib/services/website/menu-loader";
 import {
   WEBSITE_FOOTER_COMPANY,
@@ -134,6 +138,20 @@ export function WebsiteFooter({
           <p className="website-small mt-3 max-w-xs text-ink-soft">
             چهرهٔ عمومی شرکت مهندسی کادوس — معرفی خدمات، پروژه‌ها و فرصت‌های همکاری.
           </p>
+          <address className="website-small mt-4 max-w-xs not-italic text-ink-soft">
+            <p>{COMPANY_ADDRESS_FA}</p>
+            <p className="mt-2 flex flex-col gap-1" data-latin-nums="true">
+              {COMPANY_PHONES.map((phone) => (
+                <a
+                  key={phone.id}
+                  href={`tel:${phone.tel}`}
+                  className="text-blueprint underline-offset-2 hover:underline"
+                >
+                  {phone.display}
+                </a>
+              ))}
+            </p>
+          </address>
           <p
             className="mt-6 font-mono text-[10px] tracking-wider text-ink-soft"
             data-latin-nums="true"

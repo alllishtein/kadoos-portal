@@ -1,3 +1,4 @@
+import { BackToWebsiteLink } from "@/components/layout/back-to-website-link";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { SearchPalette } from "@/components/search/search-palette";
 import { TitleBlock } from "@/components/ui/title-block";
@@ -30,6 +31,7 @@ export function AppHeader({
         <h1 className="text-base font-bold text-ink sm:text-lg">فضای کاری</h1>
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        <BackToWebsiteLink variant="header" className="hidden sm:inline-flex" />
         <TitleBlock sheetNo="APP" projectCode="KDS-PORTAL" className="hidden sm:block" />
         <SearchPalette />
         <NotificationBell initialCount={unreadCount} />

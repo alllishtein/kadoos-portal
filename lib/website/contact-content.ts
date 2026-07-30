@@ -1,8 +1,15 @@
 /**
  * Static Contact content — Sprint 4.
- * No backend form in this sprint — informational + CTAs only.
  * Future CMS: replace this module’s data source; keep shapes stable.
  */
+
+import {
+  COMPANY_ADDRESS_FA,
+  COMPANY_CITY_FA,
+  COMPANY_MAPS_URL,
+  COMPANY_OFFICE_NAME,
+  COMPANY_PHONES,
+} from "@/lib/constants/company";
 
 export type ContactHeroContent = {
   eyebrow: string;
@@ -36,6 +43,15 @@ export type ContactCardItem = {
   cta: { href: string; label: string };
 };
 
+export type ContactMapContent = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  addressLabel: string;
+  mapsUrl: string;
+  mapsCtaLabel: string;
+};
+
 export type ContactHoursItem = {
   id: string;
   days: string;
@@ -46,43 +62,26 @@ export const contactHero: ContactHeroContent = {
   eyebrow: "// CONTACT",
   title: "تماس با گروه مهندسین کادوس",
   description:
-    "برای مشاوره پروژه، خدمات مهندسی یا هماهنگی اداری از کانال‌های زیر استفاده کنید. فرم پیام عمومی در اسپرینت بعدی اضافه می‌شود.",
+    "برای مشاوره پروژه، خدمات مهندسی یا هماهنگی اداری از کانال‌های زیر استفاده کنید.",
   primaryCta: { href: "/services", label: "مشاهده خدمات" },
   secondaryCta: { href: "/cooperate", label: "درخواست همکاری" },
 };
 
 export const contactOffice: ContactOfficeInfo = {
-  name: "دفتر مرکزی گروه مهندسین کادوس",
-  address: "تهران — خیابان نمونه، پلاک ۰، واحد مهندسی",
-  city: "تهران، ایران",
-  postalHint: "کد پستی پس از تأیید تحریریه به‌روزرسانی می‌شود",
+  name: COMPANY_OFFICE_NAME,
+  address: COMPANY_ADDRESS_FA,
+  city: COMPANY_CITY_FA,
 };
 
 export const contactMethods: ContactMethodItem[] = [
-  {
-    id: "phone",
-    code: "TEL",
-    label: "تلفن",
-    value: "۰۲۱-۰۰۰۰۰۰۰۰",
-    href: "tel:+982100000000",
-    note: "ساعات اداری",
-  },
-  {
-    id: "mobile",
-    code: "MOB",
-    label: "همراه هماهنگی",
-    value: "۰۹۱۲۰۰۰۰۰۰۰",
-    href: "tel:+989120000000",
-    note: "پیامک / تماس کاری",
-  },
-  {
-    id: "email",
-    code: "MAIL",
-    label: "ایمیل",
-    value: "info@kadoos.example",
-    href: "mailto:info@kadoos.example",
-    note: "پاسخ در ساعات اداری",
-  },
+  ...COMPANY_PHONES.map((phone, index) => ({
+    id: phone.id,
+    code: index === 0 ? "TEL" : (`TEL-${index + 1}` as const),
+    label: phone.label,
+    value: phone.display,
+    href: `tel:${phone.tel}`,
+    note: index === 0 ? "ساعات اداری" : undefined,
+  })),
   {
     id: "portal",
     code: "ERP",
@@ -123,13 +122,14 @@ export const contactHours: ContactHoursItem[] = [
   { id: "friday", days: "جمعه و تعطیلات رسمی", hours: "تعطیل" },
 ];
 
-export const contactMap = {
+export const contactMap: ContactMapContent = {
   eyebrow: "// MAP",
   title: "موقعیت دفتر",
-  description: "نقشهٔ تعاملی در نسخهٔ بعدی؛ فعلاً جای‌نگهدار تحریریه‌ای.",
-  placeholderLabel: "نقشه به‌زودی",
-  placeholderHint: "مختصات و نقشهٔ تعبیه پس از تأیید آدرس نهایی اضافه می‌شود.",
-} as const;
+  description: "دفتر مرکزی در مجتمع آیسان — بلوار کاشانی.",
+  addressLabel: COMPANY_ADDRESS_FA,
+  mapsUrl: COMPANY_MAPS_URL,
+  mapsCtaLabel: "مشاهده در نقشه گوگل",
+};
 
 export const contactFinalCta = {
   eyebrow: "// NEXT",

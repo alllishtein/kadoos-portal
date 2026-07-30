@@ -1,3 +1,4 @@
+import { COMPANY_CONTACT_INFO_SETTING } from "@/lib/constants/company";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
@@ -52,7 +53,7 @@ const DEFAULT_SETTINGS: { key: string; value: Prisma.InputJsonValue }[] = [
   },
   { key: "socialLinks", value: {} },
   { key: "analyticsIds", value: {} },
-  { key: "contactInfo", value: {} },
+  { key: "contactInfo", value: COMPANY_CONTACT_INFO_SETTING },
 ];
 
 /**

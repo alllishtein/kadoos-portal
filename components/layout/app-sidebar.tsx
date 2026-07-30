@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { BackToWebsiteLink } from "@/components/layout/back-to-website-link";
 import { CompanyLogo } from "@/components/brand/company-logo";
 import { MessengerUnreadBadge } from "@/components/messenger/messenger-unread-badge";
 import { APP_NAV_ITEMS } from "@/lib/constants/app-nav";
@@ -31,11 +32,11 @@ export function AppSidebar({
   const features = new Set(enabledFeatures);
 
   return (
-    <aside className="flex w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
+    <aside className="flex min-h-full w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
       <div className="border-b border-ink/15 px-4 py-4">
         <CompanyLogo href="/dashboard" showName imageClassName="h-10 sm:h-11" />
       </div>
-      <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
+      <nav className="flex flex-1 gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
         {APP_NAV_ITEMS.map((item) => {
           const roleAllowed =
             !item.anyOf || item.anyOf.some((key) => set.has(key));
@@ -95,6 +96,9 @@ export function AppSidebar({
           );
         })}
       </nav>
+      <div className="border-t border-ink/15 p-3">
+        <BackToWebsiteLink />
+      </div>
     </aside>
   );
 }

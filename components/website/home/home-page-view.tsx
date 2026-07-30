@@ -19,7 +19,10 @@ import {
 
 import { WebsitePersonalizationBand } from "@/components/website/website-personalization-band";
 import { HomeFaqAccordion } from "./home-faq-accordion";
-import { HomeHeroBlueprintArt } from "./home-hero-blueprint-art";
+import { HomeGalleryStrip } from "./home-gallery-strip";
+import { HomeHeroMedia } from "./home-hero-media";
+import { HomeIntroVisual } from "./home-intro-visual";
+import { HomeProjectCard } from "./home-project-card";
 import { HomeStatsGrid } from "./home-stats-grid";
 
 /**
@@ -55,6 +58,7 @@ export async function HomePageView() {
       sameAs: org.sameAs,
       email: org.email,
       telephone: org.telephone,
+      address: org.address,
     }),
     buildWebSiteJsonLd(),
   ];
@@ -76,7 +80,8 @@ export async function HomePageView() {
         eyebrow={homeHero.eyebrow}
         title={homeHero.title}
         description={homeHero.description}
-        media={<HomeHeroBlueprintArt />}
+        media={<HomeHeroMedia />}
+        mediaIntensity="full"
         ctas={[
           {
             href: homeHero.primaryCta.href,
@@ -100,15 +105,20 @@ export async function HomePageView() {
         description={homeIntro.description}
         tone="paper"
       >
-        <div className="grid gap-6 md:grid-cols-3">
-          {[homeIntro.whoWeAre, homeIntro.mission, homeIntro.vision].map((block) => (
-            <div key={block.title} className="border-s-2 border-line/60 ps-4">
-              <h3 className="website-h3 text-ink">{block.title}</h3>
-              <p className="website-body mt-3 text-ink-soft">{block.body}</p>
-            </div>
-          ))}
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <div className="grid gap-6">
+            {[homeIntro.whoWeAre, homeIntro.mission, homeIntro.vision].map((block) => (
+              <div key={block.title} className="border-s-2 border-line/60 ps-4">
+                <h3 className="website-h3 text-ink">{block.title}</h3>
+                <p className="website-body mt-3 text-ink-soft">{block.body}</p>
+              </div>
+            ))}
+          </div>
+          <HomeIntroVisual />
         </div>
       </WebsiteSection>
+
+      <HomeGalleryStrip />
 
       {/* 3. Statistics */}
       <WebsiteSection
@@ -158,24 +168,7 @@ export async function HomePageView() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {homeProjects.map((project) => (
-            <WebsiteCard
-              key={project.slug}
-              href="/projects"
-              variant="interactive"
-              className="flex flex-col"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <p className="website-eyebrow" data-latin-nums="true">
-                  {`// ${project.code}`}
-                </p>
-                <p className="website-caption" data-latin-nums="true">
-                  {project.location}
-                </p>
-              </div>
-              <h3 className="website-h3 mt-3 text-ink">{project.title}</h3>
-              <p className="website-caption mt-1 text-line">{project.discipline}</p>
-              <p className="website-small mt-3 flex-1 text-ink-soft">{project.summary}</p>
-            </WebsiteCard>
+            <HomeProjectCard key={project.slug} project={project} />
           ))}
         </div>
         <div className="mt-8">

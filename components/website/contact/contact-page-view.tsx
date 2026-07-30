@@ -141,20 +141,16 @@ export async function ContactPageView() {
         description={contactMap.description}
         tone="paper-dim"
       >
-        <div
-          className="flex min-h-64 items-center justify-center border border-dashed border-ink/25 bg-paper-dim px-6 py-16 text-center"
-          role="img"
-          aria-label={contactMap.placeholderHint}
-        >
-          <div>
-            <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
-              {"// MAP PLACEHOLDER"}
-            </p>
-            <p className="website-h3 mt-3 text-ink">{contactMap.placeholderLabel}</p>
-            <p className="website-small mt-2 max-w-md text-ink-soft">
-              {contactMap.placeholderHint}
-            </p>
-          </div>
+        <div className="border border-ink/15 bg-paper-dim p-6 sm:p-8">
+          <p className="website-body text-ink-soft">{contactMap.addressLabel}</p>
+          <a
+            href={contactMap.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-[var(--radius-sm)] border border-ink/30 bg-transparent px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-paper-dim"
+          >
+            {contactMap.mapsCtaLabel}
+          </a>
         </div>
       </WebsiteSection>
 

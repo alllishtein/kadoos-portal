@@ -189,6 +189,7 @@ export function buildOrganizationJsonLd(input?: {
   sameAs?: string[];
   email?: string | null;
   telephone?: string | null;
+  address?: string | null;
 }) {
   return {
     "@context": "https://schema.org",
@@ -201,6 +202,16 @@ export function buildOrganizationJsonLd(input?: {
     ...(input?.sameAs?.length ? { sameAs: input.sameAs } : {}),
     ...(input?.email ? { email: input.email } : {}),
     ...(input?.telephone ? { telephone: input.telephone } : {}),
+    ...(input?.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: input.address,
+            addressLocality: "تهران",
+            addressCountry: "IR",
+          },
+        }
+      : {}),
   };
 }
 

@@ -24,4 +24,10 @@ if [[ -x deploy/seed-rbac-features.sh ]]; then
   ./deploy/seed-rbac-features.sh || echo "SEED_RBAC_WARN"
 fi
 
+if docker compose -f docker-compose.prod.yml --env-file .env.production exec -T app test -f scripts/sync-company-contact.ts; then
+  docker compose -f docker-compose.prod.yml --env-file .env.production exec -u root app sh -c \
+    'npm install -g tsx@4 && su-exec nextjs tsx scripts/sync-company-contact.ts' \
+    || echo "SYNC_COMPANY_WARN"
+fi
+
 echo DEPLOY_COMPLETE

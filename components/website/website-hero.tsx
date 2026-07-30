@@ -54,6 +54,8 @@ type WebsiteHeroProps = {
   ctas?: WebsiteCtaItem[];
   /** Optional atmosphere slot (image / pattern) — full-bleed behind content. */
   media?: ReactNode;
+  /** `subtle` dims decorative media; `full` keeps photo/media at full strength. */
+  mediaIntensity?: "subtle" | "full";
   className?: string;
   /** When true, brand line is visually dominant over title (Home). */
   brandFirst?: boolean;
@@ -63,12 +65,13 @@ type WebsiteHeroProps = {
  * Full-bleed marketing hero. No cards, no floating badges, one CTA group.
  */
 export function WebsiteHero({
-  brand = "گروه مهندسی کادوس",
+  brand = "گروه مهندسین کادوس",
   eyebrow = "// KADOOS ENG",
   title,
   description,
   ctas = [],
   media,
+  mediaIntensity = "subtle",
   className,
   brandFirst = false,
 }: WebsiteHeroProps) {
@@ -81,7 +84,14 @@ export function WebsiteHero({
       )}
     >
       {media ? (
-        <div className="pointer-events-none absolute inset-0 -z-10 opacity-40">{media}</div>
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-0 -z-10",
+            mediaIntensity === "subtle" ? "opacity-40" : "opacity-100",
+          )}
+        >
+          {media}
+        </div>
       ) : null}
 
       <WebsiteContainer className="relative z-0 pb-16 pt-28 sm:pb-20 sm:pt-32">
