@@ -4,9 +4,10 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-28 (ADR-041 website floating ticketing widget; ADR-040
-secondary password login; ADR-039 profile/avatar; ADR-038 Messenger; ADR-037
-Configurable RBAC; docs tree reorganized under `docs/canon|architecture|features|ops`)
+**Last updated:** 2026-07-30 (ADR-043 ERP analytics capture + `analytics.read`;
+ADR-042 dashboard today’s activity; ADR-041 website floating ticketing widget;
+ADR-040 secondary password login; ADR-039 profile/avatar; ADR-038 Messenger;
+ADR-037 Configurable RBAC; docs tree under `docs/canon|architecture|features|ops`)
 
 ---
 
@@ -662,6 +663,64 @@ verified mobile ownership without polluting ERP UI or inventing a second auth st
 coordinate z-index with sticky CTA; respect `prefers-reduced-motion`.
 
 **Status:** Accepted (2026-07-28) — **M0–M5 COMPLETE**.
+
+---
+
+## ADR-042 — Dashboard “Today’s Activity” (reuse WebsiteAnalyticsEvent)
+
+**Decision:** Add a role-composed dashboard widget for **today’s** website page
+views, user signups, and tickets created — without a new analytics warehouse,
+`AuditEvent` page-view spam, or a marketing `SiteVisit` table.
+
+1. **Page views** reuse existing first-party `WebsiteAnalyticsEvent`
+   (`eventType: "page_view"`) from Website Sprint 15 / ADR-035.
+2. **Signups / tickets** are Prisma counts on `User.createdAt` /
+   `Ticket.createdAt` for the local calendar day (tickets via
+   `ticketWhereForRole`).
+3. Widget gate is **composed** from existing permissions (Website CMS access,
+   `users.read`, `dashboard.tickets`). Forbidden metrics are `null`.
+4. Payload uses ADR-025 cache discipline (45s, `dashboard` tag, role + user
+   key). Client refresh polls `GET /api/dashboard/summary` on that same TTL.
+5. Chart `kind` gains `"today_activity"` (hourly multi-series) rendered with
+   existing **recharts** client islands (ADR-026). **No migration.**
+
+Full text: `docs/architecture/ADR-042-dashboard-today-activity.md`.
+
+**Why:** Capture already exists in the Website BC; inventing a second hit log
+or overloading the security ledger would recreate “second sources of truth.”
+
+**Implications:** ACCOUNTANT / FIELD_INSPECTOR stock packs stay without the
+widget. CRM agents may see tickets-only. Page-view freshness follows the short
+TTL (mutations already invalidate for tickets/users).
+
+**Status:** Accepted (2026-07-30) — Dashboard M6 follow-on.
+
+---
+
+## ADR-043 — ERP analytics capture enrichment + `analytics.read`
+
+**Decision:** Enrich first-party `WebsiteAnalyticsEvent` (additive nullable
+columns: `visitorHash`, raw `userAgent`, `referrer`, UTM trio, ingest
+`trafficSource`) and expose ERP analytics via
+`GET /api/admin/analytics`, gated by catalog permission **`analytics.read`**
+(Option A: full page views + org-wide signups/tickets). Unique visitors use a
+**consent-gated** `kds_vid` HttpOnly cookie + HMAC before storage — an explicit
+change from ADR-035’s “no consent cookies” stance for analytics identity only.
+Minimal `POST /api/website/analytics/consent`; no full CMP UI in this step.
+Raw UA retention/purge is documented debt, not implemented.
+
+Full text: `docs/architecture/ADR-043-erp-analytics-capture-and-permission.md`.
+
+**Why:** Full analytics needs unique visitors / source / device without a
+warehouse; consent is required for a durable visitor cookie; RBAC must stay
+catalog-driven (ADR-037).
+
+**Implications:** Capture enrichment + `/admin/analytics` UI + nav shipped.
+Dashboard widget ACL (ADR-042) unchanged. Historical events lack new fields
+until post-deploy traffic + consent. Unique visitors under-count without
+consent.
+
+**Status:** Accepted (2026-07-30) — capture + API + `/admin/analytics` UI.
 
 ---
 

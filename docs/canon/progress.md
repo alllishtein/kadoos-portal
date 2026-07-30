@@ -1,13 +1,14 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-28  
+> Last updated: 2026-07-30  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
-> **Dashboard & Insights: M1–M4 COMPLETE** (+ chart rendering follow-on / M5 live)  
+> **Dashboard & Insights: M1–M4 COMPLETE** (+ chart rendering M5 · **Today’s Activity M6**)  
+> **ERP Analytics (ADR-043): COMPLETE** (2026-07-30) — enriched page-view capture + `/admin/analytics` + `analytics.read`  
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
 > **Search & Global Audit: COMPLETE (M0–M4)**  
@@ -23,6 +24,8 @@
 > **Messenger: M1–M6 COMPLETE** (2026-07-28) — ADR-038; plan + QA checklist; see `docs/features/messenger/messenger-implementation-plan.md`
 > **Profile + Avatar + Password Login: M0–M6 COMPLETE** (2026-07-28) — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/`
 > **Website floating ticketing widget: M0–M5 COMPLETE** (2026-07-28) — ADR-041; `docs/features/website-ticketing-widget/`
+> **Dashboard Today’s Activity M6: COMPLETE** (2026-07-30) — ADR-042; reuses `WebsiteAnalyticsEvent` + User/Ticket counts
+> **ERP Analytics page: COMPLETE** (2026-07-30) — ADR-043; capture enrichment + consent visitor cookie + `/admin/analytics` + `analytics.read`
 > **Docs tree reorganized** (2026-07-28) — `docs/canon|architecture|features|ops` (see `docs/README.md`)
 
 ---
@@ -31,9 +34,9 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M4**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5** |
 | 🚧 In Progress | — |
-| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
+| ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 
 ---
 
@@ -54,7 +57,8 @@
 | Payroll | **P1–P5 complete**: foundation, engine, approval, ledger bridge, employee payslips, reports and CSV |
 | Daily Operations | **P1–P5 complete**: missions, visits, calendar, reports and CSV |
 | CRM Admin | **COMPLETE (M1–M4)**: companies, projects, project assignments, departments/operators |
-| Dashboard | **COMPLETE (M1–M4 + chart rendering follow-on)**: role composition, KPIs, short-TTL cache, chart DTOs, recharts client charts, summary API, accessible UI |
+| Dashboard | **COMPLETE (M1–M6)**: role composition, KPIs, short-TTL cache, chart DTOs, recharts client charts, summary API, accessible UI, **Today’s Activity** |
+| ERP Analytics | **COMPLETE (ADR-043)**: enriched `WebsiteAnalyticsEvent` capture, consent-gated unique visitors, `/admin/analytics`, catalog `analytics.read` |
 | User Admin | **M1–M3 complete**: APIs, session freshness, admin UI, named memberships and regression hardening |
 | Finance P2 | **COMPLETE (M1–M4)**: shared filters, HTML reports, streaming CSV, accountant access |
 | Search & Global Audit | **COMPLETE (M0–M4)**: ADR-028 hybrid ledger, dual-write, gap domains, profile activity, CSV export, retention ops entrypoint |
@@ -497,6 +501,44 @@ Delivered in M3:
   `charts.finance`
 - No migrations; no realtime; not a new top-level milestone track
 
+### Dashboard Today’s Activity M6 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**ADR:** `docs/architecture/ADR-042-dashboard-today-activity.md`  
+**Plan:** `docs/features/dashboard/dashboard-implementation-plan.md` (M6)
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| M6 | Today’s page views + signups + tickets; hourly recharts; 45s summary poll | ✅ DONE |
+
+#### M6 delivered
+- Composes **today** KPIs: `WebsiteAnalyticsEvent` page views (reuse, no new
+  capture table), `User.createdAt` signups, ACL-scoped `Ticket.createdAt`
+- Widget gate composed from Website CMS access / `users.read` /
+  `dashboard.tickets`; null metrics when denied (ACCOUNTANT /
+  FIELD_INSPECTOR stock packs stay without the widget)
+- Same ADR-025 cache keying; client polls `GET /api/dashboard/summary` every
+  45s; chart `kind: "today_activity"` via existing recharts islands
+- **No migration**; smoke script `scripts/verify-dashboard-today-activity.ts`
+
+### ERP Analytics (ADR-043) — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**ADR:** `docs/architecture/ADR-043-erp-analytics-capture-and-permission.md`  
+**Related:** ADR-042 (dashboard Today’s Activity); Website Sprint 15 / ADR-035 capture
+
+| Milestone | Scope | Status |
+|-----------|--------|--------|
+| Capture enrichment | Nullable `visitorHash`, raw `userAgent`, `referrer`, UTM, `trafficSource`; consent cookies | ✅ DONE |
+| Aggregation API | `GET /api/admin/analytics` (Option A ACL via `analytics.read`) | ✅ DONE |
+| ERP UI + nav | `/admin/analytics` («تحلیل‌ها»); deny → `/dashboard` | ✅ DONE |
+
+#### Delivered
+- Additive migration `20260730200000_website_analytics_enrichment`
+- Consent-gated visitor id (`kds_ax_consent` + HttpOnly `kds_vid`); HMAC before DB
+- Catalog permission **`analytics.read`** (platform); SUPER_ADMIN via full catalog; site feature `website`
+- KPIs: page views (all `page_view`), unique visitors (distinct non-null `visitorHash` only — under-counts without consent), top pages/referrers/devices, trends incl. signups/tickets
+- Verify scripts: `scripts/seed-analytics-verify.ts`, `scripts/live-verify-analytics.ts`
+- **Does not** close post-v1 quick win #9 (Website privacy/terms + slug pages) — unrelated debt remains deferred
+
 ---
 
 ### CRM Admin M1–M4 — Organizations
@@ -601,7 +643,7 @@ kickoff — plan/ADR still required per feature).
 
 **Suggested bands:** Now = #1 → #3 → #5 · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
 
-**Quick wins (10):** ticket due/priority chips · dashboard “My day” · **bulk ticket actions ✓** · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages · search recent/pinned.
+**Quick wins (10):** ticket due/priority chips · dashboard “My day” · **bulk ticket actions ✓** · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages (**still open**; ADR-043 ERP analytics does not close this) · search recent/pinned.
 
 **Also shipped (extended quick wins):** finance ledger CSV shortcut · notification delivery CSV · CMS nav membership · service/project slug detail pages · WebsiteRedirect middleware enforcement.
 

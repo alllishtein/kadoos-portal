@@ -61,7 +61,8 @@ Kadoos Portal is the company’s shared workspace for:
 | **Sidebar** | Jump to modules you are allowed to use |
 | **Search** | Find users, companies, projects, tickets, and other records (results respect your permissions) |
 | **Notifications bell** | Unread in-app alerts; opens your inbox |
-| **Dashboard** | Role-specific summary cards and trends (where available) |
+| **Dashboard** | Role-specific summary cards and trends (where available); eligible roles see Today’s Activity |
+| **ERP analytics** | `/admin/analytics` — marketing traffic aggregates for holders of `analytics.read` |
 | **My activity** | Your own recorded actions (staff), where available |
 | **My payslips** | Your paid payroll slips (if you have an employee profile and paid runs) |
 
@@ -629,6 +630,45 @@ Use dashboard for triage; use module reports for official exports.
 
 **Potential mistakes**  
 Treating dashboard as auditable financial statements (use Finance reports).
+
+**Today’s Activity (on `/dashboard`)**  
+Eligible roles see today’s website page views, signups, and tickets (composed
+permissions — not every role). ACCOUNTANT / FIELD_INSPECTOR stock packs
+typically do not see this widget. Unrelated to the dedicated analytics page below.
+
+---
+
+### 3.10a ERP website analytics (`/admin/analytics`)
+
+**Purpose**  
+Give operators a date-range view of first-party marketing-site traffic and
+related org KPIs (page views, unique visitors, top pages/referrers/devices,
+trends including signups and tickets).
+
+**Who uses it**  
+Staff with catalog permission **`analytics.read`** (SUPER_ADMIN has it via the
+full catalog; other roles only if their pack/role grant includes it). Users
+without the permission are redirected to `/dashboard` (same pattern as audit).
+Nav label: «تحلیل‌ها».
+
+**What it shows**  
+Aggregates from enriched `WebsiteAnalyticsEvent` page views plus org-wide
+signup/ticket counts for the selected range. This is **not** the CMS page at
+`/admin/website/analytics` (Website CMS ACL).
+
+**Consent caveat (unique visitors)**  
+**Total page views** count all `page_view` events. **Unique visitors** count
+only distinct consented visitor hashes — visitors who never accept analytics
+cookies are omitted, so unique-visitor numbers under-count real traffic.
+Treat unique visitors as a lower bound, not a census.
+
+**Best practices**  
+Use for traffic triage and campaign/source checks; use Finance/ops modules for
+operational books. Prefer the dashboard Today’s Activity strip for “today only.”
+
+**Potential mistakes**  
+Comparing unique visitors 1:1 with page views without accounting for consent.
+Expecting historical rows before enrichment/consent deploy to have source/device/unique data.
 
 ---
 

@@ -1,8 +1,8 @@
 # Dashboard & Insights — Implementation Plan
 
-> **Status:** COMPLETE · M1–M5 SHIPPED · CODE WRITTEN: YES  
-> **Date:** 2026-07-17  
-> **Authority:** Post–CRM Admin closeout audit; `docs/canon/project-spec.md`, `docs/canon/progress.md`, `docs/canon/handoff.md`, ADR-011/022/023/024/025  
+> **Status:** COMPLETE · M1–M6 SHIPPED · CODE WRITTEN: YES  
+> **Date:** 2026-07-17 (M6 2026-07-30)  
+> **Authority:** Post–CRM Admin closeout audit; `docs/canon/project-spec.md`, `docs/canon/progress.md`, `docs/canon/handoff.md`, ADR-011/022/023/024/025/026/042  
 > **Depends on:** Existing domain counter/report services (operations, finance, payroll, recruitment)  
 > **Do not:** User admin, N4b delivery dashboard, Finance CSV (separate track), websocket/realtime, schema rewrites, premature chart-library lock-in
 
@@ -403,6 +403,24 @@ a future library decision; summary API ACL matches the page.
 **Exit:** met — chart rendering is a follow-on enhancement to M1–M4; all four
 series render from stable DTOs under existing ACL; accountant report boundary
 preserved; client-bundle discipline matches Sprint 4 / search-dialog pattern.
+
+### M6 — Today’s Activity ✅ COMPLETE
+
+**ADR:** `docs/architecture/ADR-042-dashboard-today-activity.md`
+
+**Delivered**
+
+- Widget `todayActivity`: today’s website page views, new signups, new tickets
+- Page views reuse `WebsiteAnalyticsEvent` (no new capture table / no AuditEvent)
+- Signups = `User.createdAt` today; tickets = ACL-scoped `Ticket.createdAt` today
+- Composed ACL: Website CMS access / `users.read` / `dashboard.tickets`; null
+  metrics when denied (ACCOUNTANT / FIELD_INSPECTOR stock packs excluded)
+- Hourly `kind: "today_activity"` recharts area chart (lazy client island)
+- Client polls `GET /api/dashboard/summary` every 45s (ADR-025 TTL)
+- Smoke: `scripts/verify-dashboard-today-activity.ts`
+- **No migration**
+
+**Exit:** met — near-real-time today KPIs without a second analytics store.
 
 ### Out of scope (explicit)
 

@@ -8,6 +8,11 @@ import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { z } from "zod";
 
+import {
+  deriveTrafficSource,
+  parseCookieHeader,
+  resolvePersistedVisitorHash,
+} from "./analytics-consent";
 import { WebsiteServiceError } from "./errors";
 import { assertWebsiteCmsAccess } from "./permissions";
 import { assertAnalyticsRateLimit } from "./public-security";
@@ -27,6 +32,14 @@ export const websiteAnalyticsCollectSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).optional().nullable(),
   sessionHash: z.string().trim().max(128).optional().nullable(),
   userId: z.string().cuid().optional().nullable(),
+  referrer: z.string().trim().max(2000).optional().nullable(),
+  utmSource: z.string().trim().max(200).optional().nullable(),
+  utmMedium: z.string().trim().max(200).optional().nullable(),
+  utmCampaign: z.string().trim().max(200).optional().nullable(),
+  /** Ignored for persistence — visitorHash comes from consent-gated cookie. */
+  visitorHash: z.string().trim().max(128).optional().nullable(),
+  /** Ignored — User-Agent is taken from the request header only. */
+  userAgent: z.string().trim().max(1000).optional().nullable(),
 });
 
 export async function recordWebsiteAnalyticsEvent(input: {
@@ -36,6 +49,13 @@ export async function recordWebsiteAnalyticsEvent(input: {
   metadata?: Record<string, unknown> | null;
   sessionHash?: string | null;
   ipHash?: string | null;
+  visitorHash?: string | null;
+  userAgent?: string | null;
+  referrer?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  trafficSource?: string | null;
 }) {
   if (input.ipHash) {
     await assertAnalyticsRateLimit(input.ipHash);
@@ -49,27 +69,101 @@ export async function recordWebsiteAnalyticsEvent(input: {
       metadata: (input.metadata ?? null) as Prisma.InputJsonValue,
       sessionHash: input.sessionHash ?? null,
       ipHash: input.ipHash ?? null,
+      visitorHash: input.visitorHash ?? null,
+      userAgent: input.userAgent ?? null,
+      referrer: input.referrer ?? null,
+      utmSource: input.utmSource ?? null,
+      utmMedium: input.utmMedium ?? null,
+      utmCampaign: input.utmCampaign ?? null,
+      trafficSource: input.trafficSource ?? null,
     },
   });
 }
 
+export type CollectPublicAnalyticsContext = {
+  ipHash: string;
+  userAgent?: string | null;
+  cookieHeader?: string | null;
+  siteHost?: string | null;
+};
+
 export async function collectPublicAnalyticsEvent(
   raw: unknown,
-  ipHash: string,
+  context: CollectPublicAnalyticsContext | string,
 ) {
+  // Back-compat: older callers passed ipHash string only.
+  const ctx: CollectPublicAnalyticsContext =
+    typeof context === "string" ? { ipHash: context } : context;
+
   const parsed = websiteAnalyticsCollectSchema.safeParse(raw);
   if (!parsed.success) {
     throw new WebsiteServiceError("Invalid input", "VALIDATION");
   }
-  const { userId, ...rest } = parsed.data;
+  const {
+    userId,
+    visitorHash: _ignoredVisitor,
+    userAgent: _ignoredUa,
+    referrer,
+    utmSource,
+    utmMedium,
+    utmCampaign,
+    ...rest
+  } = parsed.data;
+
+  void _ignoredVisitor;
+  void _ignoredUa;
+
+  const cookies = parseCookieHeader(ctx.cookieHeader ?? null);
+  const visitorHash = resolvePersistedVisitorHash({ cookies });
+  const trafficSource = deriveTrafficSource({
+    referrer,
+    utmSource,
+    siteHost: ctx.siteHost,
+  });
+
   const metadata = {
     ...(rest.metadata ?? {}),
     ...(userId ? { userId } : {}),
   };
+
   return recordWebsiteAnalyticsEvent({
     ...rest,
+    referrer: referrer ?? null,
+    utmSource: utmSource ?? null,
+    utmMedium: utmMedium ?? null,
+    utmCampaign: utmCampaign ?? null,
+    trafficSource,
+    visitorHash,
+    userAgent: ctx.userAgent?.slice(0, 1000) ?? null,
     metadata,
-    ipHash,
+    ipHash: ctx.ipHash,
+  });
+}
+
+/**
+ * Thin page-view counter for dashboard composition (ADR-042).
+ * Caller must already enforce Website CMS access.
+ */
+export async function countWebsitePageViewsInRange(from: Date, to: Date) {
+  return prisma.websiteAnalyticsEvent.count({
+    where: {
+      eventType: "page_view",
+      occurredAt: { gte: from, lte: to },
+    },
+  });
+}
+
+/**
+ * Timestamps only — dashboard buckets hours in memory for a single local day.
+ */
+export async function listWebsitePageViewTimesInRange(from: Date, to: Date) {
+  return prisma.websiteAnalyticsEvent.findMany({
+    where: {
+      eventType: "page_view",
+      occurredAt: { gte: from, lte: to },
+    },
+    select: { occurredAt: true },
+    orderBy: { occurredAt: "asc" },
   });
 }
 

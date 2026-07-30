@@ -206,6 +206,7 @@ serializable transaction. An additive migration adds `Department.isActive`.
 
 **Plan:** `docs/features/dashboard/dashboard-implementation-plan.md`  
 **ADR:** `docs/architecture/ADR-025-dashboard-composition-and-caching.md`
+(+ ADR-026 chart rendering; **ADR-042 Today’s Activity M6**)
 
 | Milestone | Status | Code written |
 |-----------|--------|--------------|
@@ -213,11 +214,35 @@ serializable transaction. An additive migration adds `Department.isActive`.
 | M2 Ticket + organization aggregates | ✅ COMPLETE | YES |
 | M3 Short cache + chart DTOs + summary API | ✅ COMPLETE | YES |
 | M4 Polish + accessibility + closeout | ✅ COMPLETE | YES |
+| M5 Chart rendering (recharts) | ✅ COMPLETE | YES |
+| M6 Today’s Activity (page views / signups / tickets) | ✅ COMPLETE | YES |
 
-Dashboard v1 is role-composed and server-rendered. Its 45-second cache is
+Dashboard is role-composed and server-rendered. Its 45-second cache is
 user/role/month keyed, FIELD_INSPECTOR bypasses caching, and all sensitive
-loaders preserve domain ACL. Chart DTOs are transport-only; no chart library,
-realtime transport, analytics database, or migration was introduced.
+loaders preserve domain ACL. M6 reuses `WebsiteAnalyticsEvent` page views and
+domain User/Ticket counts; client refresh polls the existing summary API on
+the same TTL. No analytics warehouse or schema migration for M6.
+
+---
+
+# ERP Analytics (ADR-043) — SHIPPED
+
+**ADR:** `docs/architecture/ADR-043-erp-analytics-capture-and-permission.md`  
+**Related:** ADR-035 (Website capture), ADR-037 (`analytics.read`), ADR-042
+(dashboard Today’s Activity composition)
+
+| Milestone | Status | Code written |
+|-----------|--------|--------------|
+| Capture enrichment + consent visitor cookie | ✅ COMPLETE | YES |
+| `GET /api/admin/analytics` + `analytics.read` | ✅ COMPLETE | YES |
+| `/admin/analytics` UI + app nav | ✅ COMPLETE | YES |
+
+First-party `WebsiteAnalyticsEvent` gains nullable identity/source/device
+fields (migration `20260730200000_website_analytics_enrichment`). Unique
+visitors require consent-gated `kds_vid`. ERP page is Option A ACL: holding
+`analytics.read` unlocks full aggregates (page views + org-wide signups/
+tickets). No separate analytics warehouse. CMS website analytics ACL unchanged.
+Dashboard M6 widget gates (ADR-042) unchanged.
 
 ---
 

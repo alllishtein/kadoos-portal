@@ -2026,11 +2026,23 @@ model WebsiteAnalyticsEvent {
   metadata    Json?
   sessionHash String?
   ipHash      String?
+  /// HMAC of consent-gated visitor cookie (opaque; never raw PII). Null without consent.
+  visitorHash String?
+  /// Raw User-Agent from collect request header (ADR-043 retention debt).
+  userAgent   String?
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  /// Ingest-time bucket: direct | utm:<source> | referral:<host> | unknown
+  trafficSource String?
   occurredAt  DateTime @default(now())
 
   @@index([eventType, occurredAt])
   @@index([path, occurredAt])
   @@index([sessionHash, occurredAt])
+  @@index([visitorHash, occurredAt])
+  @@index([trafficSource, occurredAt])
 }
 
 /// Snapshot history for pages/posts (rollback foundation).

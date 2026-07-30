@@ -94,7 +94,7 @@ export const FEATURE_PERMISSION_MAP: Record<
     "dashboard.operations",
   ],
   audit: ["audit.read", "audit.export"],
-  website: ["website.admin"],
+  website: ["website.admin", "analytics.read"],
   messenger: [
     "messenger.read",
     "messenger.send",

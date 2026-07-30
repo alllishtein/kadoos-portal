@@ -5,11 +5,12 @@ import {
   getPersianDateParts,
   shiftPersianMonth,
 } from "@/lib/utils/persian-date";
+import {
+  DASHBOARD_CACHE_TAG,
+  DASHBOARD_CACHE_TTL_SECONDS,
+} from "./constants";
 
-/** Short TTL only — dashboard composition, not auth or permissions. */
-export const DASHBOARD_CACHE_TTL_SECONDS = 45;
-
-export const DASHBOARD_CACHE_TAG = "dashboard";
+export { DASHBOARD_CACHE_TAG, DASHBOARD_CACHE_TTL_SECONDS };
 
 /**
  * FIELD_INSPECTOR widgets are always user/project-scoped. Never put them in

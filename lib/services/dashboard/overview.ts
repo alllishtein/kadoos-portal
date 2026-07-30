@@ -32,6 +32,10 @@ import {
   type DashboardTicketOverview,
 } from "./tickets";
 import {
+  getDashboardTodayActivity,
+  type DashboardTodayActivity,
+} from "./today-activity";
+import {
   getDashboardWidgetsForActor,
   type DashboardWidgetDefinition,
   type DashboardWidgetId,
@@ -39,6 +43,7 @@ import {
 
 export type DashboardOverview = {
   widgets: DashboardWidgetDefinition[];
+  todayActivity: DashboardTodayActivity | null;
   organizations: DashboardOrganizationOverview | null;
   tickets: DashboardTicketOverview | null;
   finance: FinanceCounters | null;
@@ -62,6 +67,7 @@ async function loadDashboardOverview(
   );
 
   const [
+    todayActivity,
     organizations,
     tickets,
     finance,
@@ -71,6 +77,9 @@ async function loadDashboardOverview(
     charts,
     showMissions,
   ] = await Promise.all([
+    enabled.has("todayActivity")
+      ? getDashboardTodayActivity(actor)
+      : Promise.resolve(null),
     enabled.has("organizations")
       ? getDashboardOrganizationOverview(actor)
       : Promise.resolve(null),
@@ -93,6 +102,7 @@ async function loadDashboardOverview(
 
   return {
     widgets,
+    todayActivity,
     organizations,
     tickets,
     finance,

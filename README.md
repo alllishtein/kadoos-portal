@@ -16,9 +16,18 @@ Canon: **`docs/canon/master-project-handoff.md`**, **`docs/canon/functional-usag
 
 ## Getting started
 
+**Local Postgres port:** `docker-compose.local-dev.yml` publishes Postgres on
+**host port 5433** (maps to container `5432`) so it does not clash with another
+local Postgres already bound to **5432**. Prefer copying
+`.env.local-dev.example` → `.env` (credentials + `localhost:5433`). Do **not**
+point local Docker at `localhost:5432` unless you intentionally run a different
+Postgres instance there.
+
 ```bash
-cp .env.example .env
-# set DATABASE_URL and AUTH_SECRET
+docker compose -f docker-compose.local-dev.yml up -d
+cp .env.local-dev.example .env
+# Or: cp .env.example .env and set DATABASE_URL + AUTH_SECRET
+# (local Docker DATABASE_URL must use port 5433 — see comment in .env.example)
 
 npm install
 npx prisma migrate deploy

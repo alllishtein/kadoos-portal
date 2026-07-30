@@ -23,14 +23,35 @@ export function trackWebsiteEvent(input: {
   label?: string;
   metadata?: Record<string, unknown>;
 }) {
+  let referrer: string | undefined;
+  let utmSource: string | undefined;
+  let utmMedium: string | undefined;
+  let utmCampaign: string | undefined;
+  try {
+    if (typeof document !== "undefined") {
+      referrer = document.referrer || undefined;
+      const params = new URLSearchParams(window.location.search);
+      utmSource = params.get("utm_source") ?? undefined;
+      utmMedium = params.get("utm_medium") ?? undefined;
+      utmCampaign = params.get("utm_campaign") ?? undefined;
+    }
+  } catch {
+    // ignore
+  }
+
   void fetch("/api/website/analytics/collect", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       ...input,
       sessionHash: sessionHash(),
+      referrer,
+      utmSource,
+      utmMedium,
+      utmCampaign,
     }),
     keepalive: true,
+    credentials: "same-origin",
   }).catch(() => {
     // ignore
   });

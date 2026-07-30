@@ -9,8 +9,10 @@ import {
   hasRecruitmentWidgetAccess,
   hasTicketWidgetAccess,
 } from "./permissions";
+import { hasTodayActivityWidgetAccess } from "./today-activity";
 
 export type DashboardWidgetId =
+  | "todayActivity"
   | "organizations"
   | "tickets"
   | "operations"
@@ -30,6 +32,13 @@ export const DASHBOARD_WIDGET_DEFINITIONS: Record<
   DashboardWidgetId,
   DashboardWidgetDefinition
 > = {
+  todayActivity: {
+    id: "todayActivity",
+    title: "فعالیت امروز",
+    description: "بازدید وب‌سایت، ثبت‌نام‌ها و تیکت‌های ایجادشده در روز جاری.",
+    href: "/dashboard",
+    linkLabel: "داشبورد",
+  },
   organizations: {
     id: "organizations",
     title: "نمای سازمان‌ها",
@@ -80,6 +89,7 @@ export const DASHBOARD_WIDGETS_BY_ROLE: Record<
   readonly DashboardWidgetId[]
 > = {
   SUPER_ADMIN: [
+    "todayActivity",
     "organizations",
     "tickets",
     "operations",
@@ -87,22 +97,23 @@ export const DASHBOARD_WIDGETS_BY_ROLE: Record<
     "payroll",
     "recruitment",
   ],
-  MANAGING_DIRECTOR: ["organizations", "tickets", "recruitment"],
+  MANAGING_DIRECTOR: ["todayActivity", "organizations", "tickets", "recruitment"],
   HR_MANAGER: ["payroll", "organizations"],
   FINANCE_MANAGER: ["finance", "payroll"],
   ACCOUNTANT: ["finance", "payroll"],
   OPERATIONS_MANAGER: ["operations"],
   FIELD_INSPECTOR: ["operations"],
-  CRM_SUPPORT_AGENT: ["tickets", "recruitment"],
-  DEPARTMENT_LEADER: [],
+  CRM_SUPPORT_AGENT: ["todayActivity", "tickets", "recruitment"],
+  DEPARTMENT_LEADER: ["todayActivity"],
   EXTERNAL_USER: [],
-  COLLABORATING_ENGINEER: ["tickets"],
+  COLLABORATING_ENGINEER: ["todayActivity", "tickets"],
 };
 
 const WIDGET_ACCESS: Record<
   DashboardWidgetId,
   (actor: Actor) => Promise<boolean>
 > = {
+  todayActivity: hasTodayActivityWidgetAccess,
   organizations: hasOrganizationWidgetAccess,
   tickets: hasTicketWidgetAccess,
   operations: hasOperationsWidgetAccess,

@@ -12,6 +12,7 @@ import { OrganizationOverview } from "@/components/dashboard/organization-overvi
 import { OperationsOverview } from "@/components/dashboard/operations-overview";
 import { PayrollOverview } from "@/components/dashboard/payroll-overview";
 import { TicketOverview } from "@/components/dashboard/ticket-overview";
+import { TodayActivityOverview } from "@/components/dashboard/today-activity-overview";
 import { PipelineCounters } from "@/components/recruitment/admin/pipeline-counters";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -97,6 +98,17 @@ export default async function DashboardPage() {
       {myDay ? <MyDayStrip snapshot={myDay} /> : null}
 
       {overview.widgets.map((widget) => {
+        if (widget.id === "todayActivity" && overview.todayActivity) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+            >
+              <TodayActivityOverview initial={overview.todayActivity} />
+            </DashboardSection>
+          );
+        }
         if (widget.id === "organizations" && overview.organizations) {
           return (
             <DashboardSection

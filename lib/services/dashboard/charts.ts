@@ -21,7 +21,12 @@ export type ChartDataset = {
 
 export type ChartReadySeries = {
   id: string;
-  kind: "payroll" | "finance" | "tickets" | "operations";
+  kind:
+    | "payroll"
+    | "finance"
+    | "tickets"
+    | "operations"
+    | "today_activity";
   labels: string[];
   datasets: ChartDataset[];
 };

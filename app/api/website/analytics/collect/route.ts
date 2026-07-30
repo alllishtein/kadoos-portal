@@ -12,7 +12,20 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const ipHash = hashWebsiteClientIp(getRequestClientIp(request));
-    await collectPublicAnalyticsEvent(body, ipHash);
+    const userAgent = request.headers.get("user-agent");
+    let siteHost: string | null = null;
+    try {
+      siteHost = new URL(request.url).hostname;
+    } catch {
+      siteHost = null;
+    }
+
+    await collectPublicAnalyticsEvent(body, {
+      ipHash,
+      userAgent,
+      cookieHeader: request.headers.get("cookie"),
+      siteHost,
+    });
     return NextResponse.json({ ok: true }, { status: 202 });
   } catch (error) {
     return websiteErrorResponse(error);

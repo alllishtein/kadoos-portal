@@ -223,6 +223,14 @@ export const APP_NAV_ITEMS: NavItem[] = [
     anyOf: ["audit.read"],
   },
   {
+    href: "/admin/analytics",
+    label: "تحلیل‌ها",
+    code: "AN-01",
+    enabled: true,
+    feature: "website",
+    anyOf: ["analytics.read"],
+  },
+  {
     href: "/admin/website/forms",
     label: "فرم‌ها",
     code: "W-F",

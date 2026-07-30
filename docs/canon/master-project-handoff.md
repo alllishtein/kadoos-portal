@@ -49,7 +49,7 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 | Daily Operations | Field missions, site visits, calendar, operational reports |
 | Payroll | Compensation, advances, periods, runs, payslips, reports |
 | Communications | Notifications platform + dispatch + delivery ops |
-| Insights | Role-composed dashboard KPIs and chart-ready DTOs |
+| Insights | Role-composed dashboard KPIs; ERP analytics page (`analytics.read`) over enriched website page views |
 | Discovery & Audit | Federated global search; `AuditEvent` global ledger |
 
 ### 1.3 Implemented scope (v1.0.0)
@@ -197,6 +197,7 @@ kadoos-portal/
 | CRM Admin | `lib/services/crm-admin/` | Org administration |
 | CRM visibility | `lib/services/crm/` | Shared actor/visibility primitives |
 | Dashboard | `lib/services/dashboard/` | Composition only — no second analytics DB |
+| ERP Analytics | `lib/services/analytics/` | Enriched `WebsiteAnalyticsEvent` aggregates; `analytics.read` |
 | Search | `lib/services/search/` | Federated discovery |
 | Audit | `lib/services/audit/` | Global `AuditEvent` ledger |
 | User Admin | `lib/services/user-admin/` | SUPER_ADMIN staff lifecycle |
@@ -365,11 +366,11 @@ Invalidation: domain mutations call `revalidateTag("dashboard", …)` / `revalid
 
 | | |
 |--|--|
-| **Purpose** | Role-composed KPIs over domain services |
-| **Capabilities** | Widget registry; domain aggregates; short-TTL cache; chart-ready DTOs (no chart library); summary API; accessible loading/empty UI |
-| **Important files** | `lib/services/dashboard/**`, `components/dashboard/**`, `app/(app)/dashboard/**`, `app/api/dashboard/summary/`, ADR-025 |
-| **Dependencies** | Tickets, finance, ops, payroll, org services — read-only composition |
-| **Extension points** | Registry widgets; chart library later without changing DTOs |
+| **Purpose** | Role-composed KPIs over domain services; optional ERP marketing-traffic analytics |
+| **Capabilities** | Widget registry; domain aggregates; short-TTL cache; chart DTOs + recharts; summary API; **Today’s Activity (ADR-042)**; **ERP `/admin/analytics` (ADR-043)** gated by catalog permission **`analytics.read`** (Option A — full page + org-wide signup/ticket aggregates when granted) |
+| **Important files** | `lib/services/dashboard/**`, `components/dashboard/**`, `app/(app)/dashboard/**`, `app/api/dashboard/summary/`, `lib/services/analytics/**`, `components/analytics/**`, `app/(app)/admin/analytics/**`, `app/api/admin/analytics/`, ADR-025/026/042/043 |
+| **Dependencies** | Tickets, finance, ops, payroll, org services — read-only composition; website `WebsiteAnalyticsEvent` for page views |
+| **Extension points** | Registry widgets; analytics series; raw-UA retention/purge (documented debt) |
 
 ### 4.9 Search (Global Search & Discovery)
 
@@ -509,7 +510,7 @@ Four structured performance sprints completed **2026-07-18**. Architecture was p
 
 ### SUPER_ADMIN
 
-- Full product access including audit feed/export, notification delivery ops, user admin, template admin
+- Full product access including audit feed/export, notification delivery ops, user admin, template admin, and ERP analytics (`analytics.read` via full catalog)
 - Global search audit hits are SUPER_ADMIN-only
 
 ### Audit
