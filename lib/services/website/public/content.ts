@@ -69,7 +69,7 @@ function mapDbPostToBlog(post: {
     title: post.title,
     summary: post.summary,
     body: asStringArray(post.body),
-    author: post.author?.name ?? "گروه مهندسی کادوس",
+    author: post.author?.name ?? "گروه مهندسین کادوس",
     publishDateIso: (post.publishedAt ?? new Date()).toISOString(),
     publishDateLabel: formatJalaliFallback(post.publishedAt),
     coverLabel: post.coverLabel ?? "تصویر مطلب",

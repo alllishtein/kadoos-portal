@@ -1,5 +1,6 @@
 import type {
   TicketEventType,
+  TicketPriority,
   TicketSource,
   TicketStatus,
 } from "@prisma/client";
@@ -8,6 +9,13 @@ export const TICKET_STATUS_LABELS_FA: Record<TicketStatus, string> = {
   OPEN: "باز",
   PENDING: "در انتظار",
   CLOSED: "بسته",
+};
+
+export const TICKET_PRIORITY_LABELS_FA: Record<TicketPriority, string> = {
+  LOW: "کم",
+  NORMAL: "عادی",
+  HIGH: "بالا",
+  URGENT: "فوری",
 };
 
 export const TICKET_SOURCE_LABELS_FA: Record<TicketSource, string> = {

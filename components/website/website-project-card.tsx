@@ -8,7 +8,6 @@ type WebsiteProjectCardProps = {
   className?: string;
   /**
    * When true, wraps card in `/projects/[slug]` link.
-   * Reserved for a later sprint — keep false for now.
    */
   linkToDetail?: boolean;
 };

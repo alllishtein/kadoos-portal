@@ -5,8 +5,9 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { SITE_FEATURE_KEYS } from "@/lib/constants/site-features";
-import { resolvePermissionSet } from "@/lib/auth/permissions/resolve";
 import { getCurrentUser } from "@/lib/auth/session";
+import { resolvePermissionSet } from "@/lib/auth/permissions/resolve";
+import { canAccessWebsiteCmsAsync } from "@/lib/services/website/permissions";
 import { getMessengerUnreadCountForRequest } from "@/lib/services/messenger/request-cache";
 import { getEnabledSiteFeatures } from "@/lib/services/site-features";
 import { getUnreadCountForRequest } from "@/lib/services/notifications/request-cache";
@@ -27,6 +28,11 @@ export default async function AppLayout({
     ...(await resolvePermissionSet({ id, role, appRoleId })),
   ];
   const isSuperAdmin = role === "SUPER_ADMIN";
+  const websiteCmsAccess = await canAccessWebsiteCmsAsync({
+    id,
+    role,
+    appRoleId,
+  });
   const enabledFeatures = isSuperAdmin
     ? [...SITE_FEATURE_KEYS]
     : [...(await getEnabledSiteFeatures())];
@@ -43,6 +49,7 @@ export default async function AppLayout({
             permissions={permissions}
             enabledFeatures={enabledFeatures}
             isSuperAdmin={isSuperAdmin}
+            websiteCmsAccess={websiteCmsAccess}
             messengerUnreadCount={messengerUnreadCount}
           />
           <div className="flex min-w-0 flex-1 flex-col">

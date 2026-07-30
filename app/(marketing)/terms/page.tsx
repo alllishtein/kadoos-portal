@@ -1,19 +1,13 @@
-import { WebsitePlaceholderPage } from "@/components/website/website-placeholder-page";
+import { LegalPageView } from "@/components/website/legal/legal-page-view";
 import { buildWebsiteMetadata } from "@/lib/website/seo";
+import { termsPageContent } from "@/lib/website/legal-content";
 
 export const metadata = buildWebsiteMetadata({
-  title: "شرایط استفاده",
-  description: "شرایط استفاده از وب‌سایت.",
+  title: termsPageContent.title,
+  description: termsPageContent.description,
   path: "/terms",
 });
 
 export default function Page() {
-  return (
-    <WebsitePlaceholderPage
-      title="شرایط استفاده"
-      description="شرایط استفاده از وب‌سایت."
-      code="TRM"
-      breadcrumbLabel="شرایط استفاده"
-    />
-  );
+  return <LegalPageView content={termsPageContent} />;
 }

@@ -16,18 +16,32 @@ import {
   TicketServiceError,
   createTicket,
   reassignTicket,
+  updateTicketMeta,
   updateTicketStatus,
 } from "@/lib/services/tickets/tickets";
+import { bulkTicketAction } from "@/lib/services/tickets/bulk";
 import type {
   AddTicketReplyInput,
+  BulkTicketActionInput,
   CreateTicketInput,
   ReassignTicketInput,
+  UpdateTicketMetaInput,
   UpdateTicketStatusInput,
 } from "@/lib/validations/tickets";
 
 export type TicketActionResult =
   | { ok: true }
   | { ok: true; ticketId: string }
+  | { ok: false; code: string; message: string };
+
+export type BulkTicketActionResult =
+  | {
+      ok: true;
+      total: number;
+      succeeded: number;
+      failed: number;
+      failures: Array<{ id: string; code: string; message: string }>;
+    }
   | { ok: false; code: string; message: string };
 
 const ERROR_MESSAGES_FA: Record<string, string> = {
@@ -135,5 +149,48 @@ export async function reassignTicketAction(
     return { ok: true };
   } catch (error) {
     return mapError(error);
+  }
+}
+
+export async function updateTicketMetaAction(
+  ticketId: string,
+  raw: UpdateTicketMetaInput,
+): Promise<TicketActionResult> {
+  try {
+    const actor = await getActor();
+    if (!(await canReassignTicket(actor))) {
+      return { ok: false, code: "FORBIDDEN", message: faMessage("FORBIDDEN") };
+    }
+    await updateTicketMeta(actor, ticketId, raw);
+    revalidateTicketPaths(ticketId);
+    return { ok: true };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function bulkTicketActionAction(
+  raw: BulkTicketActionInput,
+): Promise<BulkTicketActionResult> {
+  try {
+    const actor = await getActor();
+    const result = await bulkTicketAction(actor, raw);
+    revalidateTicketPaths();
+    return {
+      ok: true,
+      total: result.total,
+      succeeded: result.succeeded,
+      failed: result.failed.length,
+      failures: result.failed,
+    };
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return { ok: false, code: "UNAUTHORIZED", message: faMessage("UNAUTHORIZED") };
+    }
+    if (error instanceof TicketServiceError) {
+      return { ok: false, code: error.code, message: faMessage(error.code) };
+    }
+    console.error("[tickets.bulkAction]", error);
+    return { ok: false, code: "INTERNAL", message: faMessage("INTERNAL") };
   }
 }

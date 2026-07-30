@@ -2,6 +2,12 @@ import type { MetadataRoute } from "next";
 
 import { prisma } from "@/lib/db/prisma";
 import {
+  getPublicProjectSlugs,
+} from "@/lib/services/website/projects-loader";
+import {
+  getPublicServiceSlugs,
+} from "@/lib/services/website/services-loader";
+import {
   getWebsiteOrigin,
   getWebsiteSitemapEntries,
   toAbsoluteUrl,
@@ -70,7 +76,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: page.updatedAt ?? page.publishedAt ?? undefined,
     }));
 
-    return [...staticEntries, ...postEntries, ...landingEntries];
+    const [serviceSlugs, projectSlugs] = await Promise.all([
+      getPublicServiceSlugs(),
+      getPublicProjectSlugs(),
+    ]);
+
+    const serviceEntries = serviceSlugs.map((slug) => ({
+      url: toAbsoluteUrl(`/services/${slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    }));
+
+    const projectEntries = projectSlugs.map((slug) => ({
+      url: toAbsoluteUrl(`/projects/${slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    }));
+
+    return [
+      ...staticEntries,
+      ...postEntries,
+      ...landingEntries,
+      ...serviceEntries,
+      ...projectEntries,
+    ];
   } catch (error) {
     websiteLog("warn", "sitemap.cms_fallback", {
       message: error instanceof Error ? error.message : "unknown",

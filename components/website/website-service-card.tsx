@@ -10,7 +10,6 @@ type WebsiteServiceCardProps = {
   className?: string;
   /**
    * When true, card links to `/services/[slug]`.
-   * Reserved for a later sprint — keep false for now.
    */
   linkToDetail?: boolean;
 };

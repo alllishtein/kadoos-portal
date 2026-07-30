@@ -22,6 +22,7 @@ export type WebsiteHeaderUser = {
 
 type WebsiteHeaderProps = {
   user: WebsiteHeaderUser | null;
+  cmsAdminHref?: string | null;
   primaryNav?: PublicNavLink[];
   moreNav?: PublicNavLink[];
 };
@@ -38,6 +39,7 @@ function isActivePath(pathname: string, href: string) {
  */
 export function WebsiteHeader({
   user,
+  cmsAdminHref = null,
   primaryNav = WEBSITE_PRIMARY_NAV,
   moreNav = WEBSITE_MORE_NAV,
 }: WebsiteHeaderProps) {
@@ -90,7 +92,7 @@ export function WebsiteHeader({
             {"// KADOOS ENG"}
           </p>
           <Link href="/" className="block truncate text-base font-bold text-ink sm:text-lg">
-            گروه مهندسی کادوس
+            گروه مهندسین کادوس
           </Link>
         </div>
 
@@ -170,6 +172,11 @@ export function WebsiteHeader({
 
           {user ? (
             <div className="hidden items-center gap-2 sm:flex">
+              {cmsAdminHref ? (
+                <WebsiteButton href={cmsAdminHref} variant="ghost" size="sm">
+                  مدیریت وب‌سایت
+                </WebsiteButton>
+              ) : null}
               <WebsiteButton href="/dashboard" variant="portal" size="sm">
                 پرتال
               </WebsiteButton>
@@ -253,6 +260,11 @@ export function WebsiteHeader({
           </WebsiteButton>
           {user ? (
             <>
+              {cmsAdminHref ? (
+                <WebsiteButton href={cmsAdminHref} variant="ghost" className="w-full">
+                  مدیریت وب‌سایت
+                </WebsiteButton>
+              ) : null}
               <WebsiteButton href="/dashboard" variant="portal" className="w-full">
                 ورود به پرتال
               </WebsiteButton>

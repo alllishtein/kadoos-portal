@@ -33,7 +33,7 @@ export default async function LandingPage({ params }: Props) {
     <>
       <WebsiteHero
         brandFirst
-        brand="گروه مهندسی کادوس"
+        brand="گروه مهندسین کادوس"
         eyebrow={content.hero.eyebrow}
         title={content.hero.title}
         description={content.hero.description}

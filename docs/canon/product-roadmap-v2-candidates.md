@@ -64,7 +64,7 @@ Ship between larger programs; low effort, high polish:
 |---|---------|-----|
 | 1 | Ticket due date + priority chips | Foundation for SLA; sort/filter immediately useful |
 | 2 | Dashboard “My day” strip | Assigned tickets, today’s visits, overdue missions |
-| 3 | Bulk ticket actions | Multi-select status / reassign / close |
+| 3 | Bulk ticket actions | Multi-select status / reassign / close — **shipped** (`docs/features/tickets/bulk-ticket-actions.md`) |
 | 4 | Saved filters / views | Tickets, finance, ops (local or persisted) |
 | 5 | Company reactivation UI | Soft deactivate exists; reactivate gap |
 | 6 | Daily notification digest | One SMS/email summary instead of noise |

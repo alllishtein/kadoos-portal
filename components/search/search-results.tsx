@@ -62,8 +62,12 @@ type SearchResultsProps = {
   loading?: boolean;
   selectedIndex?: number;
   onSelect?: (index: number) => void;
-  onOpen?: () => void;
+  onOpen?: (hit: SearchHit) => void;
   className?: string;
+  pinned?: SearchHit[];
+  recent?: SearchHit[];
+  pinnedKeys?: Set<string>;
+  onTogglePin?: (hit: SearchHit) => void;
 };
 
 export function SearchResults({
@@ -74,6 +78,10 @@ export function SearchResults({
   onSelect,
   onOpen,
   className,
+  pinned = [],
+  recent = [],
+  pinnedKeys,
+  onTogglePin,
 }: SearchResultsProps) {
   if (loading) {
     return (
@@ -88,14 +96,57 @@ export function SearchResults({
   }
 
   if (!query || query.trim().length < 2) {
+    if (pinned.length === 0 && recent.length === 0) {
+      return (
+        <div className={`px-4 py-10 text-center ${className ?? ""}`}>
+          <p className="text-sm font-medium text-ink">
+            حداقل دو نویسه وارد کنید
+          </p>
+          <p className="mt-1 text-xs text-ink-soft">
+            نام، شماره، کد پروژه یا شناسه دقیق قابل جستجو است. نتایج اخیر و
+            سنجاق‌شده اینجا نمایش داده می‌شوند.
+          </p>
+        </div>
+      );
+    }
+
+    const historyGroups = [
+      pinned.length > 0
+        ? { key: "pinned", label: "سنجاق‌شده", hits: pinned }
+        : null,
+      recent.length > 0
+        ? { key: "recent", label: "اخیراً بازدید شده", hits: recent }
+        : null,
+    ].filter((group): group is { key: string; label: string; hits: SearchHit[] } =>
+      group != null,
+    );
+
+    const indexedGroups = historyGroups.map((group, index) => ({
+      ...group,
+      startIndex: historyGroups
+        .slice(0, index)
+        .reduce((total, prior) => total + prior.hits.length, 0),
+    }));
+
     return (
-      <div className={`px-4 py-10 text-center ${className ?? ""}`}>
-        <p className="text-sm font-medium text-ink">
-          حداقل دو نویسه وارد کنید
-        </p>
-        <p className="mt-1 text-xs text-ink-soft">
-          نام، شماره، کد پروژه یا شناسه دقیق قابل جستجو است.
-        </p>
+      <div
+        role={onSelect ? "listbox" : undefined}
+        aria-label={onSelect ? "نتایج اخیر و سنجاق‌شده" : undefined}
+        className={className}
+      >
+        {indexedGroups.map((group) => (
+          <SearchGroup
+            key={group.key}
+            label={group.label}
+            hits={group.hits}
+            startIndex={onSelect ? group.startIndex : undefined}
+            selectedIndex={selectedIndex}
+            onSelect={onSelect}
+            onOpen={onOpen}
+            pinnedKeys={pinnedKeys}
+            onTogglePin={onTogglePin}
+          />
+        ))}
       </div>
     );
   }
@@ -137,6 +188,8 @@ export function SearchResults({
           selectedIndex={selectedIndex}
           onSelect={onSelect}
           onOpen={onOpen}
+          pinnedKeys={pinnedKeys}
+          onTogglePin={onTogglePin}
         />
       ))}
     </div>

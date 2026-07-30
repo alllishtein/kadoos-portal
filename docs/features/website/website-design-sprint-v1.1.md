@@ -31,7 +31,7 @@ Implementation begins only after explicit approval of this document.
 
 ## 1.1 Role of the Website
 
-The Website is the public digital presence of **گروه مهندسی کادوس (Kadoos Engineering Group)**.
+The Website is the public digital presence of **گروه مهندسین کادوس (Kadoos Engineering Group)**.
 
 It exists to:
 
@@ -297,7 +297,7 @@ For each page: purpose, audience, primary CTA, required content, future integrat
 
 **Principles**
 
-- Brand name is a hero-level signal on Home; in header it remains the primary wordmark (گروه مهندسی کادوس) with mono eyebrow `// KADOOS ENG`
+- Brand name is a hero-level signal on Home; in header it remains the primary wordmark (گروه مهندسین کادوس) with mono eyebrow `// KADOOS ENG`
 - Header is marketing chrome, not ERP chrome — no ticket/finance/payroll links
 - Prefer calm hairline borders and blueprint tokens over card-heavy SaaS bars
 
@@ -597,7 +597,7 @@ Locale: **Persian primary**. English names (`nameEn`) optional in meta for SEO w
 | **Media** | One dominant site/engineering photograph or film still |
 | **Icons** | Line / blueprint motifs; sparse |
 | **CTA** | Services primary; Careers secondary; Login tertiary |
-| **SEO** | Title: شرکت / گروه مهندسی کادوس؛ description of core disciplines; Open Graph image |
+| **SEO** | Title: شرکت / گروه مهندسین کادوس؛ description of core disciplines; Open Graph image |
 
 ## 6.2 About
 

@@ -108,8 +108,8 @@ export async function getPublicFooterMenus(): Promise<PublicFooterMenus> {
       loadMenuItems("FOOTER_CONTENT"),
       loadMenuItems("FOOTER_CONNECT"),
       getWebsiteSettingJson<Record<string, string>>("socialLinks", {}),
-      getWebsiteSettingJson<string>("footerCopyright", "© گروه مهندسی کادوس"),
-      getWebsiteSettingJson<string>("companyName", "گروه مهندسی کادوس"),
+      getWebsiteSettingJson<string>("footerCopyright", "© گروه مهندسین کادوس"),
+      getWebsiteSettingJson<string>("companyName", "گروه مهندسین کادوس"),
     ]);
 
   const company = mapItems(companyItems);
@@ -122,8 +122,8 @@ export async function getPublicFooterMenus(): Promise<PublicFooterMenus> {
     content: content.length > 0 ? content : WEBSITE_FOOTER_CONTENT,
     connect: connect.length > 0 ? connect : WEBSITE_FOOTER_CONNECT,
     socialLinks,
-    copyright: typeof copyright === "string" ? copyright : "© گروه مهندسی کادوس",
-    companyName: typeof companyName === "string" ? companyName : "گروه مهندسی کادوس",
+    copyright: typeof copyright === "string" ? copyright : "© گروه مهندسین کادوس",
+    companyName: typeof companyName === "string" ? companyName : "گروه مهندسین کادوس",
     source: hasCms ? "cms" : "static",
   };
 }

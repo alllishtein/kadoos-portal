@@ -1,5 +1,6 @@
 import type {
   Prisma,
+  TicketPriority,
   TicketSource,
   TicketStatus,
 } from "@prisma/client";
@@ -10,6 +11,8 @@ export type TicketCreateData = {
   subject: string;
   body: string;
   status?: TicketStatus;
+  priority?: TicketPriority;
+  dueAt?: Date | null;
   source: TicketSource;
   departmentId: string;
   createdById: string;
@@ -59,6 +62,8 @@ export async function createTicketRecord(db: DbClient, data: TicketCreateData) {
       subject: data.subject,
       body: data.body,
       status: data.status ?? "OPEN",
+      priority: data.priority ?? "NORMAL",
+      dueAt: data.dueAt ?? null,
       source: data.source,
       departmentId: data.departmentId,
       createdById: data.createdById,
@@ -79,11 +84,15 @@ export async function findTicketById(db: DbClient, id: string) {
 export async function findTickets(
   db: DbClient,
   where: Prisma.TicketWhereInput,
-  options?: { skip?: number; take?: number },
+  options?: {
+    skip?: number;
+    take?: number;
+    orderBy?: Prisma.TicketOrderByWithRelationInput | Prisma.TicketOrderByWithRelationInput[];
+  },
 ) {
   return db.ticket.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy: options?.orderBy ?? { createdAt: "desc" },
     skip: options?.skip,
     take: options?.take ?? 50,
     include: {

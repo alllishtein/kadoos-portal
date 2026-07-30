@@ -1,4 +1,4 @@
-import { TicketSource, TicketStatus } from "@prisma/client";
+import { TicketSource, TicketStatus, TicketPriority } from "@prisma/client";
 import { z } from "zod";
 
 export const createTicketSchema = z.object({
@@ -15,6 +15,13 @@ export const createTicketSchema = z.object({
   companyId: z.string().cuid().optional().nullable(),
   cooperationSubmissionId: z.string().cuid().optional().nullable(),
   assignedToId: z.string().cuid().optional().nullable(),
+  priority: z.nativeEnum(TicketPriority).optional(),
+  dueAt: z.string().trim().optional().nullable(),
+});
+
+export const updateTicketMetaSchema = z.object({
+  priority: z.nativeEnum(TicketPriority).optional(),
+  dueAt: z.string().trim().optional().nullable(),
 });
 
 export const updateTicketStatusSchema = z.object({
@@ -28,6 +35,30 @@ export const reassignTicketSchema = z.object({
   assignedToId: z.string().cuid().optional().nullable(),
 });
 
+const bulkTicketIdsSchema = z
+  .array(z.string().cuid())
+  .min(1, "حداقل یک تیکت انتخاب کنید.")
+  .max(50, "حداکثر ۵۰ تیکت در هر عملیات.");
+
+export const bulkTicketActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("SET_STATUS"),
+    ticketIds: bulkTicketIdsSchema,
+    status: z.nativeEnum(TicketStatus),
+    markResolvedEvent: z.boolean().optional(),
+  }),
+  z.object({
+    action: z.literal("REASSIGN"),
+    ticketIds: bulkTicketIdsSchema,
+    departmentId: z.string().cuid().optional(),
+    assignedToId: z.string().cuid().optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("CLOSE"),
+    ticketIds: bulkTicketIdsSchema,
+  }),
+]);
+
 export const addTicketReplySchema = z.object({
   body: z.string().trim().min(1).max(10_000),
   attachmentPath: z.string().min(1).max(500).optional().nullable(),
@@ -35,6 +66,8 @@ export const addTicketReplySchema = z.object({
 });
 
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
+export type UpdateTicketMetaInput = z.infer<typeof updateTicketMetaSchema>;
 export type UpdateTicketStatusInput = z.infer<typeof updateTicketStatusSchema>;
 export type ReassignTicketInput = z.infer<typeof reassignTicketSchema>;
+export type BulkTicketActionInput = z.infer<typeof bulkTicketActionSchema>;
 export type AddTicketReplyInput = z.infer<typeof addTicketReplySchema>;

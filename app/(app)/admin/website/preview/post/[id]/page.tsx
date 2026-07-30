@@ -53,7 +53,7 @@ export default async function WebsitePostPreviewPage({ params }: Props) {
     title: post.title,
     summary: post.summary,
     body,
-    author: post.author?.name ?? "گروه مهندسی کادوس",
+    author: post.author?.name ?? "گروه مهندسین کادوس",
     publishDateIso,
     publishDateLabel: new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
       year: "numeric",

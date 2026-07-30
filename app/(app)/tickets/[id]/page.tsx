@@ -5,6 +5,11 @@ import { notFound } from "next/navigation";
 import { ReassignForm } from "@/components/tickets/reassign-form";
 import { ReplyForm } from "@/components/tickets/reply-form";
 import { StatusForm } from "@/components/tickets/status-form";
+import { TicketMetaForm } from "@/components/tickets/ticket-meta-form";
+import {
+  isTicketOverdue,
+  TicketPriorityBadge,
+} from "@/components/tickets/ticket-priority-badge";
 import { TicketReplies } from "@/components/tickets/ticket-replies";
 import { TicketStatusBadge } from "@/components/tickets/ticket-status-badge";
 import { TicketTimeline } from "@/components/tickets/ticket-timeline";
@@ -99,6 +104,15 @@ export default async function TicketDetailPage({ params }: PageProps) {
 
       <div className="flex flex-wrap items-center gap-2">
         <TicketStatusBadge status={ticket.status} />
+        <TicketPriorityBadge priority={ticket.priority} />
+        {ticket.dueAt ? (
+          <span
+            className={`text-xs ${isTicketOverdue(ticket.dueAt) ? "text-signal" : "text-ink-soft"}`}
+            data-latin-nums="true"
+          >
+            موعد: {formatTicketDate(ticket.dueAt)}
+          </span>
+        ) : null}
         <span className="text-xs text-ink-soft">
           {TICKET_SOURCE_LABELS_FA[ticket.source]}
         </span>
@@ -167,6 +181,19 @@ export default async function TicketDetailPage({ params }: PageProps) {
                 {"// STATUS"}
               </h2>
               <StatusForm ticketId={ticket.id} currentStatus={ticket.status} />
+            </div>
+          ) : null}
+
+          {showReassign ? (
+            <div className="border border-ink/20 p-4">
+              <h2 className="mb-3 font-mono text-[10px] tracking-wider text-ink-soft" data-latin-nums="true">
+                {"// META"}
+              </h2>
+              <TicketMetaForm
+                ticketId={ticket.id}
+                priority={ticket.priority}
+                dueAt={ticket.dueAt ? ticket.dueAt.toISOString().slice(0, 10) : null}
+              />
             </div>
           ) : null}
 

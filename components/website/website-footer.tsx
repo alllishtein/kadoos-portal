@@ -52,8 +52,8 @@ type WebsiteFooterProps = {
  * Link columns resolve from CMS Menu Builder with static fallback.
  */
 export function WebsiteFooter({
-  companyName = "گروه مهندسی کادوس",
-  copyright = "© گروه مهندسی کادوس",
+  companyName = "گروه مهندسین کادوس",
+  copyright = "© گروه مهندسین کادوس",
   companyLinks = WEBSITE_FOOTER_COMPANY,
   contentLinks = WEBSITE_FOOTER_CONTENT,
   connectLinks = WEBSITE_FOOTER_CONNECT,

@@ -1,7 +1,8 @@
-import { TicketSource, type Prisma, type TicketStatus } from "@prisma/client";
+import { TicketSource, type Prisma, type TicketPriority, type TicketStatus } from "@prisma/client";
 
 import { DEPARTMENT_SLUGS } from "@/lib/constants/departments";
 import { prisma } from "@/lib/db/prisma";
+import { parseDayBound } from "@/lib/utils/parse-day-bound";
 import {
   canCreateTicket,
   canMutateTicketStatus,
@@ -13,9 +14,11 @@ import {
 import {
   createTicketSchema,
   reassignTicketSchema,
+  updateTicketMetaSchema,
   updateTicketStatusSchema,
   type CreateTicketInput,
   type ReassignTicketInput,
+  type UpdateTicketMetaInput,
   type UpdateTicketStatusInput,
 } from "@/lib/validations/tickets";
 
@@ -109,6 +112,8 @@ export async function createTicketInTransaction(
     subject: input.subject,
     body: input.body,
     source: input.source ?? TicketSource.MANUAL,
+    priority: input.priority,
+    dueAt: input.dueAt ? parseDayBound(input.dueAt, true) : null,
     departmentId,
     createdById: actor.id,
     assignedToId,
@@ -155,6 +160,8 @@ export async function listTickets(
     take?: number;
     q?: string;
     status?: TicketStatus;
+    priority?: TicketPriority;
+    sort?: "created" | "due" | "priority";
   },
 ) {
   const visibility = await ticketWhereForRole(actor);
@@ -162,6 +169,10 @@ export async function listTickets(
 
   if (options?.status) {
     and.push({ status: options.status });
+  }
+
+  if (options?.priority) {
+    and.push({ priority: options.priority });
   }
 
   const q = options?.q?.trim();
@@ -177,9 +188,62 @@ export async function listTickets(
 
   const where: Prisma.TicketWhereInput =
     and.length === 1 ? and[0]! : { AND: and };
+
+  const orderBy =
+    options?.sort === "due"
+      ? [{ dueAt: "asc" as const }, { priority: "desc" as const }]
+      : options?.sort === "priority"
+        ? [{ priority: "desc" as const }, { createdAt: "desc" as const }]
+        : { createdAt: "desc" as const };
+
   return findTickets(prisma, where, {
     skip: options?.skip,
     take: options?.take,
+    orderBy,
+  });
+}
+
+export async function updateTicketMeta(
+  actor: Actor,
+  ticketId: string,
+  raw: UpdateTicketMetaInput,
+) {
+  if (!(await canReassignTicket(actor))) {
+    throw new TicketServiceError("Cannot update ticket meta", "FORBIDDEN");
+  }
+
+  const parsed = updateTicketMetaSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new TicketServiceError("Invalid ticket meta input", "VALIDATION");
+  }
+
+  if (parsed.data.priority === undefined && parsed.data.dueAt === undefined) {
+    throw new TicketServiceError("Nothing to update", "VALIDATION");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const ticket = await findTicketById(tx, ticketId);
+    if (!ticket) {
+      throw new TicketServiceError("Ticket not found", "NOT_FOUND");
+    }
+    if (!(await canViewTicket(actor, ticket))) {
+      throw new TicketServiceError("Forbidden", "FORBIDDEN");
+    }
+
+    await updateTicketRecord(tx, ticketId, {
+      ...(parsed.data.priority !== undefined
+        ? { priority: parsed.data.priority }
+        : {}),
+      ...(parsed.data.dueAt !== undefined
+        ? {
+            dueAt: parsed.data.dueAt
+              ? parseDayBound(parsed.data.dueAt, true)
+              : null,
+          }
+        : {}),
+    });
+
+    return findTicketById(tx, ticketId);
   });
 }
 

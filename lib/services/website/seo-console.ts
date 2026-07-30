@@ -140,15 +140,7 @@ export async function runWebsiteSeoScan(actor: Actor) {
     const slug = path === "/" ? "home" : path.slice(1);
     if (slug.includes("/")) continue;
     if (!systemSlugs.has(slug) && path !== "/site-search") {
-      // skip — static fallback is intentional; only note privacy/terms placeholders
-      if (path === "/privacy" || path === "/terms") {
-        issues.push({
-          kind: "OTHER",
-          severity: "info",
-          path,
-          message: `صفحه ${path} هنوز placeholder است — محتوای CMS توصیه می‌شود`,
-        });
-      }
+      continue;
     }
   }
 

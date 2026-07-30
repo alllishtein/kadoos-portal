@@ -8,7 +8,9 @@ type SearchGroupProps = {
   startIndex?: number;
   selectedIndex?: number;
   onSelect?: (index: number) => void;
-  onOpen?: () => void;
+  onOpen?: (hit: SearchHit) => void;
+  pinnedKeys?: Set<string>;
+  onTogglePin?: (hit: SearchHit) => void;
 };
 
 export function SearchGroup({
@@ -18,6 +20,8 @@ export function SearchGroup({
   selectedIndex,
   onSelect,
   onOpen,
+  pinnedKeys,
+  onTogglePin,
 }: SearchGroupProps) {
   if (hits.length === 0) return null;
 
@@ -39,6 +43,8 @@ export function SearchGroup({
               selected={index != null && selectedIndex === index}
               onSelect={onSelect}
               onOpen={onOpen}
+              pinned={pinnedKeys?.has(`${hit.type}:${hit.id}`)}
+              onTogglePin={onTogglePin}
             />
           );
         })}

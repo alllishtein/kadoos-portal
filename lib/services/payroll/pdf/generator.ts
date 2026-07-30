@@ -112,7 +112,7 @@ export async function generatePayslipPdf(
   const left = 48;
   let y = 48;
 
-  const company = input.companyName ?? "گروه مهندسی کادوس";
+  const company = input.companyName ?? "گروه مهندسین کادوس";
   writeRight(doc, company, right, y, { fontSize: 16, width: 320 });
   y += 28;
   writeRight(doc, "فیش حقوقی کارکنان", right, y, { fontSize: 13, width: 320 });

@@ -8,6 +8,7 @@ import { assignProjectMember } from "@/lib/services/crm-admin/assignments/assign
 import { unassignProjectMember } from "@/lib/services/crm-admin/assignments/unassign";
 import { createCompany } from "@/lib/services/crm-admin/companies/create";
 import { deactivateCompany } from "@/lib/services/crm-admin/companies/deactivate";
+import { reactivateCompany } from "@/lib/services/crm-admin/companies/reactivate";
 import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { updateCompany } from "@/lib/services/crm-admin/companies/update";
 import { createDepartment } from "@/lib/services/crm-admin/departments/create";
@@ -39,6 +40,9 @@ function conflictFa(message: string): string {
   }
   if (message.includes("already inactive")) {
     return "این مورد از قبل غیرفعال است.";
+  }
+  if (message.includes("already active")) {
+    return "این مورد از قبل فعال است.";
   }
   if (message.includes("active assignments")) {
     return "امکان غیرفعال‌سازی پروژه نیست — تخصیص فعال وجود دارد.";
@@ -176,6 +180,17 @@ export async function deactivateCompanyAction(id: string) {
   try {
     const a = await actor();
     const data = await deactivateCompany(a, id);
+    revalidateOrganizations({ companyId: id });
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function reactivateCompanyAction(id: string) {
+  try {
+    const a = await actor();
+    const data = await reactivateCompany(a, id);
     revalidateOrganizations({ companyId: id });
     return { ok: true as const, data };
   } catch (error) {

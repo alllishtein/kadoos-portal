@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const SITE_NAME = "گروه مهندسی کادوس";
+const SITE_NAME = "گروه مهندسین کادوس";
 const DEFAULT_DESCRIPTION =
-  "وب‌سایت رسمی گروه مهندسی کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و ارتباط با ما.";
+  "وب‌سایت رسمی گروه مهندسین کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و ارتباط با ما.";
 const TWITTER_HANDLE = "@kadoos";
 
 export type WebsitePageMetaInput = {

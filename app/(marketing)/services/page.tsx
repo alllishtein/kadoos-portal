@@ -6,7 +6,7 @@ export async function generateMetadata() {
     pageSlug: "services",
     title: "خدمات",
     description:
-      "خدمات مهندسی، اجرا و مدیریت پروژه گروه مهندسی کادوس — کاتالوگ خدمات عمومی.",
+      "خدمات مهندسی، اجرا و مدیریت پروژه گروه مهندسین کادوس — کاتالوگ خدمات عمومی.",
     path: "/services",
   });
 }

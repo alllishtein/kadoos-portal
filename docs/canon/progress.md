@@ -601,6 +601,10 @@ kickoff — plan/ADR still required per feature).
 
 **Suggested bands:** Now = #1 → #3 → #5 · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
 
-**Quick wins (10):** ticket due/priority chips · dashboard “My day” · bulk ticket actions · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages · search recent/pinned.
+**Quick wins (10):** ticket due/priority chips · dashboard “My day” · **bulk ticket actions ✓** · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages · search recent/pinned.
+
+**Also shipped (extended quick wins):** finance ledger CSV shortcut · notification delivery CSV · CMS nav membership · service/project slug detail pages · WebsiteRedirect middleware enforcement.
+
+See `docs/features/tickets/bulk-ticket-actions.md` for bulk actions.
 
 Also see: `docs/canon/project-spec.md` §3 Future · `docs/canon/implementation-plan.md` · `docs/canon/master-project-handoff.md` §10 · `docs/canon/project-dna.md` §9.

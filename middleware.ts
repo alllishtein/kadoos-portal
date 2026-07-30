@@ -2,11 +2,12 @@ import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
 import { authConfig } from "@/auth.config";
+import { lookupWebsiteRedirect } from "@/lib/website/middleware-redirects";
 import { isWebsitePublicPath } from "@/lib/website/routes";
 
 const { auth } = NextAuth(authConfig);
 
-export default auth((req) => {
+export default auth(async (req) => {
   const { pathname } = req.nextUrl;
   const isLoggedIn = !!req.auth;
 
@@ -17,6 +18,14 @@ export default auth((req) => {
   // Public health probe for load balancers (no session required).
   if (pathname === "/api/health") {
     return NextResponse.next();
+  }
+
+  const redirectRule = await lookupWebsiteRedirect(pathname, req.nextUrl.origin);
+  if (redirectRule && redirectRule.fromPath !== redirectRule.toPath) {
+    const target = req.nextUrl.clone();
+    target.pathname = redirectRule.toPath;
+    target.search = "";
+    return NextResponse.redirect(target, redirectRule.statusCode);
   }
 
   // Do not bounce /login based on the edge JWT alone. Node `auth()` (with DB

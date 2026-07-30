@@ -13,6 +13,8 @@ type Props = {
   /** Enabled site feature keys (SUPER_ADMIN sees all). */
   enabledFeatures: string[];
   isSuperAdmin?: boolean;
+  /** Website CMS membership or RBAC website access (not role-only). */
+  websiteCmsAccess?: boolean;
   messengerUnreadCount?: number;
 };
 
@@ -20,6 +22,7 @@ export function AppSidebar({
   permissions,
   enabledFeatures,
   isSuperAdmin = false,
+  websiteCmsAccess = false,
   messengerUnreadCount = 0,
 }: Props) {
   const pathname = usePathname();
@@ -41,9 +44,14 @@ export function AppSidebar({
         {APP_NAV_ITEMS.map((item) => {
           const roleAllowed =
             !item.anyOf || item.anyOf.some((key) => set.has(key));
+          const websiteNavAllowed =
+            item.href.startsWith("/admin/website") && websiteCmsAccess;
           const featureAllowed =
             isSuperAdmin || !item.feature || features.has(item.feature);
-          const visible = item.enabled && roleAllowed && featureAllowed;
+          const visible =
+            item.enabled &&
+            (roleAllowed || websiteNavAllowed) &&
+            featureAllowed;
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
 

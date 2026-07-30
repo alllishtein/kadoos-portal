@@ -64,7 +64,7 @@ export async function AboutPageView() {
       <WebsiteSection
         eyebrow="// HISTORY"
         title="خط زمان تاریخچه"
-        description="مراحل شکل‌گیری و رشد گروه مهندسی کادوس."
+        description="مراحل شکل‌گیری و رشد گروه مهندسین کادوس."
         tone="paper-dim"
       >
         <WebsiteTimeline items={aboutTimeline} />

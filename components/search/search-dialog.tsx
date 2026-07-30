@@ -10,7 +10,9 @@ import {
   useState,
 } from "react";
 
-import type { SearchResponse } from "@/lib/services/search/dto";
+import { useSearchHistory } from "@/hooks/use-search-history";
+import { hitKey } from "@/lib/search/client-store";
+import type { SearchHit, SearchResponse } from "@/lib/services/search/dto";
 
 import { KeyboardShortcuts } from "./keyboard-shortcuts";
 import { SearchInput } from "./search-input";
@@ -50,12 +52,26 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const { pinned, recent, rememberHit, togglePin } = useSearchHistory();
 
-  const orderedHits = useMemo(
-    () => orderedSearchResults(response?.results ?? []),
-    [response?.results],
-  );
+  const trimmedQuery = query.trim();
+  const isSearching = trimmedQuery.length >= 2;
   const hits = response?.results ?? [];
+
+  const pinnedKeys = useMemo(
+    () => new Set(pinned.map((hit) => hitKey(hit))),
+    [pinned],
+  );
+
+  const recentWithoutPinned = useMemo(
+    () => recent.filter((hit) => !pinnedKeys.has(hitKey(hit))),
+    [recent, pinnedKeys],
+  );
+
+  const orderedHits = useMemo(() => {
+    if (isSearching) return orderedSearchResults(hits);
+    return [...pinned, ...recentWithoutPinned];
+  }, [isSearching, hits, pinned, recentWithoutPinned]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,14 +85,14 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   }, [open]);
 
   useEffect(() => {
-    if (!open || query.trim().length < 2) return;
+    if (!open || !isSearching) return;
 
     const sequence = ++requestSequence.current;
     const timer = window.setTimeout(async () => {
       setLoading(true);
       setFailed(false);
       try {
-        const url = `/api/search?q=${encodeURIComponent(query.trim())}&limit=20`;
+        const url = `/api/search?q=${encodeURIComponent(trimmedQuery)}&limit=20`;
         const result = await requestSearch(url);
         if (sequence !== requestSequence.current) return;
         setResponse(result);
@@ -91,7 +107,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     }, DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [open, query]);
+  }, [open, isSearching, trimmedQuery]);
 
   useEffect(() => {
     if (!open) return;
@@ -100,6 +116,11 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     );
     selected?.scrollIntoView({ block: "nearest" });
   }, [open, selectedIndex]);
+
+  useEffect(() => {
+    if (!open) return;
+    setSelectedIndex(0);
+  }, [open, pinned.length, recentWithoutPinned.length, isSearching]);
 
   if (!open) return null;
 
@@ -114,11 +135,16 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     }
   }
 
+  function navigateToHit(hit: SearchHit) {
+    rememberHit(hit);
+    onClose();
+    router.push(hit.href);
+  }
+
   function openSelected() {
     const selected = orderedHits[selectedIndex];
     if (!selected) return;
-    onClose();
-    router.push(selected.href);
+    navigateToHit(selected);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -149,7 +175,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     }
   }
 
-  const allResultsHref = `/search?q=${encodeURIComponent(query.trim())}`;
+  const allResultsHref = `/search?q=${encodeURIComponent(trimmedQuery)}`;
 
   return (
     <div
@@ -210,14 +236,18 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               loading={loading}
               selectedIndex={selectedIndex}
               onSelect={setSelectedIndex}
-              onOpen={onClose}
+              onOpen={navigateToHit}
+              pinned={pinned}
+              recent={recentWithoutPinned}
+              pinnedKeys={pinnedKeys}
+              onTogglePin={togglePin}
             />
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 px-3 py-2">
           <KeyboardShortcuts />
-          {query.trim().length >= 2 ? (
+          {isSearching ? (
             <Link
               href={allResultsHref}
               onClick={onClose}

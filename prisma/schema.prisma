@@ -37,6 +37,13 @@ enum TicketStatus {
   CLOSED
 }
 
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
 enum TicketSource {
   MANUAL
   SUPPORT
@@ -766,6 +773,8 @@ model Ticket {
   subject                 String
   body                    String
   status                  TicketStatus           @default(OPEN)
+  priority                TicketPriority         @default(NORMAL)
+  dueAt                   DateTime?
   source                  TicketSource           @default(MANUAL)
   departmentId            String
   department              Department             @relation(fields: [departmentId], references: [id])
@@ -784,6 +793,8 @@ model Ticket {
   events  TicketEvent[]
 
   @@index([departmentId, status])
+  @@index([priority])
+  @@index([dueAt])
   @@index([createdById])
   @@index([assignedToId])
   @@index([companyId])

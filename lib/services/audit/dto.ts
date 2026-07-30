@@ -112,6 +112,7 @@ const CRM_ADMIN_EVENT_LABELS_FA: EventLabelMap = {
   COMPANY_CREATED: "ایجاد شرکت",
   COMPANY_UPDATED: "به‌روزرسانی شرکت",
   COMPANY_DEACTIVATED: "غیرفعال‌سازی شرکت",
+  COMPANY_REACTIVATED: "فعال‌سازی مجدد شرکت",
   PROJECT_CREATED: "ایجاد پروژه",
   PROJECT_UPDATED: "به‌روزرسانی پروژه",
   PROJECT_DEACTIVATED: "غیرفعال‌سازی پروژه",

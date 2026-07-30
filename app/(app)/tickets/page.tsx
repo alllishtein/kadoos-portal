@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { TicketStatus } from "@prisma/client";
+import type { TicketPriority, TicketStatus } from "@prisma/client";
 
-import { TicketList } from "@/components/tickets/ticket-list";
+import { TicketListBulk } from "@/components/tickets/ticket-list-bulk";
 import { TicketListFilters } from "@/components/tickets/ticket-list-filters";
 import { Alert } from "@/components/ui/alert";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import {
   canCreateTicket,
+  canMutateTicketStatus,
+  canReassignTicket,
   ticketWhereForRole,
 } from "@/lib/services/crm/visibility";
+import { listTicketReassignOptions } from "@/lib/services/tickets/reassign-options";
 import { listTickets } from "@/lib/services/tickets/tickets";
 
 export const metadata: Metadata = {
@@ -18,9 +21,16 @@ export const metadata: Metadata = {
 };
 
 const STATUS_VALUES: TicketStatus[] = ["OPEN", "PENDING", "CLOSED"];
+const PRIORITY_VALUES: TicketPriority[] = ["LOW", "NORMAL", "HIGH", "URGENT"];
+const SORT_VALUES = ["created", "due", "priority"] as const;
 
 type PageProps = {
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    priority?: string;
+    sort?: string;
+    q?: string;
+  }>;
 };
 
 export default async function TicketsPage({ searchParams }: PageProps) {
@@ -32,6 +42,14 @@ export default async function TicketsPage({ searchParams }: PageProps) {
     params.status && STATUS_VALUES.includes(params.status as TicketStatus)
       ? (params.status as TicketStatus)
       : "all";
+  const priorityFilter =
+    params.priority && PRIORITY_VALUES.includes(params.priority as TicketPriority)
+      ? (params.priority as TicketPriority)
+      : "all";
+  const sortFilter =
+    params.sort && SORT_VALUES.includes(params.sort as (typeof SORT_VALUES)[number])
+      ? (params.sort as (typeof SORT_VALUES)[number])
+      : "created";
   const q = params.q?.trim() ?? "";
 
   const whereProbe = await ticketWhereForRole(actor);
@@ -59,9 +77,17 @@ export default async function TicketsPage({ searchParams }: PageProps) {
     take: 50,
     q: q || undefined,
     status: statusFilter !== "all" ? statusFilter : undefined,
+    priority: priorityFilter !== "all" ? priorityFilter : undefined,
+    sort: sortFilter,
   });
 
   const canCreate = await canCreateTicket(actor);
+  const [canBulkStatus, canBulkReassign] = await Promise.all([
+    canMutateTicketStatus(actor),
+    canReassignTicket(actor),
+  ]);
+  const reassignOptions =
+    canBulkReassign ? await listTicketReassignOptions() : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -83,12 +109,21 @@ export default async function TicketsPage({ searchParams }: PageProps) {
         ) : null}
       </div>
 
-      <TicketListFilters current={statusFilter} q={q || undefined} />
+      <TicketListFilters
+        current={statusFilter}
+        priority={priorityFilter}
+        sort={sortFilter}
+        q={q || undefined}
+      />
 
-      <TicketList
+      <TicketListBulk
         tickets={tickets}
+        canBulkStatus={canBulkStatus}
+        canBulkReassign={canBulkReassign}
+        departments={reassignOptions?.departments ?? []}
+        operators={reassignOptions?.operators ?? []}
         emptyMessage={
-          q || statusFilter !== "all"
+          q || statusFilter !== "all" || priorityFilter !== "all"
             ? "با این فیلتر نتیجه‌ای یافت نشد."
             : "هنوز تیکتی ثبت نشده است."
         }

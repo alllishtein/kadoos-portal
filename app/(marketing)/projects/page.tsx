@@ -6,7 +6,7 @@ export async function generateMetadata() {
     pageSlug: "projects",
     title: "پروژه‌ها",
     description:
-      "نمونه پروژه‌های عمومی گروه مهندسی کادوس — پورتفolio تحریریه‌ای (جدا از پروژه‌های ERP).",
+      "نمونه پروژه‌های عمومی گروه مهندسین کادوس — پورتفolio تحریریه‌ای (جدا از پروژه‌های ERP).",
     path: "/projects",
   });
 }

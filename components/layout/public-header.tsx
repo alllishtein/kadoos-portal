@@ -12,7 +12,7 @@ export function PublicHeader() {
           {"// KADOOS ENG"}
         </p>
         <Link href="/" className="text-lg font-bold text-ink">
-          گروه مهندسی کادوس
+          گروه مهندسین کادوس
         </Link>
       </div>
       <Link

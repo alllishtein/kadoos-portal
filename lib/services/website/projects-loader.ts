@@ -63,3 +63,13 @@ export async function getPublicProjects(category: ProjectCategoryId = "all") {
     featured: getFeaturedProjects(content.projects),
   };
 }
+
+export async function getPublicProjectSlugs(): Promise<string[]> {
+  const { projects } = await getProjectsContent();
+  return projects.map((project) => project.slug);
+}
+
+export async function getPublicProjectBySlug(slug: string) {
+  const { projects } = await getProjectsContent();
+  return projects.find((project) => project.slug === slug) ?? null;
+}

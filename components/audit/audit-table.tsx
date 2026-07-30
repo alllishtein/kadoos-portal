@@ -72,7 +72,7 @@ export function AuditTable({ items, linkMode = "admin" }: Props) {
                   <span className="font-medium">{item.summary}</span>
                 ) : (
                   <Link
-                    href={item.href}
+                    href={`/admin/audit/${item.id}`}
                     className="font-medium underline-offset-2 hover:underline"
                   >
                     {item.summary}

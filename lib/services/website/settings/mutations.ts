@@ -1,4 +1,5 @@
 import type { Prisma, WebsiteMenuLocation } from "@prisma/client";
+import { revalidateTag } from "next/cache";
 
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
@@ -13,6 +14,7 @@ import {
 
 import { WebsiteServiceError } from "../errors";
 import { assertWebsiteCmsAccess } from "../permissions";
+import { WEBSITE_REDIRECTS_TAG } from "../public/redirects";
 import { menuDetailInclude, notDeleted, softDeletedSlug } from "../repository";
 
 export {
@@ -239,6 +241,9 @@ export async function upsertWebsiteRedirect(actor: Actor, raw: unknown) {
     });
 
     return redirect;
+  }).then((redirect) => {
+    revalidateTag(WEBSITE_REDIRECTS_TAG, { expire: 0 });
+    return redirect;
   });
 }
 
@@ -269,6 +274,9 @@ export async function softDeleteWebsiteRedirect(actor: Actor, id: string) {
       metadata: { fromPath: existing.fromPath },
     });
     return { id };
+  }).then((result) => {
+    revalidateTag(WEBSITE_REDIRECTS_TAG, { expire: 0 });
+    return result;
   });
 }
 

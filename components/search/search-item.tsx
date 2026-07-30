@@ -22,7 +22,9 @@ type SearchItemProps = {
   index?: number;
   selected?: boolean;
   onSelect?: (index: number) => void;
-  onOpen?: () => void;
+  onOpen?: (hit: SearchHit) => void;
+  pinned?: boolean;
+  onTogglePin?: (hit: SearchHit) => void;
 };
 
 export function SearchItem({
@@ -31,47 +33,75 @@ export function SearchItem({
   selected = false,
   onSelect,
   onOpen,
+  pinned = false,
+  onTogglePin,
 }: SearchItemProps) {
   return (
-    <Link
-      href={hit.href}
-      role={index == null ? undefined : "option"}
-      aria-selected={index == null ? undefined : selected}
-      data-search-index={index}
-      onMouseEnter={
-        index == null || !onSelect ? undefined : () => onSelect(index)
-      }
-      onFocus={index == null || !onSelect ? undefined : () => onSelect(index)}
-      onClick={onOpen}
+    <div
       className={cn(
-        "group grid gap-2 border-b border-ink/10 px-3 py-3 text-start transition-colors last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:items-start",
+        "group flex items-start gap-2 border-b border-ink/10 px-3 py-3 transition-colors last:border-b-0",
         selected ? "bg-line/15" : "hover:bg-paper-dim/55",
       )}
     >
-      <span className="w-fit border border-line/50 bg-line/10 px-2 py-0.5 text-[10px] font-medium text-blueprint">
-        {ENTITY_LABELS_FA[hit.type]}
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-ink">
-          {hit.title}
-        </span>
-        {hit.subtitle ? (
-          <span className="mt-0.5 block truncate text-xs text-ink-soft">
-            {hit.subtitle}
-          </span>
-        ) : null}
-        {hit.description ? (
-          <span className="mt-1 block line-clamp-2 text-xs leading-5 text-ink-soft/85">
-            {hit.description}
-          </span>
-        ) : null}
-      </span>
-      <span
-        aria-hidden="true"
-        className="hidden pt-0.5 text-ink-soft transition-transform group-hover:-translate-x-0.5 sm:block"
+      <Link
+        href={hit.href}
+        role={index == null ? undefined : "option"}
+        aria-selected={index == null ? undefined : selected}
+        data-search-index={index}
+        onMouseEnter={
+          index == null || !onSelect ? undefined : () => onSelect(index)
+        }
+        onFocus={index == null || !onSelect ? undefined : () => onSelect(index)}
+        onClick={(event) => {
+          if (!onOpen) return;
+          event.preventDefault();
+          onOpen(hit);
+        }}
+        className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[auto_1fr_auto] sm:items-start"
       >
-        ←
-      </span>
-    </Link>
+        <span className="w-fit border border-line/50 bg-line/10 px-2 py-0.5 text-[10px] font-medium text-blueprint">
+          {ENTITY_LABELS_FA[hit.type]}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold text-ink">
+            {hit.title}
+          </span>
+          {hit.subtitle ? (
+            <span className="mt-0.5 block truncate text-xs text-ink-soft">
+              {hit.subtitle}
+            </span>
+          ) : null}
+          {hit.description ? (
+            <span className="mt-1 block line-clamp-2 text-xs leading-5 text-ink-soft/85">
+              {hit.description}
+            </span>
+          ) : null}
+        </span>
+        <span
+          aria-hidden="true"
+          className="hidden pt-0.5 text-ink-soft transition-transform group-hover:-translate-x-0.5 sm:block"
+        >
+          ←
+        </span>
+      </Link>
+      {onTogglePin ? (
+        <button
+          type="button"
+          aria-label={pinned ? "حذف از سنجاق‌ها" : "سنجاق کردن"}
+          aria-pressed={pinned}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onTogglePin(hit);
+          }}
+          className={cn(
+            "shrink-0 px-1 text-sm",
+            pinned ? "text-signal" : "text-ink-soft hover:text-ink",
+          )}
+        >
+          {pinned ? "★" : "☆"}
+        </button>
+      ) : null}
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import type { CompanyKind } from "@prisma/client";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { deactivateCompanyAction } from "@/lib/actions/organizations";
+import { deactivateCompanyAction, reactivateCompanyAction } from "@/lib/actions/organizations";
 import { COMPANY_KIND_LABELS_FA } from "@/lib/constants/organizations";
 
 type Props = {
@@ -26,6 +26,26 @@ export function CompanyHeader({ company }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+
+  async function onReactivate() {
+    if (
+      !window.confirm(
+        `شرکت «${company.name}» دوباره فعال شود؟`,
+      )
+    ) {
+      return;
+    }
+    setLoading(true);
+    setError(undefined);
+    const result = await reactivateCompanyAction(company.id);
+    if (result && !result.ok) {
+      setError(result.message);
+      setLoading(false);
+      return;
+    }
+    router.refresh();
+    setLoading(false);
+  }
 
   async function onDeactivate() {
     if (
@@ -91,7 +111,18 @@ export function CompanyHeader({ company }: Props) {
             {loading ? "در حال غیرفعال‌سازی…" : "غیرفعال‌سازی شرکت"}
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <div>
+          <Button
+            type="button"
+            variant="primary"
+            disabled={loading}
+            onClick={() => void onReactivate()}
+          >
+            {loading ? "در حال فعال‌سازی…" : "فعال‌سازی مجدد شرکت"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

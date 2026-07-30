@@ -39,14 +39,14 @@ const PUBLISH_ON_BOOTSTRAP = new Set([
 ]);
 
 const DEFAULT_SETTINGS: { key: string; value: Prisma.InputJsonValue }[] = [
-  { key: "companyName", value: "گروه مهندسی کادوس" },
-  { key: "footerCopyright", value: "© گروه مهندسی کادوس" },
+  { key: "companyName", value: "گروه مهندسین کادوس" },
+  { key: "footerCopyright", value: "© گروه مهندسین کادوس" },
   {
     key: "defaultSeo",
     value: {
-      metaTitle: "گروه مهندسی کادوس",
+      metaTitle: "گروه مهندسین کادوس",
       metaDescription:
-        "وب‌سایت رسمی گروه مهندسی کادوس — خدمات مهندسی، پروژه‌ها و فرصت‌های همکاری.",
+        "وب‌سایت رسمی گروه مهندسین کادوس — خدمات مهندسی، پروژه‌ها و فرصت‌های همکاری.",
     },
   },
   { key: "socialLinks", value: {} },

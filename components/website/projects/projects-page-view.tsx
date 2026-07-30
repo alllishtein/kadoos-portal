@@ -62,7 +62,7 @@ export async function ProjectsPageView() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {featured.map((project) => (
-            <WebsiteProjectCard key={project.slug} project={project} />
+            <WebsiteProjectCard key={project.slug} project={project} linkToDetail />
           ))}
         </div>
       </WebsiteSection>

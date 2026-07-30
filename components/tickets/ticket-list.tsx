@@ -2,6 +2,10 @@ import Link from "next/link";
 
 import { TicketStatusBadge } from "@/components/tickets/ticket-status-badge";
 import {
+  isTicketOverdue,
+  TicketPriorityBadge,
+} from "@/components/tickets/ticket-priority-badge";
+import {
   displayUserName,
   formatTicketDate,
 } from "@/components/tickets/ticket-utils";
@@ -10,12 +14,14 @@ import {
   TICKET_SOURCE_LABELS_FA,
   TICKET_STATUS_LABELS_FA,
 } from "@/lib/constants/tickets";
-import type { TicketSource, TicketStatus } from "@prisma/client";
+import type { TicketPriority, TicketSource, TicketStatus } from "@prisma/client";
 
 export type TicketListItem = {
   id: string;
   subject: string;
   status: TicketStatus;
+  priority: TicketPriority;
+  dueAt: Date | string | null;
   source: TicketSource;
   createdAt: Date | string;
   department: { nameFa: string; slug: string };
@@ -47,6 +53,12 @@ export function TicketList({ tickets, emptyMessage }: TicketListProps) {
             </th>
             <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
               وضعیت
+            </th>
+            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
+              اولویت
+            </th>
+            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
+              موعد
             </th>
             <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
               دپارتمان
@@ -90,6 +102,21 @@ export function TicketList({ tickets, emptyMessage }: TicketListProps) {
                 <span className="sr-only">
                   {TICKET_STATUS_LABELS_FA[ticket.status]}
                 </span>
+              </td>
+              <td className="px-3 py-2.5">
+                <TicketPriorityBadge priority={ticket.priority} />
+              </td>
+              <td
+                className="px-3 py-2.5 font-mono text-xs text-ink-soft"
+                data-latin-nums="true"
+              >
+                {ticket.dueAt ? (
+                  <span className={isTicketOverdue(ticket.dueAt) ? "text-signal" : undefined}>
+                    {formatTicketDate(ticket.dueAt)}
+                  </span>
+                ) : (
+                  "—"
+                )}
               </td>
               <td className="px-3 py-2.5 text-ink-soft">{ticket.department.nameFa}</td>
               <td className="px-3 py-2.5 text-ink-soft">

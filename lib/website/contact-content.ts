@@ -44,7 +44,7 @@ export type ContactHoursItem = {
 
 export const contactHero: ContactHeroContent = {
   eyebrow: "// CONTACT",
-  title: "تماس با گروه مهندسی کادوس",
+  title: "تماس با گروه مهندسین کادوس",
   description:
     "برای مشاوره پروژه، خدمات مهندسی یا هماهنگی اداری از کانال‌های زیر استفاده کنید. فرم پیام عمومی در اسپرینت بعدی اضافه می‌شود.",
   primaryCta: { href: "/services", label: "مشاهده خدمات" },
@@ -52,7 +52,7 @@ export const contactHero: ContactHeroContent = {
 };
 
 export const contactOffice: ContactOfficeInfo = {
-  name: "دفتر مرکزی گروه مهندسی کادوس",
+  name: "دفتر مرکزی گروه مهندسین کادوس",
   address: "تهران — خیابان نمونه، پلاک ۰، واحد مهندسی",
   city: "تهران، ایران",
   postalHint: "کد پستی پس از تأیید تحریریه به‌روزرسانی می‌شود",

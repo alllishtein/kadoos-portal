@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { DeliveriesExportLink } from "@/components/notifications/deliveries-export-link";
 import { DeliveriesRecoverActions } from "@/components/notifications/delivery-actions";
 import { DeliveriesFilters } from "@/components/notifications/deliveries-filters";
 import { DeliveriesSummary } from "@/components/notifications/deliveries-summary";
@@ -58,8 +59,12 @@ export default async function NotificationDeliveriesPage({
 
       <Alert tone="info" title="عملیات محدود">
         تلاش مجدد فقط برای FAILED، لغو فقط برای PENDING، و بازیابی فقط برای
-        SENDING کهنه مجاز است. خروجی CSV هنوز اضافه نشده است.
+        SENDING کهنه مجاز است.
       </Alert>
+
+      <div className="flex flex-wrap gap-2">
+        <DeliveriesExportLink values={filterValues} />
+      </div>
 
       <DeliveriesSummary summary={summary} />
       <DeliveriesRecoverActions />

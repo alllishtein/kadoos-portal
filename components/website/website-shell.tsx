@@ -28,13 +28,16 @@ type WebsiteShellProps = {
  */
 export async function WebsiteShell({ children }: WebsiteShellProps) {
   const user = await getCurrentUser();
-  const bypassMaintenance =
-    user != null &&
-    (await canAccessWebsiteCmsAsync({
-      id: user.id,
-      role: user.role,
-      appRoleId: user.appRoleId,
-    }));
+  const websiteCmsAccess =
+    user != null
+      ? await canAccessWebsiteCmsAsync({
+          id: user.id,
+          role: user.role,
+          appRoleId: user.appRoleId,
+        })
+      : false;
+  const bypassMaintenance = websiteCmsAccess;
+  const cmsAdminHref = websiteCmsAccess ? "/admin/website" : null;
 
   const [nav, footer, maintenance, announcements] = await Promise.all([
     getPublicNavigation(),
@@ -61,6 +64,7 @@ export async function WebsiteShell({ children }: WebsiteShellProps) {
               }
             : null
         }
+        cmsAdminHref={cmsAdminHref}
         primaryNav={nav.primary}
         moreNav={nav.more}
       />

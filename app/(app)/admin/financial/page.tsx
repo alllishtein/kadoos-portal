@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { FinanceCountersStrip } from "@/components/financial/counters";
+import { LedgerExportLink } from "@/components/financial/ledger-export-link";
 import { TransactionFilters } from "@/components/financial/transaction-filters";
 import { TransactionTable } from "@/components/financial/transaction-table";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/services/financial/queries";
 import {
   hasFinanceAccess,
+  hasFinanceExportAccess,
 } from "@/lib/services/financial/permissions";
 
 export const metadata: Metadata = { title: "مالی" };
@@ -32,7 +34,7 @@ export default async function FinancialListPage({ searchParams }: PageProps) {
     Object.entries(params).filter(([, v]) => v != null && v !== ""),
   );
 
-  const [list, counters, companies, projects] = await Promise.all([
+  const [list, counters, companies, projects, canExport] = await Promise.all([
     listTransactions(actor, filters),
     getFinanceCounters(actor),
     prisma.company.findMany({
@@ -45,6 +47,7 @@ export default async function FinancialListPage({ searchParams }: PageProps) {
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    hasFinanceExportAccess(actor),
   ]);
 
   return (
@@ -58,6 +61,7 @@ export default async function FinancialListPage({ searchParams }: PageProps) {
           className="border-b-0 pb-0"
         />
         <div className="flex flex-wrap gap-2">
+          {canExport ? <LedgerExportLink values={filters} /> : null}
           <Link
             href="/admin/financial-reports"
             className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"

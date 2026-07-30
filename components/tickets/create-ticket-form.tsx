@@ -2,17 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import type { Role } from "@prisma/client";
+import type { Role, TicketPriority } from "@prisma/client";
 
 import { createTicketAction } from "@/lib/actions/tickets";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
   DEPARTMENT_LABELS_FA,
   type DepartmentSlug,
 } from "@/lib/constants/departments";
+import { TICKET_PRIORITY_LABELS_FA } from "@/lib/constants/tickets";
 
 type CreateTicketFormProps = {
   role: Role;
@@ -36,6 +38,8 @@ export function CreateTicketForm({ role, departments }: CreateTicketFormProps) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [departmentSlug, setDepartmentSlug] = useState(defaultSlug);
+  const [priority, setPriority] = useState<TicketPriority>("NORMAL");
+  const [dueAt, setDueAt] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
 
@@ -49,6 +53,8 @@ export function CreateTicketForm({ role, departments }: CreateTicketFormProps) {
         body,
         departmentSlug: canPickDept ? departmentSlug : "general",
         source: "MANUAL",
+        priority: canPickDept ? priority : undefined,
+        dueAt: canPickDept && dueAt.trim() ? dueAt.trim() : null,
       });
       if (result && result.ok === false) {
         setError(result.message);
@@ -95,22 +101,43 @@ export function CreateTicketForm({ role, departments }: CreateTicketFormProps) {
       </FormField>
 
       {canPickDept ? (
-        <FormField id="department" label="دپارتمان" hint="ارجاع خودکار به اپراتور دپارتمان انجام می‌شود.">
-          <select
-            id="department"
-            value={departmentSlug}
-            onChange={(e) => setDepartmentSlug(e.target.value)}
-            className="h-11 w-full rounded-[var(--radius-sm)] border border-ink/25 bg-paper px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-line"
-          >
-            {departments.map((dept) => (
-              <option key={dept.id} value={dept.slug}>
-                {dept.nameFa ||
-                  DEPARTMENT_LABELS_FA[dept.slug as DepartmentSlug] ||
-                  dept.slug}
-              </option>
-            ))}
-          </select>
-        </FormField>
+        <>
+          <FormField id="department" label="دپارتمان" hint="ارجاع خودکار به اپراتور دپارتمان انجام می‌شود.">
+            <select
+              id="department"
+              value={departmentSlug}
+              onChange={(e) => setDepartmentSlug(e.target.value)}
+              className="h-11 w-full rounded-[var(--radius-sm)] border border-ink/25 bg-paper px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-line"
+            >
+              {departments.map((dept) => (
+                <option key={dept.id} value={dept.slug}>
+                  {dept.nameFa ||
+                    DEPARTMENT_LABELS_FA[dept.slug as DepartmentSlug] ||
+                    dept.slug}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField id="priority" label="اولویت">
+            <select
+              id="priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as TicketPriority)}
+              className="h-11 w-full rounded-[var(--radius-sm)] border border-ink/25 bg-paper px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-line"
+            >
+              {(Object.keys(TICKET_PRIORITY_LABELS_FA) as TicketPriority[]).map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {TICKET_PRIORITY_LABELS_FA[value]}
+                  </option>
+                ),
+              )}
+            </select>
+          </FormField>
+          <FormField id="dueAt" label="موعد (اختیاری)">
+            <DatePickerInput id="dueAt" value={dueAt} onChange={setDueAt} />
+          </FormField>
+        </>
       ) : null}
 
       <div className="flex gap-2">

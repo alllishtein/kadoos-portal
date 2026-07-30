@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { MyDayStrip } from "@/components/dashboard/my-day-strip";
 import { LazyFinanceTrendChart } from "@/components/dashboard/charts/lazy-finance-trend-chart";
 import { LazyOperationsTrendChart } from "@/components/dashboard/charts/lazy-operations-trend-chart";
 import { LazyPayrollTrendChart } from "@/components/dashboard/charts/lazy-payroll-trend-chart";
@@ -17,6 +18,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { getDashboardOverview } from "@/lib/services/dashboard/overview";
+import { getMyDaySnapshot } from "@/lib/services/dashboard/my-day";
 
 export const metadata: Metadata = {
   title: "داشبورد",
@@ -24,10 +26,11 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const user = await requireAuth();
-  const overview = await getDashboardOverview({
-    id: user.id,
-    role: user.role,
-  });
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  const [overview, myDay] = await Promise.all([
+    getDashboardOverview(actor),
+    getMyDaySnapshot(actor),
+  ]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -90,6 +93,8 @@ export default async function DashboardPage() {
           </div>
         </dl>
       </section>
+
+      {myDay ? <MyDayStrip snapshot={myDay} /> : null}
 
       {overview.widgets.map((widget) => {
         if (widget.id === "organizations" && overview.organizations) {

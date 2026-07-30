@@ -41,7 +41,7 @@ export type RecruitmentStep = {
 
 export const careersHero: CareersHeroContent = {
   eyebrow: "// CAREERS",
-  title: "همکاری با گروه مهندسی کادوس",
+  title: "همکاری با گروه مهندسین کادوس",
   description:
     "اگر مهندس، ناظر یا متخصص اجرایی هستید، مسیر رسمی همکاری از اینجا آغاز می‌شود — بدون فرم موازی؛ ثبت‌نام در سامانهٔ موجود.",
   primaryCta: { href: "/cooperate", label: "شروع درخواست همکاری" },

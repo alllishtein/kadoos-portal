@@ -40,3 +40,15 @@ export async function getServicesContent(): Promise<ServicesContent> {
     source: page ? "cms" : "static",
   };
 }
+
+export async function getPublicServiceSlugs(): Promise<string[]> {
+  const { services } = await getServicesContent();
+  return services.map((service) => service.slug);
+}
+
+export async function getPublicServiceBySlug(slug: string) {
+  const content = await getServicesContent();
+  const service = content.services.find((item) => item.slug === slug) ?? null;
+  if (!service) return null;
+  return { ...content, service };
+}

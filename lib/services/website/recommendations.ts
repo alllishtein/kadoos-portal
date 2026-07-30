@@ -97,7 +97,7 @@ export async function getSmartRecommendations(input?: {
       kind: "service" as const,
       title: item.title,
       summary: item.summary,
-      href: `/services#${item.slug}`,
+      href: `/services/${item.slug}`,
       meta: item.code,
     }));
 
@@ -109,7 +109,7 @@ export async function getSmartRecommendations(input?: {
       kind: "project" as const,
       title: item.title,
       summary: item.summary,
-      href: `/projects`,
+      href: `/projects/${item.slug}`,
       meta: item.discipline,
     }));
 
