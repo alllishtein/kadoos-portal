@@ -136,8 +136,8 @@ For each page: purpose, audience, primary CTA, required content, future integrat
 | **Purpose** | Brand-first first viewport; orient visitors; route to Services, Projects, Careers, Contact |
 | **Audience** | All first-time visitors |
 | **Main CTA** | Primary: «مشاهده خدمات» → `/services` · Secondary: «درخواست همکاری» → `/careers` or `/cooperate` · Tertiary: «ورود به پرتال» → `/login` |
-| **Required content** | Brand hero, one supporting sentence, CTA group, one dominant visual (site/project atmosphere), short capability strip below fold, featured projects teaser, careers teaser, trust strip (certificates count / years — editorial, not ERP KPIs) |
-| **Future integrations** | CMS hero/featured project picks; optional news ticker from News module |
+| **Required content** | Brand hero, short CMS intro strip (`intro.description`), CTA group, one dominant visual, services capability strip, featured projects teaser, careers/recruitment CTA, trust/stats strip (editorial, not ERP KPIs). Lean home: no gallery / why / FAQ / news / final CTA / personalization band on `/` (CMS keys retained). |
+| **Future integrations** | CMS hero/featured project picks; optional news ticker from News module (not currently on home) |
 
 ### About — `/about`
 

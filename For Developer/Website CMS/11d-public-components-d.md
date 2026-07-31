@@ -5,19 +5,19 @@ In section-ha component-haye source-e vaghei ra ba contract-e specific-e har fil
 ## `components/website/website-newsletter-form.tsx`
 
 **Kar chie:**
-`components/website/website-newsletter-form.tsx` component-e React ast ke export-haye `WebsiteNewsletterForm` ra be consumer-haye website midahad. Source-e component `WebsiteNewsletterForm`, `useTransition`, `useState`, `FormData`, `startTransition`, `async`, `fetch`, `String`, `setStatus`, `setMessage` ra seda mizand va UI-e khod ra ba `WebsiteButton` va import-haye `react`, `@/components/website/website-button` tarkib mikonad; inha hamon primitive-ha va interaction-haye real-e file hastand. Agar file `use client` dashte bashad, state/event browser dar hamin component anjam mishavad; agar nadaste bashad, render server-compatible mimanad va data-ye amade-shode ra masraf mikonad. Consumer bayad props/DTO-e public ra ba shape-e in source pass konad, chon taghir export ya dependency-e nam-borde render, accessibility, navigation, form, ya conversion-e haman component ra asar midahad.
+`components/website/website-newsletter-form.tsx` form-e client baraye subscribe-e newsletter (`POST /api/website/newsletter/subscribe`) ast. Prop `surface` (`dark` | `light`) styling input/label/button ra baraye blueprint slab ya paper/hairline footer inset set mikonad — behavior API taghir nemikonad.
 
 **Tabe va export haye asli:**
-`WebsiteNewsletterForm`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
+`WebsiteNewsletterForm`.
 
 **Kojaha estefade mishe va che asari dare:**
-Caller-haye peyda-shode: `components/website/website-footer.tsx`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
+Caller-haye peyda-shode: `components/website/website-footer.tsx`. Taghir API contract ya validation mostaghiman registration newsletter ra asar midahad.
 
 **Vabastegi ha:**
-`react`, `@/components/website/website-button`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/website-newsletter-form.tsx` ra neshan midahand.
+`react`, `@/components/website/website-button`, `@/lib/utils/cn`.
 
 **Noktee mohem:**
-In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, va caller-haye repository check shode-and. Policy-e security, validation, ya publish visibility agar lazem bashad bayad dar dependency/service-e nam-borde va na faghat UI-e caller enforce shavad.
+Honeypot field `website_hp` bayad bemanad. `surface="light"` baraye footer polish 2026-07-31 estefade mishavad.
 
 ---
 
@@ -176,19 +176,19 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 ## `components/website/website-service-card.tsx`
 
 **Kar chie:**
-`components/website/website-service-card.tsx` component-e React ast ke export-haye `WebsiteServiceCard` ra be consumer-haye website midahad. Source-e component `WebsiteServiceCard` ra seda mizand va UI-e khod ra ba `ServiceIcon`, `WebsiteServiceCompareToggle`, `WebsiteButton`, `WebsiteCard` va import-haye `@/components/website/service-icon`, `@/components/website/website-button`, `@/components/website/website-card`, `@/components/website/website-service-compare-toggle`, `@/lib/website/services-content`, `@/lib/utils/cn` tarkib mikonad; inha hamon primitive-ha va interaction-haye real-e file hastand. Agar file `use client` dashte bashad, state/event browser dar hamin component anjam mishavad; agar nadaste bashad, render server-compatible mimanad va data-ye amade-shode ra masraf mikonad. Consumer bayad props/DTO-e public ra ba shape-e in source pass konad, chon taghir export ya dependency-e nam-borde render, accessibility, navigation, form, ya conversion-e haman component ra asar midahad.
+`components/website/website-service-card.tsx` teaser card-e service ast. Ba `linkToDetail`, detail navigation ba stretched `Link` (absolute inset, z-0) anjam mishavad va compare toggle + CTA button dar layer-e `relative z-10` mimanand — ta nested `<a>` / interactive daroon card-link etefagh nayoftad (hydration-safe). Bedoon `linkToDetail`, card outlined + actions normal ast.
 
 **Tabe va export haye asli:**
-`WebsiteServiceCard`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
+`WebsiteServiceCard`.
 
 **Kojaha estefade mishe va che asari dare:**
-Caller-haye peyda-shode: `components/website/index.ts`, `components/website/services/services-page-view.tsx`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
+Caller-haye peyda-shode: `components/website/services/services-page-view.tsx`, `components/website/index.ts`. Taghir structure-e link mostaghiman click target-haye `/services` ra asar midahad.
 
 **Vabastegi ha:**
-`@/components/website/service-icon`, `@/components/website/website-button`, `@/components/website/website-card`, `@/components/website/website-service-compare-toggle`, `@/lib/website/services-content`, `@/lib/utils/cn`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/website-service-card.tsx` ra neshan midahand.
+`next/link`, `@/components/website/service-icon`, `@/components/website/website-button`, `@/components/website/website-card`, `@/components/website/website-service-compare-toggle`, `@/lib/website/services-content`, `@/lib/utils/cn`.
 
 **Noktee mohem:**
-In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, va caller-haye repository check shode-and. Policy-e security, validation, ya publish visibility agar lazem bashad bayad dar dependency/service-e nam-borde va na faghat UI-e caller enforce shavad.
+Hargez WebsiteButton/compare Link ra dakhel WebsiteCard ba `href` nest nakonid — az stretched-link pattern estefade konid.
 
 ---
 

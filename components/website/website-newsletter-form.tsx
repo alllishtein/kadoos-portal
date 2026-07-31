@@ -3,14 +3,25 @@
 import { useState, useTransition } from "react";
 
 import { WebsiteButton } from "@/components/website/website-button";
+import { cn } from "@/lib/utils/cn";
+
+type WebsiteNewsletterFormProps = {
+  source?: string;
+  /** `dark` for blueprint slabs; `light` for paper/hairline footer inset. */
+  surface?: "dark" | "light";
+};
 
 /**
  * Footer / band newsletter subscribe — CMS list, future ESP reserved.
  */
-export function WebsiteNewsletterForm({ source = "/footer" }: { source?: string }) {
+export function WebsiteNewsletterForm({
+  source = "/footer",
+  surface = "dark",
+}: WebsiteNewsletterFormProps) {
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
+  const isLight = surface === "light";
 
   return (
     <form
@@ -51,22 +62,43 @@ export function WebsiteNewsletterForm({ source = "/footer" }: { source?: string 
         شرکت
         <input type="text" name="website_hp" tabIndex={-1} autoComplete="off" />
       </label>
-      <label className="flex flex-1 flex-col gap-1 text-sm text-paper">
+      <label
+        className={cn(
+          "flex flex-1 flex-col gap-1 text-sm",
+          isLight ? "text-ink" : "text-paper",
+        )}
+      >
         ایمیل خبرنامه
         <input
           name="email"
           type="email"
           required
-          className="h-11 border border-paper/30 bg-blueprint px-3 text-paper"
+          className={cn(
+            "h-11 px-3",
+            isLight
+              ? "border border-ink/20 bg-paper text-ink"
+              : "border border-paper/30 bg-blueprint text-paper",
+          )}
           dir="ltr"
           placeholder="you@example.com"
         />
       </label>
-      <WebsiteButton type="submit" variant="signal" surface="dark" disabled={pending}>
+      <WebsiteButton
+        type="submit"
+        variant="signal"
+        surface={isLight ? "default" : "dark"}
+        disabled={pending}
+      >
         {pending ? "…" : "عضویت"}
       </WebsiteButton>
       {status !== "idle" ? (
-        <p className="website-caption w-full text-paper/80" role="status">
+        <p
+          className={cn(
+            "website-caption w-full",
+            isLight ? "text-ink-soft" : "text-paper/80",
+          )}
+          role="status"
+        >
           {message}
         </p>
       ) : null}

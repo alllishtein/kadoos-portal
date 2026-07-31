@@ -8,6 +8,7 @@ export { createCsvStream, csvCell, csvRow } from "./csv";
 export {
   parseFinanceReportQuery,
   buildFinanceReportWhere,
+  buildPendingChecksWhere,
   FINANCE_REPORT_DEFAULT_MONTHS,
   FINANCE_REPORT_MAX_MONTHS,
 } from "./filters";

@@ -10,6 +10,7 @@
 > **Dashboard & Insights: M1–M4 COMPLETE** (+ chart rendering M5 · **Today’s Activity M6**)  
 > **ERP Analytics (ADR-043): COMPLETE** (2026-07-30) — enriched page-view capture + `/admin/analytics` + `analytics.read`  
 > **Ticket SLA + Escalation (ADR-044): COMPLETE** (2026-07-31) — dueAt policy, sweep cron, dashboard KPIs/charts, UI chips  
+> **Cashflow Forecast + Check Calendar (ADR-045): COMPLETE** (2026-07-31) — forecast page + check calendar + pending-checks due-date fix; live verify done  
 > **User Administration: M1–M3 COMPLETE** (M4 audit folded into Search M3)  
 > **Finance Phase 2: COMPLETE (M1–M4)**  
 > **Search & Global Audit: COMPLETE (M0–M4)**  
@@ -18,7 +19,9 @@
 > **Production hardening: 2026-07-18** — OTP console restored; v1.0.0  
 > **Performance sprints 1–4: COMPLETE** (2026-07-18) — final release audit  
 > **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
-> **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/features/website/website-release-audit-v1.1.md`
+> **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/features/website/website-release-audit-v1.1.md`  
+> **Homepage lean redesign: COMPLETE** (2026-07-31) — Hero → intro strip → stats → services → projects → recruitment; see `docs/features/website/homepage-redesign-2026-07-31.md`  
+> **Homepage follow-up (footer polish + Structural Bay WebGL): COMPLETE** (2026-07-31) — see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`
 
 > **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
 > session middleware since N4 — see
@@ -41,7 +44,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 
@@ -434,8 +437,25 @@ Delivered in M4:
 - Finance Phase 2 marked complete across living product docs
 - ADR-027 records shared filtering, streaming CSV, and finance export ACL
 - Remaining debt recorded: duplicated CSV helpers, in-memory export loading,
-  pending-check date semantics, and optional ledger export shortcuts
+  optional ledger export shortcuts; pending-check due-date debt later fixed
+  in ADR-045
 - No product code or migration
+---
+
+### Cashflow Forecast + Check Calendar (ADR-045) — COMPLETE
+**STATUS: COMPLETE (backend + UI + live verify) · CODE WRITTEN: YES**  
+**Plan:** `docs/features/finance/cashflow-forecast-implementation-plan.md`  
+**ADR:** `docs/architecture/ADR-045-cashflow-forecast-and-check-calendar.md`
+
+Delivered:
+
+- Deterministic overdue + 0–30 / 31–60 / 61–90 buckets from CHECK dues + unpaid GENERATED+ payroll
+- Finance-owned Jalali check calendar + overdue panel (`/admin/financial/forecast`)
+- Pending-check HTML report queries by `checkDueDate` (ADR-027 debt resolved)
+- Dashboard `cashflowForecast` teaser (null-gated payroll count)
+- ACL: same as finance reports (ACCOUNTANT included); zero migration
+- Live verify 2026-07-31 (roles + seeded dues); local feature-flag note:
+  `docs/ops/local-dev-site-features.md`
 ---
 
 ### User Administration M1–M3 — Lifecycle, Admin UI, Membership Details
@@ -672,7 +692,7 @@ Canonical backlog: **`docs/canon/product-roadmap-v2-candidates.md`**.
 
 1. ~~Ticket SLA + Escalation~~ — **SHIPPED (ADR-044, 2026-07-31)**
 2. Project Command Center 360° (soft composition)
-3. Cashflow Forecast + Check Calendar
+3. ~~Cashflow Forecast + Check Calendar~~ — **SHIPPED (ADR-045, 2026-07-31)**
 4. Field Inspector PWA / mobile mode
 5. Ops Live Board (Kanban)
 6. Employee Self-Service Hub
@@ -681,7 +701,7 @@ Canonical backlog: **`docs/canon/product-roadmap-v2-candidates.md`**.
 9. AI Copilot (ACL-safe)
 10. Client / Owner Portal (`AccountKind` / Phase 2)
 
-**Suggested bands:** Now = #3 → #5 · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
+**Suggested bands:** Now = #5 Kanban (after #1/#3 shipped) · Next = #2 → #6 · Later = #4 → #7 → #8 · Vision = #9 → #10.
 
 **Quick wins (10):** ~~ticket due/priority chips~~ ✓ · dashboard “My day” · **bulk ticket actions ✓** · saved filters · company reactivation UI · daily notif digest · payslip-ready SMS opt-in · audit detail page · website privacy/terms + slug pages (**still open**) · search recent/pinned.
 

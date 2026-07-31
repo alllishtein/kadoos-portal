@@ -8,6 +8,7 @@
 > **CRM Admin M1–M4: COMPLETE.**
 > **Ticket SLA (ADR-044): COMPLETE** (2026-07-31) — 7-day overdue proxy retired.
 > **Finance Phase 2 M1–M4: COMPLETE.**
+> **Cashflow Forecast (ADR-045): COMPLETE** (2026-07-31) — UI + live verify.
 > **Search & Global Audit M0–M4: COMPLETE.**
 > **Global Search M0–M2: COMPLETE** (M3 optional; M4 docs pending).
 
@@ -283,9 +284,20 @@ UTF-8 BOM streaming CSV for transaction lines and monthly summaries. Finance
 roles, including ACCOUNTANT, can access reports and exports. No schema
 migration was required.
 
-Remaining debt: in-memory export loading, pending-check date semantics, and
-optional ledger export shortcuts. CSV helpers consolidated to
-`lib/utils/csv-stream.ts` (2026-07-18 readiness pass).
+Remaining debt: in-memory export loading and optional ledger export shortcuts.
+Pending-check due-date semantics resolved in ADR-045. CSV helpers consolidated
+to `lib/utils/csv-stream.ts` (2026-07-18 readiness pass).
+
+---
+
+# Cashflow Forecast + Check Calendar (ADR-045) — SHIPPED
+
+**Plan:** `docs/features/finance/cashflow-forecast-implementation-plan.md`  
+**ADR:** `docs/architecture/ADR-045-cashflow-forecast-and-check-calendar.md`
+
+Deterministic forecast + check calendar (page + APIs), pending-check report
+fix, dashboard teaser. **No migration.** Live verify 2026-07-31. Local
+feature-flag note: `docs/ops/local-dev-site-features.md`.
 
 ---
 

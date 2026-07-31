@@ -63,6 +63,12 @@ export default async function FinancialListPage({ searchParams }: PageProps) {
         <div className="flex flex-wrap gap-2">
           {canExport ? <LedgerExportLink values={filters} /> : null}
           <Link
+            href="/admin/financial/forecast"
+            className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
+          >
+            پیش‌بینی نقدینگی
+          </Link>
+          <Link
             href="/admin/financial-reports"
             className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
           >

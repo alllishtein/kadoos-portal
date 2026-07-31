@@ -28,6 +28,12 @@ function readState(): SearchHistoryState {
   };
 }
 
+/**
+ * Search history is only consumed by SearchDialog, which is loaded via
+ * `next/dynamic(..., { ssr: false })`. The lazy useState initializer therefore
+ * always runs on the client with `window` available — no SSR empty shell and
+ * no hydration mismatch. Cross-tab updates still arrive via `storage` events.
+ */
 export function useSearchHistory() {
   const [state, setState] = useState<SearchHistoryState>(readState);
 
@@ -36,7 +42,6 @@ export function useSearchHistory() {
   }, []);
 
   useEffect(() => {
-    refresh();
     const onStorage = (event: StorageEvent) => {
       if (
         event.key === "kadoos:search:recent" ||

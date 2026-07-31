@@ -68,7 +68,9 @@ Motor-e amar-giri-e asli — yek query-e vahed (`prisma.transaction.findMany` ba
 `getPersianDateParts` az `@/lib/utils/persian-date` — hayati baraye group-bandi-e sahih-e "mah" bar-hasab-e tavim-e jalali (na miladi), chon system baraye user-haye Irani mah-ha ra jalali neshan midahad.
 
 **Noktee mohem:**
-Hameye aggregation-ha dar JavaScript anjam mishavand, na dar SQL — baraye range-e mahdud (max 36 mah, va dar amal tedad-e transaction-e mahdud) in acceptable ast, vali agar tedad-e transaction-e system be shekl-e ziyadi zyad beshavad (masalan dah-ha hezar radif dar 36 mah), in `findMany`-e bedune pagination mitavanad memory/latency-e ziyadi begirad [niaz be barrasi bishtar baraye migration be SQL aggregate agar scale bala beravad].
+`pendingChecks` digar az rows-e `createdAt`-scoped derive nemishavad — yek
+`pendingWhere` jodagane (`buildPendingChecksWhere`) ba `checkDueDate >= today`
+estefade mishavad (ADR-045). Sotoon-haye CSV taghir nakardeand.
 
 ---
 

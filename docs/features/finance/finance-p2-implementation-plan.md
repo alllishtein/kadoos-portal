@@ -270,9 +270,9 @@ download. Dashboard chart gate remains manager-only.
   operations.
 - Queries materialize matching rows in memory before the response stream emits
   them; the HTTP response is streamed, but database reads are not cursor-based.
-- Pending checks inherit the report transaction `createdAt` range; a future
-  product decision may instead define pending-check visibility solely by due
-  date.
+- ~~Pending checks inherit the report transaction `createdAt` range~~ —
+  **resolved in ADR-045** (`buildPendingChecksWhere` queries by
+  `checkDueDate`).
 - Direct export shortcuts on the ledger list are optional; the reports page is
   the supported export entry point.
 

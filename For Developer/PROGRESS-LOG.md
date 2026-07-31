@@ -14,6 +14,7 @@
 - User Admin | 34 files | 2026-07-31 03:13 +0330
 - Tickets | 41 files | 2026-07-31 03:36 +0330
 - Finance | 44 source files | 2026-07-31 04:06 +0330
+- Finance ADR-045 forecast/calendar file docs | `05-forecast-calendar.md` + TODO | 2026-07-31
 - Payroll | 116 source files | 2026-07-31 04:41 +0330
 - Operations | 78 source files | 2026-07-31 04:41 +0330
 - Recruitment | 65 source files | 2026-07-31 05:06 +0330
@@ -27,6 +28,8 @@
 - Analytics | 25 source files | 2026-07-31 05:29 +0330
 - Website CMS | 268 source files | 2026-07-31 05:37 +0330
 - Shared | 125 source files | 2026-07-31 05:37 +0330
+- Homepage lean redesign (presentation) | `homepage-redesign-2026-07-31.md` + screenshots | 2026-07-31
+- Homepage follow-up footer + hero WebGL | `homepage-followup-footer-hero-3d-2026-07-31.md` | 2026-07-31
 
 ## Final closeout — 2026-07-31 05:38 +0330
 

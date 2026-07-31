@@ -75,12 +75,20 @@ export default async function FinancialReportsPage({ searchParams }: PageProps) 
           }
           className="border-b-0 pb-0"
         />
-        <Link
-          href="/admin/financial"
-          className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
-        >
-          بازگشت به دفتر
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/financial"
+            className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
+          >
+            دفتر مالی
+          </Link>
+          <Link
+            href="/admin/financial/forecast"
+            className="border border-ink/25 px-3 py-2 text-sm hover:bg-paper-dim"
+          >
+            پیش‌بینی نقدینگی
+          </Link>
+        </div>
       </div>
 
       <FinanceReportFilters values={formValues} />

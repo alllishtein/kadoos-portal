@@ -7,6 +7,7 @@ import { contextualCtaForPath } from "@/lib/website/contextual-cta";
 
 /**
  * Path-aware contextual CTA band (Sprint 15).
+ * Suppressed on Home (`/`) so the page keeps a single recruitment CTA block.
  */
 export function WebsiteContextualCta({
   className,
@@ -14,6 +15,10 @@ export function WebsiteContextualCta({
   className?: string;
 }) {
   const pathname = usePathname() ?? "/";
+  if (pathname === "/") {
+    return null;
+  }
+
   const cta = contextualCtaForPath(pathname);
 
   return (

@@ -409,39 +409,58 @@ Accountant, Finance Manager, Super Admin.
 2. Choose payment method: **cash** (no due date) or **check** (due date required).  
 3. Add category, notes, files as needed.  
 4. If wrong: **void** (cannot be undone; kept for audit, excluded from operational counters).  
-5. Run HTML reports with filters; download CSV when needed for Excel.
+5. Run HTML reports with filters; download CSV when needed for Excel.  
+6. Open **پیش‌بینی نقدینگی** (`/admin/financial/forecast`) for known upcoming check dues and unpaid payroll obligations (see cashflow subsection below).
 
 **Common scenarios**
 
 - Daily cash expense entry.  
 - Monthly owner payment income.  
 - Month-end summary export for management.  
-- Payroll posts an aggregate staff-salary expense when a run is paid (system-generated source, not a casual manual entry).
+- Payroll posts an aggregate staff-salary expense when a run is paid (system-generated source, not a casual manual entry).  
+- Looking ahead at checks that fall due in the next 90 days (or are already overdue).
 
 **Expected outputs**
 
 - Numbered transactions.  
 - Report screens and CSV files matching the same filters.  
-- Notifications on void (when enabled).
+- Notifications on void (when enabled).  
+- Forecast buckets and check calendar for eligible finance roles.
 
 **Interactions**
 
-- Payroll (paid runs → aggregate ledger entry).  
+- Payroll (paid runs → aggregate ledger entry; unpaid GENERATED+ runs appear in forecast when the actor has payroll admin).  
 - Notifications.  
-- Dashboard counters/trends for eligible roles.  
+- Dashboard counters/trends for eligible roles; cashflow teaser links to the forecast page.  
 - Global search for transactions you may see.
 
 **Best practices**
 
 - Prefer correcting via proper void + new entry rather than “editing history.”  
 - Align report date ranges with the finance calendar (default rolling window applies if dates omitted; long ranges are capped).  
-- Treat payroll-sourced lines as read-only accounting bridges.
+- Treat payroll-sourced lines as read-only accounting bridges.  
+- Use the forecast for **known** dues/payroll — it is not a statistical prediction.
 
 **Potential mistakes**
 
 - Voiding without confirming — irreversible.  
 - Forgetting due date on checks.  
-- Expecting accountants to see every dashboard finance chart (report access ≠ every dashboard widget).
+- Expecting accountants to see every dashboard finance chart (report access ≠ every dashboard widget).  
+- Treating an OPEN payroll period with no generated run as a forecast amount (those are excluded until a GENERATED+ run exists).
+
+#### Cashflow forecast + check calendar
+
+**Purpose**  
+Show deterministic cash obligations: non-voided checks by due date, plus unpaid payroll runs (GENERATED through LOCKED) by period end date — bucketed as **سررسید گذشته** (overdue), 0–30, 31–60, and 61–90 days. Jalali check calendar with deep links to transactions.
+
+**Who sees it**  
+Same audience as finance reports: Accountant, Finance Manager, Super Admin (`finance.read`). Roles without finance access are redirected away. The payroll block on the page appears only when the actor also has payroll admin; otherwise it is hidden (not shown as zero).
+
+**Dashboard teaser**  
+Eligible finance dashboard users see a short strip (net next 30 days, overdue net, check counts) linking to `/admin/financial/forecast`.
+
+**Pending checks on reports**  
+The HTML report “pending checks” list is keyed by **due date** (not the report’s created-at window), so a check created long ago that is still due soon still appears.
 
 ---
 

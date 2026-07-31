@@ -5,6 +5,7 @@ import { LazyFinanceTrendChart } from "@/components/dashboard/charts/lazy-financ
 import { LazyOperationsTrendChart } from "@/components/dashboard/charts/lazy-operations-trend-chart";
 import { LazyPayrollTrendChart } from "@/components/dashboard/charts/lazy-payroll-trend-chart";
 import { LazyTicketTrendChart } from "@/components/dashboard/charts/lazy-ticket-trend-chart";
+import { CashflowForecastTeaserCard } from "@/components/dashboard/cashflow-forecast-teaser";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
 import { FinanceOverview } from "@/components/dashboard/finance-overview";
@@ -170,6 +171,11 @@ export default async function DashboardPage() {
             >
               <div className="flex flex-col gap-4">
                 <FinanceOverview counters={overview.finance} />
+                {overview.cashflowForecast ? (
+                  <CashflowForecastTeaserCard
+                    teaser={overview.cashflowForecast}
+                  />
+                ) : null}
                 {overview.charts.finance != null ? (
                   <LazyFinanceTrendChart series={overview.charts.finance} />
                 ) : null}

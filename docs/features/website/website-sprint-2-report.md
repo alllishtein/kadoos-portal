@@ -131,6 +131,7 @@ app/(marketing)/page.tsx
 9. FAQ preview — accordion  
 10. Final CTA — contact / cooperate / about  
 
+> **Update 2026-07-31:** Home render lean-up — see `docs/features/website/homepage-redesign-2026-07-31.md`. Live order is Hero → intro strip (`description` only) → Stats → Services → Projects → Recruitment. Gallery / why / FAQ / news / final CTA / personalization are not rendered; CMS section keys remain.
 ---
 
 ## Explicit non-goals (honored)

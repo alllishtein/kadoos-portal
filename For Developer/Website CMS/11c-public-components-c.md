@@ -252,7 +252,7 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 ## `components/website/website-footer.tsx`
 
 **Kar chie:**
-`components/website/website-footer.tsx` component-e React ast ke export-haye `WebsiteFooter` ra be consumer-haye website midahad. Source-e component `FooterColumn`, `WebsiteFooter`, `var` ra seda mizand va UI-e khod ra ba `Link`, `WebsiteContainer`, `WebsiteButton`, `WebsiteNewsletterForm`, `FooterColumn` va import-haye `next/link`, `@/lib/constants/company`, `@/lib/services/website/menu-loader`, `@/lib/website/nav`, `@/lib/website/cta-content`, `./website-newsletter-form`, `./website-button`, `./website-container` tarkib mikonad; inha hamon primitive-ha va interaction-haye real-e file hastand. Agar file `use client` dashte bashad, state/event browser dar hamin component anjam mishavad; agar nadaste bashad, render server-compatible mimanad va data-ye amade-shode ra masraf mikonad. Consumer bayad props/DTO-e public ra ba shape-e in source pass konad, chon taghir export ya dependency-e nam-borde render, accessibility, navigation, form, ya conversion-e haman component ra asar midahad.
+`components/website/website-footer.tsx` marketing footer-e shared ast ke conversion band (blueprint-panel + animated grid), newsletter (paper/hairline inset + `WebsiteNewsletterForm` ba `surface="light"`), link columns, va legal strip ra render mikonad. Content/CTA/newsletter behavior taghir nakarde; polish visual + `WebsiteReveal` baraye conversion band ezafe shode. Server component mimanad va `WebsiteReveal` (client) ra consume mikonad. Taghir styling inja hameye marketing pages (shell) ra asar midahad.
 
 **Tabe va export haye asli:**
 `WebsiteFooter`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
@@ -261,10 +261,10 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 Caller-haye peyda-shode: `components/website/website-shell.tsx`, `components/website/index.ts`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
 
 **Vabastegi ha:**
-`next/link`, `@/lib/constants/company`, `@/lib/services/website/menu-loader`, `@/lib/website/nav`, `@/lib/website/cta-content`, `./website-newsletter-form`, `./website-button`, `./website-container`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/website-footer.tsx` ra neshan midahand.
+`next/link`, `@/lib/constants/company`, `@/lib/services/website/menu-loader`, `@/lib/website/nav`, `@/lib/website/cta-content`, `./website-newsletter-form`, `./website-button`, `./website-container`, `./website-reveal`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/website-footer.tsx` ra neshan midahand.
 
 **Noktee mohem:**
-In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, va caller-haye repository check shode-and. Policy-e security, validation, ya publish visibility agar lazem bashad bayad dar dependency/service-e nam-borde va na faghat UI-e caller enforce shavad.
+Conversion band va newsletter bayad hamishe editable/usable bemanand; polish faghat presentation ast. Reduced-motion tavassot `WebsiteReveal` respect mishavad.
 
 ---
 

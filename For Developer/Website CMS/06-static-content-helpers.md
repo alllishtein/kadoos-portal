@@ -211,6 +211,44 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 
 ---
 
+## `lib/website/hero-webgl-gate.ts`
+
+**Kar chie:**
+`lib/website/hero-webgl-gate.ts` helper-e client-side baraye Home hero WebGL ast. `shouldSkipHeroWebgl` gate-haye approved (reduced-motion, width&lt;768, saveData, deviceMemory≤4) ra check mikonad. `scheduleIdle` `requestIdleCallback` (ba timeout) ya `setTimeout(0)` ra baraye lazy mount schedule mikonad. Hich Three.js import nadarad — faghat gate/scheduling.
+
+**Tabe va export haye asli:**
+`NavigatorWithDeviceMemory`, `shouldSkipHeroWebgl`, `scheduleIdle`.
+
+**Kojaha estefade mishe va che asari dare:**
+Caller-haye peyda-shode: `components/website/home/home-hero-atmosphere-overlay.tsx`. Taghir threshold mostaghiman mount/skip-e WebGL ra asar midahad.
+
+**Vabastegi ha:**
+hich import-e runtime-e mostaghimi nadarad (browser globals).
+
+**Noktee mohem:**
+Gate logic bayad ba `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md` sync bemanad.
+
+---
+
+## `lib/website/structural-bay.ts`
+
+**Kar chie:**
+`lib/website/structural-bay.ts` geometry/scene factory-e Structural Bay wireframe ast. `buildStructuralBayGeometry` line segments (columns/beams/slab/ticks) misazad; `createStructuralBayScene` Scene/Camera/Renderer/LineSegments ra az module `three` (pass-shode) misazad; `disposeStructuralBay` geometry/material/renderer + forceContextLoss ra pak mikonad. Runtime `import('three')` injast nist — caller dynamic import mikonad va THREE ra pass midahad.
+
+**Tabe va export haye asli:**
+`buildStructuralBayGeometry`, `createStructuralBayScene`, `disposeStructuralBay`.
+
+**Kojaha estefade mishe va che asari dare:**
+Caller-haye peyda-shode: `components/website/home/home-hero-atmosphere-overlay.tsx`. Taghir geometry/dispose mostaghiman hero WebGL render/leak behavior ra asar midahad.
+
+**Vabastegi ha:**
+`three` (type-only imports + runtime object az caller).
+
+**Noktee mohem:**
+Dispose roye unmount elzami ast ta WebGL context accumulate nashavad.
+
+---
+
 ## `lib/website/home-content.ts`
 
 **Kar chie:**

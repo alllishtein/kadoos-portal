@@ -37,6 +37,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+**Site feature flags:** After seed, confirm **finance** (and **payroll** if
+needed) are enabled under `/admin/site-features`. If they are off,
+FINANCE_MANAGER / ACCOUNTANT lose finance/payroll permissions even with the
+correct role — see
+[`docs/ops/local-dev-site-features.md`](docs/ops/local-dev-site-features.md).
+
 ## Scripts
 
 | Script | Purpose |

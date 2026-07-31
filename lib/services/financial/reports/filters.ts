@@ -24,6 +24,8 @@ export type ParsedFinanceReportQuery = {
   filters: FinanceReportFilters;
   range: FinanceReportRange;
   where: Prisma.TransactionWhereInput;
+  /** Due-date-scoped pending checks (independent of report createdAt window). */
+  pendingWhere: Prisma.TransactionWhereInput;
 };
 
 function defaultReportRange(now = new Date()): FinanceReportRange {
@@ -126,6 +128,44 @@ export function buildFinanceReportWhere(
 }
 
 /**
+ * Pending checks for HTML reports — keyed by `checkDueDate`, not the report
+ * `createdAt` window (ADR-027 debt / ADR-045). Other report filters still apply.
+ */
+export function buildPendingChecksWhere(
+  filters: FinanceReportFilters,
+): Prisma.TransactionWhereInput {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // CASH-only filter ⇒ no pending checks.
+  if (filters.paymentMethod === "CASH") {
+    return { id: { in: [] } };
+  }
+
+  const where = buildTransactionWhere({
+    ...filters,
+    createdFrom: undefined,
+    createdTo: undefined,
+    checkDueFrom: undefined,
+    checkDueTo: undefined,
+    paymentMethod: undefined,
+  });
+
+  where.paymentMethod = "CHECK";
+  where.checkDueDate = { gte: today };
+
+  if (filters.source) {
+    where.source = filters.source;
+  }
+
+  if (filters.status === "VOIDED") {
+    where.voidedAt = { not: null };
+  }
+
+  return where;
+}
+
+/**
  * Single entry point for HTML reports and CSV exports — identical filter semantics.
  */
 export function parseFinanceReportQuery(raw: unknown): ParsedFinanceReportQuery {
@@ -137,6 +177,7 @@ export function parseFinanceReportQuery(raw: unknown): ParsedFinanceReportQuery 
   const filters = parsed.data;
   const range = resolveFinanceReportRange(filters);
   const where = buildFinanceReportWhere(filters, range);
+  const pendingWhere = buildPendingChecksWhere(filters);
 
-  return { filters, range, where };
+  return { filters, range, where, pendingWhere };
 }

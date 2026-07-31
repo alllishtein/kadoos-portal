@@ -122,3 +122,53 @@ For small, single-layer changes (a copy fix, a one-file bug fix, a query
 tweak with no schema/UI impact), this staged workflow is unnecessary
 overhead — use judgment and just make the change, following the existing
 mandatory doc-update and testing rules from the top of this file.
+
+## Standing Project Conventions
+
+- **Website CMS section retention:** When removing a marketing page section from the public render, leave CMS section keys, seeds, and loader resolution intact unless the user explicitly asks to delete the content model. Re-enabling should be a render toggle, not a data migration.
+- **Marketing motion:** Prefer existing tokens (`--motion-*`, `.website-reveal`, blueprint drift) and always honor `prefers-reduced-motion`. No autoplay carousels or scroll-jacking on marketing pages.
+- **Marketing WebGL:** Optional decorative WebGL (e.g. home hero) must be dynamically imported after idle, gated by reduced-motion / narrow viewport / `saveData` / low `deviceMemory`, paused off-screen, and fully disposed on unmount — never block LCP text/CTAs.
+
+## Self-Updating Rules
+
+This file itself must stay current. Whenever a task establishes a new
+reusable convention, precedent, or pattern — not just for this one
+feature, but something that should apply to future work too — add or
+update a short entry in this file reflecting it, in addition to the
+normal per-feature documentation (ADR, progress.md, etc.).
+
+Examples of what belongs here vs. only in a feature's own docs:
+- "This project bucket-computes deterministic financial projections, no
+  ML/statistics, unless explicitly asked" → belongs here (a standing
+  principle now established across two features)
+- "ADR-045 covers cashflow forecast bucket thresholds" → does NOT belong
+  here, that's feature-specific detail, stays in the ADR
+- "New chart DTOs must not silently reshape existing ones — always
+  document the extension" → belongs here (a recurring rule seen across
+  ADR-026/042/044/045)
+- "Payroll must never be merged into finance services, always soft-
+  composed with the calling Actor" → belongs here (a bounded-context
+  rule that will keep coming up)
+
+When to update this file:
+- At the end of any Stage 4 (docs/closeout) in the Multi-Layer Feature
+  Workflow, review whether anything from that feature revealed a
+  standing convention (an ACL pattern, a bounded-context boundary rule,
+  a "how we always structure X" answer) that isn't already written here.
+  If so, add a short bullet under the relevant section (or a new section
+  if none fits) before considering the task fully closed.
+- If, during Stage 0 investigation on any future task, you notice this
+  file is missing a rule that would have prevented a wrong guess or a
+  clarifying question that had to be asked — add it once the correct
+  answer is known, so the same question doesn't need to be asked again
+  next time.
+
+Keep additions short (1-3 sentences per convention, not a re-explanation
+of the whole feature). This file should grow into a living reference of
+"how this specific project always does X," not a changelog of what
+shipped — that belongs in progress.md and the ADRs.
+
+Do not silently remove or contradict existing rules in this file while
+updating it — if a new decision genuinely supersedes an old rule here,
+flag the conflict explicitly to the user before overwriting it, since
+that's a policy change, not an addition.

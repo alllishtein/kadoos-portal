@@ -23,7 +23,7 @@ Build order preference (highest leverage first):
 |------|---------|--------|--------|-----|-------|
 | **1** | ~~Ticket SLA + Escalation~~ **SHIPPED (ADR-044, 2026-07-31)** | ★★★★★ | ★★☆ | ★★★★★ | Replaced 7-day overdue proxy; due dates, priority, escalate to leader |
 | **2** | Project Command Center (360°) | ★★★★★ | ★★★ | ★★★★★ | Soft composition of visits/missions/tickets/assignees — no hard FK required |
-| **3** | Cashflow Forecast + Check Calendar | ★★★★☆ | ★★☆ | ★★★★★ | Projections over CHECK due dates + payroll periods + categories |
+| **3** | ~~Cashflow Forecast + Check Calendar~~ **SHIPPED (ADR-045, 2026-07-31)** | ★★★★☆ | ★★☆ | ★★★★★ | Forecast page + check calendar + pending-checks due-date fix |
 | **4** | Field Inspector PWA / mobile mode | ★★★★★ | ★★★★ | ★★★★☆ | Offline draft, camera upload, GPS, one-hand status transitions |
 | **5** | Ops Live Board (Kanban) | ★★★★☆ | ★★☆ | ★★★★★ | Status board over existing mission/visit workflows |
 | **6** | Employee Self-Service Hub | ★★★☆☆ | ★★★ | ★★★★☆ | Beyond PAID payslips: advance request, missions, profile |
@@ -36,7 +36,7 @@ Build order preference (highest leverage first):
 
 | Band | Features | Horizon |
 |------|----------|---------|
-| **Now** | #3 Forecast → #5 Kanban (#1 SLA **shipped**) | ~2–4 weeks |
+| **Now** | #5 Kanban (#1 SLA + #3 Forecast **shipped**) | ~2–4 weeks |
 | **Next** | #2 Project Hub → #6 Self-service | Mid-term |
 | **Later** | #4 PWA → #7 Matching → #8 Messaging | Larger programs |
 | **Vision** | #9 AI → #10 Owner portal | Explicit ADR / Phase 2 |
@@ -46,7 +46,7 @@ Build order preference (highest leverage first):
 1. ~~**Ticket SLA + Escalation**~~ **SHIPPED (ADR-044)** — `dueAt`, priority,
    per-department SLA, auto-escalate, at-risk/breached KPIs.
 2. **Project Command Center** — one project page composing site visits, missions, related tickets, assignees, timeline, files, health (dashboard-style soft composition).
-3. **Cashflow Forecast + Check Calendar** — 30/60/90-day forecast and alerts from CHECK dues + payroll periods + recurring categories.
+3. ~~**Cashflow Forecast + Check Calendar**~~ **SHIPPED (ADR-045)** — deterministic 30/60/90 + overdue from CHECK dues + GENERATED+ payroll; Jalali check calendar; pending-check due-date fix; dashboard teaser. Recurring categories deferred.
 4. **Field Inspector PWA** — mobile-first site visit/mission UX: offline drafts, camera, GPS tag, quick transitions.
 5. **Ops Live Board** — real-time Kanban for missions/site visits with project filters (optional map pins later).
 6. **Employee Self-Service Hub** — advance requests, mission visibility, leave/absence (if scoped), profile + activity beyond payslips.

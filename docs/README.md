@@ -36,10 +36,14 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 | User admin | [features/user-admin/](features/user-admin/) |
 | Website | [features/website/](features/website/) |
 | Website floating ticketing widget | [features/website-ticketing-widget/](features/website-ticketing-widget/) |
+| Ticket SLA | [features/tickets/ticket-sla-implementation-plan.md](features/tickets/ticket-sla-implementation-plan.md) |
+| Cashflow forecast | [features/finance/cashflow-forecast-implementation-plan.md](features/finance/cashflow-forecast-implementation-plan.md) |
+| Finance P2 | [features/finance/finance-p2-implementation-plan.md](features/finance/finance-p2-implementation-plan.md) |
 | … | See subfolders under `features/` |
 
 ## Ops
 
+- [local-dev-site-features.md](ops/local-dev-site-features.md) — local `finance`/`payroll` SiteFeatureFlag prerequisites
 - [production-build-run-finglish.md](ops/production-build-run-finglish.md)
 - [production-docker-deploy-finglish.md](ops/production-docker-deploy-finglish.md)
 - [production-docker-vps-plan.md](ops/production-docker-vps-plan.md)

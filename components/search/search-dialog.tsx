@@ -73,6 +73,17 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     return [...pinned, ...recentWithoutPinned];
   }, [isSearching, hits, pinned, recentWithoutPinned]);
 
+  // Reset keyboard selection when the visible list identity changes.
+  const selectionResetKey = open
+    ? `${pinned.length}:${recentWithoutPinned.length}:${isSearching}`
+    : null;
+  const [prevSelectionResetKey, setPrevSelectionResetKey] =
+    useState(selectionResetKey);
+  if (selectionResetKey !== prevSelectionResetKey) {
+    setPrevSelectionResetKey(selectionResetKey);
+    if (open) setSelectedIndex(0);
+  }
+
   useEffect(() => {
     if (!open) return;
     const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
@@ -116,11 +127,6 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     );
     selected?.scrollIntoView({ block: "nearest" });
   }, [open, selectedIndex]);
-
-  useEffect(() => {
-    if (!open) return;
-    setSelectedIndex(0);
-  }, [open, pinned.length, recentWithoutPinned.length, isSearching]);
 
   if (!open) return null;
 

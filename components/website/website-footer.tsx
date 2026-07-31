@@ -15,6 +15,7 @@ import { websiteConversionCta } from "@/lib/website/cta-content";
 import { WebsiteNewsletterForm } from "./website-newsletter-form";
 import { WebsiteButton } from "./website-button";
 import { WebsiteContainer } from "./website-container";
+import { WebsiteReveal } from "./website-reveal";
 
 function FooterColumn({
   title,
@@ -25,13 +26,13 @@ function FooterColumn({
 }) {
   return (
     <nav aria-label={title}>
-      <p className="mb-3 text-sm font-semibold text-ink">{title}</p>
-      <ul className="space-y-2">
+      <p className="mb-4 text-sm font-semibold tracking-wide text-ink">{title}</p>
+      <ul className="space-y-2.5">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="website-small text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+              className="website-small text-ink-soft transition-colors duration-[var(--motion-fast)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
             >
               {link.label}
             </Link>
@@ -73,47 +74,49 @@ export function WebsiteFooter({
       role="contentinfo"
       aria-label="پاورقی وب‌سایت"
     >
-      <div className="border-b border-ink/10 bg-blueprint text-paper">
-        <WebsiteContainer className="flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-xl">
-            <p className="website-eyebrow text-line" data-latin-nums="true">
-              {websiteConversionCta.cooperate.eyebrow}
-            </p>
-            <p className="website-h3 mt-2 text-paper">
-              {websiteConversionCta.cooperate.title}
-            </p>
-            <p className="website-small mt-2 text-paper/75">
-              {websiteConversionCta.cooperate.description}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <WebsiteButton
-              href={websiteConversionCta.cooperate.primary.href}
-              variant="signal"
-              surface="dark"
-            >
-              {websiteConversionCta.cooperate.primary.label}
-            </WebsiteButton>
-            <WebsiteButton
-              href="/consultation"
-              variant="primary"
-              surface="dark"
-            >
-              درخواست مشاوره مهندسی
-            </WebsiteButton>
-            <WebsiteButton
-              href={websiteConversionCta.contact.primary.href}
-              variant="secondary"
-              surface="dark"
-            >
-              {websiteConversionCta.contact.primary.label}
-            </WebsiteButton>
-          </div>
-        </WebsiteContainer>
-      </div>
+      <WebsiteReveal>
+        <div className="website-blueprint-panel website-blueprint-panel-animated border-b border-paper/10 text-paper">
+          <WebsiteContainer className="flex flex-col gap-6 py-[var(--section-y-sm)] sm:flex-row sm:items-end sm:justify-between sm:gap-10">
+            <div className="max-w-xl">
+              <p className="website-eyebrow text-line" data-latin-nums="true">
+                {websiteConversionCta.cooperate.eyebrow}
+              </p>
+              <p className="website-h3 mt-3 text-paper">
+                {websiteConversionCta.cooperate.title}
+              </p>
+              <p className="website-small mt-3 max-w-prose text-paper/75">
+                {websiteConversionCta.cooperate.description}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <WebsiteButton
+                href={websiteConversionCta.cooperate.primary.href}
+                variant="signal"
+                surface="dark"
+              >
+                {websiteConversionCta.cooperate.primary.label}
+              </WebsiteButton>
+              <WebsiteButton
+                href="/consultation"
+                variant="primary"
+                surface="dark"
+              >
+                درخواست مشاوره مهندسی
+              </WebsiteButton>
+              <WebsiteButton
+                href={websiteConversionCta.contact.primary.href}
+                variant="secondary"
+                surface="dark"
+              >
+                {websiteConversionCta.contact.primary.label}
+              </WebsiteButton>
+            </div>
+          </WebsiteContainer>
+        </div>
+      </WebsiteReveal>
 
-      <WebsiteContainer className="border-b border-ink/10 py-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <WebsiteContainer className="border-b border-ink/10 py-[var(--section-y-sm)]">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <div className="max-w-md">
             <p className="website-eyebrow text-ink-soft" data-latin-nums="true">
               {"// NEWSLETTER"}
@@ -123,8 +126,8 @@ export function WebsiteFooter({
               عضویت در فهرست خبرنامه — ارسال‌های آینده از پنل وب‌سایت مدیریت می‌شوند.
             </p>
           </div>
-          <div className="w-full max-w-lg rounded-[var(--radius-sm)] bg-blueprint p-4">
-            <WebsiteNewsletterForm source="/footer" />
+          <div className="w-full max-w-lg rounded-[var(--radius-sm)] border border-ink/15 bg-paper p-4 sm:p-5">
+            <WebsiteNewsletterForm source="/footer" surface="light" />
           </div>
         </div>
       </WebsiteContainer>

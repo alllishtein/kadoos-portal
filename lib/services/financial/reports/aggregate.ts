@@ -58,30 +58,49 @@ export function describeReportFilters(
   };
 }
 
+const PENDING_CHECKS_SELECT = {
+  id: true,
+  transactionNumber: true,
+  amount: true,
+  checkDueDate: true,
+  companyLabel: true,
+  company: { select: { name: true } },
+} as const;
+
 /** Shared aggregation for HTML reports and summary CSV (identical filters → identical totals). */
 export async function aggregateFinanceReports(
   where: Prisma.TransactionWhereInput,
+  pendingWhere: Prisma.TransactionWhereInput,
 ): Promise<FinanceReportAggregates> {
-  const rows = await prisma.transaction.findMany({
-    where,
-    select: {
-      id: true,
-      transactionNumber: true,
-      type: true,
-      incomeCategory: true,
-      expenseCategory: true,
-      amount: true,
-      companyId: true,
-      companyLabel: true,
-      company: { select: { name: true } },
-      projectId: true,
-      project: { select: { name: true, code: true } },
-      paymentMethod: true,
-      checkDueDate: true,
-      createdAt: true,
-    },
-    orderBy: { createdAt: "asc" },
-  });
+  const [rows, pendingRows] = await Promise.all([
+    prisma.transaction.findMany({
+      where,
+      select: {
+        id: true,
+        transactionNumber: true,
+        type: true,
+        incomeCategory: true,
+        expenseCategory: true,
+        amount: true,
+        companyId: true,
+        companyLabel: true,
+        company: { select: { name: true } },
+        projectId: true,
+        project: { select: { name: true, code: true } },
+        paymentMethod: true,
+        checkDueDate: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    // Separate due-date query (ADR-045) — does not inherit report createdAt window.
+    prisma.transaction.findMany({
+      where: pendingWhere,
+      select: PENDING_CHECKS_SELECT,
+      orderBy: { checkDueDate: "asc" },
+      take: 50,
+    }),
+  ]);
 
   const byMonthMap = new Map<string, { income: number; expense: number }>();
   const incomeCat = new Map<string, number>();
@@ -141,31 +160,13 @@ export async function aggregateFinanceReports(
     }
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  // Derive pending checks from the already-loaded report rows (same `where`)
-  // instead of a second unbounded-range findMany.
-  const pendingChecks = rows
-    .filter(
-      (row) =>
-        row.paymentMethod === "CHECK" &&
-        row.checkDueDate != null &&
-        row.checkDueDate >= today,
-    )
-    .sort((a, b) => {
-      const aTime = a.checkDueDate?.getTime() ?? 0;
-      const bTime = b.checkDueDate?.getTime() ?? 0;
-      return aTime - bTime;
-    })
-    .slice(0, 50)
-    .map((r) => ({
-      id: r.id,
-      transactionNumber: r.transactionNumber,
-      amount: Number(r.amount),
-      checkDueDate: r.checkDueDate,
-      companyLabel: r.company?.name ?? r.companyLabel,
-    }));
+  const pendingChecks = pendingRows.map((r) => ({
+    id: r.id,
+    transactionNumber: r.transactionNumber,
+    amount: Number(r.amount),
+    checkDueDate: r.checkDueDate,
+    companyLabel: r.company?.name ?? r.companyLabel,
+  }));
 
   return {
     byMonth: [...byMonthMap.entries()]

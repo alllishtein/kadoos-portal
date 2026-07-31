@@ -45,7 +45,7 @@ Visual identity is a fixed **engineering blueprint / technical drawing sheet** (
 | CRM / Organizations | Companies, departments, projects, assignments, operators |
 | Support | Tickets, replies, assignment, timeline events |
 | Talent / Recruitment | Public cooperate forms, review pipeline, interviews, notes |
-| Finance | Manual/payroll ledger, void, notes/files, HTML reports, CSV |
+| Finance | Manual/payroll ledger, void, notes/files, HTML reports, CSV, **cashflow forecast + check calendar (ADR-045)** |
 | Daily Operations | Field missions, site visits, calendar, operational reports |
 | Payroll | Compensation, advances, periods, runs, payslips, reports |
 | Communications | Notifications platform + dispatch + delivery ops |
@@ -331,10 +331,10 @@ Invalidation: domain mutations call `revalidateTag("dashboard", …)` / `revalid
 | | |
 |--|--|
 | **Purpose** | Income/expense ledger with audit-safe void and reporting |
-| **Capabilities** | Manual transactions; CHECK/CASH rules; void (irreversible); notes/files; Phase 2 shared filters; Jalali HTML reports; streaming CSV; ACCOUNTANT access |
-| **Important files** | `lib/services/financial/**`, `lib/actions/financial.ts`, `components/financial/**`, `app/(app)/admin/financial*/**` |
-| **Dependencies** | Storage, notifications (`TRANSACTION_VOIDED`), payroll-sourced rows (read-only) |
-| **Extension points** | Categories/methods in constants; report filters (ADR-027) |
+| **Capabilities** | Manual transactions; CHECK/CASH rules; void (irreversible); notes/files; Phase 2 shared filters; Jalali HTML reports; streaming CSV; ACCOUNTANT access; **ADR-045** deterministic cashflow forecast (overdue + 30/60/90) + check calendar; pending checks keyed by `checkDueDate` |
+| **Important files** | `lib/services/financial/**` (incl. `forecast/`, `calendar/`), `lib/actions/financial.ts`, `components/financial/**`, `app/(app)/admin/financial*/**` |
+| **Dependencies** | Storage, notifications (`TRANSACTION_VOIDED`), payroll soft-compose for forecast (read-only), dashboard teaser |
+| **Extension points** | Categories/methods in constants; report filters (ADR-027); forecast non-goals (no ML / recurrence / opening balance) |
 
 ### 4.5 Payroll
 
@@ -685,7 +685,7 @@ Detailed candidate backlog: **`docs/canon/product-roadmap-v2-candidates.md`** (2
 
 1. ~~Ticket SLA + Escalation~~ **SHIPPED (ADR-044)**
 2. Project Command Center (360°, soft composition)
-3. Cashflow Forecast + Check Calendar
+3. ~~Cashflow Forecast + Check Calendar~~ **SHIPPED (ADR-045)**
 4. Field Inspector PWA / mobile mode
 5. Ops Live Board (Kanban)
 6. Employee Self-Service Hub

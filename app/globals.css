@@ -179,14 +179,13 @@ body {
   color: var(--line);
 }
 
-/* Section reveal (opt-in) */
+/* Soft section reveal (opt-in; scroll-triggered via WebsiteReveal).
+   Transform-only so content stays readable before/without JS. */
 @keyframes website-reveal {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -198,6 +197,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .website-reveal {
     animation: none;
+    transform: none;
   }
 }
 

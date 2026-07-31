@@ -366,7 +366,7 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 ## `components/website/home/home-hero-media.tsx`
 
 **Kar chie:**
-`components/website/home/home-hero-media.tsx` component-e React ast ke export-haye `HomeHeroMedia` ra be consumer-haye website midahad. Source-e component `HomeHeroMedia` ra seda mizand va UI-e khod ra ba `WebsiteImage`, `HomeHeroBlueprintArt` va import-haye `@/components/website/website-image`, `@/lib/website/home-images`, `./home-hero-blueprint-art` tarkib mikonad; inha hamon primitive-ha va interaction-haye real-e file hastand. Agar file `use client` dashte bashad, state/event browser dar hamin component anjam mishavad; agar nadaste bashad, render server-compatible mimanad va data-ye amade-shode ra masraf mikonad. Consumer bayad props/DTO-e public ra ba shape-e in source pass konad, chon taghir export ya dependency-e nam-borde render, accessibility, navigation, form, ya conversion-e haman component ra asar midahad.
+`components/website/home/home-hero-media.tsx` hero atmosphere-e Home ra misazad: photo (`HOME_HERO_IMAGE` + `WebsiteImage` priority baraye LCP), dark wash, va overlay-e `HomeHeroAtmosphereOverlay` (SVG fallback / lazy WebGL bay). Server-compatible mimanad; WebGL dar client island anjam mishavad.
 
 **Tabe va export haye asli:**
 `HomeHeroMedia`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
@@ -375,10 +375,29 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 Caller-haye peyda-shode: `components/website/home/home-page-view.tsx`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
 
 **Vabastegi ha:**
-`@/components/website/website-image`, `@/lib/website/home-images`, `./home-hero-blueprint-art`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/home/home-hero-media.tsx` ra neshan midahand.
+`@/components/website/website-image`, `@/lib/website/home-images`, `./home-hero-atmosphere-overlay`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/home/home-hero-media.tsx` ra neshan midahand.
 
 **Noktee mohem:**
-In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, va caller-haye repository check shode-and. Policy-e security, validation, ya publish visibility agar lazem bashad bayad dar dependency/service-e nam-borde va na faghat UI-e caller enforce shavad.
+Photo priority bayad bemanad; WebGL hargez LCP text/CTA ra block nakonad. Skip-threshold dar `lib/website/hero-webgl-gate.ts` document shode.
+
+---
+
+## `components/website/home/home-hero-atmosphere-overlay.tsx`
+
+**Kar chie:**
+`components/website/home/home-hero-atmosphere-overlay.tsx` client island-e decorative baraye hero overlay ast. Default: `HomeHeroBlueprintArt` (SVG). Bad az idle + gate pass, `three` ra dynamic import mikonad va Structural Bay wireframe ra mount mikonad (`createStructuralBayScene`). `pointer-events: none` + `aria-hidden`; pause ba IntersectionObserver; dispose kamel roye unmount. Agar gate fail shavad ya WebGL nabashad, SVG mimanad.
+
+**Tabe va export haye asli:**
+`HomeHeroAtmosphereOverlay`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
+
+**Kojaha estefade mishe va che asari dare:**
+Caller-haye peyda-shode: `components/website/home/home-hero-media.tsx`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
+
+**Vabastegi ha:**
+`./home-hero-blueprint-art`, `@/lib/website/hero-webgl-gate`, `@/lib/website/structural-bay`, dynamic `three`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/home/home-hero-atmosphere-overlay.tsx` ra neshan midahand.
+
+**Noktee mohem:**
+Gate-ha: reduced-motion, width&lt;768, saveData, deviceMemory≤4, failed WebGL. Bundle `three` lazy ast (loadable manifest) — initial LCP ra inflate nakonad.
 
 ---
 

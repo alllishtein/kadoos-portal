@@ -4,10 +4,11 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-31 (ADR-044 Ticket SLA + escalation; ADR-043 ERP
-analytics capture + `analytics.read`; ADR-042 dashboard today’s activity;
-ADR-041 website floating ticketing widget; ADR-040 secondary password login;
-ADR-039 profile/avatar; ADR-038 Messenger; ADR-037 Configurable RBAC; docs tree
+**Last updated:** 2026-07-31 (ADR-045 cashflow forecast + check calendar
+backend; ADR-044 Ticket SLA + escalation; ADR-043 ERP analytics capture +
+`analytics.read`; ADR-042 dashboard today’s activity; ADR-041 website floating
+ticketing widget; ADR-040 secondary password login; ADR-039 profile/avatar;
+ADR-038 Messenger; ADR-037 Configurable RBAC; docs tree
 under `docs/canon|architecture|features|ops`)
 
 ---
@@ -379,9 +380,10 @@ access by unrelated roles.
 remains the source of truth, including read-only payroll-sourced entries.
 CSV BOM/escape streaming helpers are shared at `lib/utils/csv-stream.ts`
 (domains re-export for stable import paths). Remaining debt: in-memory row
-loading before streaming, pending-check `createdAt` range semantics, and
-optional ledger export shortcuts. XLSX, background jobs, new reports, and
-dashboard changes are outside this decision.
+loading before streaming, and optional ledger export shortcuts.
+Pending-check due-date semantics are corrected in **ADR-045** (no longer
+inherit report `createdAt` window). XLSX, background jobs, and broader
+dashboard chart changes remain outside this decision.
 
 **Status:** Accepted (Finance Phase 2 M1–M4 shipped 2026-07-17; CSV util
 consolidation 2026-07-18).
@@ -746,6 +748,28 @@ Plan: `docs/features/tickets/ticket-sla-implementation-plan.md`.
 **Implications:** Additive migration only; schedule sla-sweep cron alongside
 notification dispatch; ensure `/api/cron/*` is middleware-allowlisted (see
 ops incident doc if deploying to an environment that ran cron before 2026-07-31).
+
+**Status:** Accepted (2026-07-31) — **COMPLETE** (backend + UI + live verify).
+
+---
+
+## ADR-045 — Cashflow Forecast + Check Calendar
+
+**Decision:** Deterministic finance projections (overdue + 0–30 / 31–60 /
+61–90) over non-voided CHECK `checkDueDate` rows and unpaid GENERATED+
+payroll runs (`period.endDate`), soft-composed via payroll public services.
+Finance-owned check calendar (ADR-023 pattern, no ops import). Pending-check
+HTML report queries by due date (fixes ADR-027 debt). ACCOUNTANT included via
+existing finance ACL. Dashboard teaser `cashflowForecast` null-gated. **No
+migration.** Standalone page `/admin/financial/forecast` + dashboard teaser.
+
+Full text: `docs/architecture/ADR-045-cashflow-forecast-and-check-calendar.md`.
+Plan: `docs/features/finance/cashflow-forecast-implementation-plan.md`.
+
+**Why:** Roadmap #3; known obligations without ML or payroll/finance merge.
+
+**Implications:** Report pending list can include older-created checks; payroll
+series null without `payroll.admin`; primary surface `/admin/financial/forecast`.
 
 **Status:** Accepted (2026-07-31) — **COMPLETE** (backend + UI + live verify).
 

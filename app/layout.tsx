@@ -28,15 +28,15 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(getWebsiteOrigin()),
   title: {
-    default: "گروه مهندسی کادوس",
+    default: "گروه مهندسین کادوس",
     template: "%s | کادوس",
   },
   description:
-    "وب‌سایت رسمی و پرتال گروه مهندسی کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و سامانه داخلی.",
+    "وب‌سایت رسمی و پرتال گروه مهندسین کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و سامانه داخلی.",
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    siteName: "گروه مهندسی کادوس",
+    siteName: "گروه مهندسین کادوس",
   },
   twitter: {
     card: "summary",

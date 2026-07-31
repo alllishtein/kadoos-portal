@@ -1,9 +1,9 @@
 import { WebsiteImage } from "@/components/website/website-image";
 import { HOME_HERO_IMAGE } from "@/lib/website/home-images";
 
-import { HomeHeroBlueprintArt } from "./home-hero-blueprint-art";
+import { HomeHeroAtmosphereOverlay } from "./home-hero-atmosphere-overlay";
 
-/** Hero atmosphere: photo + blueprint overlay. */
+/** Hero atmosphere: photo + blueprint overlay (SVG fallback / lazy WebGL bay). */
 export function HomeHeroMedia() {
   return (
     <div className="relative h-full w-full">
@@ -19,9 +19,7 @@ export function HomeHeroMedia() {
         className="absolute inset-0 bg-[#0f2744]/75"
         aria-hidden
       />
-      <div className="absolute inset-0 opacity-60 mix-blend-screen" aria-hidden>
-        <HomeHeroBlueprintArt />
-      </div>
+      <HomeHeroAtmosphereOverlay />
     </div>
   );
 }

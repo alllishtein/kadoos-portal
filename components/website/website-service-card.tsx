@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ServiceIcon } from "@/components/website/service-icon";
 import { WebsiteButton } from "@/components/website/website-button";
 import { WebsiteCard } from "@/components/website/website-card";
@@ -23,7 +25,7 @@ export function WebsiteServiceCard({
   className,
   linkToDetail = false,
 }: WebsiteServiceCardProps) {
-  const body = (
+  const staticBody = (
     <>
       <div className="mb-4 text-blueprint">
         <ServiceIcon id={service.icon} />
@@ -33,6 +35,11 @@ export function WebsiteServiceCard({
       </p>
       <h3 className="website-h3 text-ink">{service.title}</h3>
       <p className="website-small mt-2 flex-1 text-ink-soft">{service.summary}</p>
+    </>
+  );
+
+  const actions = (
+    <>
       <div className="mt-4">
         <WebsiteServiceCompareToggle slug={service.slug} />
       </div>
@@ -45,13 +52,21 @@ export function WebsiteServiceCard({
   );
 
   if (linkToDetail) {
+    // Stretched detail link + raised actions — avoids nested <a>/<button> in <a>.
     return (
       <WebsiteCard
-        href={`/services/${service.slug}`}
         variant="interactive"
-        className={cn("flex h-full flex-col", className)}
+        className={cn("relative flex h-full flex-col", className)}
       >
-        {body}
+        <Link
+          href={`/services/${service.slug}`}
+          className="absolute inset-0 z-0 rounded-[inherit]"
+          aria-label={service.title}
+        />
+        <div className="pointer-events-none flex flex-1 flex-col">
+          {staticBody}
+        </div>
+        <div className="relative z-10">{actions}</div>
       </WebsiteCard>
     );
   }
@@ -63,7 +78,8 @@ export function WebsiteServiceCard({
       id={service.slug}
     >
       <WebsiteCard variant="outlined" className="flex h-full flex-col">
-        {body}
+        {staticBody}
+        {actions}
       </WebsiteCard>
     </article>
   );

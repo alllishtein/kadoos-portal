@@ -20,7 +20,7 @@ Sprint 15 extends the Website BC into a **customer experience layer** without re
 | Share center | Web Share + copy + social intents |
 | Analytics widgets | Engagement / bounce proxy / rates on W-11 |
 | Announcements | `WebsiteAnnouncement` CMS + sticky banner |
-| Contextual CTAs | Path-aware band in marketing shell |
+| Contextual CTAs | Path-aware band in marketing shell (**suppressed on `/` as of 2026-07-31**; see `homepage-redesign-2026-07-31.md`) |
 | CWV | DNS prefetch, media cache headers, existing image pipeline |
 
 ---

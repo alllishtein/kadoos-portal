@@ -1,32 +1,29 @@
-import Link from "next/link";
-
 import { WebsiteButton } from "@/components/website/website-button";
 import { WebsiteCard } from "@/components/website/website-card";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteJsonLd } from "@/components/website/website-json-ld";
+import { WebsiteReveal } from "@/components/website/website-reveal";
 import { WebsiteSection } from "@/components/website/website-section";
+import { WebsiteContainer } from "@/components/website/website-container";
 import { getHomeContent } from "@/lib/services/website/homepage-loader";
 import {
   resolveOrganizationExtras,
   resolvePageCustomJsonLd,
 } from "@/lib/services/website/seo-loader";
-import { getPersonalizedHomeBlocks } from "@/lib/services/website/personalization";
 import {
   buildOrganizationJsonLd,
   buildWebSiteJsonLd,
 } from "@/lib/website/seo";
 
-import { WebsitePersonalizationBand } from "@/components/website/website-personalization-band";
-import { HomeFaqAccordion } from "./home-faq-accordion";
-import { HomeGalleryStrip } from "./home-gallery-strip";
 import { HomeHeroMedia } from "./home-hero-media";
-import { HomeIntroVisual } from "./home-intro-visual";
 import { HomeProjectCard } from "./home-project-card";
 import { HomeStatsGrid } from "./home-stats-grid";
 
 /**
- * Full Home page composition — CMS-driven via homepage-loader (static fallback).
+ * Lean Home composition — CMS-driven via homepage-loader (static fallback).
+ * Removed from render (CMS keys retained): gallery, why, faq, final CTA,
+ * personalization band, news. Shell contextual CTA is suppressed on `/`.
  */
 export async function HomePageView() {
   const [
@@ -36,20 +33,14 @@ export async function HomePageView() {
       stats: homeStats,
       services: homeServices,
       projects: homeProjects,
-      whyItems: homeWhyItems,
       recruitment: homeRecruitment,
-      news: homeNews,
-      faqPreview: homeFaqPreview,
-      finalCta: homeFinalCta,
     },
     org,
     customJsonLd,
-    personalization,
   ] = await Promise.all([
     getHomeContent(),
     resolveOrganizationExtras(),
     resolvePageCustomJsonLd("home"),
-    getPersonalizedHomeBlocks(),
   ]);
 
   const jsonLd: Record<string, unknown>[] = [
@@ -73,6 +64,7 @@ export async function HomePageView() {
   return (
     <>
       <WebsiteJsonLd data={jsonLd} />
+
       {/* 1. Hero */}
       <WebsiteHero
         brandFirst
@@ -96,29 +88,22 @@ export async function HomePageView() {
         ]}
       />
 
-      <WebsitePersonalizationBand initial={personalization} />
-
-      {/* 2. Company introduction */}
-      <WebsiteSection
-        eyebrow={homeIntro.eyebrow}
-        title={homeIntro.title}
-        description={homeIntro.description}
-        tone="paper"
+      {/* 2. Intro strip — CMS `intro.description` (short-form); who/mission/vision not rendered */}
+      <section
+        aria-label={homeIntro.title}
+        className="border-b border-ink/10 bg-paper"
       >
-        <div className="grid items-center gap-8 lg:grid-cols-2">
-          <div className="grid gap-6">
-            {[homeIntro.whoWeAre, homeIntro.mission, homeIntro.vision].map((block) => (
-              <div key={block.title} className="border-s-2 border-line/60 ps-4">
-                <h3 className="website-h3 text-ink">{block.title}</h3>
-                <p className="website-body mt-3 text-ink-soft">{block.body}</p>
-              </div>
-            ))}
-          </div>
-          <HomeIntroVisual />
-        </div>
-      </WebsiteSection>
-
-      <HomeGalleryStrip />
+        <WebsiteContainer className="py-[var(--section-y-sm)]">
+          <WebsiteReveal>
+            <p className="website-eyebrow mb-3" data-latin-nums="true">
+              {homeIntro.eyebrow}
+            </p>
+            <p className="website-body max-w-[var(--content-max)] text-ink-soft">
+              {homeIntro.description}
+            </p>
+          </WebsiteReveal>
+        </WebsiteContainer>
+      </section>
 
       {/* 3. Statistics */}
       <WebsiteSection
@@ -138,18 +123,16 @@ export async function HomePageView() {
         tone="paper-dim"
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {homeServices.map((service) => (
-            <WebsiteCard
-              key={service.slug}
-              href={`/services`}
-              variant="interactive"
-            >
-              <p className="website-eyebrow mb-2" data-latin-nums="true">
-                {`// ${service.code}`}
-              </p>
-              <h3 className="website-h3 text-ink">{service.title}</h3>
-              <p className="website-small mt-2 text-ink-soft">{service.summary}</p>
-            </WebsiteCard>
+          {homeServices.map((service, index) => (
+            <WebsiteReveal key={service.slug} delayMs={index * 60}>
+              <WebsiteCard href={`/services`} variant="interactive">
+                <p className="website-eyebrow mb-2" data-latin-nums="true">
+                  {`// ${service.code}`}
+                </p>
+                <h3 className="website-h3 text-ink">{service.title}</h3>
+                <p className="website-small mt-2 text-ink-soft">{service.summary}</p>
+              </WebsiteCard>
+            </WebsiteReveal>
           ))}
         </div>
         <div className="mt-8">
@@ -167,8 +150,10 @@ export async function HomePageView() {
         tone="paper"
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          {homeProjects.map((project) => (
-            <HomeProjectCard key={project.slug} project={project} />
+          {homeProjects.map((project, index) => (
+            <WebsiteReveal key={project.slug} delayMs={index * 60}>
+              <HomeProjectCard project={project} />
+            </WebsiteReveal>
           ))}
         </div>
         <div className="mt-8">
@@ -178,109 +163,30 @@ export async function HomePageView() {
         </div>
       </WebsiteSection>
 
-      {/* 6. Why choose Kadoos */}
-      <WebsiteSection
-        eyebrow="// WHY KADOOS"
-        title="چرا کادوس"
-        description="ترکیب تجربه، استاندارد مهندسی و پشتیبانی عملیاتی."
-        tone="paper-dim"
-      >
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {homeWhyItems.map((item, index) => (
-            <li key={item.id} className="border border-ink/15 bg-paper p-5">
-              <p className="website-eyebrow mb-3 text-ink-soft" data-latin-nums="true">
-                {`// ${String(index + 1).padStart(2, "0")}`}
-              </p>
-              <h3 className="website-h3 text-ink">{item.title}</h3>
-              <p className="website-small mt-2 text-ink-soft">{item.body}</p>
-            </li>
-          ))}
-        </ol>
-      </WebsiteSection>
-
-      {/* 7. Recruitment CTA — primary conversion */}
+      {/* 6. Recruitment CTA — sole mid/end-page conversion block */}
       <WebsiteSection
         eyebrow={homeRecruitment.eyebrow}
         title={homeRecruitment.title}
         description={homeRecruitment.description}
         tone="blueprint"
       >
-        <WebsiteCtaGroup
-          surface="dark"
-          items={[
-            {
-              href: homeRecruitment.primaryCta.href,
-              label: homeRecruitment.primaryCta.label,
-              variant: "signal",
-            },
-            {
-              href: homeRecruitment.secondaryCta.href,
-              label: homeRecruitment.secondaryCta.label,
-              variant: "secondary",
-            },
-          ]}
-        />
-        <p className="website-caption mt-6 text-paper/60">
-          فرم همکاری موجود است — بدون ساخت مسیر موازی.{" "}
-          <Link href="/cooperate" className="text-line underline-offset-2 hover:underline">
-            /cooperate
-          </Link>
-        </p>
-      </WebsiteSection>
-
-      {/* 8. Latest news preview */}
-      <WebsiteSection
-        eyebrow="// NEWS"
-        title="آخرین اخبار"
-        description="پیش‌نمایش ثابت؛ اتصال کامل اخبار/وبلاگ در اسپرینت‌های بعدی."
-        tone="paper"
-      >
-        <div className="grid gap-4 md:grid-cols-3">
-          {homeNews.map((item) => (
-            <WebsiteCard
-              key={item.slug}
-              href={`/news/${item.slug}`}
-              variant="interactive"
-            >
-              <p className="website-caption" data-latin-nums="true">
-                {item.dateLabel}
-              </p>
-              <h3 className="website-h3 mt-2 text-ink">{item.title}</h3>
-              <p className="website-small mt-2 text-ink-soft">{item.summary}</p>
-            </WebsiteCard>
-          ))}
-        </div>
-        <div className="mt-8">
-          <WebsiteButton href="/news" variant="ghost">
-            همهٔ اخبار
-          </WebsiteButton>
-        </div>
-      </WebsiteSection>
-
-      {/* 9. FAQ preview */}
-      <WebsiteSection
-        eyebrow="// FAQ"
-        title="پرسش‌های متداول"
-        description="نمونه‌ای از سوالات رایج؛ فهرست کامل در صفحهٔ FAQ."
-        tone="paper-dim"
-      >
-        <HomeFaqAccordion items={homeFaqPreview} />
-        <div className="mt-8">
-          <WebsiteButton href="/faq" variant="secondary">
-            مشاهدهٔ همهٔ سوالات
-          </WebsiteButton>
-        </div>
-      </WebsiteSection>
-
-      {/* 10. Final CTA */}
-      <WebsiteSection
-        eyebrow={homeFinalCta.eyebrow}
-        title={homeFinalCta.title}
-        description={homeFinalCta.description}
-        tone="blueprint-animated"
-        size="lg"
-      >
-        <WebsiteCtaGroup surface="dark" items={[...homeFinalCta.ctas]} />
+        <WebsiteReveal>
+          <WebsiteCtaGroup
+            surface="dark"
+            items={[
+              {
+                href: homeRecruitment.primaryCta.href,
+                label: homeRecruitment.primaryCta.label,
+                variant: "signal",
+              },
+              {
+                href: homeRecruitment.secondaryCta.href,
+                label: homeRecruitment.secondaryCta.label,
+                variant: "secondary",
+              },
+            ]}
+          />
+        </WebsiteReveal>
       </WebsiteSection>
     </>
   );

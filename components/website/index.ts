@@ -33,6 +33,7 @@ export {
   WebsiteInlineCta,
 } from "./website-conversion-band";
 export { WebsiteStickyCta } from "./website-sticky-cta";
+export { WebsiteReveal } from "./website-reveal";
 export {
   WebsiteSiteSearchForm,
   WebsiteSiteSearchResults,

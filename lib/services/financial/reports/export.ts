@@ -101,8 +101,8 @@ export async function exportFinanceTransactionsCsv(
 
 export async function exportFinanceSummaryCsv(actor: Actor, raw: unknown) {
   await assertFinanceExportAccess(actor);
-  const { filters, range, where } = parseFinanceReportQuery(raw);
-  const aggregates = await aggregateFinanceReports(where);
+  const { filters, range, where, pendingWhere } = parseFinanceReportQuery(raw);
+  const aggregates = await aggregateFinanceReports(where, pendingWhere);
   const described = describeReportFilters(filters, range);
 
   let incomeTotal = 0;

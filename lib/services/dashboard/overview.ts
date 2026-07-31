@@ -1,6 +1,10 @@
 import type { Role } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 
+import type {
+  CashflowForecastTeaser,
+} from "@/lib/services/financial/forecast";
+import { getCashflowForecastTeaser } from "@/lib/services/financial/forecast";
 import type { FinanceCounters } from "@/lib/services/financial/queries";
 import { getFinanceCounters } from "@/lib/services/financial/queries";
 import type { OperationsCounters } from "@/lib/services/operations/counters";
@@ -47,6 +51,8 @@ export type DashboardOverview = {
   organizations: DashboardOrganizationOverview | null;
   tickets: DashboardTicketOverview | null;
   finance: FinanceCounters | null;
+  /** ADR-045 teaser — null when finance widget ACL denies. */
+  cashflowForecast: CashflowForecastTeaser | null;
   operations: {
     counters: OperationsCounters;
     showMissions: boolean;
@@ -71,6 +77,7 @@ async function loadDashboardOverview(
     organizations,
     tickets,
     finance,
+    cashflowForecast,
     operationsCounters,
     payroll,
     recruitment,
@@ -87,6 +94,10 @@ async function loadDashboardOverview(
       ? getDashboardTicketOverview(actor)
       : Promise.resolve(null),
     enabled.has("finance") ? getFinanceCounters(actor) : Promise.resolve(null),
+    // Same finance widget gate; payroll series inside teaser remains null-gated.
+    enabled.has("finance")
+      ? getCashflowForecastTeaser(actor)
+      : Promise.resolve(null),
     enabled.has("operations")
       ? getOperationsCounters(actor)
       : Promise.resolve(null),
@@ -106,6 +117,7 @@ async function loadDashboardOverview(
     organizations,
     tickets,
     finance,
+    cashflowForecast,
     operations: operationsCounters
       ? {
           counters: operationsCounters,

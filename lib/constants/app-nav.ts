@@ -88,6 +88,14 @@ export const APP_NAV_ITEMS: NavItem[] = [
     anyOf: ["finance.read", "finance.write"],
   },
   {
+    href: "/admin/financial/forecast",
+    label: "پیش‌بینی نقدینگی",
+    code: "D-02",
+    enabled: true,
+    feature: "finance",
+    anyOf: ["finance.read", "finance.write"],
+  },
+  {
     href: "/admin/payroll",
     label: "حقوق و دستمزد",
     code: "P-00",

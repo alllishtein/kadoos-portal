@@ -244,6 +244,7 @@ Large module — document in sub-group passes.
 - [x] components/website/home/home-faq-accordion.tsx
 - [x] components/website/home/home-gallery-strip.tsx
 - [x] components/website/home/home-hero-blueprint-art.tsx
+- [x] components/website/home/home-hero-atmosphere-overlay.tsx
 - [x] components/website/home/home-hero-media.tsx
 - [x] components/website/home/home-intro-visual.tsx
 - [x] components/website/home/home-page-view.tsx
@@ -267,6 +268,8 @@ Large module — document in sub-group passes.
 - [x] components/website/website-article-cx-tools.tsx
 - [x] components/website/website-breadcrumb.tsx
 - [x] components/website/website-button.tsx
+- [x] lib/website/hero-webgl-gate.ts
+- [x] lib/website/structural-bay.ts
 - [x] components/website/website-card.tsx
 - [x] components/website/website-consultation-form.tsx
 - [x] components/website/website-contact-form.tsx

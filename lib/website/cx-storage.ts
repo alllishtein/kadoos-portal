@@ -27,15 +27,15 @@ const EMPTY_COMPARE: string[] = [];
 
 type SnapshotCache<T> = { raw: string | null; value: T };
 
-let recentCache: SnapshotCache<CxContentRef[]> = {
+const recentCache: SnapshotCache<CxContentRef[]> = {
   raw: null,
   value: EMPTY_RECENT,
 };
-let favoritesCache: SnapshotCache<CxContentRef[]> = {
+const favoritesCache: SnapshotCache<CxContentRef[]> = {
   raw: null,
   value: EMPTY_FAVORITES,
 };
-let compareCache: SnapshotCache<string[]> = {
+const compareCache: SnapshotCache<string[]> = {
   raw: null,
   value: EMPTY_COMPARE,
 };
