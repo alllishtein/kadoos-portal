@@ -17,7 +17,7 @@ Caller-haye peyda-shode: `components/website/website-footer.tsx`. Taghir API con
 `react`, `@/components/website/website-button`, `@/lib/utils/cn`.
 
 **Noktee mohem:**
-Honeypot field `website_hp` bayad bemanad. `surface="light"` baraye footer polish 2026-07-31 estefade mishavad.
+Honeypot field `website_hp` bayad bemanad. Footer Title Block (2026-07-31) az `surface="dark"` roye masthead revision block estefade mikonad; `surface="light"` baraye paper insets reserved.
 
 ---
 

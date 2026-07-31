@@ -50,3 +50,7 @@ Note: marketing footer still includes its own conversion + newsletter bands (sit
 ## Follow-up (same day)
 
 Footer polish + Structural Bay WebGL hero: see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`.
+
+### Footer stronger visual pass (2026-07-31, later)
+
+Conversion band inverted to paper (`#eae7dd`) with `border-t-2 border-signal` + 4px start-edge `bg-signal` bar — intentionally **not** another blueprint panel (avoids twinning the home recruitment section). Newsletter card: `border-ink/20` + `shadow-sm` on `paper-dim` chrome. Screenshots: `footer-strong-home-glance.png`, `footer-strong-home-full.png`.

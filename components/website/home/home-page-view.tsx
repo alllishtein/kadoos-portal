@@ -163,31 +163,6 @@ export async function HomePageView() {
         </div>
       </WebsiteSection>
 
-      {/* 6. Recruitment CTA — sole mid/end-page conversion block */}
-      <WebsiteSection
-        eyebrow={homeRecruitment.eyebrow}
-        title={homeRecruitment.title}
-        description={homeRecruitment.description}
-        tone="blueprint"
-      >
-        <WebsiteReveal>
-          <WebsiteCtaGroup
-            surface="dark"
-            items={[
-              {
-                href: homeRecruitment.primaryCta.href,
-                label: homeRecruitment.primaryCta.label,
-                variant: "signal",
-              },
-              {
-                href: homeRecruitment.secondaryCta.href,
-                label: homeRecruitment.secondaryCta.label,
-                variant: "secondary",
-              },
-            ]}
-          />
-        </WebsiteReveal>
-      </WebsiteSection>
     </>
   );
 }

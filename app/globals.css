@@ -129,6 +129,42 @@ body {
   }
 }
 
+/* Footer title-block masthead — large grid as graphic (not subtle texture) */
+.website-footer-title-block {
+  background-color: var(--blueprint-deep);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--line) 28%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--line) 28%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+}
+
+@keyframes footer-title-block-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 48px 48px, 48px 48px;
+  }
+}
+
+.website-footer-title-block-animated {
+  animation: footer-title-block-drift 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website-footer-title-block-animated {
+    animation: none;
+  }
+}
+
 /* Marketing type utilities */
 .website-display {
   font-size: var(--text-display);

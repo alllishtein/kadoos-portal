@@ -21,7 +21,8 @@
 > **Website CMS Sprints 6–15: COMPLETE** (2026-07-19) — foundation → marketing → enterprise → customer experience  
 > **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/features/website/website-release-audit-v1.1.md`  
 > **Homepage lean redesign: COMPLETE** (2026-07-31) — Hero → intro strip → stats → services → projects → recruitment; see `docs/features/website/homepage-redesign-2026-07-31.md`  
-> **Homepage follow-up (footer polish + Structural Bay WebGL): COMPLETE** (2026-07-31) — see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`
+> **Homepage follow-up (footer polish + Structural Bay WebGL): COMPLETE** (2026-07-31) — see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`  
+> **Footer Title Block redesign (Direction A): COMPLETE** (2026-07-31) — see `docs/features/website/footer-title-block-2026-07-31.md`
 
 > **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
 > session middleware since N4 — see

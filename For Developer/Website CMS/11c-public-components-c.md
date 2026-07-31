@@ -252,19 +252,20 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 ## `components/website/website-footer.tsx`
 
 **Kar chie:**
-`components/website/website-footer.tsx` marketing footer-e shared ast ke conversion band (blueprint-panel + animated grid), newsletter (paper/hairline inset + `WebsiteNewsletterForm` ba `surface="light"`), link columns, va legal strip ra render mikonad. Content/CTA/newsletter behavior taghir nakarde; polish visual + `WebsiteReveal` baraye conversion band ezafe shode. Server component mimanad va `WebsiteReveal` (client) ra consume mikonad. Taghir styling inja hameye marketing pages (shell) ra asar midahad.
+`components/website/website-footer.tsx` marketing footer-e shared — **Title Block** layout (2026-07-31). Masthead CTA + newsletter **faghat roye `/`** (`usePathname`). Baghiye safahat: index dock bedone CTA. Dock: asymmetric brand + numbered columns (`01`–`03`) + legal bar. Masthead: `website-footer-title-block` + animated large grid. Content/CTA/href taghir nakarde.
 
 **Tabe va export haye asli:**
-`WebsiteFooter`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
+`WebsiteFooter`.
 
 **Kojaha estefade mishe va che asari dare:**
-Caller-haye peyda-shode: `components/website/website-shell.tsx`, `components/website/index.ts`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
+Caller-haye peyda-shode: `components/website/website-shell.tsx`, `components/website/index.ts`. Taghir styling inja hameye marketing pages ra asar midahad.
 
 **Vabastegi ha:**
-`next/link`, `@/lib/constants/company`, `@/lib/services/website/menu-loader`, `@/lib/website/nav`, `@/lib/website/cta-content`, `./website-newsletter-form`, `./website-button`, `./website-container`, `./website-reveal`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/website-footer.tsx` ra neshan midahand.
+`next/link`, `@/lib/constants/company`, `@/lib/services/website/menu-loader`, `@/lib/website/nav`, `@/lib/website/cta-content`, `./website-newsletter-form`, `./website-button`, `./website-container`, `./website-reveal`.
 
 **Noktee mohem:**
-Conversion band va newsletter bayad hamishe editable/usable bemanand; polish faghat presentation ast. Reduced-motion tavassot `WebsiteReveal` respect mishavad.
+Conversion band bayad blueprint-panel nabashad — inverted paper + signal accents ta ba recruitment section twin nashavad.
+**Updated 2026-07-31:** Title Block masthead uses `website-footer-title-block` (large grid graphic + dashed frame) — intentional blueprint moment, structurally distinct from recruitment panels and from the old 4-band stack. **Home-only** (`pathname === "/"`); other marketing pages render the index dock alone. See `docs/features/website/footer-title-block-2026-07-31.md`.
 
 ---
 

@@ -40,7 +40,11 @@ Fallback: existing photo + `HomeHeroBlueprintArt` SVG.
 
 The `three` chunk is **not** in the initial homepage graph — it loads only after idle + gates pass (`react-loadable-manifest.json`). Incremental first-load cost when WebGL is skipped: ~0 for `three` itself (island shell stays in page chunk).
 
-## Verification (Playwright, 2026-07-31)
+## Footer stronger visual pass (same day, after subtle-pass diagnosis)
+
+Conversion band is **inverted paper** (not blueprint): `bg-paper`, `border-t-2` + `border-t-signal`, 4px `bg-signal` start bar, light-surface CTAs. Newsletter card strengthened with `border-ink/20` + `shadow-sm` on `bg-paper-dim` chrome. Shared `WebsiteFooter` — consistent on `/`, `/services`, `/about`, `/contact`.
+
+**Superseded** later the same day by the structural **Title Block** redesign — see `footer-title-block-2026-07-31.md`.
 
 | Check | Result |
 |-------|--------|

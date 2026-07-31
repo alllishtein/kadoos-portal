@@ -49,3 +49,4 @@ Approximate source paths documented across module TODOs: ~1166.
 
 - Depth retrofit Auth/RBAC/Profile/Audit/Site Features to min Kar>=400 | 2026-07-31 05:42 +0330
 - Autonomous documentation run complete: all INDEX modules Done | 2026-07-31 05:42 +0330
+- Website CMS footer Title Block redesign (Direction A) | `website-footer.tsx` + globals | 2026-07-31
