@@ -51,7 +51,7 @@ The `three` chunk is **not** in the initial homepage graph — it loads only aft
 | Navigate home↔about ×4 — canvas count 1 on home, 0 on about | Pass (no accumulation) |
 | Footer newsletter + conversion on `/`, `/about`, `/contact`, `/services` | Pass |
 
-Screenshots: `docs/features/website/screenshots/hero-webgl-desktop.png`, `hero-fallback-mobile.png`, `hero-fallback-reduced-motion.png`, `footer-after-home.png`, `footer-after-about.png`, `footer-after-contact.png`, `footer-after-services.png`.
+Screenshots: `docs/features/website/screenshots/hero-webgl-desktop.jpg`, `hero-fallback-mobile.jpg`, `hero-fallback-reduced-motion.jpg`, `footer-after-home.jpg`, `footer-after-about.jpg`, `footer-after-contact.jpg`, `footer-after-services.jpg`.
 
 ## Files
 
