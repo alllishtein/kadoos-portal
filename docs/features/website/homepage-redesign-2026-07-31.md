@@ -41,9 +41,9 @@ Gallery strip · Why Kadoos · FAQ preview · Final CTA · Personalization band 
 
 Saved under `docs/features/website/screenshots/`:
 
-- `home-after-desktop-fold.png` / `home-after-desktop-full.png`
-- `home-after-tablet-fold.png` / `home-after-tablet-full.png`
-- `home-after-mobile-fold.png` / `home-after-mobile-full.png`
+- `home-after-desktop-fold.jpg` / `home-after-desktop-full.jpg`
+- `home-after-tablet-fold.jpg` / `home-after-tablet-full.jpg`
+- `home-after-mobile-fold.jpg` / `home-after-mobile-full.jpg`
 
 Note: marketing footer still includes its own conversion + newsletter bands (site chrome, not the removed home Final CTA / contextual band).
 
