@@ -38,6 +38,9 @@ export function AppSidebar({
       </div>
       <nav className="flex flex-1 gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
         {APP_NAV_ITEMS.map((item) => {
+          if (item.superAdminOnly && !isSuperAdmin) {
+            return null;
+          }
           const roleAllowed =
             !item.anyOf || item.anyOf.some((key) => set.has(key));
           const websiteNavAllowed =
@@ -46,7 +49,9 @@ export function AppSidebar({
             isSuperAdmin || !item.feature || features.has(item.feature);
           const visible =
             item.enabled &&
-            (roleAllowed || websiteNavAllowed) &&
+            (item.superAdminOnly
+              ? isSuperAdmin
+              : roleAllowed || websiteNavAllowed) &&
             featureAllowed;
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);

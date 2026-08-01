@@ -41,6 +41,10 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 | Finance P2 | [features/finance/finance-p2-implementation-plan.md](features/finance/finance-p2-implementation-plan.md) |
 | … | See subfolders under `features/` |
 
+## End-user guides (Persian)
+
+- [`راهنمای کاربری/INDEX.md`](../راهنمای%20کاربری/INDEX.md) — Persian end-user guides per system AppRole (PDF hub for SUPER_ADMIN at `/admin/user-guides`; rebuild with `npm run guides:pdf`)
+
 ## Ops
 
 - [local-dev-site-features.md](ops/local-dev-site-features.md) — local `finance`/`payroll` SiteFeatureFlag prerequisites

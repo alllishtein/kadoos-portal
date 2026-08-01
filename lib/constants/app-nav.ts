@@ -13,6 +13,8 @@ export type NavItem = {
   anyOf?: PermissionKey[];
   /** If set, site feature must be enabled (SUPER_ADMIN bypasses in layout). */
   feature?: SiteFeatureKey;
+  /** Platform-only item — visible only when layout passes isSuperAdmin. */
+  superAdminOnly?: boolean;
 };
 
 /**
@@ -221,6 +223,13 @@ export const APP_NAV_ITEMS: NavItem[] = [
     code: "SF-01",
     enabled: true,
     anyOf: ["platform.features"],
+  },
+  {
+    href: "/admin/user-guides",
+    label: "راهنمای کاربر",
+    code: "UG-01",
+    enabled: true,
+    superAdminOnly: true,
   },
   {
     href: "/admin/audit",
