@@ -49,7 +49,8 @@ Note: marketing footer still includes its own conversion + newsletter bands (sit
 
 ## Follow-up (same day)
 
-Footer polish + Structural Bay WebGL hero: see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`.
+Footer polish + Structural Bay WebGL hero: see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`.  
+Interactive procedural building hero (2026-08-01): see `docs/features/website/homepage-hero-building-3d-2026-08-01.md`.
 
 ### Footer stronger visual pass (2026-07-31, later)
 

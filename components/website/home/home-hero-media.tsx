@@ -3,7 +3,7 @@ import { HOME_HERO_IMAGE } from "@/lib/website/home-images";
 
 import { HomeHeroAtmosphereOverlay } from "./home-hero-atmosphere-overlay";
 
-/** Hero atmosphere: photo + blueprint overlay (SVG fallback / lazy WebGL bay). */
+/** Hero atmosphere: photo + blueprint overlay (SVG fallback / lazy WebGL building). */
 export function HomeHeroMedia() {
   return (
     <div className="relative h-full w-full">

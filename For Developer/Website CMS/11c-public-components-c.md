@@ -291,19 +291,19 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 ## `components/website/website-hero.tsx`
 
 **Kar chie:**
-`components/website/website-hero.tsx` component-e React ast ke export-haye `WebsiteCtaGroup`, `WebsiteHero`, `WebsiteCtaItem` ra be consumer-haye website midahad. Source-e component `WebsiteCtaGroup`, `slot`, `title`, `WebsiteHero`, `var` ra seda mizand va UI-e khod ra ba `WebsiteButton`, `WebsiteContainer`, `Link`, `WebsiteCtaGroup` va import-haye `react`, `next/link`, `@/lib/utils/cn`, `./website-button`, `./website-container` tarkib mikonad; inha hamon primitive-ha va interaction-haye real-e file hastand. Agar file `use client` dashte bashad, state/event browser dar hamin component anjam mishavad; agar nadaste bashad, render server-compatible mimanad va data-ye amade-shode ra masraf mikonad. Consumer bayad props/DTO-e public ra ba shape-e in source pass konad, chon taghir export ya dependency-e nam-borde render, accessibility, navigation, form, ya conversion-e haman component ra asar midahad.
+`components/website/website-hero.tsx` component-e React ast ke export-haye `WebsiteCtaGroup`, `WebsiteHero`, `WebsiteCtaItem` ra be consumer-haye website midahad. `WebsiteHero` full-bleed marketing hero ast; prop `interactiveMedia` media plane ra pointer-events midahad (baraye WebGL orbit) va content stack ra `pointer-events-none` ba re-enable roye `a`/`button` mikonad ta CTA clickable bemanad.
 
 **Tabe va export haye asli:**
 `WebsiteCtaGroup`, `WebsiteHero`, `WebsiteCtaItem`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
 
 **Kojaha estefade mishe va che asari dare:**
-Caller-haye peyda-shode: `app/(marketing)/lp/[slug]/page.tsx`, `components/website/website-conversion-band.tsx`, `components/website/website-placeholder-page.tsx`, `components/website/index.ts`, `components/website/home/home-page-view.tsx`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
+Caller-haye peyda-shode: `app/(marketing)/lp/[slug]/page.tsx`, `components/website/website-conversion-band.tsx`, `components/website/website-placeholder-page.tsx`, `components/website/index.ts`, `components/website/home/home-page-view.tsx` (ba `interactiveMedia`). In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
 
 **Vabastegi ha:**
 `react`, `next/link`, `@/lib/utils/cn`, `./website-button`, `./website-container`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/website-hero.tsx` ra neshan midahand.
 
 **Noktee mohem:**
-In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, va caller-haye repository check shode-and. Policy-e security, validation, ya publish visibility agar lazem bashad bayad dar dependency/service-e nam-borde va na faghat UI-e caller enforce shavad.
+`interactiveMedia` ra faghat vaghti media niyaz be pointer darad (Home WebGL) true kon; baghiye page-ha default false mimanand.
 
 ---
 

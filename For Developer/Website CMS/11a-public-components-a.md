@@ -378,14 +378,14 @@ Caller-haye peyda-shode: `components/website/home/home-page-view.tsx`. In consum
 `@/components/website/website-image`, `@/lib/website/home-images`, `./home-hero-atmosphere-overlay`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/home/home-hero-media.tsx` ra neshan midahand.
 
 **Noktee mohem:**
-Photo priority bayad bemanad; WebGL hargez LCP text/CTA ra block nakonad. Skip-threshold dar `lib/website/hero-webgl-gate.ts` document shode.
+Photo priority bayad bemanad; WebGL hargez LCP text/CTA ra block nakonad. Skip-threshold dar `lib/website/hero-webgl-gate.ts` document shode (building hero: width&lt;1024, deviceMemory≤8).
 
 ---
 
 ## `components/website/home/home-hero-atmosphere-overlay.tsx`
 
 **Kar chie:**
-`components/website/home/home-hero-atmosphere-overlay.tsx` client island-e decorative baraye hero overlay ast. Default: `HomeHeroBlueprintArt` (SVG). Bad az idle + gate pass, `three` ra dynamic import mikonad va Structural Bay wireframe ra mount mikonad (`createStructuralBayScene`). `pointer-events: none` + `aria-hidden`; pause ba IntersectionObserver; dispose kamel roye unmount. Agar gate fail shavad ya WebGL nabashad, SVG mimanad.
+`components/website/home/home-hero-atmosphere-overlay.tsx` client island-e decorative baraye hero overlay ast. Default: `HomeHeroBlueprintArt` (SVG). Bad az idle + gate pass, `three` ra dynamic import mikonad va procedural industrial building (`createHeroBuildingScene`) ra mount mikonad. Construction yekbar roye intersection; ba'd OrbitControls (faghat pointer fine) + autoRotate. Canvas `tabIndex={-1}` + host `aria-hidden`; pause ba IntersectionObserver; dispose kamel roye unmount. Agar gate fail shavad ya WebGL nabashad, SVG mimanad. Structural bay digar wire nist.
 
 **Tabe va export haye asli:**
 `HomeHeroAtmosphereOverlay`. Export-ha az source file extract shode-and; agar `default export` vojood dashte bashad, haman entrypoint-e asli-ye route/component ast.
@@ -394,10 +394,10 @@ Photo priority bayad bemanad; WebGL hargez LCP text/CTA ra block nakonad. Skip-t
 Caller-haye peyda-shode: `components/website/home/home-hero-media.tsx`. In consumer-ha output-e in module ra be route, view, ya service-e bala-dast vasl mikonand; pas taghir contract-e export-ha render, response, ya flow-e haman feature ra taghir midahad.
 
 **Vabastegi ha:**
-`./home-hero-blueprint-art`, `@/lib/website/hero-webgl-gate`, `@/lib/website/structural-bay`, dynamic `three`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/home/home-hero-atmosphere-overlay.tsx` ra neshan midahand.
+`./home-hero-blueprint-art`, `@/lib/website/hero-webgl-gate`, `@/lib/website/hero-building`, dynamic `three`, dynamic `three/addons/controls/OrbitControls.js`. In dependency-ha az import-haye mostaghim-e source miayand va boundary-e technical-e `components/website/home/home-hero-atmosphere-overlay.tsx` ra neshan midahand.
 
 **Noktee mohem:**
-Gate-ha: reduced-motion, width&lt;768, saveData, deviceMemory≤4, failed WebGL. Bundle `three` lazy ast (loadable manifest) — initial LCP ra inflate nakonad.
+Gate-ha: reduced-motion, width&lt;1024, saveData, deviceMemory≤8, failed WebGL. Bundle `three` lazy ast — initial LCP ra inflate nakonad. Docs: `docs/features/website/homepage-hero-building-3d-2026-08-01.md`.
 
 ---
 

@@ -14,6 +14,8 @@
 
 Sparse line-only axonometric structural bay (columns / beams / slab edge / dimension ticks) in paper-muted strokes over the existing hero photo + dark wash. Slow idle yaw + subtle pointer parallax. Does not replace photo/LCP image.
 
+> **Superseded (2026-08-01):** Home overlay now mounts the procedural industrial building (`hero-building.ts`). See `homepage-hero-building-3d-2026-08-01.md`. `structural-bay.ts` is demoted/unused.
+
 ### Skip WebGL entirely when
 
 - `prefers-reduced-motion: reduce`

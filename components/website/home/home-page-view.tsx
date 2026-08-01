@@ -74,6 +74,7 @@ export async function HomePageView() {
         description={homeHero.description}
         media={<HomeHeroMedia />}
         mediaIntensity="full"
+        interactiveMedia
         ctas={[
           {
             href: homeHero.primaryCta.href,

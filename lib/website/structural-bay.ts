@@ -1,3 +1,9 @@
+/**
+ * Sparse structural bay wireframe — demoted.
+ * Kept for reference / possible mid-tier reuse; Home hero overlay now uses
+ * `hero-building.ts`. Not imported by production UI.
+ */
+
 import type {
   BufferGeometry,
   LineBasicMaterial,

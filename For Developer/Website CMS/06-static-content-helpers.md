@@ -214,29 +214,29 @@ In documentation bar asas source-e vaghei neveshte shode: export-ha, import-ha, 
 ## `lib/website/hero-webgl-gate.ts`
 
 **Kar chie:**
-`lib/website/hero-webgl-gate.ts` helper-e client-side baraye Home hero WebGL ast. `shouldSkipHeroWebgl` gate-haye approved (reduced-motion, width&lt;768, saveData, deviceMemory≤4) ra check mikonad. `scheduleIdle` `requestIdleCallback` (ba timeout) ya `setTimeout(0)` ra baraye lazy mount schedule mikonad. Hich Three.js import nadarad — faghat gate/scheduling.
+`lib/website/hero-webgl-gate.ts` helper-e client-side baraye Home hero WebGL ast. `shouldSkipHeroWebgl` gate-haye stricter-e building hero ra check mikonad: reduced-motion, width&lt;1024, saveData, deviceMemory≤8. `canUseHeroOrbitControls` faghat `(pointer: fine)` ra true midahad ta touch scroll fight nakonad. `scheduleIdle` `requestIdleCallback` (ba timeout) ya `setTimeout(0)` ra baraye lazy mount schedule mikonad. Hich Three.js import nadarad — faghat gate/scheduling.
 
 **Tabe va export haye asli:**
-`NavigatorWithDeviceMemory`, `shouldSkipHeroWebgl`, `scheduleIdle`.
+`NavigatorWithDeviceMemory`, `shouldSkipHeroWebgl`, `canUseHeroOrbitControls`, `scheduleIdle`.
 
 **Kojaha estefade mishe va che asari dare:**
-Caller-haye peyda-shode: `components/website/home/home-hero-atmosphere-overlay.tsx`. Taghir threshold mostaghiman mount/skip-e WebGL ra asar midahad.
+Caller-haye peyda-shode: `components/website/home/home-hero-atmosphere-overlay.tsx`. Taghir threshold mostaghiman mount/skip-e WebGL va orbit ra asar midahad.
 
 **Vabastegi ha:**
 hich import-e runtime-e mostaghimi nadarad (browser globals).
 
 **Noktee mohem:**
-Gate logic bayad ba `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md` sync bemanad.
+Gate logic bayad ba `docs/features/website/homepage-hero-building-3d-2026-08-01.md` sync bemanad. Scene-haye sangin-tar az wireframe bayad threshold-e sakhttari dashte bashand.
 
 ---
 
-## `lib/website/structural-bay.ts`
+## `lib/website/hero-building.ts`
 
 **Kar chie:**
-`lib/website/structural-bay.ts` geometry/scene factory-e Structural Bay wireframe ast. `buildStructuralBayGeometry` line segments (columns/beams/slab/ticks) misazad; `createStructuralBayScene` Scene/Camera/Renderer/LineSegments ra az module `three` (pass-shode) misazad; `disposeStructuralBay` geometry/material/renderer + forceContextLoss ra pak mikonad. Runtime `import('three')` injast nist — caller dynamic import mikonad va THREE ra pass midahad.
+`lib/website/hero-building.ts` geometry/scene factory-e procedural industrial building baraye Home hero ast. Stage group-ha (foundation/frame/floors/walls/roof/scaffolding) ra az box + EdgesGeometry/line accents misazad; `applyConstructionProgress` reveal Y/opacity ra bar asas 0..1 progress update mikonad; `createHeroBuildingScene` / `disposeHeroBuilding` lifecycle WebGL ra manage mikonad. Runtime `import('three')` injast nist — caller dynamic import mikonad.
 
 **Tabe va export haye asli:**
-`buildStructuralBayGeometry`, `createStructuralBayScene`, `disposeStructuralBay`.
+`HeroBuildingHandles`, `ConstructionStageGroups`, `applyConstructionProgress`, `createHeroBuildingScene`, `disposeHeroBuilding`, `CONSTRUCTION_MS`.
 
 **Kojaha estefade mishe va che asari dare:**
 Caller-haye peyda-shode: `components/website/home/home-hero-atmosphere-overlay.tsx`. Taghir geometry/dispose mostaghiman hero WebGL render/leak behavior ra asar midahad.
@@ -245,7 +245,26 @@ Caller-haye peyda-shode: `components/website/home/home-hero-atmosphere-overlay.t
 `three` (type-only imports + runtime object az caller).
 
 **Noktee mohem:**
-Dispose roye unmount elzami ast ta WebGL context accumulate nashavad.
+Dispose roye unmount elzami ast. Budget: unlit materials, no shadows/PBR, DPR cap dar overlay.
+
+---
+
+## `lib/website/structural-bay.ts`
+
+**Kar chie:**
+`lib/website/structural-bay.ts` geometry/scene factory-e Structural Bay wireframe-e legacy ast. Az overlay demote shode — file baraye reference/reuse-e ehtemali negah dashte shode vali production UI import nemikonad. Building hero dar `hero-building.ts` ast.
+
+**Tabe va export haye asli:**
+`buildStructuralBayGeometry`, `createStructuralBayScene`, `disposeStructuralBay`.
+
+**Kojaha estefade mishe va che asari dare:**
+Filan caller-e production nadarad (demoted). Agar mid-tier WebGL dobare darkhast shod, mitavan overlay ra conditional wire kard.
+
+**Vabastegi ha:**
+`three` (type-only imports + runtime object az caller).
+
+**Noktee mohem:**
+Dispose pattern haman `hero-building` ra follow mikonad.
 
 ---
 

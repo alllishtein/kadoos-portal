@@ -1,5 +1,7 @@
 /**
  * Client-side gates for Home hero WebGL — keep in sync with docs.
+ * Heavier scenes (procedural building) use stricter thresholds than the
+ * legacy sparse wireframe: width < 1024, deviceMemory ≤ 8.
  */
 
 export type NavigatorWithDeviceMemory = Navigator & {
@@ -7,6 +9,7 @@ export type NavigatorWithDeviceMemory = Navigator & {
   connection?: { saveData?: boolean };
 };
 
+/** True when WebGL hero should not mount (fallback to photo + SVG). */
 export function shouldSkipHeroWebgl(): boolean {
   if (typeof window === "undefined") return true;
 
@@ -14,7 +17,7 @@ export function shouldSkipHeroWebgl(): boolean {
     return true;
   }
 
-  if (window.innerWidth < 768) {
+  if (window.innerWidth < 1024) {
     return true;
   }
 
@@ -22,11 +25,17 @@ export function shouldSkipHeroWebgl(): boolean {
   if (nav.connection?.saveData) {
     return true;
   }
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) {
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 8) {
     return true;
   }
 
   return false;
+}
+
+/** Desktop fine-pointer only — orbit must not fight touch scroll. */
+export function canUseHeroOrbitControls(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(pointer: fine)").matches;
 }
 
 export function scheduleIdle(callback: () => void): () => void {

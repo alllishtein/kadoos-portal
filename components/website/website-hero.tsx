@@ -56,6 +56,11 @@ type WebsiteHeroProps = {
   media?: ReactNode;
   /** `subtle` dims decorative media; `full` keeps photo/media at full strength. */
   mediaIntensity?: "subtle" | "full";
+  /**
+   * When true, media receives pointer events (e.g. WebGL orbit) while copy/CTAs
+   * stay clickable via pointer-events passthrough on the content stack.
+   */
+  interactiveMedia?: boolean;
   className?: string;
   /** When true, brand line is visually dominant over title (Home). */
   brandFirst?: boolean;
@@ -72,6 +77,7 @@ export function WebsiteHero({
   ctas = [],
   media,
   mediaIntensity = "subtle",
+  interactiveMedia = false,
   className,
   brandFirst = false,
 }: WebsiteHeroProps) {
@@ -86,7 +92,8 @@ export function WebsiteHero({
       {media ? (
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 -z-10",
+            "absolute inset-0 -z-10",
+            interactiveMedia ? "pointer-events-auto" : "pointer-events-none",
             mediaIntensity === "subtle" ? "opacity-40" : "opacity-100",
           )}
         >
@@ -94,7 +101,13 @@ export function WebsiteHero({
         </div>
       ) : null}
 
-      <WebsiteContainer className="relative z-0 pb-16 pt-28 sm:pb-20 sm:pt-32">
+      <WebsiteContainer
+        className={cn(
+          "relative z-0 pb-16 pt-28 sm:pb-20 sm:pt-32",
+          interactiveMedia &&
+            "pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto",
+        )}
+      >
         <p className="website-eyebrow mb-4 text-line" data-latin-nums="true">
           {eyebrow}
         </p>

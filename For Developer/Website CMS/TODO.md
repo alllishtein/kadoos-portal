@@ -269,6 +269,7 @@ Large module — document in sub-group passes.
 - [x] components/website/website-breadcrumb.tsx
 - [x] components/website/website-button.tsx
 - [x] lib/website/hero-webgl-gate.ts
+- [x] lib/website/hero-building.ts
 - [x] lib/website/structural-bay.ts
 - [x] components/website/website-card.tsx
 - [x] components/website/website-consultation-form.tsx
