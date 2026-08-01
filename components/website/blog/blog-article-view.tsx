@@ -64,14 +64,14 @@ export async function BlogArticleView({ article }: BlogArticleViewProps) {
       />
 
       <header className="border-b border-ink/10 bg-paper">
-        <WebsiteContainer className="py-12 sm:py-16">
+        <WebsiteContainer width="article" className="py-12 sm:py-16">
           <p className="website-eyebrow mb-3 text-line" data-latin-nums="true">
             {"// ARTICLE"}
           </p>
-          <h1 className="website-h1 max-w-[var(--content-max)] text-ink">
+          <h1 className="website-h1 text-ink">
             {article.title}
           </h1>
-          <p className="website-body mt-4 max-w-[var(--content-max)] text-ink-soft">
+          <p className="website-body mt-4 text-ink-soft">
             {article.summary}
           </p>
           <WebsiteArticleCxTools
@@ -108,7 +108,7 @@ export async function BlogArticleView({ article }: BlogArticleViewProps) {
       </header>
 
       <WebsiteSection tone="paper" contained={false} className="!py-0">
-        <WebsiteContainer width="content" className="py-10">
+        <WebsiteContainer width="article" className="py-10">
           <WebsiteCoverPlaceholder
             label={article.coverLabel}
             imageUrl={article.coverImageUrl}

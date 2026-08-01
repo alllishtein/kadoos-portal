@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils/cn";
 
 type WebsiteContainerProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
-  /** Default site max; `wide` for galleries; `narrow` for prose; `content` for ~65ch. */
-  width?: "site" | "wide" | "narrow" | "content";
+  /** Default site max; `wide` galleries; `narrow` prose; `content` ~65ch; `article` ~70vw. */
+  width?: "site" | "wide" | "narrow" | "content" | "article";
 };
 
 const widthClass = {
@@ -13,6 +13,7 @@ const widthClass = {
   wide: "max-w-[var(--site-max-wide)]",
   narrow: "max-w-3xl",
   content: "max-w-[var(--content-max)]",
+  article: "max-w-[var(--article-max)]",
 } as const;
 
 export function WebsiteContainer({

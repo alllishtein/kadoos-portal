@@ -1,7 +1,11 @@
 /**
- * Static Blog content — Sprint 5.
- * Thought leadership / evergreen articles (distinct from News).
- * Future CMS: replace this module’s data source; keep shapes stable.
+ * Static Blog content — Sprint 5 bootstrap / empty-CMS fallback only.
+ *
+ * Editorial source of truth for new posts:
+ *   - Human: /admin/website/blog (Website CMS)
+ *   - Git/AI: content/blog/*.md → npm run blog:publish
+ *
+ * Do NOT add daily SEO articles here. Keep this array as short seed posts.
  */
 
 import { paginateItems, type PaginationResult } from "@/lib/website/pagination";
@@ -10,7 +14,7 @@ export type BlogArticle = {
   slug: string;
   title: string;
   summary: string;
-  /** Paragraphs — CMS body can replace with rich text later. */
+  /** Paragraphs — supports `##`/`###` headings and `![alt](url)` figures. */
   body: string[];
   author: string;
   /** ISO-8601 for metadata / JSON-LD */
@@ -18,10 +22,15 @@ export type BlogArticle = {
   /** Jalali display label */
   publishDateLabel: string;
   coverLabel: string;
-  /** Resolved CMS media URL when coverMediaId is set */
+  /** Resolved CMS media URL or public path when cover is set */
   coverImageUrl?: string | null;
   tags: string[];
   relatedSlugs: string[];
+  /** Optional CMS WebsiteSeo seed values */
+  seo?: {
+    metaTitle: string;
+    metaDescription: string;
+  };
 };
 
 export type BlogHeroContent = {
@@ -38,11 +47,12 @@ export const blogHero: BlogHeroContent = {
   eyebrow: "// BLOG",
   title: "وبلاگ مهندسی کادوس",
   description:
-    "یادداشت‌های تخصصی درباره مهندسی، اجرا، ایمنی و مدیریت پروژه — محتوای تحریریه‌ای و آمادهٔ CMS.",
+    "مقالات تخصصی با رویکرد علمی درباره EPC، هماهنگی رشته‌ها، ایمنی و مدیریت پروژه — همراه با ارجاع به منابع بین‌المللی.",
   primaryCta: { href: "/careers", label: "فرصت‌های همکاری" },
   secondaryCta: { href: "/contact", label: "تماس با ما" },
 };
 
+/** Seed / fallback posts — not the daily editorial pipeline. */
 export const websiteBlogArticles: BlogArticle[] = [
   {
     slug: "field-truth-in-engineering",
@@ -78,7 +88,7 @@ export const websiteBlogArticles: BlogArticle[] = [
     publishDateLabel: "۱۴۰۵/۰۴/۰۷",
     coverLabel: "میز مدارک فنی",
     tags: ["مستندسازی", "EPC", "هماهنگی"],
-    relatedSlugs: ["field-truth-in-engineering", "epc-coordination-basics"],
+    relatedSlugs: ["field-truth-in-engineering", "what-is-epc-project-guide"],
   },
   {
     slug: "safety-before-speed",
@@ -87,7 +97,7 @@ export const websiteBlogArticles: BlogArticle[] = [
       "چرا فشردن برنامه بدون کنترل ایمنی، در نهایت پروژه را کند می‌کند.",
     body: [
       "فشار زمان واقعی است؛ اما میانبرهای ایمنی معمولاً تأخیرهای بزرگ‌تری می‌سازند.",
-      "چک‌لیست‌های کوتاه کارگاهی،toolbox talk و توقف ایمن کار ابزارهایی هستند که هزینهٔ کمی دارند و اثر بالایی.",
+      "چک‌لیست‌های کوتاه کارگاهی، toolbox talk و توقف ایمن کار ابزارهایی هستند که هزینهٔ کمی دارند و اثر بالایی.",
       "فرهنگ ایمنی باید از مدیریت تا تیم اجرا یکسان باشد — نه شعار روی دیوار.",
       "برای همکاران جدید، آموزش ایمنی بخشی از onboarding حرفه‌ای است نه تشریفات.",
     ],
@@ -96,7 +106,10 @@ export const websiteBlogArticles: BlogArticle[] = [
     publishDateLabel: "۱۴۰۵/۰۳/۲۵",
     coverLabel: "کارگاه ایمنی",
     tags: ["ایمنی", "کارگاه", "فرهنگ"],
-    relatedSlugs: ["field-truth-in-engineering", "cooperating-engineer-path"],
+    relatedSlugs: [
+      "field-truth-in-engineering",
+      "civil-mech-elec-preconstruction-checklist",
+    ],
   },
   {
     slug: "epc-coordination-basics",
@@ -114,7 +127,7 @@ export const websiteBlogArticles: BlogArticle[] = [
     publishDateLabel: "۱۴۰۵/۰۲/۳۰",
     coverLabel: "هماهنگی EPC",
     tags: ["EPC", "مدیریت پروژه", "صنعتی"],
-    relatedSlugs: ["document-traceability", "project-controls-lite"],
+    relatedSlugs: ["what-is-epc-project-guide", "document-traceability"],
   },
   {
     slug: "project-controls-lite",
@@ -168,7 +181,10 @@ export const websiteBlogArticles: BlogArticle[] = [
     publishDateLabel: "۱۴۰۴/۱۲/۲۷",
     coverLabel: "هماهنگی رشته‌ها",
     tags: ["عمران", "مکانیک", "برق"],
-    relatedSlugs: ["epc-coordination-basics", "document-traceability"],
+    relatedSlugs: [
+      "civil-mech-elec-preconstruction-checklist",
+      "epc-coordination-basics",
+    ],
   },
 ];
 

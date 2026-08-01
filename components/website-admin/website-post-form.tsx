@@ -419,14 +419,49 @@ export function WebsitePostForm({
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          بدنه مقاله (پاراگراف‌ها با خط خالی جدا شوند)
+          بدنه مقاله
           <textarea
             name="body"
             required
-            rows={12}
+            rows={18}
             defaultValue={initial?.body.join("\n\n")}
-            className="border border-ink/25 bg-paper px-3 py-2 leading-7"
+            className="border border-ink/25 bg-paper px-3 py-2 font-mono text-sm leading-7"
+            dir="rtl"
+            placeholder={
+              "## عنوان بخش\n\nپاراگراف اول…\n\n![توضیح تصویر](/api/website/media/ID \"کپشن\")\n\n- مورد فهرست\n\n[متن لینک](https://example.com)"
+            }
           />
+          <span className="website-caption text-ink-soft leading-relaxed">
+            پاراگراف‌ها را با یک خط خالی جدا کنید. از{" "}
+            <span dir="ltr" className="font-mono">
+              ##
+            </span>{" "}
+            /{" "}
+            <span dir="ltr" className="font-mono">
+              ###
+            </span>{" "}
+            برای تیتر،{" "}
+            <span dir="ltr" className="font-mono">
+              ![alt](url)
+            </span>{" "}
+            برای تصویر،{" "}
+            <span dir="ltr" className="font-mono">
+              [متن](url)
+            </span>{" "}
+            برای لینک و{" "}
+            <span dir="ltr" className="font-mono">
+              - مورد
+            </span>{" "}
+            برای فهرست استفاده کنید. مسیر جایگزین برای تحریریهٔ گیت:{" "}
+            <span dir="ltr" className="font-mono">
+              content/blog/*.md
+            </span>{" "}
+            سپس{" "}
+            <span dir="ltr" className="font-mono">
+              npm run blog:publish
+            </span>
+            .
+          </span>
         </label>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

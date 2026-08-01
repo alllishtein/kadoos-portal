@@ -14,7 +14,8 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "sync:company-contact": "tsx scripts/sync-company-contact.ts"
+    "sync:company-contact": "tsx scripts/sync-company-contact.ts",
+    "blog:publish": "tsx scripts/publish-blog-editorial.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -1,0 +1,59 @@
+# Blog editorial — CMS + Markdown model
+
+> Updated: 2026-08-01  
+> **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
+> **Do not** put daily articles in `lib/website/blog-content.ts`.
+
+## Two supported authoring paths (pick one)
+
+### A) Admin CMS (human editors) — conventional
+
+1. Upload cover/body images in `/admin/website/media` if needed.
+2. Create/edit at `/admin/website/blog` (title, summary, body, tags, related, SEO, cover).
+3. Set status to **منتشرشده** / schedule.
+4. Public site reads CMS immediately (`hasPublishedPosts` → CMS wins over static).
+
+Body markup in the textarea (same as Markdown body rules):
+
+- blank line between blocks
+- `##` / `###` headings
+- `![alt](url "caption")` figures
+- `[label](url)` links
+- `- item` bullets
+
+### B) Git Markdown (AI / SEO batch) — recommended for agents
+
+1. Copy `content/blog/_TEMPLATE.md` → `content/blog/<slug>.md` (files starting with `_` are ignored by publish).
+2. Fill frontmatter + long-form body.
+3. Publish to CMS:
+
+```bash
+npm run blog:publish
+# or one file:
+npx tsx scripts/publish-blog-editorial.ts content/blog/<slug>.md
+```
+
+4. Optional polish later in `/admin/website/blog`.
+
+Parser: `lib/website/blog-markdown.ts`.
+
+## What `lib/website/blog-content.ts` is for
+
+- Bootstrap seed + **empty-CMS fallback** only (short legacy posts).
+- Never the daily editorial pipeline.
+
+## Cadence & quality bar
+
+- Early: up to 2 long-form posts/day; then 1–2/week once pillars exist.
+- Scientific tone, precise terms, FAQ section for SEO, `## منابع و مراجع` with **real** foreign citations (no invented DOIs).
+- Internal links to `/services`, `/projects`, `/contact`, `/cooperate`, related `/blog/*`.
+- Unique `metaTitle` / `metaDescription`, cover + 1–2 figures, 3–8 tags.
+
+## 2026-08-01 (day 1)
+
+| File | Slug |
+|------|------|
+| `content/blog/what-is-epc-project-guide.md` | `/blog/what-is-epc-project-guide` |
+| `content/blog/civil-mech-elec-preconstruction-checklist.md` | `/blog/civil-mech-elec-preconstruction-checklist` |
+
+Refs: FIDIC Silver Book, CII, ISO 19650 guidance, MDPI Buildings 2024, JITS 2024, Autodesk clash guide, Springer IIS 2026.

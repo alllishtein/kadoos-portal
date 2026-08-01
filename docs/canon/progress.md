@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-07-31  
+> Last updated: 2026-08-01  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
@@ -22,7 +22,8 @@
 > **Website release audit v1.1: COMPLETE** (2026-07-19) — PASS WITH ACCEPTED TECHNICAL DEBT; see `docs/features/website/website-release-audit-v1.1.md`  
 > **Homepage lean redesign: COMPLETE** (2026-07-31) — Hero → intro strip → stats → services → projects → recruitment; see `docs/features/website/homepage-redesign-2026-07-31.md`  
 > **Homepage follow-up (footer polish + Structural Bay WebGL): COMPLETE** (2026-07-31) — see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`  
-> **Footer Title Block redesign (Direction A): COMPLETE** (2026-07-31) — see `docs/features/website/footer-title-block-2026-07-31.md`
+> **Footer Title Block redesign (Direction A): COMPLETE** (2026-07-31) — see `docs/features/website/footer-title-block-2026-07-31.md`  
+> **Blog editorial SEO program: STARTED** (2026-08-01) — CMS + `content/blog/*.md` publish model (not `blog-content.ts`); article column uses `--article-max` (~70vw); see `docs/features/website/blog-editorial-seo.md`
 
 > **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
 > session middleware since N4 — see

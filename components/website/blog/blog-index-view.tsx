@@ -57,7 +57,7 @@ export async function BlogIndexView({ page = 1 }: BlogIndexViewProps) {
       <WebsiteSection
         eyebrow="// ARTICLES"
         title="مقالات تخصصی"
-        description="محتوای evergreen مهندسی — منبع: CMS در صورت انتشار، وگرنه محتوای استاتیک."
+        description="یادداشت‌های تخصصی مهندسی برای کارفرمایان و تیم‌های پروژه — به‌روزرسانی منظم برای کشف ارگانیک و آموزش عملی."
         tone="paper"
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,6 +70,7 @@ export async function BlogIndexView({ page = 1 }: BlogIndexViewProps) {
                 summary: article.summary,
                 dateLabel: article.publishDateLabel,
                 coverLabel: article.coverLabel,
+                coverImageUrl: article.coverImageUrl,
                 tags: article.tags,
                 meta: article.author,
               }}

@@ -23,6 +23,8 @@
   --content-max: 65ch;
   --site-max: 72rem; /* 1152px */
   --site-max-wide: 80rem; /* 1280px */
+  /** Long-form article column (~70% viewport, capped to wide site max) */
+  --article-max: min(70vw, var(--site-max-wide));
   --hero-min: min(88vh, 52rem);
   --motion-fast: 180ms;
   --motion-med: 320ms;
