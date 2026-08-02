@@ -5,7 +5,9 @@ WORKDIR /app
 
 FROM base AS deps
 COPY package.json package-lock.json ./
-RUN npm ci
+# Alpine (musl) needs explicit native optional binaries for Tailwind/lightningcss.
+RUN npm ci \
+  && npm install --no-save --os=linux --libc=musl --cpu=x64 lightningcss @tailwindcss/oxide
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules

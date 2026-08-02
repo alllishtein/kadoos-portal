@@ -13,6 +13,9 @@ type BlogArticlePageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** CMS posts are published after image build — always render from DB at request time. */
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   try {
     const slugs = await getPublicBlogSlugs();
