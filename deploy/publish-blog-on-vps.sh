@@ -51,7 +51,9 @@ cp /src/scripts/publish-blog-editorial.ts scripts/
 cp /src/lib/website/blog-markdown.ts lib/website/
 cp -a /src/lib/providers/storage/. lib/providers/storage/
 cp /src/content/blog/*.md content/blog/
-cp -a /src/public/home/. public/home/
+mkdir -p public/home public/blog
+cp -a /src/public/home/. public/home/ 2>/dev/null || true
+cp -a /src/public/blog/. public/blog/ 2>/dev/null || true
 npx prisma generate
 npx tsx scripts/publish-blog-editorial.ts
 '
