@@ -57,3 +57,14 @@ Parser: `lib/website/blog-markdown.ts`.
 | `content/blog/civil-mech-elec-preconstruction-checklist.md` | `/blog/civil-mech-elec-preconstruction-checklist` |
 
 Refs: FIDIC Silver Book, CII, ISO 19650 guidance, MDPI Buildings 2024, JITS 2024, Autodesk clash guide, Springer IIS 2026.
+
+## 2026-08-03 (day 3) — broader audience
+
+| File | Slug | SEO intent |
+|------|------|------------|
+| `when-do-you-need-engineering-consultant.md` | `/blog/when-do-you-need-engineering-consultant` | مشاور مهندسی کیست |
+| `contractor-vs-engineering-consultant.md` | `/blog/contractor-vs-engineering-consultant` | تفاوت پیمانکار و مشاور |
+| `questions-before-industrial-construction.md` | `/blog/questions-before-industrial-construction` | سوالات قبل از ساخت صنعتی |
+| `young-engineers-industrial-projects-path.md` | `/blog/young-engineers-industrial-projects-path` | مسیر مهندسان جوان |
+
+Covers: `gallery-team`, `intro-site`, `project-industrial`, `project-tower`.
