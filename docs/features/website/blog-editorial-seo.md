@@ -48,6 +48,7 @@ Parser: `lib/website/blog-markdown.ts`.
 - Scientific tone, precise terms, FAQ section for SEO, `## منابع و مراجع` with **real** foreign citations (no invented DOIs).
 - Internal links to `/services`, `/projects`, `/contact`, `/cooperate`, related `/blog/*`.
 - Unique `metaTitle` / `metaDescription`, cover + 1–2 figures, 3–8 tags.
+- **Unique imagery:** each post needs its own cover under `public/blog/covers/<slug>.jpg` and body figures under `public/blog/figures/…`. Do **not** reuse `/home/*` homepage photos across articles.
 
 ## 2026-08-01 (day 1)
 
@@ -67,4 +68,4 @@ Refs: FIDIC Silver Book, CII, ISO 19650 guidance, MDPI Buildings 2024, JITS 2024
 | `questions-before-industrial-construction.md` | `/blog/questions-before-industrial-construction` | سوالات قبل از ساخت صنعتی |
 | `young-engineers-industrial-projects-path.md` | `/blog/young-engineers-industrial-projects-path` | مسیر مهندسان جوان |
 
-Covers: `gallery-team`, `intro-site`, `project-industrial`, `project-tower`.
+Covers/figures: unique assets under `public/blog/covers/` and `public/blog/figures/` (not homepage `/home/*` reuse).

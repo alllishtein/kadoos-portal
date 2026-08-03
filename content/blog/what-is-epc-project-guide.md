@@ -6,7 +6,7 @@ author: "تیم EPC کادوس"
 publishDateIso: 2026-08-01T08:00:00.000Z
 publishDateLabel: "۱۴۰۵/۰۵/۱۰"
 coverLabel: "پروژه EPC و ساخت صنعتی"
-coverImageUrl: /home/project-industrial.jpg
+coverImageUrl: /blog/covers/what-is-epc-project-guide.jpg
 tags: EPC, سیستم تحویل پروژه, FIDIC, مدیریت پروژه, صنعتی, کارفرما
 relatedSlugs: epc-coordination-basics, document-traceability
 metaTitle: "پروژه EPC چیست؟ راهنمای علمی کارفرما | کادوس"
@@ -24,7 +24,7 @@ EPC مخفف Engineering, Procurement and Construction است. در عمل، ک�
 
 از منظر قراردادی بین‌المللی، نزدیک‌ترین قالب استاندارد شناخته‌شده، [Conditions of Contract for EPC/Turnkey Projects (FIDIC Silver Book, 2nd Ed. 2017 / reprint 2022)](https://www.fidic.org/books/epcturnkey-contract-2nd-ed-2017-silver-book-reprinted-2022-amendments) است که توسط فدراسیون بین‌المللی مهندسان مشاور (FIDIC) منتشر شده و برای پروژه‌هایی طراحی شده که پیمانکار مسئولیت گستردهٔ طراحی و اجرا را بر عهده می‌گیرد [1].
 
-![زیرساخت صنعتی و سالن تولید](/home/project-industrial.jpg "پروژه‌های صنعتی معمولاً بالاترین وابستگی را بین مهندسی، تأمین تجهیزات و توالی اجرا دارند")
+![زیرساخت صنعتی و سالن تولید](/blog/figures/epc-piperack.jpg "پروژه‌های صنعتی معمولاً بالاترین وابستگی را بین مهندسی، تأمین تجهیزات و توالی اجرا دارند")
 
 ## EPC در مقایسه با سایر سیستم‌های تحویل
 
@@ -48,7 +48,7 @@ Construction Industry Institute (CII) در پژوهش‌های خود سیستم
 
 بنابراین پرسش درست این نیست که «آیا EPC ارزان‌تر است؟»؛ پرسش درست این است: «آیا قطعیت برنامه و یک نقطهٔ پاسخ‌گویی، ارزش پریمیوم قراردادی را برای این پروژه دارد؟»
 
-![مدارک فنی و برنامه‌ریزی در کنار واقعیت سایت](/home/intro-plans.jpg "بدون بستهٔ مدارک مرجع و دادهٔ میدان، انتقال ریسک EPC صرفاً روی کاغذ می‌ماند")
+![مدارک فنی و برنامه‌ریزی در کنار واقعیت سایت](/blog/figures/epc-documents.jpg "بدون بستهٔ مدارک مرجع و دادهٔ میدان، انتقال ریسک EPC صرفاً روی کاغذ می‌ماند")
 
 ## چه زمانی EPC برای کارفرمای صنعتی منطقی است؟
 

@@ -6,7 +6,7 @@ author: "تیم طراحی و نظارت"
 publishDateIso: 2026-08-01T07:00:00.000Z
 publishDateLabel: "۱۴۰۵/۰۵/۱۰"
 coverLabel: "هماهنگی بین‌رشته‌ای در کارگاه"
-coverImageUrl: /home/project-field.jpg
+coverImageUrl: /blog/covers/civil-mech-elec-preconstruction-checklist.jpg
 tags: عمران, مکانیک, برق, BIM, Clash Detection, MEP, کارگاه
 relatedSlugs: civil-mech-electrical-interfaces, safety-before-speed
 metaTitle: "هماهنگی عمران مکانیک برق و Clash Detection | کادوس"
@@ -30,7 +30,7 @@ status: PUBLISHED
 
 خطای رایج تیم‌های پروژه این است که فقط hard clash را جدی می‌گیرند. در عمل، soft clashهای دسترسی و نگهداری اغلب دیرتر و گران‌تر ظاهر می‌شوند — دقیقاً وقتی تجهیز نصب شده و فضای سرویس باقی نمانده است.
 
-![کارگاه و پیشرفت سازه](/home/project-field.jpg "هزینهٔ کشف تداخل بعد از پیشرفت فیزیکی، غیرخطی رشد می‌کند")
+![کارگاه و پیشرفت سازه](/blog/figures/cme-openings.jpg "هزینهٔ کشف تداخل بعد از پیشرفت فیزیکی، غیرخطی رشد می‌کند")
 
 ## چرا کشف زودهنگام از نظر اقتصادی مهم است؟
 
@@ -56,7 +56,7 @@ status: PUBLISHED
 
 بازشوی پس از بتن‌ریزی هم ریسک سازه‌ای دارد هم تأخیر چندرشته‌ای. معیار پذیرش: لیست Opening Schedule با نسخهٔ مرجع و مسئول تأیید سازه.
 
-![جزئیات سازه و دقت اجرایی](/home/gallery-structure.jpg "Opening Schedule باید قبل از بتن‌ریزی به نسخهٔ مرجع قفل شود")
+![جزئیات سازه و دقت اجرایی](/blog/figures/cme-coordination.jpg "Opening Schedule باید قبل از بتن‌ریزی به نسخهٔ مرجع قفل شود")
 
 ### دروازه ۴ — هماهنگی ارتفاعی (Ceiling / rack elevation)
 

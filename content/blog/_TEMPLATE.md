@@ -6,7 +6,7 @@ author: "تیم فنی کادوس"
 publishDateIso: 2026-08-02T08:00:00.000Z
 publishDateLabel: "۱۴۰۵/۰۵/۱۱"
 coverLabel: "برچسب جایگزین تصویر کاور"
-coverImageUrl: /home/project-industrial.jpg
+coverImageUrl: /blog/covers/example-post-slug.jpg
 tags: EPC, مدیریت پروژه, مثال
 relatedSlugs: epc-coordination-basics, document-traceability
 metaTitle: "عنوان سئو ≤۶۰ کاراکتر | کادوس"
@@ -21,7 +21,7 @@ status: PUBLISHED
 
 متن علمی با اصطلاحات استاندارد. برای رفرنس خارجی از لینک استفاده کنید: [نام منبع](https://example.com) [1].
 
-![توضیح دسترس‌پذیر تصویر](/home/intro-plans.jpg "کپشن کوتاه")
+![توضیح دسترس‌پذیر تصویر](/blog/figures/example-figure.jpg "کپشن کوتاه")
 
 ### زیربخش (H3)
 
