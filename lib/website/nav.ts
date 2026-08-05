@@ -10,6 +10,7 @@ export const WEBSITE_PRIMARY_NAV: WebsiteNavLink[] = [
   { href: "/about", label: "درباره ما", code: "ABT" },
   { href: "/services", label: "خدمات", code: "SVC" },
   { href: "/projects", label: "پروژه‌ها", code: "PRJ" },
+  { href: "/blog", label: "وبلاگ", code: "BLG" },
   { href: "/careers", label: "فرصت‌ها", code: "CAR" },
   { href: "/news", label: "اخبار", code: "NWS" },
   { href: "/contact", label: "تماس", code: "CTC" },
@@ -17,7 +18,6 @@ export const WEBSITE_PRIMARY_NAV: WebsiteNavLink[] = [
 
 /** Secondary links under «بیشتر» / mobile drawer. */
 export const WEBSITE_MORE_NAV: WebsiteNavLink[] = [
-  { href: "/blog", label: "وبلاگ", code: "BLG" },
   { href: "/certificates", label: "گواهینامه‌ها", code: "CRT" },
   { href: "/gallery", label: "گالری", code: "GAL" },
   { href: "/downloads", label: "دانلودها", code: "DL" },

@@ -1,8 +1,9 @@
 # Blog editorial — CMS + Markdown model
 
-> Updated: 2026-08-01  
+> Updated: 2026-08-05  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
-> **Do not** put daily articles in `lib/website/blog-content.ts`.
+> **Do not** put daily articles in `lib/website/blog-content.ts`.  
+> **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.
 
 ## Two supported authoring paths (pick one)
 
@@ -69,3 +70,12 @@ Refs: FIDIC Silver Book, CII, ISO 19650 guidance, MDPI Buildings 2024, JITS 2024
 | `young-engineers-industrial-projects-path.md` | `/blog/young-engineers-industrial-projects-path` | مسیر مهندسان جوان |
 
 Covers/figures: unique assets under `public/blog/covers/` and `public/blog/figures/` (not homepage `/home/*` reuse).
+
+## 2026-08-05 (day 5) — SEO + broad audience
+
+| File | Slug | SEO intent |
+|------|------|------------|
+| `how-to-choose-contractor.md` | `/blog/how-to-choose-contractor` | انتخاب پیمانکار خوب |
+| `why-construction-projects-get-delayed.md` | `/blog/why-construction-projects-get-delayed` | تأخیر پروژه ساختمانی |
+
+Refs: PMI PMBOK, Construction Industry Institute (CII).
