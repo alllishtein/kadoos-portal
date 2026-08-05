@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import {
@@ -60,6 +61,10 @@ export function MessengerRoomMemberPanel({
   const [removingId, setRemovingId] = useState<string>();
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
+  const [pendingRemove, setPendingRemove] = useState<{
+    userId: string;
+    message: string;
+  } | null>(null);
 
   async function onAdd(event: FormEvent) {
     event.preventDefault();
@@ -81,18 +86,22 @@ export function MessengerRoomMemberPanel({
     router.refresh();
   }
 
-  async function onRemove(member: Member) {
+  function requestRemove(member: Member) {
     const name = member.user.name ?? member.user.mobile;
-    if (!window.confirm(`عضو «${name}» از اتاق حذف شود؟`)) return;
+    setPendingRemove({
+      userId: member.userId,
+      message: `عضو «${name}» از اتاق حذف شود؟`,
+    });
+  }
 
-    setRemovingId(member.userId);
+  async function onRemoveConfirmed() {
+    if (!pendingRemove) return;
+    const targetId = pendingRemove.userId;
+    setRemovingId(targetId);
     setError(undefined);
     setSuccess(undefined);
 
-    const result = await removeMessengerRoomMemberAction(
-      roomId,
-      member.userId,
-    );
+    const result = await removeMessengerRoomMemberAction(roomId, targetId);
     if (!result.ok) {
       setError(result.message);
       setRemovingId(undefined);
@@ -101,6 +110,7 @@ export function MessengerRoomMemberPanel({
 
     setSuccess("عضو حذف شد.");
     setRemovingId(undefined);
+    setPendingRemove(null);
     router.refresh();
   }
 
@@ -212,7 +222,7 @@ export function MessengerRoomMemberPanel({
                           disabled={
                             removingId === member.userId || !roomIsActive
                           }
-                          onClick={() => void onRemove(member)}
+                          onClick={() => requestRemove(member)}
                         >
                           {removingId === member.userId
                             ? "در حال حذف…"
@@ -227,6 +237,17 @@ export function MessengerRoomMemberPanel({
           </table>
         </div>
       )}
+      <ConfirmDialog
+        open={pendingRemove != null}
+        onClose={() => {
+          if (!removingId) setPendingRemove(null);
+        }}
+        message={pendingRemove?.message ?? ""}
+        confirmLabel="حذف"
+        tone="destructive"
+        loading={Boolean(removingId)}
+        onConfirm={() => void onRemoveConfirmed()}
+      />
     </section>
   );
 }

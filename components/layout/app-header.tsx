@@ -23,7 +23,7 @@ export function AppHeader({
   unreadCount,
 }: AppHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 px-4 py-3 sm:px-6">
+    <header className="app-header-safe flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 px-4 pb-3 sm:px-6">
       <div>
         <p className="font-mono text-[10px] tracking-widest text-line" data-latin-nums="true">
           {"// WORKSPACE"}

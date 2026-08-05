@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { Dialog } from "@/components/ui/dialog";
 import { useSearchHistory } from "@/hooks/use-search-history";
 import { hitKey } from "@/lib/search/client-store";
 import type { SearchHit, SearchResponse } from "@/lib/services/search/dto";
@@ -22,6 +23,8 @@ import {
 } from "./search-results";
 
 const DEBOUNCE_MS = 250;
+/** Match `--motion-med` so focus does not fight the sheet slide-up. */
+const SHEET_FOCUS_DELAY_MS = 320;
 const pendingRequests = new Map<string, Promise<SearchResponse>>();
 
 function requestSearch(url: string): Promise<SearchResponse> {
@@ -52,11 +55,16 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 768px)").matches
+      : true,
+  );
   const { pinned, recent, rememberHit, togglePin } = useSearchHistory();
 
   const trimmedQuery = query.trim();
   const isSearching = trimmedQuery.length >= 2;
-  const hits = response?.results ?? [];
+  const hits = useMemo(() => response?.results ?? [], [response]);
 
   const pinnedKeys = useMemo(
     () => new Set(pinned.map((hit) => hitKey(hit))),
@@ -85,15 +93,28 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   }
 
   useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
-    const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    const delay = isDesktop ? 0 : SHEET_FOCUS_DELAY_MS;
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, delay);
+
     return () => {
-      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       document.body.style.overflow = previousOverflow;
     };
-  }, [open]);
+  }, [open, isDesktop]);
 
   useEffect(() => {
     if (!open || !isSearching) return;
@@ -183,6 +204,91 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
 
   const allResultsHref = `/search?q=${encodeURIComponent(trimmedQuery)}`;
 
+  const resultsBody = failed ? (
+    <div role="alert" className="px-4 py-10 text-center">
+      <p className="text-sm font-medium text-signal">جستجو انجام نشد</p>
+      <p className="mt-1 text-xs text-ink-soft">دوباره تلاش کنید.</p>
+    </div>
+  ) : (
+    <SearchResults
+      hits={hits}
+      query={query}
+      loading={loading}
+      selectedIndex={selectedIndex}
+      onSelect={setSelectedIndex}
+      onOpen={navigateToHit}
+      pinned={pinned}
+      recent={recentWithoutPinned}
+      pinnedKeys={pinnedKeys}
+      onTogglePin={togglePin}
+    />
+  );
+
+  const closeButton = (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="بستن جستجو"
+      className="flex h-8 w-8 items-center justify-center border border-ink/20 text-lg text-ink-soft hover:bg-paper-dim hover:text-ink"
+    >
+      ×
+    </button>
+  );
+
+  const searchInput = (
+    <SearchInput
+      ref={inputRef}
+      value={query}
+      onChange={handleQueryChange}
+      labelledBy="global-search-title"
+    />
+  );
+
+  const footer = (
+    <>
+      <span className="hidden md:inline">
+        <KeyboardShortcuts />
+      </span>
+      {isSearching ? (
+        <Link
+          href={allResultsHref}
+          onClick={onClose}
+          className="text-xs font-medium text-blueprint underline-offset-4 hover:underline"
+        >
+          مشاهده همه نتایج
+        </Link>
+      ) : (
+        <span className="text-[10px] text-ink-soft md:hidden">جستجوی سراسری</span>
+      )}
+    </>
+  );
+
+  /* Mobile: Ph4 bottom sheet. Desktop: original top-anchored palette (unchanged). */
+  if (!isDesktop) {
+    return (
+      <Dialog
+        open={open}
+        onClose={onClose}
+        titleId="global-search-title"
+        title={
+          <>
+            <span className="block font-mono text-[10px] font-normal tracking-widest text-line">
+              {"// GLOBAL SEARCH"}
+            </span>
+            <span className="mt-1 block font-bold">جستجوی سراسری</span>
+          </>
+        }
+        titleAction={closeButton}
+        toolbar={searchInput}
+        footer={footer}
+        className="max-w-2xl"
+        onKeyDown={handleKeyDown}
+      >
+        <div className="min-h-48">{resultsBody}</div>
+      </Dialog>
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-blueprint-deep/65 px-3 pt-[8vh] backdrop-blur-[1px] sm:pt-[12vh]"
@@ -206,50 +312,12 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               جستجوی سراسری
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="بستن جستجو"
-            className="flex h-8 w-8 items-center justify-center border border-ink/20 text-lg text-ink-soft hover:bg-paper-dim hover:text-ink"
-          >
-            ×
-          </button>
+          {closeButton}
         </div>
 
-        <div className="border-b border-ink/15 p-3">
-          <SearchInput
-            ref={inputRef}
-            value={query}
-            onChange={handleQueryChange}
-            labelledBy="global-search-title"
-          />
-        </div>
+        <div className="border-b border-ink/15 p-3">{searchInput}</div>
 
-        <div className="min-h-48 flex-1 overflow-y-auto">
-          {failed ? (
-            <div role="alert" className="px-4 py-10 text-center">
-              <p className="text-sm font-medium text-signal">
-                جستجو انجام نشد
-              </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                دوباره تلاش کنید.
-              </p>
-            </div>
-          ) : (
-            <SearchResults
-              hits={hits}
-              query={query}
-              loading={loading}
-              selectedIndex={selectedIndex}
-              onSelect={setSelectedIndex}
-              onOpen={navigateToHit}
-              pinned={pinned}
-              recent={recentWithoutPinned}
-              pinnedKeys={pinnedKeys}
-              onTogglePin={togglePin}
-            />
-          )}
-        </div>
+        <div className="min-h-48 flex-1 overflow-y-auto">{resultsBody}</div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 px-3 py-2">
           <KeyboardShortcuts />

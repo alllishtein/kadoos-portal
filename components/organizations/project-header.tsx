@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { deactivateProjectAction } from "@/lib/actions/organizations";
 
 type Props = {
@@ -25,15 +26,9 @@ export function ProjectHeader({ project }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   async function onDeactivate() {
-    if (
-      !window.confirm(
-        `پروژه «${project.name}» غیرفعال شود؟ در صورت وجود تخصیص یا بازدید فعال، عملیات رد می‌شود.`,
-      )
-    ) {
-      return;
-    }
     setLoading(true);
     setError(undefined);
     const result = await deactivateProjectAction(project.id);
@@ -42,6 +37,7 @@ export function ProjectHeader({ project }: Props) {
       setLoading(false);
       return;
     }
+    setConfirmOpen(false);
     router.refresh();
     setLoading(false);
   }
@@ -97,12 +93,23 @@ export function ProjectHeader({ project }: Props) {
             type="button"
             variant="danger"
             disabled={loading}
-            onClick={() => void onDeactivate()}
+            onClick={() => setConfirmOpen(true)}
           >
             {loading ? "در حال غیرفعال‌سازی…" : "غیرفعال‌سازی پروژه"}
           </Button>
         </div>
       ) : null}
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => {
+          if (!loading) setConfirmOpen(false);
+        }}
+        message={`پروژه «${project.name}» غیرفعال شود؟ در صورت وجود تخصیص یا بازدید فعال، عملیات رد می‌شود.`}
+        confirmLabel="غیرفعال‌سازی"
+        tone="destructive"
+        loading={loading}
+        onConfirm={() => void onDeactivate()}
+      />
     </div>
   );
 }

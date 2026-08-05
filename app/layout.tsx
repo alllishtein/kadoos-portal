@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 
+import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { getWebsiteOrigin } from "@/lib/website/seo";
 
 import "./globals.css";
@@ -45,6 +46,20 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+    shortcut: "/favicon.ico",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0F2C40",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -58,7 +73,10 @@ export default function RootLayout({
       dir="rtl"
       className={`${vazirmatn.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="min-h-full font-sans antialiased">{children}</body>
+      <body className="min-h-full font-sans antialiased">
+        {children}
+        <RegisterServiceWorker />
+      </body>
     </html>
   );
 }

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { AppBottomNav } from "@/components/layout/app-bottom-nav";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
@@ -42,7 +43,7 @@ export default async function AppLayout({
     : 0;
 
   return (
-    <div className="min-h-screen bg-paper-dim p-2 sm:p-4">
+    <div className="app-shell min-h-screen bg-paper-dim p-2 sm:p-4">
       <SheetFrame sheetNo="APP" projectCode="KDS-PORTAL" className="mx-auto max-w-7xl">
         <div className="flex min-h-[calc(100vh-3rem)] flex-col md:flex-row">
           <AppSidebar
@@ -61,10 +62,20 @@ export default async function AppLayout({
               hasAvatar={hasAvatar}
               unreadCount={unreadCount}
             />
-            <main className="flex-1 px-4 py-5 sm:px-6">{children}</main>
+            <main className="flex-1 px-4 py-5 pb-[calc(4.75rem+var(--safe-area-bottom))] sm:px-6 md:pb-5">
+              {children}
+            </main>
           </div>
         </div>
       </SheetFrame>
+      <AppBottomNav
+        permissions={permissions}
+        enabledFeatures={enabledFeatures}
+        isSuperAdmin={isSuperAdmin}
+        websiteCmsAccess={websiteCmsAccess}
+        messengerUnreadCount={messengerUnreadCount}
+        notificationUnreadCount={unreadCount}
+      />
     </div>
   );
 }

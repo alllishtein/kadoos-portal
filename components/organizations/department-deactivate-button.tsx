@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { deactivateDepartmentAction } from "@/lib/actions/organizations";
 
 type Props = {
@@ -19,17 +20,11 @@ export function DepartmentDeactivateButton({
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (!isActive) return null;
 
-  async function onClick() {
-    if (
-      !window.confirm(
-        "دپارتمان غیرفعال شود؟ در صورت وجود تیکت باز، عملیات رد می‌شود.",
-      )
-    ) {
-      return;
-    }
+  async function onConfirm() {
     setLoading(true);
     setError(undefined);
     const result = await deactivateDepartmentAction(departmentId);
@@ -38,6 +33,7 @@ export function DepartmentDeactivateButton({
       setLoading(false);
       return;
     }
+    setConfirmOpen(false);
     router.refresh();
   }
 
@@ -48,10 +44,21 @@ export function DepartmentDeactivateButton({
         type="button"
         variant="secondary"
         disabled={loading}
-        onClick={() => void onClick()}
+        onClick={() => setConfirmOpen(true)}
       >
         {loading ? "…" : "غیرفعال‌سازی دپارتمان"}
       </Button>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => {
+          if (!loading) setConfirmOpen(false);
+        }}
+        message="دپارتمان غیرفعال شود؟ در صورت وجود تیکت باز، عملیات رد می‌شود."
+        confirmLabel="غیرفعال‌سازی"
+        tone="destructive"
+        loading={loading}
+        onConfirm={() => void onConfirm()}
+      />
     </div>
   );
 }

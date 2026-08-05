@@ -12,6 +12,7 @@ import {
 } from "@/lib/actions/financial";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { TRANSACTION_EVENT_LABELS_FA } from "@/lib/constants/finance";
 import type { TransactionEventType } from "@prisma/client";
 
@@ -59,6 +60,7 @@ export function TransactionPanels({
   const [editBody, setEditBody] = useState("");
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [voidConfirmOpen, setVoidConfirmOpen] = useState(false);
   const editable = !voided && !readOnly;
 
   async function onAddNote(e: React.FormEvent) {
@@ -132,7 +134,6 @@ export function TransactionPanels({
   }
 
   async function onVoid() {
-    if (!window.confirm("ابطال برگشت‌ناپذیر است. ادامه می‌دهید؟")) return;
     setLoading(true);
     setError(undefined);
     try {
@@ -141,6 +142,7 @@ export function TransactionPanels({
         setError(result.message);
         return;
       }
+      setVoidConfirmOpen(false);
       router.refresh();
     } finally {
       setLoading(false);
@@ -161,10 +163,21 @@ export function TransactionPanels({
             variant="danger"
             className="mt-3"
             loading={loading}
-            onClick={() => void onVoid()}
+            onClick={() => setVoidConfirmOpen(true)}
           >
             ابطال تراکنش
           </Button>
+          <ConfirmDialog
+            open={voidConfirmOpen}
+            onClose={() => {
+              if (!loading) setVoidConfirmOpen(false);
+            }}
+            message="ابطال برگشت‌ناپذیر است. ادامه می‌دهید؟"
+            confirmLabel="ابطال تراکنش"
+            tone="destructive"
+            loading={loading}
+            onConfirm={() => void onVoid()}
+          />
         </div>
       ) : voided ? (
         <Alert tone="error" title="ابطال‌شده">

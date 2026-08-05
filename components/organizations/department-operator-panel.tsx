@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import {
   assignDepartmentOperatorAction,
@@ -54,6 +55,10 @@ export function DepartmentOperatorPanel({
   const [removingId, setRemovingId] = useState<string>();
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
+  const [pendingRemove, setPendingRemove] = useState<{
+    userId: string;
+    message: string;
+  } | null>(null);
 
   async function onAssign(event: FormEvent) {
     event.preventDefault();
@@ -75,16 +80,23 @@ export function DepartmentOperatorPanel({
     router.refresh();
   }
 
-  async function onRemove(operator: Operator) {
+  function requestRemove(operator: Operator) {
     const name = operator.user.name ?? operator.user.mobile;
-    if (!window.confirm(`اپراتور «${name}» از دپارتمان حذف شود؟`)) return;
+    setPendingRemove({
+      userId: operator.userId,
+      message: `اپراتور «${name}» از دپارتمان حذف شود؟`,
+    });
+  }
 
-    setRemovingId(operator.userId);
+  async function onRemoveConfirmed() {
+    if (!pendingRemove) return;
+    const targetId = pendingRemove.userId;
+    setRemovingId(targetId);
     setError(undefined);
     setSuccess(undefined);
     const result = await removeDepartmentOperatorAction(
       departmentId,
-      operator.userId,
+      targetId,
     );
     if (!result.ok) {
       setError(result.message);
@@ -93,6 +105,7 @@ export function DepartmentOperatorPanel({
     }
     setSuccess("اپراتور حذف شد.");
     setRemovingId(undefined);
+    setPendingRemove(null);
     router.refresh();
   }
 
@@ -187,7 +200,7 @@ export function DepartmentOperatorPanel({
                           removingId === operator.userId ||
                           !departmentIsActive
                         }
-                        onClick={() => void onRemove(operator)}
+                        onClick={() => requestRemove(operator)}
                       >
                         {removingId === operator.userId
                           ? "در حال حذف…"
@@ -201,6 +214,17 @@ export function DepartmentOperatorPanel({
           </table>
         </div>
       )}
+      <ConfirmDialog
+        open={pendingRemove != null}
+        onClose={() => {
+          if (!removingId) setPendingRemove(null);
+        }}
+        message={pendingRemove?.message ?? ""}
+        confirmLabel="حذف"
+        tone="destructive"
+        loading={Boolean(removingId)}
+        onConfirm={() => void onRemoveConfirmed()}
+      />
     </section>
   );
 }

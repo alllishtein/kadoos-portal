@@ -12,6 +12,10 @@ import {
 } from "@/components/tickets/ticket-utils";
 import { Alert } from "@/components/ui/alert";
 import {
+  ResponsiveTable,
+  type ResponsiveTableColumn,
+} from "@/components/ui/responsive-table";
+import {
   TICKET_SOURCE_LABELS_FA,
   TICKET_STATUS_LABELS_FA,
 } from "@/lib/constants/tickets";
@@ -35,6 +39,137 @@ type TicketListProps = {
   emptyMessage?: string;
 };
 
+const columns: ResponsiveTableColumn<TicketListItem>[] = [
+  {
+    id: "subject",
+    header: "موضوع",
+    headerClassName: "tracking-wider text-ink-soft",
+    cell: (ticket, index) => (
+      <>
+        <Link
+          href={`/tickets/${ticket.id}`}
+          className="font-medium text-ink underline-offset-2 hover:underline"
+        >
+          <span
+            className="me-2 font-mono text-[10px] text-ink-soft"
+            data-latin-nums="true"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          {ticket.subject}
+        </Link>
+        <p className="mt-0.5 text-xs text-ink-soft">
+          از {displayUserName(ticket.createdBy)}
+        </p>
+      </>
+    ),
+    card: {
+      role: "primary",
+      value: (ticket, index) => (
+        <>
+          <span className="flex items-start gap-2">
+            <span
+              className="font-mono text-[10px] text-ink-soft"
+              data-latin-nums="true"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span>{ticket.subject}</span>
+          </span>
+          <p className="mt-0.5 text-xs font-normal text-ink-soft">
+            از {displayUserName(ticket.createdBy)}
+          </p>
+        </>
+      ),
+    },
+  },
+  {
+    id: "status",
+    header: "وضعیت",
+    headerClassName: "tracking-wider text-ink-soft",
+    cell: (ticket) => (
+      <>
+        <TicketStatusBadge status={ticket.status} />
+        <span className="sr-only">{TICKET_STATUS_LABELS_FA[ticket.status]}</span>
+      </>
+    ),
+    card: {
+      role: "secondary",
+      value: (ticket) => (
+        <>
+          <TicketStatusBadge status={ticket.status} />
+          <span className="font-mono" data-latin-nums="true">
+            {formatTicketDate(ticket.createdAt)}
+          </span>
+        </>
+      ),
+    },
+  },
+  {
+    id: "priority",
+    header: "اولویت",
+    headerClassName: "tracking-wider text-ink-soft",
+    cell: (ticket) => (
+      <div className="flex flex-wrap items-center gap-1">
+        <TicketPriorityBadge priority={ticket.priority} />
+        <TicketSlaBadge
+          dueAt={ticket.dueAt}
+          createdAt={ticket.createdAt}
+          status={ticket.status}
+        />
+      </div>
+    ),
+    card: {
+      role: "field",
+      label: "اولویت",
+    },
+  },
+  {
+    id: "dueAt",
+    header: "موعد",
+    headerClassName: "tracking-wider text-ink-soft",
+    cellClassName: "font-mono text-xs text-ink-soft",
+    cell: (ticket) =>
+      ticket.dueAt ? (
+        <span className={isTicketOverdue(ticket.dueAt) ? "text-signal" : undefined}>
+          {formatTicketDate(ticket.dueAt)}
+        </span>
+      ) : (
+        "—"
+      ),
+  },
+  {
+    id: "department",
+    header: "دپارتمان",
+    headerClassName: "tracking-wider text-ink-soft",
+    cellClassName: "text-ink-soft",
+    cell: (ticket) => ticket.department.nameFa,
+    card: { role: "field", label: "دپارتمان" },
+  },
+  {
+    id: "assigned",
+    header: "ارجاع",
+    headerClassName: "tracking-wider text-ink-soft",
+    cellClassName: "text-ink-soft",
+    cell: (ticket) => displayUserName(ticket.assignedTo),
+    card: { role: "field", label: "ارجاع" },
+  },
+  {
+    id: "source",
+    header: "منبع",
+    headerClassName: "tracking-wider text-ink-soft",
+    cellClassName: "text-ink-soft",
+    cell: (ticket) => TICKET_SOURCE_LABELS_FA[ticket.source],
+  },
+  {
+    id: "createdAt",
+    header: "تاریخ",
+    headerClassName: "tracking-wider text-ink-soft",
+    cellClassName: "font-mono text-xs text-ink-soft",
+    cell: (ticket) => formatTicketDate(ticket.createdAt),
+  },
+];
+
 export function TicketList({ tickets, emptyMessage }: TicketListProps) {
   if (tickets.length === 0) {
     return (
@@ -45,104 +180,15 @@ export function TicketList({ tickets, emptyMessage }: TicketListProps) {
   }
 
   return (
-    <div className="overflow-x-auto border border-ink/20">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-ink/20 bg-paper-dim/80 text-start">
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              موضوع
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              وضعیت
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              اولویت
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              موعد
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              دپارتمان
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              ارجاع
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              منبع
-            </th>
-            <th className="px-3 py-2 font-mono text-[10px] font-normal tracking-wider text-ink-soft">
-              تاریخ
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {tickets.map((ticket, index) => (
-            <tr
-              key={ticket.id}
-              className="border-b border-ink/10 last:border-b-0 hover:bg-paper-dim/40"
-            >
-              <td className="px-3 py-2.5">
-                <Link
-                  href={`/tickets/${ticket.id}`}
-                  className="font-medium text-ink underline-offset-2 hover:underline"
-                >
-                  <span
-                    className="me-2 font-mono text-[10px] text-ink-soft"
-                    data-latin-nums="true"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  {ticket.subject}
-                </Link>
-                <p className="mt-0.5 text-xs text-ink-soft">
-                  از {displayUserName(ticket.createdBy)}
-                </p>
-              </td>
-              <td className="px-3 py-2.5">
-                <TicketStatusBadge status={ticket.status} />
-                <span className="sr-only">
-                  {TICKET_STATUS_LABELS_FA[ticket.status]}
-                </span>
-              </td>
-              <td className="px-3 py-2.5">
-                <div className="flex flex-wrap items-center gap-1">
-                  <TicketPriorityBadge priority={ticket.priority} />
-                  <TicketSlaBadge
-                    dueAt={ticket.dueAt}
-                    createdAt={ticket.createdAt}
-                    status={ticket.status}
-                  />
-                </div>
-              </td>
-              <td
-                className="px-3 py-2.5 font-mono text-xs text-ink-soft"
-                data-latin-nums="true"
-              >
-                {ticket.dueAt ? (
-                  <span className={isTicketOverdue(ticket.dueAt) ? "text-signal" : undefined}>
-                    {formatTicketDate(ticket.dueAt)}
-                  </span>
-                ) : (
-                  "—"
-                )}
-              </td>
-              <td className="px-3 py-2.5 text-ink-soft">{ticket.department.nameFa}</td>
-              <td className="px-3 py-2.5 text-ink-soft">
-                {displayUserName(ticket.assignedTo)}
-              </td>
-              <td className="px-3 py-2.5 text-ink-soft">
-                {TICKET_SOURCE_LABELS_FA[ticket.source]}
-              </td>
-              <td
-                className="px-3 py-2.5 font-mono text-xs text-ink-soft"
-                data-latin-nums="true"
-              >
-                {formatTicketDate(ticket.createdAt)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ResponsiveTable
+      items={tickets}
+      getRowKey={(ticket) => ticket.id}
+      getRowHref={(ticket) => `/tickets/${ticket.id}`}
+      columns={columns}
+      tableClassName="w-full border-collapse text-sm"
+      minWidthClassName="min-w-[640px]"
+      theadRowClassName="border-b border-ink/20 bg-paper-dim/80 text-start"
+      tdClassName="px-3 py-2.5"
+    />
   );
 }

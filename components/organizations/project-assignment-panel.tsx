@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import {
   assignProjectMemberAction,
@@ -55,6 +56,10 @@ export function ProjectAssignmentPanel({
   const [removingId, setRemovingId] = useState<string>();
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
+  const [pendingRemove, setPendingRemove] = useState<{
+    assignmentId: string;
+    message: string;
+  } | null>(null);
 
   async function onAssign(event: FormEvent) {
     event.preventDefault();
@@ -73,17 +78,24 @@ export function ProjectAssignmentPanel({
     router.refresh();
   }
 
-  async function onRemove(assignment: Assignment) {
+  function requestRemove(assignment: Assignment) {
     const employeeName =
       assignment.user.name ??
       assignment.user.employeeProfile?.employeeNumber ??
       assignment.user.mobile;
-    if (!window.confirm(`تخصیص «${employeeName}» از پروژه حذف شود؟`)) return;
+    setPendingRemove({
+      assignmentId: assignment.id,
+      message: `تخصیص «${employeeName}» از پروژه حذف شود؟`,
+    });
+  }
 
-    setRemovingId(assignment.id);
+  async function onRemoveConfirmed() {
+    if (!pendingRemove) return;
+    const targetId = pendingRemove.assignmentId;
+    setRemovingId(targetId);
     setError(undefined);
     setSuccess(undefined);
-    const result = await unassignProjectMemberAction(projectId, assignment.id);
+    const result = await unassignProjectMemberAction(projectId, targetId);
     if (!result.ok) {
       setError(result.message);
       setRemovingId(undefined);
@@ -91,6 +103,7 @@ export function ProjectAssignmentPanel({
     }
     setSuccess("تخصیص حذف شد.");
     setRemovingId(undefined);
+    setPendingRemove(null);
     router.refresh();
   }
 
@@ -188,7 +201,7 @@ export function ProjectAssignmentPanel({
                         size="sm"
                         variant="danger"
                         disabled={removingId === assignment.id}
-                        onClick={() => void onRemove(assignment)}
+                        onClick={() => requestRemove(assignment)}
                       >
                         {removingId === assignment.id
                           ? "در حال حذف…"
@@ -202,6 +215,17 @@ export function ProjectAssignmentPanel({
           </table>
         </div>
       )}
+      <ConfirmDialog
+        open={pendingRemove != null}
+        onClose={() => {
+          if (!removingId) setPendingRemove(null);
+        }}
+        message={pendingRemove?.message ?? ""}
+        confirmLabel="حذف"
+        tone="destructive"
+        loading={Boolean(removingId)}
+        onConfirm={() => void onRemoveConfirmed()}
+      />
     </section>
   );
 }

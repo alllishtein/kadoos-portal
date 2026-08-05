@@ -3,6 +3,7 @@
 import { useState, useTransition, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils/cn";
 
 type CmsConfirmButtonProps = {
@@ -46,46 +47,44 @@ export function CmsConfirmButton({
       >
         {label}
       </Button>
-      {open ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cms-confirm-title"
-        >
-          <div className="w-full max-w-md border border-ink/20 bg-paper p-4 shadow-lg">
-            <h2 id="cms-confirm-title" className="text-base font-semibold text-ink">
-              {confirmTitle}
-            </h2>
-            <p className="mt-2 text-sm text-ink-soft">{confirmMessage}</p>
-            <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={pending}
-                onClick={() => setOpen(false)}
-              >
-                {cancelLabel}
-              </Button>
-              <Button
-                type="button"
-                variant={variant === "danger" ? "danger" : "primary"}
-                size="sm"
-                loading={pending}
-                onClick={() => {
-                  startTransition(async () => {
-                    await onConfirm();
-                    setOpen(false);
-                  });
-                }}
-              >
-                {confirmLabel}
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <Dialog
+        open={open}
+        onClose={() => {
+          if (!pending) setOpen(false);
+        }}
+        closeOnDismiss={!pending}
+        variant="confirm"
+        title={confirmTitle}
+        description={confirmMessage}
+        titleId="cms-confirm-title"
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={pending}
+              onClick={() => setOpen(false)}
+            >
+              {cancelLabel}
+            </Button>
+            <Button
+              type="button"
+              variant={variant === "danger" ? "danger" : "primary"}
+              size="sm"
+              loading={pending}
+              onClick={() => {
+                startTransition(async () => {
+                  await onConfirm();
+                  setOpen(false);
+                });
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </>
+        }
+      />
     </>
   );
 }

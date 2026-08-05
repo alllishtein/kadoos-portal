@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { PromoteDialog } from "@/components/users/promote-dialog";
 import { RoleBadge } from "@/components/users/role-badge";
 import { RoleChangeDialog } from "@/components/users/role-change-dialog";
@@ -47,25 +48,20 @@ export function UserHeader({ user, actorId, assignableRoles }: Props) {
   const [loading, setLoading] = useState(false);
   const [roleOpen, setRoleOpen] = useState(false);
   const [promoteOpen, setPromoteOpen] = useState(false);
+  const [deactivateConfirmOpen, setDeactivateConfirmOpen] = useState(false);
 
   const isSelf = actorId === user.id;
   const displayName = user.name?.trim() || user.mobile;
   const membershipHint =
     user._count.departmentOps > 0 || user._count.projectAssigns > 0;
+  const membershipNote = membershipHint
+    ? ` این کاربر ${user._count.departmentOps} عضویت دپارتمان و ${user._count.projectAssigns} تخصیص پروژه دارد؛ عضویت‌ها حذف نمی‌شوند.`
+    : "";
+  const deactivateMessage = `کاربر «${displayName}» غیرفعال شود؟ دسترسی بلافاصله قطع می‌شود.${membershipNote}`;
 
   async function onDeactivate() {
     if (isSelf) {
       setError("غیرفعال‌سازی حساب خودتان مجاز نیست.");
-      return;
-    }
-    const membershipNote = membershipHint
-      ? ` این کاربر ${user._count.departmentOps} عضویت دپارتمان و ${user._count.projectAssigns} تخصیص پروژه دارد؛ عضویت‌ها حذف نمی‌شوند.`
-      : "";
-    if (
-      !window.confirm(
-        `کاربر «${displayName}» غیرفعال شود؟ دسترسی بلافاصله قطع می‌شود.${membershipNote}`,
-      )
-    ) {
       return;
     }
     setLoading(true);
@@ -76,6 +72,7 @@ export function UserHeader({ user, actorId, assignableRoles }: Props) {
       setLoading(false);
       return;
     }
+    setDeactivateConfirmOpen(false);
     router.refresh();
     setLoading(false);
   }
@@ -156,7 +153,7 @@ export function UserHeader({ user, actorId, assignableRoles }: Props) {
             type="button"
             variant="danger"
             disabled={loading || isSelf}
-            onClick={() => void onDeactivate()}
+            onClick={() => setDeactivateConfirmOpen(true)}
           >
             {loading ? "…" : "غیرفعال‌سازی"}
           </Button>
@@ -192,6 +189,17 @@ export function UserHeader({ user, actorId, assignableRoles }: Props) {
         )}
       </div>
 
+      <ConfirmDialog
+        open={deactivateConfirmOpen}
+        onClose={() => {
+          if (!loading) setDeactivateConfirmOpen(false);
+        }}
+        message={deactivateMessage}
+        confirmLabel="غیرفعال‌سازی"
+        tone="destructive"
+        loading={loading}
+        onConfirm={() => void onDeactivate()}
+      />
       <RoleChangeDialog
         userId={user.id}
         currentRole={user.role}

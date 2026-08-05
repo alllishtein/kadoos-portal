@@ -7,6 +7,7 @@ import { BackToWebsiteLink } from "@/components/layout/back-to-website-link";
 import { CompanyLogo } from "@/components/brand/company-logo";
 import { MessengerUnreadBadge } from "@/components/messenger/messenger-unread-badge";
 import { APP_NAV_ITEMS } from "@/lib/constants/app-nav";
+import { isNavItemVisible } from "@/lib/nav/visible-nav-items";
 import { cn } from "@/lib/utils/cn";
 
 type Props = {
@@ -20,6 +21,10 @@ type Props = {
   messengerUnreadCount?: number;
 };
 
+/**
+ * Desktop sidebar (md+). Mobile navigation is AppBottomNav — this aside is
+ * hidden below the same `md` breakpoint so the lists cannot drift visually.
+ */
 export function AppSidebar({
   permissions,
   enabledFeatures,
@@ -28,35 +33,21 @@ export function AppSidebar({
   messengerUnreadCount = 0,
 }: Props) {
   const pathname = usePathname();
-  const set = new Set(permissions);
-  const features = new Set(enabledFeatures);
+  const ctx = {
+    permissions,
+    enabledFeatures,
+    isSuperAdmin,
+    websiteCmsAccess,
+  };
 
   return (
-    <aside className="flex min-h-full w-full flex-col border-b border-ink/15 bg-paper md:w-60 md:border-b-0 md:border-e md:border-ink/15">
+    <aside className="hidden min-h-full w-full flex-col border-b border-ink/15 bg-paper md:flex md:w-60 md:border-b-0 md:border-e md:border-ink/15">
       <div className="border-b border-ink/15 px-4 py-4">
         <CompanyLogo href="/dashboard" showName imageClassName="h-10 sm:h-11" />
       </div>
-      <nav className="flex flex-1 gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
         {APP_NAV_ITEMS.map((item) => {
-          if (item.superAdminOnly && !isSuperAdmin) {
-            return null;
-          }
-          const roleAllowed =
-            !item.anyOf || item.anyOf.some((key) => set.has(key));
-          const websiteNavAllowed =
-            item.href.startsWith("/admin/website") && websiteCmsAccess;
-          const featureAllowed =
-            isSuperAdmin || !item.feature || features.has(item.feature);
-          const visible =
-            item.enabled &&
-            (item.superAdminOnly
-              ? isSuperAdmin
-              : roleAllowed || websiteNavAllowed) &&
-            featureAllowed;
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-          if (!visible) {
+          if (!isNavItemVisible(item, ctx)) {
             if (!item.enabled) {
               return (
                 <span
@@ -76,6 +67,9 @@ export function AppSidebar({
             }
             return null;
           }
+
+          const active =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link

@@ -11,6 +11,11 @@ const SearchDialog = dynamic(
   { ssr: false },
 );
 
+/**
+ * Global search entry — header button (always) + Ctrl/Cmd+K.
+ * Mobile uses this header control (bottom nav is already at 4+More capacity);
+ * tap target is enlarged below `sm` for thumb reach.
+ */
 export function SearchPalette() {
   const [open, setOpen] = useState(false);
   const [dialogReady, setDialogReady] = useState(false);
@@ -40,7 +45,9 @@ export function SearchPalette() {
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex h-9 items-center gap-2 border border-ink/20 px-2.5 text-xs text-ink-soft hover:bg-paper-dim hover:text-ink sm:min-w-36 sm:justify-between"
+        aria-label="جستجوی سراسری"
+        title="جستجوی سراسری"
+        className="flex h-11 w-11 items-center justify-center border border-ink/20 text-ink-soft hover:bg-paper-dim hover:text-ink sm:h-9 sm:w-auto sm:min-w-36 sm:justify-between sm:gap-2 sm:px-2.5 sm:text-xs"
       >
         <span className="flex items-center gap-2">
           <svg
@@ -49,14 +56,16 @@ export function SearchPalette() {
             fill="none"
             stroke="currentColor"
             strokeWidth="1.75"
-            className="h-4 w-4"
+            className="h-5 w-5 sm:h-4 sm:w-4"
           >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" />
           </svg>
           <span className="hidden sm:inline">جستجو</span>
         </span>
-        <KeyboardShortcuts compact />
+        <span className="hidden sm:inline">
+          <KeyboardShortcuts compact />
+        </span>
       </button>
       {dialogReady ? <SearchDialog open={open} onClose={close} /> : null}
     </>

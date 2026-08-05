@@ -7,6 +7,7 @@ import type { CompanyKind } from "@prisma/client";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { deactivateCompanyAction, reactivateCompanyAction } from "@/lib/actions/organizations";
 import { COMPANY_KIND_LABELS_FA } from "@/lib/constants/organizations";
 
@@ -22,19 +23,15 @@ type Props = {
   };
 };
 
+type ConfirmKind = "deactivate" | "reactivate" | null;
+
 export function CompanyHeader({ company }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null);
 
   async function onReactivate() {
-    if (
-      !window.confirm(
-        `شرکت «${company.name}» دوباره فعال شود؟`,
-      )
-    ) {
-      return;
-    }
     setLoading(true);
     setError(undefined);
     const result = await reactivateCompanyAction(company.id);
@@ -43,18 +40,12 @@ export function CompanyHeader({ company }: Props) {
       setLoading(false);
       return;
     }
+    setConfirmKind(null);
     router.refresh();
     setLoading(false);
   }
 
   async function onDeactivate() {
-    if (
-      !window.confirm(
-        `شرکت «${company.name}» غیرفعال شود؟ این عمل فقط در صورت نبود پروژه فعال مجاز است.`,
-      )
-    ) {
-      return;
-    }
     setLoading(true);
     setError(undefined);
     const result = await deactivateCompanyAction(company.id);
@@ -63,6 +54,7 @@ export function CompanyHeader({ company }: Props) {
       setLoading(false);
       return;
     }
+    setConfirmKind(null);
     router.refresh();
     setLoading(false);
   }
@@ -106,7 +98,7 @@ export function CompanyHeader({ company }: Props) {
             type="button"
             variant="danger"
             disabled={loading}
-            onClick={() => void onDeactivate()}
+            onClick={() => setConfirmKind("deactivate")}
           >
             {loading ? "در حال غیرفعال‌سازی…" : "غیرفعال‌سازی شرکت"}
           </Button>
@@ -117,12 +109,33 @@ export function CompanyHeader({ company }: Props) {
             type="button"
             variant="primary"
             disabled={loading}
-            onClick={() => void onReactivate()}
+            onClick={() => setConfirmKind("reactivate")}
           >
             {loading ? "در حال فعال‌سازی…" : "فعال‌سازی مجدد شرکت"}
           </Button>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmKind === "deactivate"}
+        onClose={() => {
+          if (!loading) setConfirmKind(null);
+        }}
+        message={`شرکت «${company.name}» غیرفعال شود؟ این عمل فقط در صورت نبود پروژه فعال مجاز است.`}
+        confirmLabel="غیرفعال‌سازی"
+        tone="destructive"
+        loading={loading}
+        onConfirm={() => void onDeactivate()}
+      />
+      <ConfirmDialog
+        open={confirmKind === "reactivate"}
+        onClose={() => {
+          if (!loading) setConfirmKind(null);
+        }}
+        message={`شرکت «${company.name}» دوباره فعال شود؟`}
+        confirmLabel="فعال‌سازی"
+        loading={loading}
+        onConfirm={() => void onReactivate()}
+      />
     </div>
   );
 }

@@ -24,6 +24,10 @@
 > **Homepage follow-up (footer polish + Structural Bay WebGL): COMPLETE** (2026-07-31) — see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`  
 > **Footer Title Block redesign (Direction A): COMPLETE** (2026-07-31) — see `docs/features/website/footer-title-block-2026-07-31.md`  
 > **Blog editorial SEO program: STARTED** (2026-08-01) — CMS + `content/blog/*.md` publish model (not `blog-content.ts`); article column uses `--article-max` (~70vw); see `docs/features/website/blog-editorial-seo.md`
+> **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
+> **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
+> **Mobile UX Ph6: COMPLETE** (2026-08-05) — high-risk `window.confirm` → `ConfirmDialog`; see `docs/mobile-ux-implementation-plan.md`
+> **Mobile UX Ph7: COMPLETE** (2026-08-05) — table→card for payroll runs / ops missions+visits / user admin; see `docs/mobile-ux-implementation-plan.md`
 
 > **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
 > session middleware since N4 — see
@@ -46,7 +50,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 
@@ -218,6 +222,45 @@
 - `docs/canon/handoff.md`, `docs/canon/project-spec.md`, `docs/canon/progress.md` updated.
 
 **Module complete** pending stakeholder review of ADR-038 and operator QA sign-off.
+
+---
+
+### Mobile UX Ph1–Ph7 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/mobile-ux-implementation-plan.md`
+
+| Phase | Scope | Status |
+|-------|--------|--------|
+| Ph1 | PWA / viewport polish (safe-area, tap, overscroll) | ✅ DONE |
+| Ph2 | `(app)` bottom nav below `md` | ✅ DONE |
+| Ph3 | Table→card (tickets, finance ledger, org companies/projects) | ✅ DONE |
+| Ph4 | Shared `Dialog` bottom sheet + confirm variant | ✅ DONE |
+| Ph5 | Mobile search entry (header) + sheet palette | ✅ DONE |
+| Ph6 | High-risk `window.confirm` → `ConfirmDialog` | ✅ DONE |
+| Ph7 | Table→card: payroll runs, ops missions/visits, user admin | ✅ DONE |
+
+Key files: `components/ui/responsive-table.tsx`, `components/payroll/run-table.tsx`,
+`components/operations/missions/mission-table.tsx`,
+`components/operations/site-visits/site-visit-table.tsx`,
+`components/users/user-table.tsx`. Remaining table candidates: finance reports,
+audit, org departments. Deferred Ph6 confirms unchanged. No middleware/auth/
+service changes.
+
+---
+
+### PWA / Add to Home Screen — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/pwa-implementation-plan.md`
+
+Installability only (manifest + icons + minimal SW) for marketing + ERP on one
+domain via root layout. Icons from existing `public/brand/kadoos-logo.png`
+(192/512 any + maskable, apple-touch 180, favicons). Manifest
+`گروه مهندسین کادوس` / `کادوس`, `standalone`, `fa`/`rtl`,
+`theme_color` `#0F2C40` / `background_color` `#EAE7DD`. Key files:
+`public/manifest.webmanifest`, `public/icons/*`, `public/sw.js`,
+`components/pwa/register-sw.tsx` (prod-only), `app/layout.tsx` metadata merge.
+**No business-data caching:** SW passes through `/api/**` and ERP paths;
+caches only static manifest/icon assets. No push, background sync, or offline ERP.
 
 ---
 
