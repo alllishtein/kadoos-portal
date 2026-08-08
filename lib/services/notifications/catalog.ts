@@ -55,12 +55,34 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "اعلان آزمایشی",
       "{{message}}",
     ),
-    TICKET_CREATED: entry(
-      "TICKET",
-      ["ticketId", "subject"],
-      "تیکت جدید",
-      "تیکت «{{subject}}» ایجاد شد.",
-    ),
+    TICKET_CREATED: {
+      category: "TICKET",
+      requiredVars: [
+        "ticketId",
+        "subject",
+        "body",
+        "priority",
+        "departmentName",
+        "creatorName",
+      ],
+      defaultChannels: ["IN_APP", "SMS", "EMAIL"],
+      defaults: {
+        IN_APP: {
+          titleTemplate: "تیکت جدید",
+          bodyTemplate:
+            "تیکت «{{subject}}» توسط {{creatorName}} ثبت شد.\nاولویت: {{priority}}\nدپارتمان: {{departmentName}}\n\n{{body}}",
+        },
+        SMS: {
+          bodyTemplate: "تیکت جدید: «{{subject}}»",
+        },
+        EMAIL: {
+          subject: "تیکت جدید: {{subject}}",
+          titleTemplate: "تیکت جدید",
+          bodyTemplate:
+            "تیکت جدید ثبت شد.\n\nموضوع: {{subject}}\nاولویت: {{priority}}\nدپارتمان: {{departmentName}}\nثبت‌کننده: {{creatorName}}\n\nمتن درخواست:\n{{body}}",
+        },
+      },
+    },
     TICKET_ASSIGNED: entry(
       "TICKET",
       ["ticketId", "subject"],
@@ -79,6 +101,29 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "پاسخ جدید",
       "پاسخ جدیدی روی تیکت «{{subject}}» ثبت شد.",
     ),
+    TICKET_STAFF_REPLIED: {
+      category: "TICKET",
+      requiredVars: [
+        "ticketId",
+        "subject",
+        "requesterName",
+        "replyAuthorName",
+      ],
+      defaultChannels: ["IN_APP", "EMAIL"],
+      defaults: {
+        IN_APP: {
+          titleTemplate: "پاسخ به تیکت شما",
+          bodyTemplate:
+            "کاربر گرامی {{requesterName}}، تیکت شما با موضوع «{{subject}}» توسط همکار ما {{replyAuthorName}} پاسخ داده شد.",
+        },
+        EMAIL: {
+          subject: "پاسخ به تیکت: {{subject}}",
+          titleTemplate: "پاسخ به تیکت شما",
+          bodyTemplate:
+            "کاربر گرامی {{requesterName}}،\nتیکت شما با موضوع «{{subject}}» توسط همکار ما {{replyAuthorName}} پاسخ داده شد.",
+        },
+      },
+    },
     TICKET_STATUS_CHANGED: entry(
       "TICKET",
       ["ticketId", "subject", "status"],

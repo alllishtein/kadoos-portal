@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { NOTIFICATION_CATALOG } from "@/lib/services/notifications/catalog";
 import { renderTemplate } from "@/lib/services/notifications/render";
+import { toAbsoluteUrl } from "@/lib/website/seo";
 
 import type { ClaimedDelivery, ResolvedDelivery } from "./types";
 
@@ -131,6 +132,10 @@ export async function resolveDelivery(
     field: "subject",
   });
 
+  const absoluteHref = notification.href
+    ? toAbsoluteUrl(notification.href)
+    : null;
+
   return {
     ok: true,
     resolved: {
@@ -140,7 +145,7 @@ export async function resolveDelivery(
       destination: user.email.trim(),
       subject,
       text,
-      html: buildEmailHtml(text, notification.href),
+      html: buildEmailHtml(text, absoluteHref),
       attemptCount: row.attemptCount,
       maxAttempts: row.maxAttempts,
     },

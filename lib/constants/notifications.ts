@@ -35,6 +35,7 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     TICKET_ASSIGNED: "اختصاص تیکت",
     TICKET_REASSIGNED: "تغییر مسئول تیکت",
     TICKET_REPLY: "پاسخ تیکت",
+    TICKET_STAFF_REPLIED: "پاسخ همکار به تیکت",
     TICKET_STATUS_CHANGED: "تغییر وضعیت تیکت",
     TICKET_SLA_AT_RISK: "تیکت نزدیک به سررسید SLA",
     TICKET_SLA_BREACHED: "نقض مهلت تیکت (SLA)",

@@ -265,6 +265,12 @@ External Users (own tickets), CRM Support Agents, Department Leaders, Super Admi
    events when the sweep cron runs).  
 6. Close when complete.
 
+**Email notifications (when SMTP + prefs allow)**  
+- On **create**, assignees / department operators get an email with subject, priority, department, creator, and the full ticket body, plus an absolute portal link.  
+- When a **staff member replies**, the ticket requester (`createdBy`) gets a dedicated email (`TICKET_STAFF_REPLIED`): greeting with their name, subject, colleague name who replied, and a portal link (reply text is not copied into the email).  
+- Delivery stays async (Option A); after emit the app also kicks an EMAIL dispatch batch so mail usually leaves within seconds (cron remains the safety net).  
+- Production templates are synced from the catalog on redeploy via `scripts/sync-notification-templates.ts` (hooked in `deploy/seed-rbac-features.sh`).
+
 **SLA chips & labels (operators)**
 
 | UI | Meaning |

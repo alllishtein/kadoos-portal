@@ -3,6 +3,7 @@
 > Last updated: 2026-08-08  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
+> **Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL includes body/priority/dept/creator + absolute portal links; new `TICKET_STAFF_REPLIED` emails requester on staff reply; `kickEmailDispatch` + `scripts/sync-notification-templates.ts` on redeploy seed
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
 > **Self-hosted SMTP (infra readiness, 2026-08-08):** generic `SMTP_*` transport verified/hardened for VPS Postfix (optional auth + `SMTP_REQUIRE_TLS`); ops guide `docs/ops/self-hosted-smtp-setup.md`; manual `scripts/verify-email-smtp.ts` — not a new notification module  
 > **Payroll: P1–P5 COMPLETE**  
@@ -340,6 +341,12 @@ website media (`GET /api/website/media/[id]`) explicitly deferred (Category C).
 optional AUTH when `SMTP_USER`/`SMTP_PASS` empty, `SMTP_REQUIRE_TLS` toggle,
 ops guide + `scripts/verify-email-smtp.ts`. See
 `docs/ops/self-hosted-smtp-setup.md`. Dispatch semantics unchanged.
+
+**Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL body includes
+details (priority, department, creator, body) + absolute links in dispatch
+resolve; new event `TICKET_STAFF_REPLIED` for requester on staff reply;
+`kickEmailDispatch` after ticket create/reply; catalog sync via
+`scripts/sync-notification-templates.ts` on VPS seed.
 
 ---
 

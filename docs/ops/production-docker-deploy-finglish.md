@@ -309,6 +309,8 @@ In script-ha:
 2. upload be `/root/kadoos-portal.tar.gz`
 3. roye VPS `deploy/vps-redeploy.sh` ro ejra mikonan (extract + docker build + health + caddy + seed)
 
+Seed step (`deploy/seed-rbac-features.sh`) AppRole + site features + **`scripts/sync-notification-templates.ts`** (upsert template-haye EMAIL/IN_APP/SMS az catalog — lazeme baraye update-e matn-e email ticket).
+
 **Mohem:** file-haye `.sh` va `docker/entrypoint.sh` hatman **LF** hastan (`.gitattributes` + `.editorconfig`). Age az Windows commit mikoni, CRLF nabayad be repo bere — vagarna container crash mikone (`exec /entrypoint.sh: no such file or directory`).
 
 **Secrets:** `.env.production` faghat roye VPS mimune; to repo commit nemishe. Baraye taghir SMS/OTP, `nano /opt/kadoos-portal/.env.production` roye server.

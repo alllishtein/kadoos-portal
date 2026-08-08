@@ -4,7 +4,7 @@
  * Never duplicates ticket/recruitment business rules.
  */
 
-import { TicketSource, type Prisma } from "@prisma/client";
+import { TicketSource, type Prisma, type TicketPriority } from "@prisma/client";
 import { z } from "zod";
 
 import { prisma } from "@/lib/db/prisma";
@@ -228,9 +228,13 @@ export async function submitPublicWebsiteForm(input: {
     let ticketNotify: {
       id: string;
       subject: string;
+      body: string;
+      priority: TicketPriority;
       createdById: string;
       assignedToId: string | null;
       departmentId: string;
+      department?: { nameFa?: string | null } | null;
+      createdBy?: { name: string | null } | null;
     } | null = null;
 
     if (shouldCreateTicket && actor && ticketSubject && ticketBody) {
@@ -245,9 +249,17 @@ export async function submitPublicWebsiteForm(input: {
         ticketNotify = {
           id: ticket.id,
           subject: ticket.subject,
+          body: ticket.body,
+          priority: ticket.priority,
           createdById: ticket.createdById,
           assignedToId: ticket.assignedToId,
           departmentId: ticket.departmentId,
+          department: ticket.department
+            ? { nameFa: ticket.department.nameFa }
+            : null,
+          createdBy: ticket.createdBy
+            ? { name: ticket.createdBy.name }
+            : null,
         };
         await tx.websiteFormSubmission.update({
           where: { id: submission.id },

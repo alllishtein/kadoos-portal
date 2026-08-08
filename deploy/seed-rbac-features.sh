@@ -29,6 +29,7 @@ docker run --rm --network "$NET" \
     npx prisma generate
     npx tsx --tsconfig tsconfig.json scripts/seed-system-approles.ts
     npx tsx --tsconfig tsconfig.json -e "import { ensureSiteFeatureDefaults } from \"./lib/services/site-features\"; await ensureSiteFeatureDefaults(); console.log(\"SITE_FEATURES_OK\");"
+    npx tsx --tsconfig tsconfig.json scripts/sync-notification-templates.ts
   '
 
 echo "SEED_RBAC_FEATURES_DONE"

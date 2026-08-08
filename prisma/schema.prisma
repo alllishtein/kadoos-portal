@@ -318,6 +318,8 @@ enum NotificationEventKey {
   TICKET_ASSIGNED
   TICKET_REASSIGNED
   TICKET_REPLY
+  /// Staff/operator replied — email/in-app to ticket requester (createdBy).
+  TICKET_STAFF_REPLIED
   TICKET_STATUS_CHANGED
   /// ADR-044 — at-risk SLA window (idempotent via TicketEvent SLA_AT_RISK).
   TICKET_SLA_AT_RISK

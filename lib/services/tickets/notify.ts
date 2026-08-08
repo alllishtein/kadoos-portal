@@ -1,7 +1,9 @@
-import type { TicketStatus } from "@prisma/client";
+import type { TicketPriority, TicketStatus } from "@prisma/client";
 
+import { TICKET_PRIORITY_LABELS_FA } from "@/lib/constants/tickets";
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { kickEmailDispatch } from "@/lib/services/notifications/dispatch/kick";
 import {
   recipientIds,
   safeEmitNotification,
@@ -17,9 +19,13 @@ const TICKET_STATUS_LABELS_FA: Record<TicketStatus, string> = {
 type TicketNotifyShape = {
   id: string;
   subject: string;
+  body?: string;
+  priority?: TicketPriority;
   createdById: string;
   assignedToId: string | null;
   departmentId: string;
+  department?: { nameFa?: string | null; name?: string | null } | null;
+  createdBy?: { name: string | null } | null;
 };
 
 function ticketHref(ticketId: string) {
@@ -31,6 +37,22 @@ function ticketVars(ticket: TicketNotifyShape, extra?: Record<string, string>) {
     ticketId: ticket.id,
     subject: ticket.subject,
     ...extra,
+  };
+}
+
+function createdTicketVars(ticket: TicketNotifyShape) {
+  return {
+    ticketId: ticket.id,
+    subject: ticket.subject,
+    body: ticket.body ?? "",
+    priority: ticket.priority
+      ? (TICKET_PRIORITY_LABELS_FA[ticket.priority] ?? ticket.priority)
+      : "—",
+    departmentName:
+      ticket.department?.nameFa?.trim() ||
+      ticket.department?.name?.trim() ||
+      "—",
+    creatorName: ticket.createdBy?.name?.trim() || "کاربر",
   };
 }
 
@@ -50,13 +72,14 @@ export function notifyTicketCreated(ticket: TicketNotifyShape, actor: Actor) {
     safeEmitNotification({
       recipientUserIds: recipients,
       eventKey: "TICKET_CREATED",
-      vars: ticketVars(ticket),
+      vars: createdTicketVars(ticket),
       entityType: "Ticket",
       entityId: ticket.id,
       href: ticketHref(ticket.id),
       actorUserId: actor.id,
       payload: { departmentId: ticket.departmentId },
     });
+    kickEmailDispatch();
   })().catch((err) => console.error("[tickets.notify.created]", err));
 }
 
@@ -99,21 +122,58 @@ export function notifyTicketReassigned(
 }
 
 export function notifyTicketReply(ticket: TicketNotifyShape, actor: Actor) {
-  const recipients = recipientIds(
-    [ticket.createdById, ticket.assignedToId],
-    actor.id,
-  );
-  if (recipients.length === 0) return;
+  void (async () => {
+    const staffRepliedToRequester = actor.id !== ticket.createdById;
 
-  safeEmitNotification({
-    recipientUserIds: recipients,
-    eventKey: "TICKET_REPLY",
-    vars: ticketVars(ticket),
-    entityType: "Ticket",
-    entityId: ticket.id,
-    href: ticketHref(ticket.id),
-    actorUserId: actor.id,
-  });
+    if (staffRepliedToRequester) {
+      const [replyAuthor, requester] = await Promise.all([
+        prisma.user.findUnique({
+          where: { id: actor.id },
+          select: { name: true },
+        }),
+        ticket.createdBy?.name
+          ? Promise.resolve({ name: ticket.createdBy.name })
+          : prisma.user.findUnique({
+              where: { id: ticket.createdById },
+              select: { name: true },
+            }),
+      ]);
+
+      safeEmitNotification({
+        recipientUserIds: [ticket.createdById],
+        eventKey: "TICKET_STAFF_REPLIED",
+        vars: {
+          ticketId: ticket.id,
+          subject: ticket.subject,
+          requesterName: requester?.name?.trim() || "کاربر",
+          replyAuthorName: replyAuthor?.name?.trim() || "همکار",
+        },
+        entityType: "Ticket",
+        entityId: ticket.id,
+        href: ticketHref(ticket.id),
+        actorUserId: actor.id,
+      });
+    }
+
+    const others = recipientIds(
+      [ticket.createdById, ticket.assignedToId],
+      actor.id,
+    ).filter((id) => !(staffRepliedToRequester && id === ticket.createdById));
+
+    if (others.length > 0) {
+      safeEmitNotification({
+        recipientUserIds: others,
+        eventKey: "TICKET_REPLY",
+        vars: ticketVars(ticket),
+        entityType: "Ticket",
+        entityId: ticket.id,
+        href: ticketHref(ticket.id),
+        actorUserId: actor.id,
+      });
+    }
+
+    kickEmailDispatch();
+  })().catch((err) => console.error("[tickets.notify.reply]", err));
 }
 
 export function notifyTicketStatusChanged(

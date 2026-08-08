@@ -177,9 +177,11 @@ under `docs/canon|architecture|features|ops`)
 
 **Decision:** Domain modules emit via `safeEmitNotification` only from **public** service methods after successful `$transaction`. Nested transaction helpers (e.g. `createTicketInTransaction`) do not emit. Per-domain `notify.ts` encapsulates recipient resolution and template vars. Ticket creation uses strategy A: `TICKET_CREATED` only when assignee present (or dept operators); `TICKET_ASSIGNED` / `TICKET_REASSIGNED` only from `reassignTicket`. Recruitment `RECRUITMENT_SUBMITTED` notifies all active `SUPER_ADMIN` + `CRM_SUPPORT_AGENT`. Actor excluded from recipient lists where specified.
 
+**Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL/IN_APP templates carry detail vars (`body`, `priority`, `departmentName`, `creatorName`); SMS stays short. Staff reply to requester uses dedicated `TICKET_STAFF_REPLIED` (IN_APP + EMAIL, no SMS); other parties keep `TICKET_REPLY`. After create/reply emit, tickets call fail-open `kickEmailDispatch` (still Option A / ADR-021). Email HTML links are absolutized in dispatch resolve via `toAbsoluteUrl`. Catalog templates are upserted on VPS seed via `scripts/sync-notification-templates.ts`.
+
 **Why:** Prevents duplicate notifications, nested-TX emit before outer commit, and scatters recipient logic.
 
-**Status:** Accepted (N2 shipped 2026-07-16).
+**Status:** Accepted (N2 shipped 2026-07-16; ticket email enrich 2026-08-08).
 
 ---
 
