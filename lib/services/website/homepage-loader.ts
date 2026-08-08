@@ -22,6 +22,7 @@ import {
   type HomeStatItem,
   type HomeWhyItem,
 } from "@/lib/website/home-content";
+import { normalizeCompanyBrandFa } from "@/lib/brand/constants";
 import { listPublicNewsArticles } from "./public/content";
 import {
   loadPublishedPage,
@@ -65,9 +66,13 @@ export async function getHomeContent(): Promise<HomeContent> {
   }
 
   const source = page ? (map.size > 0 ? "cms" : "hybrid") : "static";
+  const hero = resolveSection(map, "hero", homeHero);
 
   return {
-    hero: resolveSection(map, "hero", homeHero),
+    hero: {
+      ...hero,
+      brand: normalizeCompanyBrandFa(hero.brand),
+    },
     intro: resolveSection(map, "intro", homeIntro),
     stats: resolveItemsSection(map, "stats", homeStats),
     services: resolveItemsSection(map, "services", homeServices),

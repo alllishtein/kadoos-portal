@@ -147,7 +147,7 @@ Maintain the organizational map that tickets and field work depend on: companies
 Super Admin and HR Manager.
 
 **Permissions**  
-Only Super Admin and HR Manager administer organizations. Soft deactivation is used instead of hard delete in the product UI.
+Only Super Admin and HR Manager administer organizations. Soft deactivation is the default when linked data exists; guarded hard delete is available only when the company/project/department has no blocking dependencies (tickets, finance, missions, visits, projects, chat rooms).
 
 **Typical workflow**
 

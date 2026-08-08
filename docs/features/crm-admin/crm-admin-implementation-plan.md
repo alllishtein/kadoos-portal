@@ -112,7 +112,7 @@ department operators, and project assignments without seed/DB access.
 |---|----------|
 | A1 | Organization services live under `lib/services/crm-admin/{companies,projects,assignments,departments}/`; keep `crm/visibility.ts` for ticket/shared actor concerns |
 | A2 | **CRM Admin access:** SUPER_ADMIN + HR_MANAGER only; all sensitive reads and mutations re-check this in services |
-| A3 | Prefer **soft deactivate** (`isActive=false`) over delete when related tickets/transactions/missions/visits exist |
+| A3 | Prefer **soft deactivate** (`isActive=false`) when related tickets/transactions/missions/visits exist; **guarded hard delete** allowed only with no Restricting FKs |
 | A4 | Hard delete allowed only when no blocking FK rows (or cascade-safe join tables like assignments/operators) |
 | A5 | Department `slug` immutable after create (or SUPER_ADMIN-only rename with validation against `DEPARTMENT_SLUGS`) |
 | A6 | Project `code` unique when present; blank → null |
@@ -127,8 +127,9 @@ department operators, and project assignments without seed/DB access.
 
 ### In scope
 
-- Companies: list, create, edit, soft deactivate
-- Projects: list, create, edit, soft deactivate, link company
+- Companies: list, create, edit, soft deactivate, **guarded hard delete**
+- Projects: list, create, edit, soft deactivate, link company, **guarded hard delete**
+- Departments: list, create, edit, soft deactivate, **guarded hard delete**
 - Project assignments: list by project, add/remove users
 - Departments: list (read), edit display name if needed
 - Department operators: list/add/remove operators per department
@@ -147,7 +148,7 @@ department operators, and project assignments without seed/DB access.
 
 | Risk | Severity | Mitigation |
 |------|----------|------------|
-| Deleting company/project with FK children | High | Soft deactivate; block hard delete with CONFLICT |
+| Deleting company/project/department with FK children | High | Soft deactivate; guarded hard delete returns CONFLICT when blockers exist |
 | Breaking ticket round-robin by removing all operators | Medium | Warn / require ≥1 operator for GENERAL dept |
 | Duplicate project codes | Medium | Unique constraint + service validation |
 | OPERATIONS_MANAGER editing companies | Low | Role matrix A2 |
@@ -258,7 +259,7 @@ Stop after each milestone for review (same cadence as Payroll/Ops).
 - [x] SUPER_ADMIN / HR_MANAGER can CRUD projects (soft deactivate)
 - [x] Project assignments add/remove works; inspector ACL reflects changes
 - [x] Department operators add/remove works
-- [x] Cannot hard-delete company/project; only guarded soft-deactivate exists
+- [x] Cannot hard-delete company/project/department when Restricting FKs exist (tickets/finance/ops/visits/projects); empty entities may hard-delete via `delete*` services
 - [x] Existing mission/visit/finance/ticket code remains unchanged
 - [x] No User admin, Insights, Finance CSV, or N4b in this track
 - [x] `tsc --noEmit` + organizations-scoped eslint pass

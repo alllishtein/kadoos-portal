@@ -72,6 +72,7 @@ export default async function DepartmentDetailPage({ params }: PageProps) {
           <Badge>{department.isActive ? "فعال" : "غیرفعال"}</Badge>
           <DepartmentDeactivateButton
             departmentId={department.id}
+            departmentName={department.nameFa}
             isActive={department.isActive}
           />
         </div>

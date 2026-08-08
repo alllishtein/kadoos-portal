@@ -15,12 +15,8 @@ import {
   activateUserAction,
   deactivateUserAction,
 } from "@/lib/actions/users";
+import { ACCOUNT_KIND_LABELS_FA } from "@/lib/constants/account-kind";
 import { formatPersianDate } from "@/lib/utils/persian-date";
-
-const ACCOUNT_KIND_LABELS_FA: Record<AccountKind, string> = {
-  ENGINEER: "مهندس",
-  OWNER_BUILDER: "مالک / سازنده",
-};
 
 type Props = {
   user: {

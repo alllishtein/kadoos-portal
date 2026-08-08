@@ -4,6 +4,10 @@
  */
 
 import { prisma } from "@/lib/db/prisma";
+import {
+  COMPANY_NAME_FA,
+  normalizeCompanyBrandFa,
+} from "@/lib/brand/constants";
 import type { WebsiteNavLink } from "@/lib/website/nav";
 import {
   WEBSITE_FOOTER_COMPANY,
@@ -108,8 +112,8 @@ export async function getPublicFooterMenus(): Promise<PublicFooterMenus> {
       loadMenuItems("FOOTER_CONTENT"),
       loadMenuItems("FOOTER_CONNECT"),
       getWebsiteSettingJson<Record<string, string>>("socialLinks", {}),
-      getWebsiteSettingJson<string>("footerCopyright", "© گروه مهندسین کادوس"),
-      getWebsiteSettingJson<string>("companyName", "گروه مهندسین کادوس"),
+      getWebsiteSettingJson<string>("footerCopyright", `© ${COMPANY_NAME_FA}`),
+      getWebsiteSettingJson<string>("companyName", COMPANY_NAME_FA),
     ]);
 
   const company = mapItems(companyItems);
@@ -117,13 +121,18 @@ export async function getPublicFooterMenus(): Promise<PublicFooterMenus> {
   const connect = mapItems(connectItems);
   const hasCms = company.length + content.length + connect.length > 0;
 
+  const copyrightRaw =
+    typeof copyright === "string" ? copyright : `© ${COMPANY_NAME_FA}`;
+  const companyNameRaw =
+    typeof companyName === "string" ? companyName : COMPANY_NAME_FA;
+
   return {
     company: company.length > 0 ? company : WEBSITE_FOOTER_COMPANY,
     content: content.length > 0 ? content : WEBSITE_FOOTER_CONTENT,
     connect: connect.length > 0 ? connect : WEBSITE_FOOTER_CONNECT,
     socialLinks,
-    copyright: typeof copyright === "string" ? copyright : "© گروه مهندسین کادوس",
-    companyName: typeof companyName === "string" ? companyName : "گروه مهندسین کادوس",
+    copyright: normalizeCompanyBrandFa(copyrightRaw),
+    companyName: normalizeCompanyBrandFa(companyNameRaw),
     source: hasCms ? "cms" : "static",
   };
 }

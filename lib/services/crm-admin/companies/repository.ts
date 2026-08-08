@@ -49,3 +49,17 @@ export async function countActiveProjectsForCompany(
     where: { companyId, isActive: true },
   });
 }
+
+/** Counts that block hard delete (any related row, active or not). */
+export async function countCompanyDeleteBlockers(
+  db: DbClient,
+  companyId: string,
+) {
+  const [projects, tickets, transactions, fieldMissions] = await Promise.all([
+    db.project.count({ where: { companyId } }),
+    db.ticket.count({ where: { companyId } }),
+    db.transaction.count({ where: { companyId } }),
+    db.fieldMission.count({ where: { companyId } }),
+  ]);
+  return { projects, tickets, transactions, fieldMissions };
+}

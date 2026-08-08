@@ -8,17 +8,20 @@ import { assignProjectMember } from "@/lib/services/crm-admin/assignments/assign
 import { unassignProjectMember } from "@/lib/services/crm-admin/assignments/unassign";
 import { createCompany } from "@/lib/services/crm-admin/companies/create";
 import { deactivateCompany } from "@/lib/services/crm-admin/companies/deactivate";
+import { deleteCompany } from "@/lib/services/crm-admin/companies/delete";
 import { reactivateCompany } from "@/lib/services/crm-admin/companies/reactivate";
 import { revalidateDashboardCache } from "@/lib/services/dashboard/cache";
 import { updateCompany } from "@/lib/services/crm-admin/companies/update";
 import { createDepartment } from "@/lib/services/crm-admin/departments/create";
 import { deactivateDepartment } from "@/lib/services/crm-admin/departments/deactivate";
+import { deleteDepartment } from "@/lib/services/crm-admin/departments/delete";
 import { updateDepartment } from "@/lib/services/crm-admin/departments/update";
 import { CrmAdminServiceError } from "@/lib/services/crm-admin/errors";
 import { assignDepartmentOperator } from "@/lib/services/crm-admin/operators/assign";
 import { removeDepartmentOperator } from "@/lib/services/crm-admin/operators/unassign";
 import { createProject } from "@/lib/services/crm-admin/projects/create";
 import { deactivateProject } from "@/lib/services/crm-admin/projects/deactivate";
+import { deleteProject } from "@/lib/services/crm-admin/projects/delete";
 import { updateProject } from "@/lib/services/crm-admin/projects/update";
 
 export type OrganizationsActionResult =
@@ -91,6 +94,30 @@ function conflictFa(message: string): string {
   }
   if (message.includes("open tickets")) {
     return "امکان غیرفعال‌سازی دپارتمان نیست — تیکت باز وجود دارد.";
+  }
+  if (message.includes("Cannot delete company with projects")) {
+    return "حذف شرکت ممکن نیست — پروژه وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete company with tickets")) {
+    return "حذف شرکت ممکن نیست — تیکت وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete company with transactions")) {
+    return "حذف شرکت ممکن نیست — تراکنش مالی وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete company with field missions")) {
+    return "حذف شرکت ممکن نیست — مأموریت وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete project with site visits")) {
+    return "حذف پروژه ممکن نیست — بازدید کارگاهی وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete project with transactions")) {
+    return "حذف پروژه ممکن نیست — تراکنش مالی وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete department with tickets")) {
+    return "حذف دپارتمان ممکن نیست — تیکت وابسته وجود دارد.";
+  }
+  if (message.includes("Cannot delete department with chat room")) {
+    return "حذف دپارتمان ممکن نیست — اتاق گفتگو وابسته وجود دارد.";
   }
   if (message.includes("Manager must be a staff")) {
     return "مدیر دپارتمان باید کاربر داخلی (پرسنل) باشد.";
@@ -187,6 +214,17 @@ export async function deactivateCompanyAction(id: string) {
   }
 }
 
+export async function deleteCompanyAction(id: string) {
+  try {
+    const a = await actor();
+    await deleteCompany(a, id);
+    revalidateOrganizations();
+  } catch (error) {
+    return mapError(error);
+  }
+  redirect("/admin/organizations/companies");
+}
+
 export async function reactivateCompanyAction(id: string) {
   try {
     const a = await actor();
@@ -232,6 +270,17 @@ export async function deactivateProjectAction(id: string) {
   } catch (error) {
     return mapError(error);
   }
+}
+
+export async function deleteProjectAction(id: string) {
+  try {
+    const a = await actor();
+    await deleteProject(a, id);
+    revalidateOrganizations();
+  } catch (error) {
+    return mapError(error);
+  }
+  redirect("/admin/organizations/projects");
 }
 
 export async function assignProjectMemberAction(
@@ -296,6 +345,17 @@ export async function deactivateDepartmentAction(id: string) {
   } catch (error) {
     return mapError(error);
   }
+}
+
+export async function deleteDepartmentAction(id: string) {
+  try {
+    const a = await actor();
+    await deleteDepartment(a, id);
+    revalidateOrganizations();
+  } catch (error) {
+    return mapError(error);
+  }
+  redirect("/admin/organizations/departments");
 }
 
 export async function assignDepartmentOperatorAction(

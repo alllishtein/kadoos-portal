@@ -8,7 +8,11 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { deactivateCompanyAction, reactivateCompanyAction } from "@/lib/actions/organizations";
+import {
+  deactivateCompanyAction,
+  deleteCompanyAction,
+  reactivateCompanyAction,
+} from "@/lib/actions/organizations";
 import { COMPANY_KIND_LABELS_FA } from "@/lib/constants/organizations";
 
 type Props = {
@@ -23,7 +27,7 @@ type Props = {
   };
 };
 
-type ConfirmKind = "deactivate" | "reactivate" | null;
+type ConfirmKind = "deactivate" | "reactivate" | "delete" | null;
 
 export function CompanyHeader({ company }: Props) {
   const router = useRouter();
@@ -59,6 +63,19 @@ export function CompanyHeader({ company }: Props) {
     setLoading(false);
   }
 
+  async function onDelete() {
+    setLoading(true);
+    setError(undefined);
+    const result = await deleteCompanyAction(company.id);
+    if (result && !result.ok) {
+      setError(result.message);
+      setLoading(false);
+      setConfirmKind(null);
+      return;
+    }
+    // Successful delete redirects to list.
+  }
+
   return (
     <div className="flex flex-col gap-3 border border-ink/20 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -92,29 +109,39 @@ export function CompanyHeader({ company }: Props) {
         </div>
       </dl>
       {error ? <Alert tone="error">{error}</Alert> : null}
-      {company.isActive ? (
-        <div>
+      <div className="flex flex-wrap gap-2">
+        {company.isActive ? (
           <Button
             type="button"
             variant="danger"
             disabled={loading}
             onClick={() => setConfirmKind("deactivate")}
           >
-            {loading ? "در حال غیرفعال‌سازی…" : "غیرفعال‌سازی شرکت"}
+            {loading && confirmKind === "deactivate"
+              ? "در حال غیرفعال‌سازی…"
+              : "غیرفعال‌سازی شرکت"}
           </Button>
-        </div>
-      ) : (
-        <div>
+        ) : (
           <Button
             type="button"
             variant="primary"
             disabled={loading}
             onClick={() => setConfirmKind("reactivate")}
           >
-            {loading ? "در حال فعال‌سازی…" : "فعال‌سازی مجدد شرکت"}
+            {loading && confirmKind === "reactivate"
+              ? "در حال فعال‌سازی…"
+              : "فعال‌سازی مجدد شرکت"}
           </Button>
-        </div>
-      )}
+        )}
+        <Button
+          type="button"
+          variant="danger"
+          disabled={loading}
+          onClick={() => setConfirmKind("delete")}
+        >
+          {loading && confirmKind === "delete" ? "در حال حذف…" : "حذف دائم"}
+        </Button>
+      </div>
       <ConfirmDialog
         open={confirmKind === "deactivate"}
         onClose={() => {
@@ -135,6 +162,17 @@ export function CompanyHeader({ company }: Props) {
         confirmLabel="فعال‌سازی"
         loading={loading}
         onConfirm={() => void onReactivate()}
+      />
+      <ConfirmDialog
+        open={confirmKind === "delete"}
+        onClose={() => {
+          if (!loading) setConfirmKind(null);
+        }}
+        message={`شرکت «${company.name}» برای همیشه حذف شود؟ در صورت وجود پروژه، تیکت، تراکنش یا مأموریت، عملیات رد می‌شود. این عمل برگشت‌پذیر نیست.`}
+        confirmLabel="حذف دائم"
+        tone="destructive"
+        loading={loading}
+        onConfirm={() => void onDelete()}
       />
     </div>
   );

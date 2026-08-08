@@ -63,7 +63,7 @@ export async function SiteSearchPageView({ query }: SiteSearchPageViewProps) {
         description="پیشنهاد خودکار، جستجوی تقریبی، ترندها و پیشنهادهای مرتبط — فقط محتوای عمومی."
         ctas={[
           { href: "/blog", label: "وبلاگ", variant: "secondary" },
-          { href: "/favorites", label: "علاقه‌مندی‌ها", variant: "secondary" },
+          { href: "/news", label: "اخبار", variant: "secondary" },
         ]}
       />
 

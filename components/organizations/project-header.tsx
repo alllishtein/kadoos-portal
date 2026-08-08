@@ -7,7 +7,10 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { deactivateProjectAction } from "@/lib/actions/organizations";
+import {
+  deactivateProjectAction,
+  deleteProjectAction,
+} from "@/lib/actions/organizations";
 
 type Props = {
   project: {
@@ -22,11 +25,13 @@ type Props = {
   };
 };
 
+type ConfirmKind = "deactivate" | "delete" | null;
+
 export function ProjectHeader({ project }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null);
 
   async function onDeactivate() {
     setLoading(true);
@@ -37,9 +42,21 @@ export function ProjectHeader({ project }: Props) {
       setLoading(false);
       return;
     }
-    setConfirmOpen(false);
+    setConfirmKind(null);
     router.refresh();
     setLoading(false);
+  }
+
+  async function onDelete() {
+    setLoading(true);
+    setError(undefined);
+    const result = await deleteProjectAction(project.id);
+    if (result && !result.ok) {
+      setError(result.message);
+      setLoading(false);
+      setConfirmKind(null);
+      return;
+    }
   }
 
   return (
@@ -87,28 +104,49 @@ export function ProjectHeader({ project }: Props) {
         </div>
       </dl>
       {error ? <Alert tone="error">{error}</Alert> : null}
-      {project.isActive ? (
-        <div>
+      <div className="flex flex-wrap gap-2">
+        {project.isActive ? (
           <Button
             type="button"
             variant="danger"
             disabled={loading}
-            onClick={() => setConfirmOpen(true)}
+            onClick={() => setConfirmKind("deactivate")}
           >
-            {loading ? "در حال غیرفعال‌سازی…" : "غیرفعال‌سازی پروژه"}
+            {loading && confirmKind === "deactivate"
+              ? "در حال غیرفعال‌سازی…"
+              : "غیرفعال‌سازی پروژه"}
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+        <Button
+          type="button"
+          variant="danger"
+          disabled={loading}
+          onClick={() => setConfirmKind("delete")}
+        >
+          {loading && confirmKind === "delete" ? "در حال حذف…" : "حذف دائم"}
+        </Button>
+      </div>
       <ConfirmDialog
-        open={confirmOpen}
+        open={confirmKind === "deactivate"}
         onClose={() => {
-          if (!loading) setConfirmOpen(false);
+          if (!loading) setConfirmKind(null);
         }}
         message={`پروژه «${project.name}» غیرفعال شود؟ در صورت وجود تخصیص یا بازدید فعال، عملیات رد می‌شود.`}
         confirmLabel="غیرفعال‌سازی"
         tone="destructive"
         loading={loading}
         onConfirm={() => void onDeactivate()}
+      />
+      <ConfirmDialog
+        open={confirmKind === "delete"}
+        onClose={() => {
+          if (!loading) setConfirmKind(null);
+        }}
+        message={`پروژه «${project.name}» برای همیشه حذف شود؟ در صورت وجود بازدید یا تراکنش مالی، عملیات رد می‌شود. این عمل برگشت‌پذیر نیست.`}
+        confirmLabel="حذف دائم"
+        tone="destructive"
+        loading={loading}
+        onConfirm={() => void onDelete()}
       />
     </div>
   );

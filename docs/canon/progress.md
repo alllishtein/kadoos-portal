@@ -41,7 +41,8 @@
 > Redeploy production to clear the live 307.
 > **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036  
 > **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/features/rbac/rbac-m4-verification-report.md`  
-> **User Admin follow-up (2026-08-08):** hide Super Admin from role lists; staff create uses AppRole dropdown (custom roles included); demo staff seed skipped in production + `scripts/deactivate-demo-users.ts`  
+> **User Admin follow-up (2026-08-08):** hide Super Admin from role lists; staff create uses AppRole dropdown (custom roles included); demo staff seed skipped in production + `scripts/deactivate-demo-users.ts`
+> **AccountKind EMPLOYEE (2026-08-08):** optional `کارمند` value on `User.accountKind` (additive enum); labels in `lib/constants/account-kind.ts` — not a Role / not payroll EmployeeProfile  
 > **Post-v1 product candidates: CAPTURED** (2026-07-28) — `docs/canon/product-roadmap-v2-candidates.md`
 > **Messenger: M1–M6 COMPLETE** (2026-07-28) — ADR-038; plan + QA checklist; see `docs/features/messenger/messenger-implementation-plan.md`
 > **Profile + Avatar + Password Login: M0–M6 COMPLETE** (2026-07-28) — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/`
@@ -653,6 +654,7 @@ Delivered in M3:
 | M2 | Admin UI hub + company/project pages + sidebar | ✅ DONE |
 | M3 | Project assignment services, APIs and project-detail UI | ✅ DONE |
 | M4 | Department operator services/APIs/UI + docs/ADR closeout | ✅ DONE |
+| — | Guarded hard delete (company/project/department) when no Restricting FKs; else CONFLICT + soft deactivate remains | ✅ DONE |
 
 UI: `/admin/organizations/**`  
 Roles: SUPER_ADMIN, HR_MANAGER.
@@ -714,6 +716,15 @@ Migration: `20260717160000_payroll_p5_foundation`
 | `lint` / `tsc` / `build` | Pass |
 
 ERP unchanged. Sprint 16 and ERP RBAC **not** started.
+
+---
+
+## Marketing brand + page heroes (2026-08-08)
+
+- Public brand wording: **گروه مهندسین کادوس** (fixes stale CMS «گروه مهندسی»).
+- Inner pages: compact `WebsiteHero` (`size="page"`) so content is visible above the fold.
+- Header: `علاقه‌مندی‌ها` removed from desktop + mobile chrome (route retained).
+- Doc: `docs/features/website/brand-and-page-hero-2026-08-08.md`
 
 ---
 

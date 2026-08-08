@@ -201,8 +201,8 @@ export function WebsiteFooter({
                 {companyName}
               </p>
               <p className="website-small mt-3 text-ink-soft">
-                چهرهٔ عمومی شرکت مهندسی کادوس — معرفی خدمات، پروژه‌ها و فرصت‌های
-                همکاری.
+                چهرهٔ عمومی گروه مهندسین کادوس — معرفی خدمات، پروژه‌ها و
+                فرصت‌های همکاری.
               </p>
               <address className="mt-5 not-italic">
                 <p className="website-small text-ink-soft">{COMPANY_ADDRESS_FA}</p>

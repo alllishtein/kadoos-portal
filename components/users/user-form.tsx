@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { createUserAction, updateUserAction } from "@/lib/actions/users";
-
-const ACCOUNT_KIND_LABELS_FA: Record<AccountKind, string> = {
-  ENGINEER: "مهندس",
-  OWNER_BUILDER: "مالک / سازنده",
-};
+import { ACCOUNT_KIND_LABELS_FA } from "@/lib/constants/account-kind";
 
 type AppRoleOption = {
   id: string;

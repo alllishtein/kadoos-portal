@@ -74,3 +74,15 @@ export async function countActiveSiteVisitsForProject(
     },
   });
 }
+
+/** Counts that block hard delete (any visit / finance link). */
+export async function countProjectDeleteBlockers(
+  db: DbClient,
+  projectId: string,
+) {
+  const [siteVisits, transactions] = await Promise.all([
+    db.siteVisit.count({ where: { projectId } }),
+    db.transaction.count({ where: { projectId } }),
+  ]);
+  return { siteVisits, transactions };
+}

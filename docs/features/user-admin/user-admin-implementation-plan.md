@@ -37,7 +37,7 @@
 | `mobile` | unique; OTP identity |
 | `name?`, `email?` | optional profile |
 | `role` | single `Role` enum (default `EXTERNAL_USER`) |
-| `accountKind?` | Phase-2 prep (`ENGINEER` / `OWNER_BUILDER`); unused in UI |
+| `accountKind?` | Optional metadata: `ENGINEER` / `OWNER_BUILDER` / `EMPLOYEE` (کارمند); not RBAC |
 | `isActive` | soft lifecycle flag (default `true`) |
 | timestamps | `createdAt` / `updatedAt` |
 

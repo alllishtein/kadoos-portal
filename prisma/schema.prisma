@@ -25,10 +25,12 @@ enum Role {
   FINANCE_MANAGER
 }
 
-/// Phase 2 prep — unused in Phase 1 UI
+/// Account classification on User (optional metadata; not RBAC).
 enum AccountKind {
   ENGINEER
   OWNER_BUILDER
+  /// Internal company employee (کارمند)
+  EMPLOYEE
 }
 
 enum TicketStatus {

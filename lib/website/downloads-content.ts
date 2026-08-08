@@ -91,7 +91,7 @@ export const websiteDownloads: DownloadItem[] = [
     slug: "company-profile",
     code: "FILE-01",
     title: "پروفایل شرکت کادوس",
-    description: "معرفی گروه مهندسی، حوزه‌ها و نمونه توانمندی‌ها.",
+    description: "معرفی گروه مهندسین، حوزه‌ها و نمونه توانمندی‌ها.",
     category: "profile",
     fileType: "PDF",
     sizeLabel: "—",

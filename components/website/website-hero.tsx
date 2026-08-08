@@ -64,10 +64,17 @@ type WebsiteHeroProps = {
   className?: string;
   /** When true, brand line is visually dominant over title (Home). */
   brandFirst?: boolean;
+  /**
+   * `full` — home / campaign fold (tall). `page` — short banner so body content
+   * is visible above the fold on inner marketing pages. Default: full when
+   * brandFirst, otherwise page.
+   */
+  size?: "full" | "page";
 };
 
 /**
  * Full-bleed marketing hero. No cards, no floating badges, one CTA group.
+ * Inner pages use a compact `page` banner by default (not a second full-viewport fold).
  */
 export function WebsiteHero({
   brand = "گروه مهندسین کادوس",
@@ -80,11 +87,18 @@ export function WebsiteHero({
   interactiveMedia = false,
   className,
   brandFirst = false,
+  size,
 }: WebsiteHeroProps) {
+  const heroSize = size ?? (brandFirst ? "full" : "page");
+  const isPageBanner = heroSize === "page";
+
   return (
     <section
       className={cn(
-        "relative isolate flex min-h-[var(--hero-min)] flex-col justify-end overflow-hidden",
+        "relative isolate flex flex-col justify-end overflow-hidden",
+        isPageBanner
+          ? "min-h-0"
+          : "min-h-[var(--hero-min)]",
         "website-blueprint-panel website-blueprint-panel-animated",
         className,
       )}
@@ -103,12 +117,21 @@ export function WebsiteHero({
 
       <WebsiteContainer
         className={cn(
-          "relative z-0 pb-16 pt-28 sm:pb-20 sm:pt-32",
+          "relative z-0",
+          isPageBanner
+            ? "pb-8 pt-20 sm:pb-10 sm:pt-24"
+            : "pb-16 pt-28 sm:pb-20 sm:pt-32",
           interactiveMedia &&
             "pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto",
         )}
       >
-        <p className="website-eyebrow mb-4 text-line" data-latin-nums="true">
+        <p
+          className={cn(
+            "website-eyebrow text-line",
+            isPageBanner ? "mb-3" : "mb-4",
+          )}
+          data-latin-nums="true"
+        >
           {eyebrow}
         </p>
 
@@ -123,22 +146,38 @@ export function WebsiteHero({
           <>
             <Link
               href="/"
-              className="website-small mb-3 inline-block font-medium text-line hover:text-paper"
+              className="website-small mb-2 inline-block font-medium text-line hover:text-paper"
             >
               {brand}
             </Link>
-            <h1 className="website-h1 max-w-[var(--content-max)] text-paper">{title}</h1>
+            <h1
+              className={cn(
+                "max-w-[var(--content-max)] text-paper",
+                isPageBanner ? "website-h2" : "website-h1",
+              )}
+            >
+              {title}
+            </h1>
           </>
         )}
 
         {description ? (
-          <p className="website-body mt-5 max-w-[var(--content-max)] text-paper/75">
+          <p
+            className={cn(
+              "max-w-[var(--content-max)] text-paper/75",
+              isPageBanner ? "website-small mt-3" : "website-body mt-5",
+            )}
+          >
             {description}
           </p>
         ) : null}
 
         {ctas.length > 0 ? (
-          <WebsiteCtaGroup className="mt-8" items={ctas} surface="dark" />
+          <WebsiteCtaGroup
+            className={isPageBanner ? "mt-5" : "mt-8"}
+            items={ctas}
+            surface="dark"
+          />
         ) : null}
       </WebsiteContainer>
     </section>
