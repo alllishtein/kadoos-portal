@@ -34,8 +34,11 @@ export async function changeUserRole(
   }
 
   const { role: nextRole } = parsed.data;
-  if (isPlatformRole(nextRole) && actor.role !== "SUPER_ADMIN") {
-    throw new UserAdminServiceError("Forbidden", "FORBIDDEN");
+  if (isPlatformRole(nextRole)) {
+    throw new UserAdminServiceError(
+      "Super Admin role cannot be assigned",
+      "FORBIDDEN",
+    );
   }
 
   for (let attempt = 0; attempt < 3; attempt += 1) {

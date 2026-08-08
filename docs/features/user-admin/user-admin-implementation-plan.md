@@ -75,8 +75,7 @@ path preferred — see §2 A5).
 
 - Sidebar placeholder: `/admin/users` · code `G-01` · **`enabled: false`**
   (`components/layout/app-sidebar.tsx`).
-- Staff users: created via **`prisma/seed.ts` only** (demo SUPER_ADMIN,
-  OPERATIONS_MANAGER, FIELD_INSPECTOR, HR_MANAGER, FINANCE_MANAGER).
+- Staff users: created via **User Admin** (AppRole dropdown includes system + custom packs; Super Admin is not assignable). Seed may create a bootstrap SUPER_ADMIN; demo staff (ops/inspector/HR/finance) only when `SEED_DEMO_USERS` allows (skipped in production by default). Cleanup: `npx tsx scripts/deactivate-demo-users.ts`.
 - No `/admin/users` pages, APIs, actions, or `lib/services/user-admin/**`.
 - No application path to change `role` or `isActive` (except seed / scripts).
 - Payroll can attach `EmployeeProfile` to existing active non-external users.

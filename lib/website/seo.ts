@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+/** Fixed browser-tab / document `<title>` — brand-first for SEO (not per-page). */
+export const DOCUMENT_TAB_TITLE = "مهندسین کادوس";
+
 const SITE_NAME = "گروه مهندسین کادوس";
 const DEFAULT_DESCRIPTION =
   "وب‌سایت رسمی گروه مهندسین کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و ارتباط با ما.";
@@ -100,7 +103,8 @@ export function buildWebsiteMetadata({
   ).slice(0, 300);
 
   return {
-    title,
+    // Tab title stays brand-only; page/article names go to OG/Twitter/JSON-LD.
+    title: { absolute: DOCUMENT_TAB_TITLE },
     description,
     alternates: canonicalPath ? { canonical: canonicalPath } : undefined,
     robots: noIndex
@@ -283,5 +287,6 @@ export function getWebsiteSitemapEntries(): {
 
 export const websiteRootMetadata = {
   siteName: SITE_NAME,
+  documentTabTitle: DOCUMENT_TAB_TITLE,
   defaultDescription: DEFAULT_DESCRIPTION,
 } as const;

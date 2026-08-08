@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { isPlatformRole } from "@/lib/constants/roles";
 import { userCreateSchema } from "@/lib/validations/users";
 import { UserAdminServiceError } from "./errors";
 import { assertUserAdminAccess } from "./permissions";
@@ -18,9 +19,22 @@ export async function createStaffUser(actor: Actor, raw: unknown) {
   }
 
   const data = parsed.data;
-  if (data.role === "SUPER_ADMIN" && actor.role !== "SUPER_ADMIN") {
-    throw new UserAdminServiceError("Forbidden", "FORBIDDEN");
+  const appRole = await prisma.appRole.findUnique({
+    where: { id: data.appRoleId },
+  });
+  if (!appRole || !appRole.isActive) {
+    throw new UserAdminServiceError("Role not found or inactive", "NOT_FOUND");
   }
+  if (
+    isPlatformRole(appRole.compatibilityRole) ||
+    appRole.code === "system.super_admin"
+  ) {
+    throw new UserAdminServiceError(
+      "Super Admin role cannot be assigned",
+      "FORBIDDEN",
+    );
+  }
+
   const existing = await findUserByMobile(prisma, data.mobile);
   if (existing) {
     throw new UserAdminServiceError("Mobile already registered", "CONFLICT");
@@ -33,7 +47,8 @@ export async function createStaffUser(actor: Actor, raw: unknown) {
           mobile: data.mobile,
           name: data.name ?? null,
           email: data.email ?? null,
-          role: data.role,
+          role: appRole.compatibilityRole,
+          appRoleId: appRole.id,
           accountKind: data.accountKind ?? null,
           isActive: true,
         },
@@ -48,6 +63,8 @@ export async function createStaffUser(actor: Actor, raw: unknown) {
         actorId: actor.id,
         metadata: {
           role: user.role,
+          appRoleId: appRole.id,
+          appRoleCode: appRole.code,
           accountKind: user.accountKind,
         },
       });

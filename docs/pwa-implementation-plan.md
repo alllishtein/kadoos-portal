@@ -50,6 +50,7 @@ Kadoos Portal (marketing site + authenticated ERP shell on one domain) is now a 
 **Implementation:**
 
 - `public/sw.js` intercepts **only** static PWA assets (`manifest.webmanifest`, `/icons/*`, `favicon.ico`).
+- Middleware must leave `/manifest.webmanifest` and `/sw.js` anonymous (matcher skip + `isPwaPublicAssetPath`). Incident/fix: [`docs/ops/incident-pwa-manifest-sw-auth-redirect.md`](ops/incident-pwa-manifest-sw-auth-redirect.md).
 - All `/api/**` requests, ERP path prefixes (`/dashboard`, `/tickets`, `/admin`, etc.), and responses with `Set-Cookie` or `Cache-Control: no-store` are never cached.
 - Fetch handler default for everything else: **network pass-through** (no `event.respondWith`).
 
@@ -74,8 +75,9 @@ Registration runs only in **production** via `components/pwa/register-sw.tsx` to
 | `components/pwa/register-sw.tsx` | Client-side SW registration (prod only) |
 | `app/layout.tsx` | `manifest`, `icons`, `themeColor` metadata + SW mount |
 | `scripts/generate-pwa-icons.ts` | Regenerate icon set from source logo |
+| `middleware.ts` / `lib/website/routes.ts` | Keep manifest + SW public (auth gate must not 307 → `/login`) |
 
-**Not modified:** `middleware.ts`, auth, ERP services, or business logic.
+**Not modified for installability itself:** auth providers, ERP services, or business logic.
 
 ---
 

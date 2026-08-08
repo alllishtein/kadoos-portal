@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
+import { useOtpCodeAutofill } from "@/components/auth/use-otp-code-autofill";
 import { WebsiteButton } from "@/components/website/website-button";
 import { cn } from "@/lib/utils/cn";
 import { isValidIranMobile, normalizeMobile } from "@/lib/utils/mobile";
@@ -89,6 +97,16 @@ export function WebsiteSupportWidget({
   const panelId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const otpInputRef = useRef<HTMLInputElement>(null);
+  const applyOtpCode = useCallback((next: string) => {
+    setCode(next);
+    setFieldError(undefined);
+  }, []);
+  useOtpCodeAutofill(
+    open && phase === "otp_verify",
+    otpInputRef,
+    applyOtpCode,
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -131,7 +149,11 @@ export function WebsiteSupportWidget({
     setInfo(undefined);
     setLoading(true);
     try {
-      await requestOtp(mobile);
+      const ok = await requestOtp(mobile);
+      if (ok) {
+        otpInputRef.current?.focus();
+        otpInputRef.current?.select();
+      }
     } finally {
       setLoading(false);
     }
@@ -367,14 +389,24 @@ export function WebsiteSupportWidget({
                 <label className="grid gap-1.5 text-xs text-ink-soft">
                   کد ۶ رقمی
                   <input
+                    ref={otpInputRef}
                     className={fieldClass}
+                    name="one-time-code"
+                    type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    pattern="[0-9]*"
                     dir="ltr"
                     maxLength={6}
+                    enterKeyHint="done"
                     placeholder="------"
                     value={code}
-                    onChange={(event) => setCode(event.target.value)}
+                    onChange={(event) =>
+                      setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
                     disabled={loading}
                     required
                   />

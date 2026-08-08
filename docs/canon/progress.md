@@ -24,6 +24,7 @@
 > **Homepage follow-up (footer polish + Structural Bay WebGL): COMPLETE** (2026-07-31) — see `docs/features/website/homepage-followup-footer-hero-3d-2026-07-31.md`  
 > **Footer Title Block redesign (Direction A): COMPLETE** (2026-07-31) — see `docs/features/website/footer-title-block-2026-07-31.md`  
 > **Blog editorial SEO program: STARTED** (2026-08-01) — CMS + `content/blog/*.md` publish model (not `blog-content.ts`); article column uses `--article-max` (~70vw); see `docs/features/website/blog-editorial-seo.md`
+> **Blog day 8 (2026-08-08):** two SEO posts — industrial shed cost + site supervision — with unique generated covers/figures; see day-8 table in blog-editorial-seo.md
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph6: COMPLETE** (2026-08-05) — high-risk `window.confirm` → `ConfirmDialog`; see `docs/mobile-ux-implementation-plan.md`
@@ -34,8 +35,13 @@
 > [`docs/ops/incident-cron-middleware-auth-bypass.md`](../ops/incident-cron-middleware-auth-bypass.md).
 > Production owner: deploy middleware allowlist, verify dispatch JSON (not
 > login HTML), and catch up any `PENDING` deliveries.
+> **OPS INCIDENT (PWA):** `/manifest.webmanifest` + `/sw.js` auth-redirect to
+> `/login` — **FIXED** 2026-08-08 (matcher + public-path allowlist); see
+> [`docs/ops/incident-pwa-manifest-sw-auth-redirect.md`](../ops/incident-pwa-manifest-sw-auth-redirect.md).
+> Redeploy production to clear the live 307.
 > **Storage provider (S3-compatible): COMPLETE** (2026-07-20) — ADR-036  
 > **Configurable RBAC: M0–M4 COMPLETE** (M2 26/26 · M3 25/25 · M4 10/10) (2026-07-22) — ADR-037; `docs/features/rbac/rbac-m4-verification-report.md`  
+> **User Admin follow-up (2026-08-08):** hide Super Admin from role lists; staff create uses AppRole dropdown (custom roles included); demo staff seed skipped in production + `scripts/deactivate-demo-users.ts`  
 > **Post-v1 product candidates: CAPTURED** (2026-07-28) — `docs/canon/product-roadmap-v2-candidates.md`
 > **Messenger: M1–M6 COMPLETE** (2026-07-28) — ADR-038; plan + QA checklist; see `docs/features/messenger/messenger-implementation-plan.md`
 > **Profile + Avatar + Password Login: M0–M6 COMPLETE** (2026-07-28) — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/`

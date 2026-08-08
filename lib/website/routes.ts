@@ -40,9 +40,17 @@ export function isMarketingPath(pathname: string): boolean {
   return MARKETING_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
+/** Installability-only PWA assets under `public/` (must stay anonymous). */
+export function isPwaPublicAssetPath(pathname: string): boolean {
+  return pathname === "/manifest.webmanifest" || pathname === "/sw.js";
+}
+
 /** Paths that skip the authenticated-app redirect (middleware). */
 export function isWebsitePublicPath(pathname: string): boolean {
   if (isMarketingPath(pathname)) {
+    return true;
+  }
+  if (isPwaPublicAssetPath(pathname)) {
     return true;
   }
   if (pathname === "/login") {

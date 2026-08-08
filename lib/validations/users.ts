@@ -50,7 +50,8 @@ export const userCreateSchema = z.object({
       z.string().trim().email().max(200).optional(),
     ),
   ),
-  role: staffRoleSchema,
+  /** Preferred: AppRole pack (system or custom). Sets compatibility Role + appRoleId. */
+  appRoleId: z.string().trim().min(1).max(64),
   accountKind: optional(z.nativeEnum(AccountKind)),
 });
 

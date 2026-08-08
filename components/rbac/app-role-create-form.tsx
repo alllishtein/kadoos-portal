@@ -15,15 +15,11 @@ import {
   type PermissionGroupId,
   type PermissionKey,
 } from "@/lib/auth/permissions/catalog";
-import { ROLE_LABELS_FA, STAFF_ROLES } from "@/lib/constants/roles";
+import { ROLE_LABELS_FA, appRoleCompatibilityOptions } from "@/lib/constants/roles";
 
 const GROUPS = Object.keys(PERMISSION_GROUP_LABELS_FA) as PermissionGroupId[];
 
-const COMPAT_OPTIONS: Role[] = [
-  ...STAFF_ROLES,
-  "COLLABORATING_ENGINEER",
-  "EXTERNAL_USER",
-];
+const COMPAT_OPTIONS: Role[] = appRoleCompatibilityOptions();
 
 export function AppRoleCreateForm() {
   const router = useRouter();

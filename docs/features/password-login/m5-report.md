@@ -15,3 +15,4 @@
 
 - Password tab always visible; server rejects when entitlement off (generic credentials error)
 - Profile password section only when `passwordLoginEnabled`
+- After OTP send: code field is focused; mobile SMS autofill via `autocomplete="one-time-code"` + Web OTP API when supported (`useOtpCodeAutofill`)

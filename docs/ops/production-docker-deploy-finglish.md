@@ -1,7 +1,7 @@
 # Kadoos Portal — Deploy roye VPS ba Docker (Finglish)
 
 > **VPS shoma:** Ubuntu 24, 4 CPU, 8GB RAM  
-> **Domain:** `kadooseng.com` (alan WordPress dare)  
+> **Domain:** `kadooseng.com` (canonical) + `kadooseng.ir` (301 redirect → `.com`)  
 > **Stack:** Docker Compose (app + Postgres) + Caddy (HTTPS)
 
 ---
@@ -99,10 +99,14 @@ sudo apt install -y caddy
 
 Tooye panel-e domain (Irnic / registrar / Cloudflare):
 
-| Type | Name | Value |
-|------|------|-------|
-| A | `@` | `VPS_IP` |
-| A | `www` | `VPS_IP` (ya CNAME be `@) |
+| Domain | Type | Name | Value |
+|--------|------|------|-------|
+| `kadooseng.com` | A | `@` | `VPS_IP` |
+| `kadooseng.com` | A | `www` | `VPS_IP` (ya CNAME be `@`) |
+| `kadooseng.ir` | A | `@` | `VPS_IP` (hamoon IP — na nameserver-e digar) |
+| `kadooseng.ir` | A | `www` | `VPS_IP` (ya CNAME be `@`) |
+
+**Mohem baraye `.ir`:** Caddy baraye SSL + redirect, bayad A record-e `kadooseng.ir` / `www.kadooseng.ir` mostaghim be IP-e VPS point kone (mesl `.com`). Age faghat nameserver avaz kardi, check kon ke A record-ha ham be hamoon VPS beresan.
 
 **WordPress ghabli:** A record ro az IP-e hosting-e ghabli be IP-e VPS avaz kon.
 
@@ -110,7 +114,8 @@ Propagation: 5 daghighe ta chand saat. Check:
 
 ```bash
 dig +short kadooseng.com
-# bayad IP VPS ro bede
+dig +short kadooseng.ir
+# har do bayad IP VPS ro bedan
 ```
 
 ---
@@ -200,6 +205,13 @@ sudo systemctl status caddy
 
 Browser: `https://kadooseng.com`  
 Caddy certificate Let's Encrypt ro automatic migire.
+
+**Alias `.ir`:** `deploy/Caddyfile` `kadooseng.ir` va `www.kadooseng.ir` (va `www.kadooseng.com`) ro ba **301** be `https://kadooseng.com{uri}` redirect mikone. Path/query hefz mishe. Check:
+
+```bash
+curl -sI https://kadooseng.ir/ | head -n 5
+# Expect: HTTP/2 301  +  Location: https://kadooseng.com/
+```
 
 ---
 
@@ -351,7 +363,7 @@ sudo systemctl reload caddy
 | `Dockerfile` | Build production image |
 | `docker-compose.prod.yml` | app + db |
 | `.env.production.example` | template env |
-| `deploy/Caddyfile` | HTTPS reverse proxy |
+| `deploy/Caddyfile` | HTTPS reverse proxy + 301 `kadooseng.ir` / `www.*` → `kadooseng.com` |
 | `deploy/vps-redeploy.sh` | tarball extract + rebuild (roye VPS) |
 | `deploy/deploy-to-vps.sh` | pack + upload + redeploy (Mac/Linux) |
 | `deploy/deploy-to-vps.ps1` | pack + upload + redeploy (Windows) |

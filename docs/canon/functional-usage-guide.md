@@ -106,7 +106,7 @@ Anyone with a valid mobile can request OTP. Unknown numbers become External User
 **Typical workflow**
 
 1. Enter mobile → request OTP.  
-2. Enter code → session starts.  
+2. Enter code → session starts (after send, the code field is focused; on mobile the SMS one-time-code suggestion / Web OTP autofill can fill it).  
 3. Optional return link (for example returning to a cooperation draft after login).
 
 **Common scenarios**

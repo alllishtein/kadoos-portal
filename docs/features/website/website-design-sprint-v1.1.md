@@ -597,7 +597,7 @@ Locale: **Persian primary**. English names (`nameEn`) optional in meta for SEO w
 | **Media** | One dominant site/engineering photograph or film still |
 | **Icons** | Line / blueprint motifs; sparse |
 | **CTA** | Services primary; Careers secondary; Login tertiary |
-| **SEO** | Title: شرکت / گروه مهندسین کادوس؛ description of core disciplines; Open Graph image |
+| **SEO** | Title: ثابت «مهندسین کادوس» در تب مرورگر؛ description و Open Graph همچنان صفحه‌محور |
 
 ## 6.2 About
 
@@ -773,7 +773,7 @@ Each phase is independently deliverable and shippable behind feature flags or se
 - Root `/` → Home  
 - Login & Cooperate wrapped in marketing chrome without flow changes  
 - Breadcrumb primitive  
-- Basic SEO defaults (title template, OG defaults)  
+- Basic SEO defaults (fixed document tab title `مهندسین کادوس`, OG defaults)  
 - Remove “INTERNAL PORTAL” as public identity copy  
 
 **Exit criteria:** Anonymous visitor sees a company home; can still login and apply.

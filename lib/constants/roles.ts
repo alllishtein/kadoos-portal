@@ -14,10 +14,13 @@ export const ROLE_LABELS_FA: Record<Role, string> = {
   FINANCE_MANAGER: "مدیر مالی",
 };
 
-/** Platform owner — invisible to customer admins. */
+/** Platform owner — never listed or assignable in admin role UIs. */
 export const PLATFORM_ROLES: Role[] = ["SUPER_ADMIN"];
 
-/** Internal staff roles (User Admin create / promote targets). */
+/**
+ * Internal staff roles (enum). Includes SUPER_ADMIN for membership ACL
+ * (operators, etc.) but UI assign lists use `staffRolesVisibleTo`.
+ */
 export const STAFF_ROLES: Role[] = [
   "SUPER_ADMIN",
   "MANAGING_DIRECTOR",
@@ -41,18 +44,27 @@ export function isPlatformRole(role: Role): boolean {
 }
 
 /**
- * Roles an actor may assign / filter in customer-facing admin UI.
- * SUPER_ADMIN sees everyone; others never see platform roles.
+ * Roles an actor may assign in customer-facing admin UI.
+ * SUPER_ADMIN is never assignable (single platform owner).
  */
-export function staffRolesVisibleTo(actorRole: Role): Role[] {
-  if (actorRole === "SUPER_ADMIN") return [...STAFF_ROLES];
+export function staffRolesVisibleTo(_actorRole?: Role): Role[] {
   return STAFF_ROLES.filter((role) => !isPlatformRole(role));
+}
+
+/** Compatibility bridge options for custom AppRoles (no Super Admin). */
+export function appRoleCompatibilityOptions(): Role[] {
+  return [
+    ...staffRolesVisibleTo(),
+    "COLLABORATING_ENGINEER",
+    "EXTERNAL_USER",
+  ];
 }
 
 export function rolesVisibleInFilters(actorRole: Role): Role[] {
   const all = Object.keys(ROLE_LABELS_FA) as Role[];
-  if (actorRole === "SUPER_ADMIN") return all;
-  return all.filter((role) => !isPlatformRole(role));
+  const withoutPlatform = all.filter((role) => !isPlatformRole(role));
+  if (actorRole === "SUPER_ADMIN") return withoutPlatform;
+  return withoutPlatform;
 }
 
 /**

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 
+import { useOtpCodeAutofill } from "@/components/auth/use-otp-code-autofill";
 import { Alert } from "@/components/ui/alert";
 import { CompanyLogo } from "@/components/brand/company-logo";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,12 @@ export function LoginForm() {
   const [serverError, setServerError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<string | undefined>();
+  const otpInputRef = useRef<HTMLInputElement>(null);
+  const applyOtpCode = useCallback((next: string) => {
+    setCode(next);
+    setFieldError(undefined);
+  }, []);
+  useOtpCodeAutofill(phase === "otp_verify", otpInputRef, applyOtpCode);
 
   function resetToMobile() {
     setPhase("mobile");
@@ -340,16 +347,25 @@ export function LoginForm() {
           </p>
           <FormField id="code" label="کد تأیید" error={fieldError}>
             <Input
+              ref={otpInputRef}
               id="code"
-              name="code"
+              name="one-time-code"
+              type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              pattern="[0-9]*"
               placeholder="------"
               value={code}
               invalid={Boolean(fieldError)}
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, "").slice(0, 8))
+              }
               dir="ltr"
               maxLength={8}
+              enterKeyHint="done"
             />
           </FormField>
           <Button type="submit" loading={loading} className="w-full">

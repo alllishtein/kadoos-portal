@@ -42,6 +42,9 @@ function conflictFa(message: string): string {
   if (message.includes("inactive user")) {
     return "کاربر غیرفعال است.";
   }
+  if (message.includes("Super Admin role cannot be assigned")) {
+    return "نقش مدیر ارشد قابل انتساب نیست.";
+  }
   return FA.CONFLICT;
 }
 
@@ -54,7 +57,8 @@ function mapError(error: unknown): RbacActionResult {
       ok: false,
       code: error.code,
       message:
-        error.code === "CONFLICT"
+        error.code === "CONFLICT" ||
+        error.message.includes("Super Admin role cannot be assigned")
           ? conflictFa(error.message)
           : (FA[error.code] ?? FA.INTERNAL),
     };

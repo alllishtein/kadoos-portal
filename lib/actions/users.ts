@@ -67,6 +67,12 @@ function conflictFa(message: string): string {
   if (message.includes("Set a password before enabling")) {
     return "ابتدا رمز عبور را تنظیم کنید، سپس ورود با رمز را فعال کنید.";
   }
+  if (message.includes("Super Admin role cannot be assigned")) {
+    return "نقش مدیر ارشد قابل انتساب نیست.";
+  }
+  if (message.includes("Role not found or inactive")) {
+    return "نقش یافت نشد یا غیرفعال است.";
+  }
   return FA.CONFLICT;
 }
 

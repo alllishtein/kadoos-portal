@@ -10,6 +10,7 @@ import {
 
 import { SEED_DEPARTMENTS } from "../lib/constants/departments";
 import { SEED_DEPARTMENT_SLA_HOURS } from "../lib/constants/ticket-sla";
+import { shouldSeedDemoStaffUsers } from "../lib/constants/demo-users";
 import { seedSystemAppRoles } from "../lib/auth/permissions/seed-system-roles";
 import { NOTIFICATION_CATALOG } from "../lib/services/notifications/catalog";
 import { emitNotification } from "../lib/services/notifications/emit";
@@ -172,100 +173,124 @@ async function main() {
     where: { code: "DEMO-001" },
   });
 
-  const opsManagerMobile =
-    process.env.SEED_OPERATIONS_MANAGER_MOBILE ?? "09120000001";
-  const opsManagerName =
-    process.env.SEED_OPERATIONS_MANAGER_NAME ?? "مدیر عملیات دمو";
+  const seedDemoStaff = shouldSeedDemoStaffUsers();
+  let opsManager: { id: string } | null = null;
+  let inspector: { id: string } | null = null;
+  let hrManager: { id: string } | null = null;
+  let financeManager: { id: string } | null = null;
+  let opsManagerMobile: string | null = null;
+  let inspectorMobile: string | null = null;
+  let hrMobile: string | null = null;
+  let financeMobile: string | null = null;
 
-  const opsManager = await prisma.user.upsert({
-    where: { mobile: opsManagerMobile },
-    update: {
-      name: opsManagerName,
-      role: Role.OPERATIONS_MANAGER,
-      isActive: true,
-    },
-    create: {
-      mobile: opsManagerMobile,
-      name: opsManagerName,
-      role: Role.OPERATIONS_MANAGER,
-      isActive: true,
-    },
-  });
+  if (seedDemoStaff) {
+    opsManagerMobile =
+      process.env.SEED_OPERATIONS_MANAGER_MOBILE ?? "09120000001";
+    const opsManagerName =
+      process.env.SEED_OPERATIONS_MANAGER_NAME ?? "مدیر عملیات دمو";
 
-  const inspectorMobile =
-    process.env.SEED_FIELD_INSPECTOR_MOBILE ?? "09120000002";
-  const inspectorName =
-    process.env.SEED_FIELD_INSPECTOR_NAME ?? "ناظر کارگاهی دمو";
+    opsManager = await prisma.user.upsert({
+      where: { mobile: opsManagerMobile },
+      update: {
+        name: opsManagerName,
+        role: Role.OPERATIONS_MANAGER,
+        isActive: true,
+      },
+      create: {
+        mobile: opsManagerMobile,
+        name: opsManagerName,
+        role: Role.OPERATIONS_MANAGER,
+        isActive: true,
+      },
+    });
 
-  const inspector = await prisma.user.upsert({
-    where: { mobile: inspectorMobile },
-    update: {
-      name: inspectorName,
-      role: Role.FIELD_INSPECTOR,
-      isActive: true,
-    },
-    create: {
-      mobile: inspectorMobile,
-      name: inspectorName,
-      role: Role.FIELD_INSPECTOR,
-      isActive: true,
-    },
-  });
+    inspectorMobile =
+      process.env.SEED_FIELD_INSPECTOR_MOBILE ?? "09120000002";
+    const inspectorName =
+      process.env.SEED_FIELD_INSPECTOR_NAME ?? "ناظر کارگاهی دمو";
 
-  if (demoProject) {
-    await prisma.projectAssignment.upsert({
-      where: {
-        projectId_userId: {
+    inspector = await prisma.user.upsert({
+      where: { mobile: inspectorMobile },
+      update: {
+        name: inspectorName,
+        role: Role.FIELD_INSPECTOR,
+        isActive: true,
+      },
+      create: {
+        mobile: inspectorMobile,
+        name: inspectorName,
+        role: Role.FIELD_INSPECTOR,
+        isActive: true,
+      },
+    });
+
+    if (demoProject && inspector) {
+      await prisma.projectAssignment.upsert({
+        where: {
+          projectId_userId: {
+            projectId: demoProject.id,
+            userId: inspector.id,
+          },
+        },
+        update: {},
+        create: {
           projectId: demoProject.id,
           userId: inspector.id,
         },
-      },
-      update: {},
+      });
+    }
+
+    hrMobile = process.env.SEED_HR_MANAGER_MOBILE ?? "09120000003";
+    const hrName = process.env.SEED_HR_MANAGER_NAME ?? "مدیر منابع انسانی دمو";
+    hrManager = await prisma.user.upsert({
+      where: { mobile: hrMobile },
+      update: { name: hrName, role: Role.HR_MANAGER, isActive: true },
       create: {
-        projectId: demoProject.id,
-        userId: inspector.id,
+        mobile: hrMobile,
+        name: hrName,
+        role: Role.HR_MANAGER,
+        isActive: true,
       },
     });
+
+    financeMobile =
+      process.env.SEED_FINANCE_MANAGER_MOBILE ?? "09120000004";
+    const financeName =
+      process.env.SEED_FINANCE_MANAGER_NAME ?? "مدیر مالی دمو";
+    financeManager = await prisma.user.upsert({
+      where: { mobile: financeMobile },
+      update: {
+        name: financeName,
+        role: Role.FINANCE_MANAGER,
+        isActive: true,
+      },
+      create: {
+        mobile: financeMobile,
+        name: financeName,
+        role: Role.FINANCE_MANAGER,
+        isActive: true,
+      },
+    });
+  } else {
+    console.log(
+      "Seed: skipping demo staff users (production / SEED_DEMO_USERS=false).",
+    );
   }
-
-  const hrMobile = process.env.SEED_HR_MANAGER_MOBILE ?? "09120000003";
-  const hrName = process.env.SEED_HR_MANAGER_NAME ?? "مدیر منابع انسانی دمو";
-  const hrManager = await prisma.user.upsert({
-    where: { mobile: hrMobile },
-    update: { name: hrName, role: Role.HR_MANAGER, isActive: true },
-    create: {
-      mobile: hrMobile,
-      name: hrName,
-      role: Role.HR_MANAGER,
-      isActive: true,
-    },
-  });
-
-  const financeMobile =
-    process.env.SEED_FINANCE_MANAGER_MOBILE ?? "09120000004";
-  const financeName =
-    process.env.SEED_FINANCE_MANAGER_NAME ?? "مدیر مالی دمو";
-  const financeManager = await prisma.user.upsert({
-    where: { mobile: financeMobile },
-    update: {
-      name: financeName,
-      role: Role.FINANCE_MANAGER,
-      isActive: true,
-    },
-    create: {
-      mobile: financeMobile,
-      name: financeName,
-      role: Role.FINANCE_MANAGER,
-      isActive: true,
-    },
-  });
 
   const payrollSeedUsers = [
     { user: admin, employeeNumber: "EMP-ADMIN" },
-    { user: opsManager, employeeNumber: "EMP-OPS" },
-    { user: inspector, employeeNumber: "EMP-INSP" },
-    { user: hrManager, employeeNumber: "EMP-HR" },
-    { user: financeManager, employeeNumber: "EMP-FIN" },
+    ...(opsManager
+      ? [{ user: opsManager, employeeNumber: "EMP-OPS" as const }]
+      : []),
+    ...(inspector
+      ? [{ user: inspector, employeeNumber: "EMP-INSP" as const }]
+      : []),
+    ...(hrManager
+      ? [{ user: hrManager, employeeNumber: "EMP-HR" as const }]
+      : []),
+    ...(financeManager
+      ? [{ user: financeManager, employeeNumber: "EMP-FIN" as const }]
+      : []),
   ];
 
   let employeeProfileCount = 0;
@@ -341,15 +366,20 @@ async function main() {
   console.log(`  - Departments: ${SEED_DEPARTMENTS.length}`);
   console.log(`  - Companies: ${SEED_COMPANIES.length}`);
   console.log(`  - Super admin mobile: ${adminMobile}`);
-  console.log(`  - Operations manager mobile: ${opsManagerMobile}`);
-  console.log(`  - Field inspector mobile: ${inspectorMobile}`);
-  console.log(`  - HR manager mobile: ${hrMobile}`);
-  console.log(`  - Finance manager mobile: ${financeMobile}`);
+  console.log(`  - Demo staff seeded: ${seedDemoStaff}`);
+  if (seedDemoStaff) {
+    console.log(`  - Operations manager mobile: ${opsManagerMobile}`);
+    console.log(`  - Field inspector mobile: ${inspectorMobile}`);
+    console.log(`  - HR manager mobile: ${hrMobile}`);
+    console.log(`  - Finance manager mobile: ${financeMobile}`);
+    console.log(`  - Ops manager id: ${opsManager?.id ?? "—"}`);
+    console.log(
+      `  - Inspector assigned to DEMO-001: ${Boolean(demoProject && inspector)}`,
+    );
+  }
   console.log(`  - Employee profiles upserted: ${employeeProfileCount}`);
   console.log(`  - General department operator: ${adminMobile}`);
   console.log(`  - Demo project code: DEMO-001`);
-  console.log(`  - Ops manager id: ${opsManager.id}`);
-  console.log(`  - Inspector assigned to DEMO-001: ${Boolean(demoProject)}`);
   console.log(`  - Notification templates upserted: ${templateCount}`);
   console.log(`  - SYSTEM_TEST notifications created: ${testEmit.created.length}`);
 }

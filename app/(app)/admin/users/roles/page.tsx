@@ -26,7 +26,7 @@ export default async function RolesAccessPage() {
           eyebrow="IDENTITY"
           title="نقش‌ها و دسترسی‌ها"
           dwgNo="G-02"
-          description="نقش‌های سیستمی و سفارشی (ADR-037). انتساب به کاربر از صفحه جزئیات کاربر."
+          description="نقش‌های سیستمی و سفارشی (ADR-037). نقش مدیر ارشد در این فهرست نیست — فقط مالک پلتفرم است و قابل انتساب نیست."
           className="border-b-0 pb-0"
         />
         <div className="flex gap-2">

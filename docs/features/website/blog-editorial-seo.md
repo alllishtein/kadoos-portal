@@ -48,8 +48,8 @@ Parser: `lib/website/blog-markdown.ts`.
 - Early: up to 2 long-form posts/day; then 1–2/week once pillars exist.
 - Scientific tone, precise terms, FAQ section for SEO, `## منابع و مراجع` with **real** foreign citations (no invented DOIs).
 - Internal links to `/services`, `/projects`, `/contact`, `/cooperate`, related `/blog/*`.
-- Unique `metaTitle` / `metaDescription`, cover + 1–2 figures, 3–8 tags.
-- **Unique imagery:** each post needs its own cover under `public/blog/covers/<slug>.jpg` and body figures under `public/blog/figures/…`. Do **not** reuse `/home/*` homepage photos across articles.
+- Unique `metaTitle` / `metaDescription` for CMS/OG (sharing + search snippets); browser tab document title stays fixed `مهندسین کادوس` (`DOCUMENT_TAB_TITLE`).
+- Unique imagery: each post needs its own cover under `public/blog/covers/<slug>.jpg` and body figures under `public/blog/figures/…`. Do **not** reuse `/home/*` homepage photos across articles.
 
 ## 2026-08-01 (day 1)
 
@@ -79,3 +79,12 @@ Covers/figures: unique assets under `public/blog/covers/` and `public/blog/figur
 | `why-construction-projects-get-delayed.md` | `/blog/why-construction-projects-get-delayed` | تأخیر پروژه ساختمانی |
 
 Refs: PMI PMBOK, Construction Industry Institute (CII).
+
+## 2026-08-08 (day 8) — cost + supervision SEO
+
+| File | Slug | SEO intent |
+|------|------|------------|
+| `industrial-shed-construction-cost.md` | `/blog/industrial-shed-construction-cost` | هزینه ساخت سوله صنعتی |
+| `site-supervision-guide.md` | `/blog/site-supervision-guide` | نظارت کارگاهی چیست |
+
+Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Refs: Autodesk clash guidance, PMI PMBOK, FIDIC Red Book, CII.

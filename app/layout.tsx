@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
-import { getWebsiteOrigin } from "@/lib/website/seo";
+import { DOCUMENT_TAB_TITLE, getWebsiteOrigin } from "@/lib/website/seo";
 
 import "./globals.css";
 
@@ -28,9 +28,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getWebsiteOrigin()),
+  // Fixed tab title site-wide. Template has no `%s` so child segment titles
+  // cannot change the document title (Next resolves template.replace('%s', …)).
   title: {
-    default: "گروه مهندسین کادوس",
-    template: "%s | کادوس",
+    default: DOCUMENT_TAB_TITLE,
+    template: DOCUMENT_TAB_TITLE,
   },
   description:
     "وب‌سایت رسمی و پرتال گروه مهندسین کادوس — خدمات مهندسی، پروژه‌ها، فرصت‌های همکاری و سامانه داخلی.",

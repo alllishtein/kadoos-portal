@@ -2,14 +2,21 @@
 #   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
 #   sudo systemctl reload caddy
 #
-# Replace kadooseng.com if using www or subdomain.
+# Canonical host: kadooseng.com
+# DNS for kadooseng.ir / www.* must A-record to the same VPS so Caddy can
+# issue Let's Encrypt certs before redirecting.
 
 kadooseng.com {
 	encode gzip
 	reverse_proxy 127.0.0.1:3000
 }
 
-# Optional: redirect www → apex
-# www.kadooseng.com {
-# 	redir https://kadooseng.com{uri} permanent
-# }
+# www (.com) → apex
+www.kadooseng.com {
+	redir https://kadooseng.com{uri} permanent
+}
+
+# .ir (and www) → canonical .com — keep path + query
+kadooseng.ir, www.kadooseng.ir {
+	redir https://kadooseng.com{uri} permanent
+}

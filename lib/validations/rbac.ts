@@ -17,7 +17,9 @@ export const appRoleCreateSchema = z.object({
     .regex(/^[a-z][a-z0-9_.-]{1,62}$/, "INVALID_CODE"),
   nameFa: z.string().trim().min(1).max(120),
   description: optional(z.string().trim().max(500)),
-  compatibilityRole: z.nativeEnum(Role),
+  compatibilityRole: z
+    .nativeEnum(Role)
+    .refine((role) => role !== "SUPER_ADMIN", "SUPER_ADMIN_NOT_ALLOWED"),
   permissionKeys: z.array(z.string()).default([]),
 });
 
@@ -25,7 +27,10 @@ export const appRoleUpdateSchema = z
   .object({
     nameFa: z.string().trim().min(1).max(120).optional(),
     description: optional(z.string().trim().max(500).nullable()),
-    compatibilityRole: z.nativeEnum(Role).optional(),
+    compatibilityRole: z
+      .nativeEnum(Role)
+      .refine((role) => role !== "SUPER_ADMIN", "SUPER_ADMIN_NOT_ALLOWED")
+      .optional(),
   })
   .refine(
     (data) =>

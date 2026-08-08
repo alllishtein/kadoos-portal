@@ -20,6 +20,11 @@ export default auth(async (req) => {
     return NextResponse.next();
   }
 
+  // PWA installability assets (must not auth-redirect to /login).
+  if (pathname === "/manifest.webmanifest" || pathname === "/sw.js") {
+    return NextResponse.next();
+  }
+
   // Cron endpoints authenticate via CRON_SECRET bearer (ADR-021 / ADR-044).
   if (pathname.startsWith("/api/cron/")) {
     return NextResponse.next();
@@ -45,6 +50,7 @@ export default auth(async (req) => {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|uploads/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Skip static images + PWA installability files (manifest / SW).
+    "/((?!_next/static|_next/image|favicon.ico|uploads/|manifest\\.webmanifest|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

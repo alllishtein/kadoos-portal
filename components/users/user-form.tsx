@@ -1,23 +1,29 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { AccountKind, Role } from "@prisma/client";
+import type { AccountKind } from "@prisma/client";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { createUserAction, updateUserAction } from "@/lib/actions/users";
-import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 
 const ACCOUNT_KIND_LABELS_FA: Record<AccountKind, string> = {
   ENGINEER: "مهندس",
   OWNER_BUILDER: "مالک / سازنده",
 };
 
+type AppRoleOption = {
+  id: string;
+  code: string;
+  nameFa: string;
+  isSystem: boolean;
+};
+
 type CreateProps = {
   mode: "create";
-  assignableRoles: Role[];
+  assignableAppRoles: AppRoleOption[];
 };
 
 type EditProps = {
@@ -34,7 +40,7 @@ type Props = CreateProps | EditProps;
 
 export function UserForm(props: Props) {
   const isCreate = props.mode === "create";
-  const assignableRoles = isCreate ? props.assignableRoles : [];
+  const assignableAppRoles = isCreate ? props.assignableAppRoles : [];
   const [name, setName] = useState(
     isCreate ? "" : (props.initial.name ?? ""),
   );
@@ -42,12 +48,8 @@ export function UserForm(props: Props) {
   const [email, setEmail] = useState(
     isCreate ? "" : (props.initial.email ?? ""),
   );
-  const [role, setRole] = useState<Role>(
-    isCreate
-      ? (assignableRoles.find((r) => r === "CRM_SUPPORT_AGENT") ??
-          assignableRoles[0] ??
-          "CRM_SUPPORT_AGENT")
-      : "CRM_SUPPORT_AGENT",
+  const [appRoleId, setAppRoleId] = useState(
+    isCreate ? (assignableAppRoles[0]?.id ?? "") : "",
   );
   const [accountKind, setAccountKind] = useState<string>(
     isCreate ? "" : (props.initial.accountKind ?? ""),
@@ -63,11 +65,16 @@ export function UserForm(props: Props) {
     setSuccess(undefined);
 
     if (isCreate) {
+      if (!appRoleId) {
+        setError("نقش را انتخاب کنید.");
+        setLoading(false);
+        return;
+      }
       const result = await createUserAction({
         mobile,
         name: name.trim() || null,
         email: email.trim() || undefined,
-        role,
+        appRoleId,
         accountKind: accountKind || undefined,
       });
       if (result && !result.ok) {
@@ -135,17 +142,25 @@ export function UserForm(props: Props) {
       </FormField>
 
       {isCreate ? (
-        <FormField id="role" label="نقش">
+        <FormField
+          id="appRoleId"
+          label="نقش"
+          hint="نقش‌های سیستمی و سفارشی (به‌جز مدیر ارشد)."
+        >
           <select
-            id="role"
+            id="appRoleId"
             className="w-full border border-ink/25 bg-paper px-3 py-2 text-sm"
-            value={role}
-            onChange={(e) => setRole(e.target.value as Role)}
+            value={appRoleId}
+            onChange={(e) => setAppRoleId(e.target.value)}
             required
           >
-            {assignableRoles.map((r) => (
-              <option key={r} value={r}>
-                {ROLE_LABELS_FA[r]}
+            {assignableAppRoles.length === 0 ? (
+              <option value="">نقشی برای انتساب نیست</option>
+            ) : null}
+            {assignableAppRoles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.nameFa}
+                {r.isSystem ? " (سیستمی)" : ""} — {r.code}
               </option>
             ))}
           </select>
@@ -168,7 +183,7 @@ export function UserForm(props: Props) {
         </select>
       </FormField>
 
-      <Button type="submit" disabled={loading}>
+      <Button type="submit" disabled={loading || (isCreate && !appRoleId)}>
         {loading
           ? "در حال ذخیره…"
           : isCreate
