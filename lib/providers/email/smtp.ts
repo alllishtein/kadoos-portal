@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
 
 import type { EmailProvider, SendEmailParams } from "./types";
 
@@ -11,6 +12,55 @@ export class EmailProviderError extends Error {
     super(message);
     this.name = "EmailProviderError";
   }
+}
+
+function envFlag(name: string, defaultValue: boolean): boolean {
+  const raw = process.env[name]?.trim();
+  if (!raw) return defaultValue;
+  return ["1", "true", "yes"].includes(raw.toLowerCase());
+}
+
+/**
+ * Resolve generic nodemailer SMTP options from SMTP_* env vars.
+ * Auth is optional (self-hosted/local Postfix relay often has no AUTH).
+ * No vendor-specific (Gmail/Zoho/OAuth) logic.
+ */
+export function resolveSmtpTransportOptions(): {
+  transport: SMTPTransport.Options;
+  from: string;
+} {
+  const host = process.env.SMTP_HOST?.trim();
+  const port = Number(process.env.SMTP_PORT ?? "587");
+  const secure = envFlag("SMTP_SECURE", false);
+  const requireTLS = envFlag("SMTP_REQUIRE_TLS", false);
+  // Local Postfix often advertises STARTTLS with a snakeoil/self-signed cert.
+  // ignoreTLS skips upgrade; tlsRejectUnauthorized=false accepts the cert if upgraded.
+  const ignoreTLS = envFlag("SMTP_IGNORE_TLS", false);
+  const tlsRejectUnauthorized = envFlag("SMTP_TLS_REJECT_UNAUTHORIZED", true);
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  const from = process.env.SMTP_FROM?.trim() ?? "noreply@kadoos.local";
+
+  if (!host) {
+    throw new EmailProviderError("SMTP_HOST is required", "permanent", "CONFIG");
+  }
+
+  // Include auth only when a username is configured. Empty SMTP_USER/SMTP_PASS
+  // means unauthenticated relay (typical for localhost/private Postfix).
+  const auth = user ? { user, pass: pass ?? "" } : undefined;
+
+  return {
+    from,
+    transport: {
+      host,
+      port: Number.isFinite(port) ? port : 587,
+      secure,
+      requireTLS,
+      ignoreTLS,
+      auth,
+      tls: { rejectUnauthorized: tlsRejectUnauthorized },
+    },
+  };
 }
 
 function classifySmtpError(error: unknown): "transient" | "permanent" {
@@ -38,25 +88,8 @@ function classifySmtpError(error: unknown): "transient" | "permanent" {
 }
 
 export function createSmtpEmailProvider(): EmailProvider {
-  const host = process.env.SMTP_HOST?.trim();
-  const port = Number(process.env.SMTP_PORT ?? "587");
-  const secure = ["1", "true", "yes"].includes(
-    (process.env.SMTP_SECURE ?? "false").toLowerCase(),
-  );
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS;
-  const from = process.env.SMTP_FROM?.trim() ?? "noreply@kadoos.local";
-
-  if (!host) {
-    throw new EmailProviderError("SMTP_HOST is required", "permanent", "CONFIG");
-  }
-
-  const transport = nodemailer.createTransport({
-    host,
-    port: Number.isFinite(port) ? port : 587,
-    secure,
-    auth: user ? { user, pass: pass ?? "" } : undefined,
-  });
+  const { transport: options, from } = resolveSmtpTransportOptions();
+  const transport = nodemailer.createTransport(options);
 
   return {
     name: "smtp",

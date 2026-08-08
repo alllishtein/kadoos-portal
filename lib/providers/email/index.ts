@@ -24,4 +24,4 @@ export function resetEmailProviderCache(): void {
 }
 
 export type { EmailProvider, SendEmailParams } from "./types";
-export { EmailProviderError } from "./smtp";
+export { EmailProviderError, resolveSmtpTransportOptions } from "./smtp";

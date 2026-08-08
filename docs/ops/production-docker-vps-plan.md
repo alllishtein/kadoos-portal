@@ -145,7 +145,7 @@ Az `.env.example` / handoff — **hatman** ghabl az go-live:
 | `NEXT_PUBLIC_SITE_URL` | Public marketing origin (age website live) |
 | `CRON_SECRET` | Baraye `POST /api/cron/notifications/dispatch` va `POST /api/cron/tickets/sla-sweep` |
 | `SMS_PROVIDER` + keys | `console` faghat test; production provider vaghei |
-| `SMTP_*` | Age email notification mikhay |
+| `SMTP_*` | Age email notification mikhay (self-hosted Postfix: `docs/ops/self-hosted-smtp-setup.md`) |
 | `STORAGE_PROVIDER` | `local` + volume, ya `s3` + bucket credentials |
 | `NOTIFICATIONS_*` / `DISPATCH_*` | Motabegh ba niyaz |
 

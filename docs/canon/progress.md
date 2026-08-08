@@ -1,9 +1,10 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-08-01  
+> Last updated: 2026-08-08  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
+> **Self-hosted SMTP (infra readiness, 2026-08-08):** generic `SMTP_*` transport verified/hardened for VPS Postfix (optional auth + `SMTP_REQUIRE_TLS`); ops guide `docs/ops/self-hosted-smtp-setup.md`; manual `scripts/verify-email-smtp.ts` — not a new notification module  
 > **Payroll: P1–P5 COMPLETE**  
 > **Daily Operations: P1–P5 COMPLETE**  
 > **CRM Admin: M1–M4 COMPLETE**  
@@ -87,6 +88,7 @@
 | Search & Global Audit | **COMPLETE (M0–M4)**: ADR-028 hybrid ledger, dual-write, gap domains, profile activity, CSV export, retention ops entrypoint |
 | Global Search | **M0–M2 complete**: federated API, exact identifier priority, `/search`, Ctrl/Cmd+K palette |
 | Notifications N4b | **COMPLETE (M1–M4)**: observability, ops, optional IPPanel/Faraz + fallback |
+| Notifications email transport | Self-hosted VPS SMTP ready (ADR-021 generic nodemailer); see `docs/ops/self-hosted-smtp-setup.md` |
 
 ### Production readiness pass (2026-07-18)
 
@@ -333,6 +335,11 @@ website media (`GET /api/website/media/[id]`) explicitly deferred (Category C).
 - `lib/services/notifications/deliveries/` — repository, queries, summary, detail, scrub, operations
 - `GET /api/admin/notifications/deliveries` (+ summary / `[id]`)
 - SUPER_ADMIN only; private `no-store`; no migration
+
+**Infra note (2026-08-08):** Self-hosted VPS SMTP (Postfix/MTA) readiness —
+optional AUTH when `SMTP_USER`/`SMTP_PASS` empty, `SMTP_REQUIRE_TLS` toggle,
+ops guide + `scripts/verify-email-smtp.ts`. See
+`docs/ops/self-hosted-smtp-setup.md`. Dispatch semantics unchanged.
 
 ---
 

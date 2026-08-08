@@ -53,6 +53,9 @@ services:
     ports:
       # Bind localhost only — put Caddy/Nginx on host in front for HTTPS
       - "127.0.0.1:3000:3000"
+    extra_hosts:
+      # Reach host Postfix relay (SMTP_HOST=host.docker.internal or bridge gateway)
+      - "host.docker.internal:host-gateway"
     volumes:
       - kadoos_uploads:/app/storage/uploads
     networks:
