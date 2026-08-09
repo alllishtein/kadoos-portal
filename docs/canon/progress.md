@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-08-08  
+> Last updated: 2026-08-09  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL includes body/priority/dept/creator + absolute portal links; new `TICKET_STAFF_REPLIED` emails requester on staff reply; `kickEmailDispatch` + `scripts/sync-notification-templates.ts` on redeploy seed
@@ -27,10 +27,12 @@
 > **Footer Title Block redesign (Direction A): COMPLETE** (2026-07-31) — see `docs/features/website/footer-title-block-2026-07-31.md`  
 > **Blog editorial SEO program: STARTED** (2026-08-01) — CMS + `content/blog/*.md` publish model (not `blog-content.ts`); article column uses `--article-max` (~70vw); see `docs/features/website/blog-editorial-seo.md`
 > **Blog day 8 (2026-08-08):** two SEO posts — industrial shed cost + site supervision — with unique generated covers/figures; see day-8 table in blog-editorial-seo.md
+> **Blog day 9 (2026-08-09):** two SEO posts — construction change order + project handover/as-built checklist — unique covers/figures; see day-9 table in blog-editorial-seo.md
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph6: COMPLETE** (2026-08-05) — high-risk `window.confirm` → `ConfirmDialog`; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph7: COMPLETE** (2026-08-05) — table→card for payroll runs / ops missions+visits / user admin; see `docs/mobile-ux-implementation-plan.md`
+> **Personal Tasks M1–M6: COMPLETE** (2026-08-09) — ADR-046; `/tasks` + reminders + DAILY + dashboard today’s-tasks widget; see `docs/tasks-implementation-plan.md`
 
 > **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
 > session middleware since N4 — see
@@ -59,7 +61,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M6** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 
@@ -90,6 +92,7 @@
 | Global Search | **M0–M2 complete**: federated API, exact identifier priority, `/search`, Ctrl/Cmd+K palette |
 | Notifications N4b | **COMPLETE (M1–M4)**: observability, ops, optional IPPanel/Faraz + fallback |
 | Notifications email transport | Self-hosted VPS SMTP ready (ADR-021 generic nodemailer); see `docs/ops/self-hosted-smtp-setup.md` |
+| Personal Tasks | **M1–M6 COMPLETE** (ADR-046): owner-scoped `/tasks`, reminders, DAILY recurrence, dashboard today’s-tasks widget |
 
 ### Production readiness pass (2026-07-18)
 
@@ -120,6 +123,116 @@
 ---
 
 ## ✅ Completed
+
+### Personal Tasks M1–M6 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/tasks-implementation-plan.md` · **ADR:** ADR-046 · **QA:** `docs/tasks-m5-qa-checklist.md` · **M6:** `docs/tasks-m6-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Schema + `tasks.self` + owner-scoped services/API | ✅ |
+| M2 | `TASK_REMINDER` + cron remind | ✅ |
+| M3 | `/tasks` UI + More/sidebar nav | ✅ |
+| M4 | DAILY recurrence on complete | ✅ |
+| M5 | QA checklist + ADR-046 + canon closeout | ✅ |
+| M6 | Dashboard today’s-tasks widget (`tasks.self`, composition-only) | ✅ |
+
+Personal Tasks is fully complete under ADR-046. Do not add cross-user
+visibility without a superseding ADR.
+
+Reports: `docs/tasks-m1-report.md` … `docs/tasks-m6-report.md`.
+
+---
+
+### Personal Tasks M6 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/tasks-implementation-plan.md` · **Report:** `docs/tasks-m6-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M6 | Dashboard today’s-tasks widget (thin projection + cache revalidation) | ✅ DONE |
+
+#### M6 delivered
+
+- `listDueTodayOrOverdue` in Tasks BC; `getDashboardTasksOverview` composition.
+- Widget registry entry gated on `tasks.self` (universal — not `dashboard.*`).
+- Additive `DashboardOverview.tasks`; UI card + empty state; action → `revalidateDashboardCache`.
+- Verify: `tsc --noEmit`, scoped eslint, `npm run build`.
+
+---
+
+### Personal Tasks M4 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/tasks-implementation-plan.md` · **Report:** `docs/tasks-m4-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M4 | DAILY recurrence spawn on `completeTask` (+ verify script) | ✅ DONE |
+
+#### M4 delivered
+
+- `completeTask` TX: PENDING→DONE; if `recurrence===DAILY`, create next PENDING child (`parentTaskId`, UTC +1 day dates, `reminderSentAt=null`).
+- Idempotency: status must be PENDING before update; re-complete → CONFLICT, no extra child.
+- `cancelTask` unchanged — never spawns.
+- Smoke: `scripts/verify-tasks-m4-recurrence.ts`.
+- **Not in M4:** dashboard widget (M6), M5 QA closeout.
+
+---
+
+### Personal Tasks M3 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/tasks-implementation-plan.md` · **Report:** `docs/tasks-m3-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M3 | `/tasks` UI, quick-add, dialog form, More + sidebar nav (`tasks.self`) | ✅ DONE |
+
+#### M3 delivered
+
+- Page `app/(app)/tasks` — owner list via `listMyTasks`; `?highlight=` scroll/flash.
+- Components: quick-add, list (grouped sections), form dialog, priority dot.
+- Server actions in `lib/actions/tasks.ts` (create/update/complete/cancel/delete + `revalidatePath("/tasks")`).
+- Nav: `APP_NAV_ITEMS` entry «کارهای من» → sidebar + More sheet (not a bottom-nav primary slot).
+- **Not in M3:** DAILY recurrence spawn (M4), dashboard widget (M6).
+
+---
+
+### Personal Tasks M2 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/tasks-implementation-plan.md` · **Report:** `docs/tasks-m2-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M2 | `TASK_REMINDER` (IN_APP+EMAIL) + `POST /api/cron/tasks/remind` | ✅ DONE |
+
+#### M2 delivered
+
+- Migration `20260809120000_tasks_m2_task_reminder` — `NotificationCategory.TASKS`, `NotificationEventKey.TASK_REMINDER`.
+- Catalog + `PREFERENCE_CATEGORIES` FA label; prefs via existing preference system (no Tasks-specific opt-out).
+- `notifyTaskReminder` → awaited `emitNotification` (Option A); recipient = `task.userId` only.
+- `dispatchDueTaskReminders` sequential batch (same batch-size helper as notification dispatch); claim `reminderSentAt` before emit, clear on failure.
+- Cron: `POST /api/cron/tasks/remind` with `CRON_SECRET` bearer.
+- **Not in M2:** UI, recurrence spawn, dashboard widget, admin manual-trigger UI.
+
+---
+
+### Personal Tasks M1 — COMPLETE
+**STATUS: COMPLETE · CODE WRITTEN: YES**  
+**Plan:** `docs/tasks-implementation-plan.md` · **Report:** `docs/tasks-m1-report.md`
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Schema + `tasks.self` (all roles incl. EXTERNAL_USER) + owner-scoped services + thin API | ✅ DONE |
+
+#### M1 delivered
+
+- Migration `20260808180000_tasks_m1_foundation` — `Task` + `TaskStatus` / `TaskPriority` / `TaskRecurrence`.
+- Permission key `tasks.self` (catalog + every `LEGACY_ROLE_PERMISSIONS` pack; always-allowed in site-feature intersection like `search.global`).
+- Services: `createTask`, `listMyTasks`, `getMyTask`, `updateTask`, `completeTask`, `cancelTask`, `deleteTask` — all `userId: actor.id` (NOT_FOUND for cross-user, including SUPER_ADMIN).
+- API: `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/[id]`, `POST .../complete`, `POST .../cancel`.
+- **Not in M1:** reminder cron, notifications, UI, DAILY recurrence spawn, dashboard widget (M2–M6).
+
+---
 
 ### Messenger M1 — COMPLETE
 **STATUS: COMPLETE · CODE WRITTEN: YES**  

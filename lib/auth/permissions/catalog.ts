@@ -51,6 +51,9 @@ export const PERMISSION_KEYS = [
   "messenger.manage_rooms",
   "messenger.manage_dept_rooms",
 
+  // Personal tasks (owner-scoped; universal — L1)
+  "tasks.self",
+
   // Audit / search / website / dashboard
   "audit.read",
   "audit.export",
@@ -85,6 +88,7 @@ export type PermissionGroupId =
   | "operations"
   | "notifications"
   | "messenger"
+  | "tasks"
   | "platform";
 
 export type PermissionMeta = {
@@ -132,6 +136,8 @@ export const PERMISSION_CATALOG: PermissionMeta[] = [
   { key: "messenger.manage_rooms", group: "messenger", labelFa: "مدیریت اتاق‌های گفتگو" },
   { key: "messenger.manage_dept_rooms", group: "messenger", labelFa: "مدیریت گفتگوی دپارتمان" },
 
+  { key: "tasks.self", group: "tasks", labelFa: "کارهای شخصی خود" },
+
   { key: "audit.read", group: "platform", labelFa: "مشاهده حسابرسی" },
   { key: "audit.export", group: "platform", labelFa: "خروجی حسابرسی" },
   { key: "search.global", group: "platform", labelFa: "جستجوی سراسری" },
@@ -157,6 +163,7 @@ export const PERMISSION_GROUP_LABELS_FA: Record<PermissionGroupId, string> = {
   operations: "عملیات",
   notifications: "اعلان‌ها",
   messenger: "پیام‌رسان",
+  tasks: "کارهای شخصی",
   platform: "پلتفرم",
 };
 

@@ -88,3 +88,12 @@ Refs: PMI PMBOK, Construction Industry Institute (CII).
 | `site-supervision-guide.md` | `/blog/site-supervision-guide` | نظارت کارگاهی چیست |
 
 Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Refs: Autodesk clash guidance, PMI PMBOK, FIDIC Red Book, CII.
+
+## 2026-08-09 (day 9) — change control + handover SEO
+
+| File | Slug | SEO intent |
+|------|------|------------|
+| `construction-change-order-guide.md` | `/blog/construction-change-order-guide` | دستور تغییر کار ساختمانی |
+| `project-handover-checklist.md` | `/blog/project-handover-checklist` | چک‌لیست تحویل پروژه / ازبیلت |
+
+Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Refs: PMI PMBOK, FIDIC Red Book, Autodesk clash guidance.

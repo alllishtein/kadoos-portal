@@ -32,6 +32,10 @@ import {
   type DashboardPayrollOverview,
 } from "./payroll";
 import {
+  getDashboardTasksOverview,
+  type DashboardTasksOverview,
+} from "./tasks";
+import {
   getDashboardTicketOverview,
   type DashboardTicketOverview,
 } from "./tickets";
@@ -48,6 +52,8 @@ import {
 export type DashboardOverview = {
   widgets: DashboardWidgetDefinition[];
   todayActivity: DashboardTodayActivity | null;
+  /** Personal tasks due today/overdue — null when `tasks.self` denied. */
+  tasks: DashboardTasksOverview | null;
   organizations: DashboardOrganizationOverview | null;
   tickets: DashboardTicketOverview | null;
   finance: FinanceCounters | null;
@@ -74,6 +80,7 @@ async function loadDashboardOverview(
 
   const [
     todayActivity,
+    tasks,
     organizations,
     tickets,
     finance,
@@ -86,6 +93,9 @@ async function loadDashboardOverview(
   ] = await Promise.all([
     enabled.has("todayActivity")
       ? getDashboardTodayActivity(actor)
+      : Promise.resolve(null),
+    enabled.has("tasks")
+      ? getDashboardTasksOverview(actor)
       : Promise.resolve(null),
     enabled.has("organizations")
       ? getDashboardOrganizationOverview(actor)
@@ -114,6 +124,7 @@ async function loadDashboardOverview(
   return {
     widgets,
     todayActivity,
+    tasks,
     organizations,
     tickets,
     finance,

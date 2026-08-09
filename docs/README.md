@@ -29,6 +29,7 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 
 | Feature | Entry |
 |---------|-------|
+| Personal Tasks | [tasks-implementation-plan.md](tasks-implementation-plan.md) · ADR-046 · [tasks-m5-qa-checklist.md](tasks-m5-qa-checklist.md) · [tasks-m6-report.md](tasks-m6-report.md) |
 | Profile + avatar | [features/profile/](features/profile/) |
 | Password login (secondary) | [features/password-login/](features/password-login/) |
 | Messenger | [features/messenger/](features/messenger/) |

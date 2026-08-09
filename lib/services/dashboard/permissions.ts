@@ -74,3 +74,11 @@ export async function hasOrganizationWidgetAccess(
 ): Promise<boolean> {
   return hasPermission(actor, "dashboard.organizations");
 }
+
+/**
+ * Personal Tasks widget — gated on `tasks.self` (universal), not a
+ * `dashboard.*` key. See widgets.ts comment on the tasks registration.
+ */
+export async function hasTasksWidgetAccess(actor: Actor): Promise<boolean> {
+  return hasPermission(actor, "tasks.self");
+}

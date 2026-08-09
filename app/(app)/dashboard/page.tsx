@@ -12,6 +12,7 @@ import { FinanceOverview } from "@/components/dashboard/finance-overview";
 import { OrganizationOverview } from "@/components/dashboard/organization-overview";
 import { OperationsOverview } from "@/components/dashboard/operations-overview";
 import { PayrollOverview } from "@/components/dashboard/payroll-overview";
+import { TasksOverview } from "@/components/dashboard/tasks-overview";
 import { TicketOverview } from "@/components/dashboard/ticket-overview";
 import { TodayActivityOverview } from "@/components/dashboard/today-activity-overview";
 import { PipelineCounters } from "@/components/recruitment/admin/pipeline-counters";
@@ -107,6 +108,19 @@ export default async function DashboardPage() {
               description={widget.description}
             >
               <TodayActivityOverview initial={overview.todayActivity} />
+            </DashboardSection>
+          );
+        }
+        if (widget.id === "tasks" && overview.tasks) {
+          return (
+            <DashboardSection
+              key={widget.id}
+              title={widget.title}
+              description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+            >
+              <TasksOverview overview={overview.tasks} />
             </DashboardSection>
           );
         }

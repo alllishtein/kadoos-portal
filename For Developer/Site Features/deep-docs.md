@@ -49,7 +49,7 @@ Service asli runtime. Cache in-memory process-local ba TTL 5 sanie baraye set-e 
 `getEnabledSiteFeatures()` — ReadonlySet keys; cache hit/miss.
 `listSiteFeatures()` — array DTO baraye admin.
 `setSiteFeatureEnabled(key, enabled, actorId)` — upsert; fail Prisma throw.
-`getPermissionKeysAllowedByFeatures()` — ReadonlySet PermissionKey; always includes search.global.
+`getPermissionKeysAllowedByFeatures()` — ReadonlySet PermissionKey; always includes `search.global` and `tasks.self` (personal Tasks M1 — not feature-flag gated).
 `isSiteFeatureEnabled(key)` — boolean.
 
 **Kojaha estefade mishe va che asari dare:**

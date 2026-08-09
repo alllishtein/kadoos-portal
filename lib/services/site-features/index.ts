@@ -104,6 +104,8 @@ export async function getPermissionKeysAllowedByFeatures(): Promise<
   const allowed = new Set<PermissionKey>();
   // Always allow search for any authenticated staff with it in role pack.
   allowed.add("search.global");
+  // Personal Tasks (L1): universal productivity — not feature-flag gated.
+  allowed.add("tasks.self");
   for (const key of SITE_FEATURE_KEYS) {
     if (!enabled.has(key)) continue;
     for (const perm of FEATURE_PERMISSION_MAP[key]) {

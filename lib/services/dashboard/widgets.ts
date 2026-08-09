@@ -7,12 +7,14 @@ import {
   hasOperationsWidgetAccess,
   hasPayrollWidgetAccess,
   hasRecruitmentWidgetAccess,
+  hasTasksWidgetAccess,
   hasTicketWidgetAccess,
 } from "./permissions";
 import { hasTodayActivityWidgetAccess } from "./today-activity";
 
 export type DashboardWidgetId =
   | "todayActivity"
+  | "tasks"
   | "organizations"
   | "tickets"
   | "operations"
@@ -38,6 +40,13 @@ export const DASHBOARD_WIDGET_DEFINITIONS: Record<
     description: "بازدید وب‌سایت، ثبت‌نام‌ها و تیکت‌های ایجادشده در روز جاری.",
     href: "/dashboard",
     linkLabel: "داشبورد",
+  },
+  tasks: {
+    id: "tasks",
+    title: "کارهای امروز",
+    description: "کارهای شخصی سررسید امروز یا عقب‌افتاده.",
+    href: "/tasks",
+    linkLabel: "همه کارها",
   },
   organizations: {
     id: "organizations",
@@ -90,6 +99,7 @@ export const DASHBOARD_WIDGETS_BY_ROLE: Record<
 > = {
   SUPER_ADMIN: [
     "todayActivity",
+    "tasks",
     "organizations",
     "tickets",
     "operations",
@@ -97,16 +107,23 @@ export const DASHBOARD_WIDGETS_BY_ROLE: Record<
     "payroll",
     "recruitment",
   ],
-  MANAGING_DIRECTOR: ["todayActivity", "organizations", "tickets", "recruitment"],
-  HR_MANAGER: ["payroll", "organizations"],
-  FINANCE_MANAGER: ["finance", "payroll"],
-  ACCOUNTANT: ["finance", "payroll"],
-  OPERATIONS_MANAGER: ["operations"],
-  FIELD_INSPECTOR: ["operations"],
-  CRM_SUPPORT_AGENT: ["todayActivity", "tickets", "recruitment"],
-  DEPARTMENT_LEADER: ["todayActivity"],
-  EXTERNAL_USER: [],
-  COLLABORATING_ENGINEER: ["todayActivity", "tickets"],
+  MANAGING_DIRECTOR: [
+    "todayActivity",
+    "tasks",
+    "organizations",
+    "tickets",
+    "recruitment",
+  ],
+  HR_MANAGER: ["tasks", "payroll", "organizations"],
+  FINANCE_MANAGER: ["tasks", "finance", "payroll"],
+  ACCOUNTANT: ["tasks", "finance", "payroll"],
+  OPERATIONS_MANAGER: ["tasks", "operations"],
+  FIELD_INSPECTOR: ["tasks", "operations"],
+  CRM_SUPPORT_AGENT: ["todayActivity", "tasks", "tickets", "recruitment"],
+  DEPARTMENT_LEADER: ["todayActivity", "tasks"],
+  // tasks.self is universal — EXTERNAL_USER gets the personal tasks widget.
+  EXTERNAL_USER: ["tasks"],
+  COLLABORATING_ENGINEER: ["todayActivity", "tasks", "tickets"],
 };
 
 const WIDGET_ACCESS: Record<
@@ -114,6 +131,10 @@ const WIDGET_ACCESS: Record<
   (actor: Actor) => Promise<boolean>
 > = {
   todayActivity: hasTodayActivityWidgetAccess,
+  // Unlike other widgets (dashboard.* domain gates), Tasks is personal
+  // productivity for every authenticated `tasks.self` holder (ADR-046 / L1).
+  // Do not accidentally gate this on a role pack or dashboard.* key.
+  tasks: hasTasksWidgetAccess,
   organizations: hasOrganizationWidgetAccess,
   tickets: hasTicketWidgetAccess,
   operations: hasOperationsWidgetAccess,

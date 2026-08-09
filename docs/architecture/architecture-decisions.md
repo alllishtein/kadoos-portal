@@ -4,12 +4,11 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-07-31 (ADR-045 cashflow forecast + check calendar
-backend; ADR-044 Ticket SLA + escalation; ADR-043 ERP analytics capture +
-`analytics.read`; ADR-042 dashboard today’s activity; ADR-041 website floating
-ticketing widget; ADR-040 secondary password login; ADR-039 profile/avatar;
-ADR-038 Messenger; ADR-037 Configurable RBAC; docs tree
-under `docs/canon|architecture|features|ops`)
+**Last updated:** 2026-08-09 (ADR-046 Personal Tasks M1–M6; ADR-045 cashflow
+forecast + check calendar; ADR-044 Ticket SLA; ADR-043 ERP analytics;
+ADR-042 dashboard today’s activity; ADR-041 website floating ticketing widget;
+ADR-040 secondary password login; ADR-039 profile/avatar; ADR-038 Messenger;
+ADR-037 Configurable RBAC; docs tree under `docs/canon|architecture|features|ops`)
 
 ---
 
@@ -774,6 +773,36 @@ Plan: `docs/features/finance/cashflow-forecast-implementation-plan.md`.
 series null without `payroll.admin`; primary surface `/admin/financial/forecast`.
 
 **Status:** Accepted (2026-07-31) — **COMPLETE** (backend + UI + live verify).
+
+---
+
+## ADR-046 — Personal Tasks bounded context
+
+**Decision:** Personal Tasks / To-Do is a dedicated owner-scoped bounded
+context under `lib/services/tasks/` (thin `/api/tasks/**` + `/tasks` UI).
+`Task.userId` is always the actor; every service scopes to `actor.id`;
+cross-user access is **NOT_FOUND** even for `SUPER_ADMIN` — no
+`tasks.manage_all` in v1. Permission `tasks.self` is universal (including
+`EXTERNAL_USER`). Reminders use `NotificationEventKey.TASK_REMINDER` under
+new `NotificationCategory.TASKS` with defaults **IN_APP + EMAIL** (no SMS),
+emitted via Option A; cron `POST /api/cron/tasks/remind` (`CRON_SECRET`)
+claims `reminderSentAt`. Completing a `DAILY` task spawns one next PENDING
+child in the same TX (`parentTaskId`, UTC +1 day date rules); cancel never
+spawns. Mobile entry via More sheet / sidebar only — no new bottom-nav slot.
+Full design: `docs/architecture/ADR-046-tasks-bounded-context.md`. Plan:
+`docs/tasks-implementation-plan.md`. QA: `docs/tasks-m5-qa-checklist.md`.
+M6: `docs/tasks-m6-report.md`.
+
+**Why:** Personal productivity without turning Tasks into ticketing,
+delegation, or admin oversight.
+
+**Implications:** Any cross-user visibility requires a new ADR superseding
+ADR-046. Dashboard today’s-tasks widget (**M6**) is a thin composition
+projection gated on `tasks.self` (not `dashboard.*`). Reminder delivery
+depends on tasks remind cron + notifications EMAIL dispatch. Re-seed system
+AppRoles after deploy so DB packs include `tasks.self`.
+
+**Status:** Accepted (2026-08-09) — **Tasks M1–M6 COMPLETE**.
 
 ---
 

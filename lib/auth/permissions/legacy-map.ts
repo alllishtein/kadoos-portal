@@ -11,6 +11,7 @@ const PORTAL_BASE: PermissionKey[] = [
   "recruitment.submit",
   "notifications.self",
   "payroll.self",
+  "tasks.self",
 ];
 
 const COLLABORATOR: PermissionKey[] = [
@@ -45,6 +46,7 @@ const MANAGING_DIRECTOR_PACK: PermissionKey[] = [
   "dashboard.organizations",
   "messenger.read",
   "messenger.send",
+  "tasks.self",
 ];
 
 const MESSENGER_STAFF: PermissionKey[] = ["messenger.read", "messenger.send"];
@@ -62,6 +64,9 @@ const MESSENGER_DEPT_LEADER: PermissionKey[] = [
 /**
  * Built-in Role → permission pack. Used to seed system AppRoles and as
  * dual-read fallback when User.appRoleId is null (ADR-037).
+ *
+ * `tasks.self` is universal (locked L1): every role including EXTERNAL_USER.
+ * SUPER_ADMIN inherits it via ALL_PERMISSION_KEYS.
  */
 export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
   SUPER_ADMIN: ALL_PERMISSION_KEYS,
@@ -78,6 +83,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.organizations",
     "dashboard.payroll",
+    "tasks.self",
     ...MESSENGER_STAFF,
   ],
 
@@ -92,6 +98,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.finance",
     "dashboard.payroll",
+    "tasks.self",
     ...MESSENGER_STAFF,
   ],
 
@@ -104,6 +111,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "notifications.self",
     "dashboard.finance",
     "dashboard.payroll",
+    "tasks.self",
     ...MESSENGER_STAFF,
   ],
 
@@ -117,6 +125,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.tickets",
     "dashboard.recruitment",
+    "tasks.self",
     ...MESSENGER_STAFF,
   ],
 
@@ -127,6 +136,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "notifications.self",
     "payroll.self",
     "dashboard.tickets",
+    "tasks.self",
     ...MESSENGER_DEPT_LEADER,
   ],
 
@@ -138,6 +148,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "payroll.self",
     "search.global",
     "dashboard.operations",
+    "tasks.self",
     ...MESSENGER_MANAGE_ROOMS,
   ],
 
@@ -147,6 +158,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "notifications.self",
     "payroll.self",
     "dashboard.operations",
+    "tasks.self",
     ...MESSENGER_STAFF,
   ],
 

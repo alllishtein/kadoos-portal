@@ -257,4 +257,23 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
       "{{authorName}} در «{{roomName}}»: {{bodyPreview}}",
       [],
     ),
+    // Personal Tasks M2 — IN_APP + EMAIL (L2); no SMS. Preferences via TASKS category.
+    TASK_REMINDER: {
+      category: "TASKS",
+      requiredVars: ["taskTitle", "dueAtLabel", "href"],
+      defaultChannels: ["IN_APP", "EMAIL"],
+      defaults: {
+        IN_APP: {
+          titleTemplate: "یادآور کار",
+          bodyTemplate:
+            "یادآور: «{{taskTitle}}» — مهلت: {{dueAtLabel}}",
+        },
+        EMAIL: {
+          subject: "یادآور کار: {{taskTitle}}",
+          titleTemplate: "یادآور کار",
+          bodyTemplate:
+            "یادآور کار شخصی\n\nعنوان: {{taskTitle}}\nمهلت: {{dueAtLabel}}\n\nمشاهده: {{href}}",
+        },
+      },
+    },
   };

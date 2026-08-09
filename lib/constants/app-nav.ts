@@ -38,6 +38,13 @@ export const APP_NAV_ITEMS: NavItem[] = [
     anyOf: ["notifications.self", "notifications.admin"],
   },
   {
+    href: "/tasks",
+    label: "کارهای من",
+    code: "TSK-01",
+    enabled: true,
+    anyOf: ["tasks.self"],
+  },
+  {
     href: "/profile/activity",
     label: "فعالیت‌های من",
     code: "PRF-01",

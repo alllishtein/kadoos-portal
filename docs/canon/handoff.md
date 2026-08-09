@@ -1,15 +1,16 @@
 # Kadoos Portal — AI / Developer Handoff
 
 > Companion docs: `project-spec.md`, `progress.md`, `implementation-plan.md`,
-> ADR-022/023/024/025/037/038, `payroll-p5-implementation-plan.md`,
+> ADR-022/023/024/025/037/038/046, `payroll-p5-implementation-plan.md`,
 > `operations-p5-implementation-plan.md`, `crm-admin-implementation-plan.md`,
 > `user-admin-implementation-plan.md`, `finance-p2-implementation-plan.md`,
 > `search-audit-implementation-plan.md`,
 > `notifications-n4b-implementation-plan.md`,
 > `global-search-implementation-plan.md`,
-> `messenger-implementation-plan.md`.
+> `messenger-implementation-plan.md`,
+> `docs/tasks-implementation-plan.md`.
 
-**Last updated:** 2026-07-28  
+**Last updated:** 2026-08-09  
 **Codebase root:** `kadoos-portal/` (repository root)
 
 ---
@@ -30,6 +31,7 @@
 | **Global Search & Discovery** | **M0–M2 COMPLETE** (M3 optional; M4 docs pending) |
 | **Configurable RBAC (ADR-037)** | **COMPLETE (M0–M4)** — verify `scripts/verify-rbac-m2.ts`…`m4.ts` |
 | **Messenger M1–M6** | **COMPLETE** — ADR-038; `docs/features/messenger/messenger-implementation-plan.md` |
+| **Personal Tasks M1–M6** | **COMPLETE** — ADR-046; `docs/tasks-implementation-plan.md` |
 | **Profile + Avatar + Password Login** | **M0–M6 COMPLETE** — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/` |
 | **Website floating ticketing widget** | **M0–M5 COMPLETE** — ADR-041; `docs/features/website-ticketing-widget/` (marketing shell only) |
 | **Docs layout** | **`docs/canon|architecture|features|ops`** — see `docs/README.md` |
@@ -42,6 +44,41 @@ Marketing pages mount an OTP-gated floating support widget (ADR-041) that
 creates session-owned `SUPPORT` tickets — portal chrome unchanged.
 OTP remains the default auth path. Deferred: Global Search M3 (FTS), Future
 Phase 2 vision; optional RBAC follow-ups.
+
+---
+
+## Personal Tasks M1–M6 — COMPLETE
+
+```
+lib/services/tasks/                 # create/list/get/update/complete/cancel/delete, notify, reminders, listDueTodayOrOverdue
+lib/actions/tasks.ts                # UI server actions + revalidatePath("/tasks") + dashboard cache
+lib/validations/tasks.ts            # Zod create/update/list
+lib/api/tasks.ts                    # HTTP error mapper / requireTasksApiActor
+app/api/tasks/**                    # CRUD + complete/cancel
+app/api/cron/tasks/remind/route.ts  # CRON_SECRET reminder dispatch
+app/(app)/tasks/page.tsx            # personal list UI
+components/tasks/*                  # workspace, list, quick-add, form, priority
+lib/services/dashboard/tasks.ts     # M6 thin projection
+components/dashboard/tasks-overview.tsx
+scripts/verify-tasks-m1-ownership.ts
+scripts/verify-tasks-m2-reminders.ts
+scripts/verify-tasks-m4-recurrence.ts
+docs/tasks-implementation-plan.md
+docs/tasks-m1-report.md … docs/tasks-m6-report.md
+docs/tasks-m5-qa-checklist.md
+docs/architecture/ADR-046-tasks-bounded-context.md
+```
+
+M1: additive `Task` + enums + `tasks.self` (all roles incl. EXTERNAL_USER) +
+owner-scoped services/APIs. M2: `TASK_REMINDER` / `TASKS` category + cron
+remind. M3: `/tasks` UI + More/sidebar nav. M4: DAILY spawn on complete
+(UTC +1 day). M5: QA checklist + ADR-046 + canon closeout. M6: dashboard
+today’s-tasks widget (composition from Tasks BC; `tasks.self` gate).
+
+**Strictly owner-scoped** — no SUPER_ADMIN cross-user view.
+
+Verification historically: tsc / eslint / build per milestone; ownership and
+recurrence smoke scripts; M5 docs-only; M6 tsc/eslint/build.
 
 ---
 
@@ -414,7 +451,7 @@ Dashboard M1–M4 requires no migration and is complete.
 
 ## Rules
 
-1. Follow ADR-022/023/024/025/027/028/029/037/038 and the payroll/operations P5 plans.
+1. Follow ADR-022/023/024/025/027/028/029/037/038/046 and the payroll/operations P5 plans.
 2. Additive migrations only.
 3. Option A notifications.
 4. Commit only when asked.
@@ -454,3 +491,9 @@ Dashboard M1–M4 requires no migration and is complete.
     best-effort / non-blocking — never fail org mutations on messenger sync
     errors. Do not add SMS/EMAIL channels for chat or WebSocket/SSE transport
     without a new ADR. EXTERNAL_USER stays out of messenger.
+16. Personal Tasks M1–M6 is complete (ADR-046). The module is strictly
+    owner-scoped — never add cross-user visibility (including SUPER_ADMIN
+    oversight) without a new ADR superseding ADR-046. Do not add SMS task
+    reminders or assignment/delegation under this context. The dashboard
+    today’s-tasks widget stays a thin composition projection gated on
+    `tasks.self` (not a domain `dashboard.*` key).
