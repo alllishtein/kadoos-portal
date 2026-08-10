@@ -3,8 +3,10 @@ import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteContactForm } from "@/components/website/website-contact-form";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getContactContent } from "@/lib/services/website/contact-loader";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Contact page — CMS content + public intake form → ERP Ticket.
@@ -22,6 +24,9 @@ export async function ContactPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([{ name: "تماس", path: "/contact" }])}
+      />
       <WebsiteBreadcrumb code="CNT" items={[{ label: "تماس" }]} />
 
       <WebsiteHero

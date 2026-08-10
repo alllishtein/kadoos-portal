@@ -7,6 +7,8 @@ export async function generateMetadata() {
     title: "علاقه‌مندی‌ها",
     description: "محتوای ذخیره‌شده و مقایسه خدمات روی دستگاه شما.",
     path: "/favorites",
+    noIndex: true,
+    robotsFollow: true,
   });
 }
 

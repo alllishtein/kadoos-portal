@@ -25,6 +25,11 @@ export default auth(async (req) => {
     return NextResponse.next();
   }
 
+  // SEO crawl discovery (must not auth-redirect — Googlebot has no session).
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") {
+    return NextResponse.next();
+  }
+
   // Cron endpoints authenticate via CRON_SECRET bearer (ADR-021 / ADR-044).
   if (pathname.startsWith("/api/cron/")) {
     return NextResponse.next();
@@ -50,7 +55,7 @@ export default auth(async (req) => {
 
 export const config = {
   matcher: [
-    // Skip static images + PWA installability files (manifest / SW).
-    "/((?!_next/static|_next/image|favicon.ico|uploads/|manifest\\.webmanifest|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Skip static images + PWA installability + SEO crawl files.
+    "/((?!_next/static|_next/image|favicon.ico|uploads/|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

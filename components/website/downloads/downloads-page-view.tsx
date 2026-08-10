@@ -2,9 +2,11 @@ import { DownloadCard } from "@/components/website/download-card";
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getDownloadsContent } from "@/lib/services/website/downloads-loader";
 import { getDownloadsByCategory } from "@/lib/website/downloads-content";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Public downloads index — CMS-driven via downloads-loader (static fallback).
@@ -19,6 +21,9 @@ export async function DownloadsPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([{ name: "دانلودها", path: "/downloads" }])}
+      />
       <WebsiteBreadcrumb code="DL" items={[{ label: "دانلودها" }]} />
 
       <WebsiteHero

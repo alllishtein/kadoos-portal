@@ -3,7 +3,8 @@
 > Updated: 2026-08-10  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
 > **Do not** put daily articles in `lib/website/blog-content.ts`.  
-> **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.
+> **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.  
+> **Platform SEO (meta/OG/JSON-LD/robots):** see [seo-hardening-milestones.md](./seo-hardening-milestones.md) (M0–M5 COMPLETE) — separate from this editorial content program.
 
 ## Two supported authoring paths (pick one)
 

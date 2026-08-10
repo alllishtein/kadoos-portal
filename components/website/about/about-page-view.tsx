@@ -1,9 +1,11 @@
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteTimeline } from "@/components/website/website-timeline";
 import { getAboutContent } from "@/lib/services/website/about-loader";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * About page composition — CMS-driven via about-loader (static fallback).
@@ -23,6 +25,9 @@ export async function AboutPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([{ name: "درباره ما", path: "/about" }])}
+      />
       <WebsiteBreadcrumb code="ABT" items={[{ label: "درباره ما" }]} />
 
       <WebsiteHero

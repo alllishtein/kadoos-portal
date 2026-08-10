@@ -29,6 +29,7 @@
 > **Blog day 8 (2026-08-08):** two SEO posts — industrial shed cost + site supervision — with unique generated covers/figures; see day-8 table in blog-editorial-seo.md
 > **Blog day 9 (2026-08-09):** two SEO posts — construction change order + project handover/as-built checklist — unique covers/figures; see day-9 table in blog-editorial-seo.md
 > **Blog day 10 (2026-08-10):** SEO pillar — industrial shed design guide (requirements → construction drawings) with unique cover/figures; see day-10 table in blog-editorial-seo.md
+> **Website SEO Hardening M0–M5: COMPLETE** (2026-08-10) — P0 robots/sitemap public; CX noindex; default OG 1200×630; Service/CreativeWork/Article JSON-LD; Breadcrumb coverage; `scripts/verify-seo-smoke.ts` — see `docs/features/website/seo-hardening-milestones.md`
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph6: COMPLETE** (2026-08-05) — high-risk `window.confirm` → `ConfirmDialog`; see `docs/mobile-ux-implementation-plan.md`
@@ -62,7 +63,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M6** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Website SEO Hardening M0–M5**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M6** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 

@@ -5,9 +5,11 @@ import { RecruitmentTimeline } from "@/components/website/recruitment-timeline";
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteStickyCta } from "@/components/website/website-sticky-cta";
 import { getCareersContent } from "@/lib/services/website/careers-loader";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Careers hub — CMS-driven via careers-loader (static fallback).
@@ -25,6 +27,11 @@ export async function CareersPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "فرصت‌های همکاری", path: "/careers" },
+        ])}
+      />
       <WebsiteBreadcrumb code="CAR" items={[{ label: "فرصت‌های همکاری" }]} />
 
       <WebsiteHero

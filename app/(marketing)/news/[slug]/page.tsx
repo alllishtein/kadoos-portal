@@ -44,8 +44,10 @@ export async function generateMetadata({
     path: `/news/${article.slug}`,
     type: "article",
     publishedTime: article.publishDateIso,
+    modifiedTime: article.modifiedDateIso ?? article.publishDateIso,
     authors: [article.author],
     tags: article.tags,
+    // Cover URL as-is — see blog/[slug] metadata note (no OG crop pipeline).
     images: article.coverImageUrl ? [article.coverImageUrl] : undefined,
   });
 }

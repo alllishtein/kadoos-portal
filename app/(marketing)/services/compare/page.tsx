@@ -7,6 +7,8 @@ export async function generateMetadata() {
     title: "مقایسه خدمات",
     description: "مقایسه خدمات مهندسی کادوس — انتخاب آگاهانه مسیر همکاری.",
     path: "/services/compare",
+    noIndex: true,
+    robotsFollow: true,
   });
 }
 

@@ -2,8 +2,10 @@ import { CertificateCard } from "@/components/website/certificate-card";
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getCertificatesContent } from "@/lib/services/website/certificates-loader";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Public certificates & licenses — CMS-driven via certificates-loader.
@@ -18,6 +20,11 @@ export async function CertificatesPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "گواهینامه‌ها", path: "/certificates" },
+        ])}
+      />
       <WebsiteBreadcrumb code="CRT" items={[{ label: "گواهینامه‌ها" }]} />
 
       <WebsiteHero

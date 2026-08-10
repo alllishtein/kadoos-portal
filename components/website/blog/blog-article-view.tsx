@@ -49,8 +49,10 @@ export async function BlogArticleView({ article }: BlogArticleViewProps) {
             description: article.summary,
             path: `/blog/${article.slug}`,
             publishDateIso: article.publishDateIso,
+            modifiedDateIso: article.modifiedDateIso,
             author: article.author,
             tags: article.tags,
+            image: article.coverImageUrl,
           }),
         ]}
       />

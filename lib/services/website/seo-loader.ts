@@ -175,6 +175,7 @@ export async function buildCmsMetadata(
   if ((!images || images.length === 0) && defaults.ogImage) {
     images = [defaults.ogImage];
   }
+  // Final fallback to DEFAULT_OG_IMAGE_PATH happens inside buildWebsiteMetadata.
 
   return buildWebsiteMetadata({
     ...input,

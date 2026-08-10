@@ -9,5 +9,5 @@ export const metadata = buildWebsiteMetadata({
 });
 
 export default function Page() {
-  return <LegalPageView content={privacyPageContent} />;
+  return <LegalPageView content={privacyPageContent} path="/privacy" />;
 }

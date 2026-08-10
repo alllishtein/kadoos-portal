@@ -45,12 +45,20 @@ export function isPwaPublicAssetPath(pathname: string): boolean {
   return pathname === "/manifest.webmanifest" || pathname === "/sw.js";
 }
 
+/** Crawl discovery files from Next.js conventions (must stay anonymous). */
+export function isSeoCrawlAssetPath(pathname: string): boolean {
+  return pathname === "/robots.txt" || pathname === "/sitemap.xml";
+}
+
 /** Paths that skip the authenticated-app redirect (middleware). */
 export function isWebsitePublicPath(pathname: string): boolean {
   if (isMarketingPath(pathname)) {
     return true;
   }
   if (isPwaPublicAssetPath(pathname)) {
+    return true;
+  }
+  if (isSeoCrawlAssetPath(pathname)) {
     return true;
   }
   if (pathname === "/login") {

@@ -35,7 +35,7 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 | Messenger | [features/messenger/](features/messenger/) |
 | RBAC | [features/rbac/](features/rbac/) |
 | User admin | [features/user-admin/](features/user-admin/) |
-| Website | [features/website/](features/website/) |
+| Website | [features/website/](features/website/) · [seo-hardening-milestones.md](features/website/seo-hardening-milestones.md) (M0–M5 COMPLETE) · [blog-editorial-seo.md](features/website/blog-editorial-seo.md) |
 | Website floating ticketing widget | [features/website-ticketing-widget/](features/website-ticketing-widget/) |
 | Ticket SLA | [features/tickets/ticket-sla-implementation-plan.md](features/tickets/ticket-sla-implementation-plan.md) |
 | Cashflow forecast | [features/finance/cashflow-forecast-implementation-plan.md](features/finance/cashflow-forecast-implementation-plan.md) |

@@ -10,7 +10,7 @@ import {
   projectCategories,
   type WebsiteProjectItem,
 } from "@/lib/website/projects-content";
-import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
+import { buildBreadcrumbJsonLd, buildProjectJsonLd } from "@/lib/website/seo";
 
 type ProjectDetailViewProps = {
   project: WebsiteProjectItem;
@@ -42,10 +42,19 @@ export async function ProjectDetailView({ project, finalCta }: ProjectDetailView
   return (
     <>
       <WebsiteJsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: "پروژه‌ها", path: "/projects" },
-          { name: project.title, path: `/projects/${project.slug}` },
-        ])}
+        data={[
+          buildBreadcrumbJsonLd([
+            { name: "پروژه‌ها", path: "/projects" },
+            { name: project.title, path: `/projects/${project.slug}` },
+          ]),
+          buildProjectJsonLd({
+            name: project.title,
+            description: project.summary,
+            path: `/projects/${project.slug}`,
+            locationName: project.location,
+            // No cover media on portfolio items yet; yearLabel is Jalali display-only.
+          }),
+        ]}
       />
 
       <WebsiteBreadcrumb

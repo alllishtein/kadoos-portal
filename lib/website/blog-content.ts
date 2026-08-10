@@ -19,6 +19,11 @@ export type BlogArticle = {
   author: string;
   /** ISO-8601 for metadata / JSON-LD */
   publishDateIso: string;
+  /**
+   * ISO-8601 last content update (CMS `updatedAt`).
+   * Falls back to publish date for static seed articles.
+   */
+  modifiedDateIso?: string;
   /** Jalali display label */
   publishDateLabel: string;
   coverLabel: string;

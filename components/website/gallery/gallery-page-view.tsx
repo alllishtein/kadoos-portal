@@ -2,8 +2,10 @@ import { GalleryGrid } from "@/components/website/gallery-grid";
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { getGalleryContent } from "@/lib/services/website/gallery-loader";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Engineering photo gallery — CMS-driven via gallery-loader (static fallback).
@@ -19,6 +21,9 @@ export async function GalleryPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([{ name: "گالری", path: "/gallery" }])}
+      />
       <WebsiteBreadcrumb code="GAL" items={[{ label: "گالری" }]} />
 
       <WebsiteHero

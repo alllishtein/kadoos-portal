@@ -10,7 +10,10 @@ import { WebsiteStickyCta } from "@/components/website/website-sticky-cta";
 import type { ServicesContent } from "@/lib/services/website/services-loader";
 import { getSmartRecommendations } from "@/lib/services/website/recommendations";
 import type { WebsiteServiceItem } from "@/lib/website/services-content";
-import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildServiceJsonLd,
+} from "@/lib/website/seo";
 
 type ServiceDetailViewProps = {
   service: WebsiteServiceItem;
@@ -84,10 +87,19 @@ export async function ServiceDetailView({
   return (
     <>
       <WebsiteJsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: "خدمات", path: "/services" },
-          { name: service.title, path: `/services/${service.slug}` },
-        ])}
+        data={[
+          buildBreadcrumbJsonLd([
+            { name: "خدمات", path: "/services" },
+            { name: service.title, path: `/services/${service.slug}` },
+          ]),
+          buildServiceJsonLd({
+            name: service.title,
+            description: service.summary,
+            path: `/services/${service.slug}`,
+            // Iranian engineering firm — country-level only; no fake city list.
+            areaServedName: "Iran",
+          }),
+        ]}
       />
 
       <WebsiteBreadcrumb

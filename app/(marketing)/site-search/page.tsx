@@ -7,6 +7,8 @@ export async function generateMetadata() {
     description:
       "جستجوی محتوای عمومی گروه مهندسین کادوس — وبلاگ، اخبار، خدمات، پروژه‌ها و پرسش‌های متداول.",
     path: "/site-search",
+    noIndex: true,
+    robotsFollow: true,
   });
 }
 

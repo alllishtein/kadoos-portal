@@ -2,19 +2,28 @@ import Link from "next/link";
 
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import type { LegalPageContent } from "@/lib/website/legal-content";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 type Props = {
   content: LegalPageContent;
+  /** Canonical public path, e.g. `/privacy` or `/terms`. */
+  path: string;
 };
 
 /**
  * Lightweight legal pages — static editorial copy (Website v1.1 debt).
  */
-export function LegalPageView({ content }: Props) {
+export function LegalPageView({ content, path }: Props) {
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: content.breadcrumbLabel, path },
+        ])}
+      />
       <WebsiteBreadcrumb
         code={content.code}
         items={[{ label: content.breadcrumbLabel }]}

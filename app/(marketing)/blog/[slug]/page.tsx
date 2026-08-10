@@ -45,8 +45,11 @@ export async function generateMetadata({
     path: `/blog/${article.slug}`,
     type: "article",
     publishedTime: article.publishDateIso,
+    modifiedTime: article.modifiedDateIso ?? article.publishDateIso,
     authors: [article.author],
     tags: article.tags,
+    // Cover URL as-is (CMS media or public path). No dedicated 1200×630 crop pipeline —
+    // crawlers accept native aspect; default OG fills pages without a cover.
     images: article.coverImageUrl ? [article.coverImageUrl] : undefined,
   });
 }

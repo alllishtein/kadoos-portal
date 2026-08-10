@@ -9,5 +9,5 @@ export const metadata = buildWebsiteMetadata({
 });
 
 export default function Page() {
-  return <LegalPageView content={termsPageContent} />;
+  return <LegalPageView content={termsPageContent} path="/terms" />;
 }

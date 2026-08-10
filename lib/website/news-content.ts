@@ -19,6 +19,8 @@ export type NewsArticle = {
   body: string[];
   author: string;
   publishDateIso: string;
+  /** ISO-8601 last content update (CMS `updatedAt`); static seed uses publish. */
+  modifiedDateIso?: string;
   publishDateLabel: string;
   coverLabel: string;
   /** Resolved CMS media URL when coverMediaId is set */

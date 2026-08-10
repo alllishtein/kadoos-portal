@@ -1,10 +1,12 @@
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteServiceCard } from "@/components/website/website-service-card";
 import { WebsiteStickyCta } from "@/components/website/website-sticky-cta";
 import { getServicesContent } from "@/lib/services/website/services-loader";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Services index — CMS-driven via services-loader (static fallback).
@@ -20,6 +22,9 @@ export async function ServicesPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([{ name: "خدمات", path: "/services" }])}
+      />
       <WebsiteBreadcrumb code="SVC" items={[{ label: "خدمات" }]} />
 
       <WebsiteHero

@@ -2,11 +2,13 @@ import { ProjectsFilterCatalog } from "@/components/website/projects/projects-fi
 import { WebsiteBreadcrumb } from "@/components/website/website-breadcrumb";
 import { WebsiteCtaGroup } from "@/components/website/website-hero";
 import { WebsiteHero } from "@/components/website/website-hero";
+import { WebsiteJsonLd } from "@/components/website/website-json-ld";
 import { WebsiteProjectCard } from "@/components/website/website-project-card";
 import { WebsiteSection } from "@/components/website/website-section";
 import { WebsiteStatsGrid } from "@/components/website/website-stats-grid";
 import { getProjectsContent } from "@/lib/services/website/projects-loader";
 import { getFeaturedProjects } from "@/lib/website/projects-content";
+import { buildBreadcrumbJsonLd } from "@/lib/website/seo";
 
 /**
  * Public Projects portfolio — CMS editorial only (never ERP CRM Project).
@@ -25,6 +27,9 @@ export async function ProjectsPageView() {
 
   return (
     <>
+      <WebsiteJsonLd
+        data={buildBreadcrumbJsonLd([{ name: "پروژه‌ها", path: "/projects" }])}
+      />
       <WebsiteBreadcrumb code="PRJ" items={[{ label: "پروژه‌ها" }]} />
 
       <WebsiteHero

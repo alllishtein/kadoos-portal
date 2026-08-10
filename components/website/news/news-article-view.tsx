@@ -50,8 +50,10 @@ export async function NewsArticleView({ article }: NewsArticleViewProps) {
             description: article.summary,
             path: `/news/${article.slug}`,
             publishDateIso: article.publishDateIso,
+            modifiedDateIso: article.modifiedDateIso,
             author: article.author,
             tags: article.tags,
+            image: article.coverImageUrl,
           }),
         ]}
       />

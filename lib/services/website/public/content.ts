@@ -59,18 +59,21 @@ function mapDbPostToBlog(post: {
   body: unknown;
   author: { name: string } | null;
   publishedAt: Date | null;
+  updatedAt: Date;
   coverLabel: string | null;
   coverMediaId: string | null;
   tags: { tag: { title: string } }[];
   relatedFrom: { toPost: { slug: string } }[];
 }): BlogArticle {
+  const publishDateIso = (post.publishedAt ?? new Date()).toISOString();
   return {
     slug: post.slug,
     title: post.title,
     summary: post.summary,
     body: asStringArray(post.body),
     author: post.author?.name ?? "گروه مهندسین کادوس",
-    publishDateIso: (post.publishedAt ?? new Date()).toISOString(),
+    publishDateIso,
+    modifiedDateIso: post.updatedAt.toISOString(),
     publishDateLabel: formatJalaliFallback(post.publishedAt),
     coverLabel: post.coverLabel ?? "تصویر مطلب",
     coverImageUrl: post.coverMediaId
@@ -88,6 +91,7 @@ function mapDbPostToNews(post: {
   body: unknown;
   author: { name: string } | null;
   publishedAt: Date | null;
+  updatedAt: Date;
   coverLabel: string | null;
   coverMediaId: string | null;
   tags: { tag: { title: string } }[];
@@ -103,13 +107,15 @@ function mapDbPostToNews(post: {
       ? categorySlug
       : "announcement";
 
+  const publishDateIso = (post.publishedAt ?? new Date()).toISOString();
   return {
     slug: post.slug,
     title: post.title,
     summary: post.summary,
     body: asStringArray(post.body),
     author: post.author?.name ?? "روابط عمومی",
-    publishDateIso: (post.publishedAt ?? new Date()).toISOString(),
+    publishDateIso,
+    modifiedDateIso: post.updatedAt.toISOString(),
     publishDateLabel: formatJalaliFallback(post.publishedAt),
     coverLabel: post.coverLabel ?? "تصویر خبر",
     coverImageUrl: post.coverMediaId
