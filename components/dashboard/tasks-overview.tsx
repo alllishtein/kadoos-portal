@@ -2,35 +2,44 @@ import Link from "next/link";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
+import { DashboardKpiGrid } from "@/components/dashboard/dashboard-kpi-grid";
 import type { DashboardTasksOverview } from "@/lib/services/dashboard/tasks";
 import { formatPersianDate } from "@/lib/utils/persian-date";
+import { cn } from "@/lib/utils/cn";
 
 type Props = {
   overview: DashboardTasksOverview;
 };
 
 export function TasksOverview({ overview }: Props) {
+  const hasDue = overview.totalDue > 0;
+
   return (
     <div
       role="group"
       aria-label="کارهای سررسید امروز"
       className="flex flex-col gap-4"
     >
-      <div className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-2">
+      <DashboardKpiGrid label="خلاصه کارهای امروز" columns={2}>
         <DashboardCard
           code="TSK-D01"
           label="سررسید امروز / عقب‌افتاده"
           value={overview.totalDue}
+          tone={hasDue ? "warning" : "positive"}
+          featured
           detail={
             overview.totalDue > overview.items.length
               ? `${overview.items.length} مورد از ${overview.totalDue} نمایش داده شده`
-              : undefined
+              : hasDue
+                ? "نیاز به اقدام امروز"
+                : "همه‌چیز به‌روز است"
           }
         />
         <DashboardCard
           code="TSK-D02"
           label="لیست کامل"
           value="کارهای من"
+          tone="info"
           detail={
             <Link
               href="/tasks"
@@ -40,7 +49,7 @@ export function TasksOverview({ overview }: Props) {
             </Link>
           }
         />
-      </div>
+      </DashboardKpiGrid>
 
       {overview.totalDue === 0 ? (
         <DashboardEmptyState
@@ -48,21 +57,34 @@ export function TasksOverview({ overview }: Props) {
           description="هیچ کار سررسید امروز یا عقب‌افتاده‌ای ندارید."
         />
       ) : (
-        <ul className="border border-ink/20">
-          {overview.items.map((task) => (
-            <li key={task.id} className="border-b border-ink/10 last:border-b-0">
+        <ul className="divide-y divide-ink/10 border border-ink/12 bg-paper">
+          {overview.items.map((task, index) => (
+            <li key={task.id}>
               <Link
                 href={`/tasks?highlight=${encodeURIComponent(task.id)}`}
-                className="block px-4 py-3 transition-colors hover:bg-paper-dim/55 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blueprint"
+                className={cn(
+                  "flex items-start gap-3 px-4 py-3 transition-colors hover:bg-signal/[0.05]",
+                  "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blueprint",
+                  "motion-reduce:transition-none",
+                )}
               >
-                <span className="block truncate text-sm font-medium text-ink">
-                  {task.title}
-                </span>
                 <span
-                  className="mt-0.5 block text-xs text-ink-soft"
+                  className="mt-1 inline-flex size-5 shrink-0 items-center justify-center border border-signal/40 bg-signal/10 font-mono text-[10px] text-signal"
                   data-latin-nums="true"
+                  aria-hidden="true"
                 >
-                  مهلت: {formatPersianDate(task.dueAt)}
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {task.title}
+                  </span>
+                  <span
+                    className="mt-0.5 block text-xs text-ink-soft"
+                    data-latin-nums="true"
+                  >
+                    مهلت: {formatPersianDate(task.dueAt)}
+                  </span>
                 </span>
               </Link>
             </li>

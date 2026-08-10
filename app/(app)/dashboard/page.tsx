@@ -6,8 +6,12 @@ import { LazyOperationsTrendChart } from "@/components/dashboard/charts/lazy-ope
 import { LazyPayrollTrendChart } from "@/components/dashboard/charts/lazy-payroll-trend-chart";
 import { LazyTicketTrendChart } from "@/components/dashboard/charts/lazy-ticket-trend-chart";
 import { CashflowForecastTeaserCard } from "@/components/dashboard/cashflow-forecast-teaser";
-import { DashboardSection } from "@/components/dashboard/dashboard-section";
+import {
+  DashboardSection,
+  type DashboardSectionAccent,
+} from "@/components/dashboard/dashboard-section";
 import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
+import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
 import { FinanceOverview } from "@/components/dashboard/finance-overview";
 import { OrganizationOverview } from "@/components/dashboard/organization-overview";
 import { OperationsOverview } from "@/components/dashboard/operations-overview";
@@ -16,15 +20,25 @@ import { TasksOverview } from "@/components/dashboard/tasks-overview";
 import { TicketOverview } from "@/components/dashboard/ticket-overview";
 import { TodayActivityOverview } from "@/components/dashboard/today-activity-overview";
 import { PipelineCounters } from "@/components/recruitment/admin/pipeline-counters";
-import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
-import { ROLE_LABELS_FA } from "@/lib/constants/roles";
-import { getDashboardOverview } from "@/lib/services/dashboard/overview";
 import { getMyDaySnapshot } from "@/lib/services/dashboard/my-day";
+import { getDashboardOverview } from "@/lib/services/dashboard/overview";
+import type { DashboardWidgetId } from "@/lib/services/dashboard/widgets";
 
 export const metadata: Metadata = {
   title: "داشبورد",
+};
+
+const WIDGET_ACCENT: Record<DashboardWidgetId, DashboardSectionAccent> = {
+  todayActivity: "line",
+  tasks: "signal",
+  organizations: "neutral",
+  tickets: "signal",
+  operations: "blueprint",
+  finance: "line",
+  payroll: "blueprint",
+  recruitment: "paper",
 };
 
 export default async function DashboardPage() {
@@ -36,76 +50,32 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 sm:gap-7">
       <SectionHeader
         eyebrow="DASHBOARD"
         title="داشبورد"
         dwgNo="DSH-01"
-        description="نمای کلی فضای کاری شما."
+        description="نمای زندهٔ کار روز و شاخص‌های نقش شما."
       />
 
-      <section aria-labelledby="dashboard-access-summary">
-        <h2 id="dashboard-access-summary" className="sr-only">
-          خلاصه دسترسی داشبورد
-        </h2>
-        <dl className="grid grid-cols-1 border border-ink/20 md:grid-cols-2">
-          <div className="border-b border-ink/20 p-4 md:border-b-0 md:border-e">
-            <dt className="text-sm text-ink-soft">
-              <span
-                className="mb-1 block font-mono text-[10px] tracking-wider"
-                data-latin-nums="true"
-                aria-hidden="true"
-              >
-                A-01
-              </span>
-              نقش فعلی
-            </dt>
-            <dd className="mt-2 text-base font-semibold text-ink">
-              {ROLE_LABELS_FA[user.role]}
-            </dd>
-          </div>
-          <div className="p-4">
-            <dt className="text-sm text-ink-soft">
-              <span
-                className="mb-1 block font-mono text-[10px] tracking-wider"
-                data-latin-nums="true"
-                aria-hidden="true"
-              >
-                A-02
-              </span>
-              بخش‌های قابل مشاهده
-            </dt>
-            <dd className="mt-3">
-              {overview.widgets.length > 0 ? (
-                <ul
-                  aria-label="فهرست بخش‌های قابل مشاهده"
-                  className="flex flex-wrap gap-2"
-                >
-                  {overview.widgets.map((widget) => (
-                    <li key={widget.id}>
-                      <Badge>{widget.title}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="text-xs text-ink-soft">
-                  بخش مدیریتی فعالی نیست.
-                </span>
-              )}
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <DashboardGreeting
+        name={user.name}
+        role={user.role}
+        widgetTitles={overview.widgets.map((widget) => widget.title)}
+      />
 
       {myDay ? <MyDayStrip snapshot={myDay} /> : null}
 
       {overview.widgets.map((widget) => {
+        const accent = WIDGET_ACCENT[widget.id];
+
         if (widget.id === "todayActivity" && overview.todayActivity) {
           return (
             <DashboardSection
               key={widget.id}
               title={widget.title}
               description={widget.description}
+              accent={accent}
             >
               <TodayActivityOverview initial={overview.todayActivity} />
             </DashboardSection>
@@ -119,6 +89,7 @@ export default async function DashboardPage() {
               description={widget.description}
               href={widget.href}
               linkLabel={widget.linkLabel}
+              accent={accent}
             >
               <TasksOverview overview={overview.tasks} />
             </DashboardSection>
@@ -130,6 +101,9 @@ export default async function DashboardPage() {
               key={widget.id}
               title={widget.title}
               description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+              accent={accent}
             >
               <OrganizationOverview overview={overview.organizations} />
             </DashboardSection>
@@ -141,8 +115,11 @@ export default async function DashboardPage() {
               key={widget.id}
               title={widget.title}
               description={widget.description}
+              href={widget.href}
+              linkLabel={widget.linkLabel}
+              accent={accent}
             >
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-5">
                 <TicketOverview overview={overview.tickets} />
                 {overview.charts.tickets != null ? (
                   <LazyTicketTrendChart series={overview.charts.tickets} />
@@ -159,8 +136,9 @@ export default async function DashboardPage() {
               description={widget.description}
               href={widget.href}
               linkLabel={widget.linkLabel}
+              accent={accent}
             >
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-5">
                 <OperationsOverview
                   counters={overview.operations.counters}
                   showMissions={overview.operations.showMissions}
@@ -182,8 +160,9 @@ export default async function DashboardPage() {
               description={widget.description}
               href={widget.href}
               linkLabel={widget.linkLabel}
+              accent={accent}
             >
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-5">
                 <FinanceOverview counters={overview.finance} />
                 {overview.cashflowForecast ? (
                   <CashflowForecastTeaserCard
@@ -205,8 +184,9 @@ export default async function DashboardPage() {
               description={widget.description}
               href={widget.href}
               linkLabel={widget.linkLabel}
+              accent={accent}
             >
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-5">
                 <PayrollOverview overview={overview.payroll} />
                 {overview.charts.payroll != null ? (
                   <LazyPayrollTrendChart series={overview.charts.payroll} />
@@ -223,6 +203,7 @@ export default async function DashboardPage() {
               description={widget.description}
               href={widget.href}
               linkLabel={widget.linkLabel}
+              accent={accent}
             >
               <div role="group" aria-label="شاخص‌های پایپ‌لاین جذب">
                 <PipelineCounters counters={overview.recruitment} />

@@ -545,3 +545,35 @@ Dashboard M4.
 - Add authenticated mobile-client contract tests for the summary API.
 - Address platform-wide build warnings (deprecated middleware convention and
   broad storage tracing) outside Dashboard scope.
+
+---
+
+## 16. Visual shell refresh (UI-only, 2026-08-10)
+
+Presentation-only polish — **no** composition/ACL/DTO changes:
+
+- `DashboardGreeting` replaces the dry role/access definition list.
+- `DashboardSection` panels use per-domain accent rails (`line` / `signal` /
+  `blueprint` / `paper` / `neutral`).
+- `DashboardCard` + `DashboardKpiGrid` replace the shared-border identical KPI
+  sheet; cards support `tone` + optional `featured` hierarchy.
+- My Day uses a blueprint header + per-column accent bars; finance/ops/payroll/
+  tickets/tasks/org overviews render through the new KPI mosaic (admin domain
+  counter strips elsewhere unchanged except recruitment pipeline chips).
+- Chart shell / empty state / loading skeleton aligned to the same chrome.
+
+### 16.1 Chart differentiation (same day follow-on)
+
+Each domain chart now has a distinct **type + palette** (still blueprint tokens
+only — ADR-026 / no recharts defaults):
+
+| Domain | Type | Accent / series colors |
+|--------|------|------------------------|
+| Finance | Area (+ gradients) | line income · signal expense |
+| Payroll | Line (dashed gross) | blueprint gross · line net |
+| Tickets | Grouped bar | blueprint created · signal breached · amber at-risk |
+| Operations | Combo (bar + line) | line visits · blueprint missions |
+| Today activity | Area (+ gradients) | line views · blueprint signups · signal tickets |
+
+`DOMAIN_CHART` in `chart-theme.ts` is the single source for accent / kind label /
+series fills; `ChartShell` shows the kind badge (`AREA` / `LINE` / `BAR` / `COMBO`).

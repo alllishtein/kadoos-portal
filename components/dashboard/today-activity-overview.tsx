@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 
 import { LazyTodayActivityChart } from "@/components/dashboard/charts/lazy-today-activity-chart";
-import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import {
+  DashboardCard,
+  type DashboardCardTone,
+} from "@/components/dashboard/dashboard-card";
+import { DashboardKpiGrid } from "@/components/dashboard/dashboard-kpi-grid";
 import { DASHBOARD_CACHE_TTL_SECONDS } from "@/lib/services/dashboard/constants";
 import type { DashboardTodayActivity } from "@/lib/services/dashboard/today-activity";
 
@@ -70,30 +74,52 @@ export function TodayActivityOverview({ initial }: Props) {
   const cards: Array<{
     code: string;
     label: string;
-    value: number | null;
-  }> = [
-    { code: "A-01", label: "بازدید وب‌سایت", value: activity.pageViews },
-    { code: "A-02", label: "ثبت‌نام جدید", value: activity.signups },
-    { code: "A-03", label: "تیکت جدید", value: activity.ticketsCreated },
-  ].filter((card) => card.value != null);
+    value: number;
+    tone: DashboardCardTone;
+    featured?: boolean;
+  }> = [];
+
+  if (activity.pageViews != null) {
+    cards.push({
+      code: "A-01",
+      label: "بازدید وب‌سایت",
+      value: activity.pageViews,
+      tone: "emphasis",
+      featured: true,
+    });
+  }
+  if (activity.signups != null) {
+    cards.push({
+      code: "A-02",
+      label: "ثبت‌نام جدید",
+      value: activity.signups,
+      tone: "positive",
+    });
+  }
+  if (activity.ticketsCreated != null) {
+    cards.push({
+      code: "A-03",
+      label: "تیکت جدید",
+      value: activity.ticketsCreated,
+      tone: "info",
+    });
+  }
 
   return (
     <div className="flex flex-col gap-4">
-      <div
-        role="group"
-        aria-label="شاخص‌های فعالیت امروز"
-        className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-3"
-      >
+      <DashboardKpiGrid label="شاخص‌های فعالیت امروز" columns={3}>
         {cards.map((card) => (
           <DashboardCard
             key={card.code}
             code={card.code}
             label={card.label}
-            value={faNumber.format(card.value ?? 0)}
+            value={faNumber.format(card.value)}
             detail={`به‌روز تا ${formatAsOf(activity.asOf)}`}
+            tone={card.tone}
+            featured={card.featured}
           />
         ))}
-      </div>
+      </DashboardKpiGrid>
 
       {activity.chart != null ? (
         <LazyTodayActivityChart series={activity.chart} />

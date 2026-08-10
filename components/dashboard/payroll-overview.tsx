@@ -1,4 +1,5 @@
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import { DashboardKpiGrid } from "@/components/dashboard/dashboard-kpi-grid";
 import {
   PAYROLL_PERIOD_STATUS_LABELS_FA,
   PAYROLL_RUN_STATUS_LABELS_FA,
@@ -23,11 +24,7 @@ export function PayrollOverview({ overview }: Props) {
       : "پرداخت‌نشده";
 
   return (
-    <div
-      role="group"
-      aria-label="شاخص‌های حقوق و دستمزد"
-      className="grid grid-cols-1 border border-ink/20 bg-ink/10 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
-    >
+    <DashboardKpiGrid label="شاخص‌های حقوق و دستمزد" columns={6}>
       <DashboardCard
         code="P-01"
         label="آخرین دوره"
@@ -37,6 +34,8 @@ export function PayrollOverview({ overview }: Props) {
             ? `${period.year}/${period.month} · ${PAYROLL_PERIOD_STATUS_LABELS_FA[period.status]}`
             : undefined
         }
+        tone="emphasis"
+        featured
       />
       <DashboardCard
         code="P-02"
@@ -45,6 +44,7 @@ export function PayrollOverview({ overview }: Props) {
           run ? PAYROLL_RUN_STATUS_LABELS_FA[run.status] : "بدون اجرا"
         }
         detail={run?.runNumber}
+        tone="info"
       />
       <DashboardCard
         code="P-03"
@@ -53,24 +53,28 @@ export function PayrollOverview({ overview }: Props) {
         detail={
           run ? `${run.employeeCount} نفر در آخرین اجرا` : undefined
         }
+        tone="default"
       />
       <DashboardCard
         code="P-04"
         label="جمع ناخالص"
         value={run ? amount(run.grossTotal) : "۰"}
         detail={run?.currency}
+        tone="muted"
       />
       <DashboardCard
         code="P-05"
         label="جمع خالص"
         value={run ? amount(run.netTotal) : "۰"}
         detail={run?.currency}
+        tone="positive"
       />
       <DashboardCard
         code="P-06"
         label="وضعیت پرداخت"
         value={paymentLabel}
+        tone={run?.paid ? "positive" : run ? "warning" : "muted"}
       />
-    </div>
+    </DashboardKpiGrid>
   );
 }

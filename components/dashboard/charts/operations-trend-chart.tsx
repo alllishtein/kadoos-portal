@@ -2,9 +2,10 @@
 
 import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
   Legend,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,19 +14,28 @@ import {
 
 import type { ChartReadySeries } from "@/lib/services/dashboard/charts";
 
+import {
+  ChartEmpty,
+  chartAxisLine,
+  chartAxisTick,
+  chartTooltipStyle,
+  faNumber,
+  formatTooltipValue,
+  seriesToRows,
+  xAxisAngleProps,
+} from "./chart-shared";
 import { ChartShell } from "./chart-shell";
 import {
   CHART_COLORS,
   CHART_MARGIN,
-  CHART_SERIES_FILLS,
+  DOMAIN_CHART,
+  seriesColor,
 } from "./chart-theme";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 
 type Props = {
   series: ChartReadySeries;
 };
-
-const faNumber = new Intl.NumberFormat("fa-IR");
 
 function buildSummary(series: ChartReadySeries): string {
   if (series.labels.length === 0 || series.datasets.length === 0) {
@@ -44,33 +54,43 @@ function buildSummary(series: ChartReadySeries): string {
   return `${monthCount} ماه اخیر (${firstLabel} تا ${lastLabel}). ${parts.join("؛ ")}.`;
 }
 
+/** Combo chart — visit bars + mission line. */
 export function OperationsTrendChart({ series }: Props) {
   const reduceMotion = usePrefersReducedMotion();
   const summary = buildSummary(series);
+  const meta = DOMAIN_CHART.operations;
 
   if (series.labels.length === 0 || series.datasets.length === 0) {
     return (
-      <ChartShell title="روند عملیات" summary={summary}>
-        <p className="px-2 py-6 text-center text-sm text-ink-soft" role="status">
-          داده‌ای برای نمایش وجود ندارد.
-        </p>
+      <ChartShell
+        title="روند عملیات"
+        summary={summary}
+        accent={meta.accent}
+        kindLabel={meta.kindLabel}
+      >
+        <ChartEmpty>داده‌ای برای نمایش وجود ندارد.</ChartEmpty>
       </ChartShell>
     );
   }
 
-  const data = series.labels.map((label, index) => {
-    const row: Record<string, string | number> = { label };
-    for (const dataset of series.datasets) {
-      row[dataset.id] = dataset.data[index] ?? 0;
-    }
-    return row;
-  });
+  const data = seriesToRows(series);
+  const hasMissions = series.datasets.some((d) => d.id === "missions");
+  const hasVisits = series.datasets.some((d) => d.id === "site-visits");
+  const visitsLabel =
+    series.datasets.find((d) => d.id === "site-visits")?.label ?? "بازدیدها";
+  const missionsLabel =
+    series.datasets.find((d) => d.id === "missions")?.label ?? "مأموریت‌ها";
 
   return (
-    <ChartShell title="روند عملیات" summary={summary}>
-      <div dir="ltr" className="h-56 w-full" data-latin-nums="true">
+    <ChartShell
+      title="روند عملیات"
+      summary={summary}
+      accent={meta.accent}
+      kindLabel={meta.kindLabel}
+    >
+      <div dir="ltr" className="h-64 w-full" data-latin-nums="true">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={CHART_MARGIN}>
+          <ComposedChart data={data} margin={CHART_MARGIN}>
             <CartesianGrid
               stroke={CHART_COLORS.grid}
               strokeDasharray="2 4"
@@ -78,55 +98,66 @@ export function OperationsTrendChart({ series }: Props) {
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: CHART_COLORS.inkSoft, fontSize: 11 }}
-              axisLine={{ stroke: CHART_COLORS.ink }}
-              tickLine={{ stroke: CHART_COLORS.ink }}
-              interval={0}
-              angle={series.labels.length > 4 ? -25 : 0}
-              textAnchor={series.labels.length > 4 ? "end" : "middle"}
-              height={series.labels.length > 4 ? 48 : 28}
+              tick={chartAxisTick}
+              axisLine={chartAxisLine}
+              tickLine={chartAxisLine}
+              {...xAxisAngleProps(series.labels.length)}
             />
             <YAxis
               allowDecimals={false}
-              tick={{ fill: CHART_COLORS.inkSoft, fontSize: 11 }}
-              axisLine={{ stroke: CHART_COLORS.ink }}
-              tickLine={{ stroke: CHART_COLORS.ink }}
+              tick={chartAxisTick}
+              axisLine={chartAxisLine}
+              tickLine={chartAxisLine}
               width={36}
             />
             <Tooltip
-              cursor={{ fill: "color-mix(in srgb, var(--ink) 6%, transparent)" }}
-              contentStyle={{
-                background: CHART_COLORS.paper,
-                border:
-                  "1px solid color-mix(in srgb, var(--ink) 20%, transparent)",
-                borderRadius: 0,
-                color: CHART_COLORS.ink,
-                fontSize: 12,
+              cursor={{
+                fill: "color-mix(in srgb, var(--ink) 6%, transparent)",
               }}
-              labelStyle={{ color: CHART_COLORS.ink }}
-              formatter={(value, name) => [
-                typeof value === "number"
-                  ? faNumber.format(value)
-                  : String(value ?? ""),
-                String(name ?? ""),
-              ]}
+              {...chartTooltipStyle}
+              formatter={formatTooltipValue}
             />
-            <Legend
-              wrapperStyle={{ fontSize: 12, color: CHART_COLORS.ink }}
-            />
-            {series.datasets.map((dataset, index) => (
+            <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.ink }} />
+            {hasVisits ? (
               <Bar
-                key={dataset.id}
-                dataKey={dataset.id}
-                name={dataset.label}
-                fill={
-                  CHART_SERIES_FILLS[index % CHART_SERIES_FILLS.length]
-                }
-                maxBarSize={32}
+                dataKey="site-visits"
+                name={visitsLabel}
+                fill={seriesColor("operations", "site-visits")}
+                maxBarSize={36}
+                radius={[2, 2, 0, 0]}
                 isAnimationActive={!reduceMotion}
               />
-            ))}
-          </BarChart>
+            ) : null}
+            {hasMissions ? (
+              <Line
+                type="monotone"
+                dataKey="missions"
+                name={missionsLabel}
+                stroke={seriesColor("operations", "missions")}
+                strokeWidth={2.5}
+                dot={{
+                  r: 3.5,
+                  fill: CHART_COLORS.paper,
+                  stroke: seriesColor("operations", "missions"),
+                  strokeWidth: 2,
+                }}
+                activeDot={{ r: 5 }}
+                isAnimationActive={!reduceMotion}
+              />
+            ) : null}
+            {!hasMissions && !hasVisits
+              ? series.datasets.map((dataset, index) => (
+                  <Bar
+                    key={dataset.id}
+                    dataKey={dataset.id}
+                    name={dataset.label}
+                    fill={seriesColor("operations", dataset.id, index)}
+                    maxBarSize={36}
+                    isAnimationActive={!reduceMotion}
+                  />
+                ))
+              : null}
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
     </ChartShell>

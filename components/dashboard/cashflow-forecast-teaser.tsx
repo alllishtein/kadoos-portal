@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import { DashboardKpiGrid } from "@/components/dashboard/dashboard-kpi-grid";
 import type { CashflowForecastTeaser } from "@/lib/services/financial/forecast";
 
 function money(n: number) {
@@ -12,54 +14,44 @@ type Props = {
 
 /** Renders Stage 1 `overview.cashflowForecast` — no extra ACL. */
 export function CashflowForecastTeaserCard({ teaser }: Props) {
-  const cells = [
-    {
-      code: "CF-T1",
-      label: "خالص ۳۰ روز",
-      value: money(teaser.next30Net),
-    },
-    {
-      code: "CF-T2",
-      label: "خالص سررسید گذشته",
-      value: money(teaser.overdueNet),
-    },
-    {
-      code: "CF-T3",
-      label: "چک‌های پیش‌رو",
-      value: String(teaser.pendingChecksCount),
-    },
-    {
-      code: "CF-T4",
-      label: "چک سررسید گذشته",
-      value: String(teaser.overdueChecksCount),
-    },
-  ];
-
   return (
     <div
       role="group"
       aria-label="پیش‌بینی نقدینگی"
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-3 border border-dashed border-line/50 bg-line/[0.06] p-4"
     >
-      <div className="grid grid-cols-2 border border-ink/20 sm:grid-cols-4">
-        {cells.map((cell) => (
-          <div
-            key={cell.code}
-            className="border-b border-e border-ink/10 p-3 last:border-e-0"
-          >
-            <p
-              className="font-mono text-[10px] text-ink-soft"
-              data-latin-nums="true"
-            >
-              {cell.code}
-            </p>
-            <p className="mt-1 text-xs text-ink-soft">{cell.label}</p>
-            <p className="mt-1 text-lg font-semibold" data-latin-nums="true">
-              {cell.value}
-            </p>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold text-ink">پیش‌بینی نقدینگی</p>
+        <p className="font-mono text-[10px] tracking-wider text-line">
+          {"// CASHFLOW"}
+        </p>
       </div>
+      <DashboardKpiGrid label="پیش‌بینی نقدینگی" columns={4}>
+        <DashboardCard
+          code="CF-T1"
+          label="خالص ۳۰ روز"
+          value={money(teaser.next30Net)}
+          tone={teaser.next30Net >= 0 ? "positive" : "warning"}
+        />
+        <DashboardCard
+          code="CF-T2"
+          label="خالص سررسید گذشته"
+          value={money(teaser.overdueNet)}
+          tone={teaser.overdueNet < 0 ? "warning" : "muted"}
+        />
+        <DashboardCard
+          code="CF-T3"
+          label="چک‌های پیش‌رو"
+          value={String(teaser.pendingChecksCount)}
+          tone="info"
+        />
+        <DashboardCard
+          code="CF-T4"
+          label="چک سررسید گذشته"
+          value={String(teaser.overdueChecksCount)}
+          tone={teaser.overdueChecksCount > 0 ? "warning" : "default"}
+        />
+      </DashboardKpiGrid>
       {teaser.upcomingPayrollCount != null ? (
         <p className="text-xs text-ink-soft">
           اجرای حقوق در افق:{" "}
@@ -70,7 +62,7 @@ export function CashflowForecastTeaserCard({ teaser }: Props) {
       ) : null}
       <Link
         href={teaser.href}
-        className="self-start text-xs underline underline-offset-4"
+        className="self-start border border-ink/20 bg-paper px-3 py-1.5 text-xs font-medium underline-offset-4 transition-colors hover:border-line hover:bg-line/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint"
       >
         پیش‌بینی نقدینگی و تقویم چک
       </Link>

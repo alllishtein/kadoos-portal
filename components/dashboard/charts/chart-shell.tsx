@@ -9,15 +9,31 @@ import {
 
 import { cn } from "@/lib/utils/cn";
 
+import type { ChartDomainAccent, ChartKindLabel } from "./chart-theme";
+
 type ChartShellProps = {
   title: string;
   summary: string;
   children: ReactNode;
   className?: string;
+  accent?: ChartDomainAccent;
+  kindLabel?: ChartKindLabel;
 };
 
 type BoundaryState = {
   hasError: boolean;
+};
+
+const ACCENT_RAIL: Record<ChartDomainAccent, string> = {
+  line: "border-s-line",
+  signal: "border-s-signal",
+  blueprint: "border-s-blueprint",
+};
+
+const ACCENT_CAP: Record<ChartDomainAccent, string> = {
+  line: "bg-line/[0.08]",
+  signal: "bg-signal/[0.07]",
+  blueprint: "bg-blueprint/[0.06]",
 };
 
 /**
@@ -56,7 +72,7 @@ export function ChartSkeleton({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={cn(
-        "h-56 w-full border border-ink/20 bg-ink/5",
+        "h-64 w-full border border-ink/12 border-s-[3px] border-s-line/50 bg-ink/5",
         className,
       )}
     >
@@ -64,11 +80,11 @@ export function ChartSkeleton({ className }: { className?: string }) {
         <div className="h-px w-full bg-ink/15" />
         <div className="flex items-end gap-2">
           <div className="h-16 w-8 bg-ink/10" />
-          <div className="h-24 w-8 bg-ink/10" />
+          <div className="h-24 w-8 bg-line/25" />
           <div className="h-12 w-8 bg-ink/10" />
-          <div className="h-20 w-8 bg-ink/10" />
+          <div className="h-20 w-8 bg-blueprint/20" />
           <div className="h-10 w-8 bg-ink/10" />
-          <div className="h-28 w-8 bg-ink/10" />
+          <div className="h-28 w-8 bg-signal/20" />
         </div>
       </div>
     </div>
@@ -76,13 +92,15 @@ export function ChartSkeleton({ className }: { className?: string }) {
 }
 
 /**
- * Reusable client chart chrome: blueprint frame, sr-only data summary, error isolation.
+ * Reusable client chart chrome: domain accent rail, sr-only data summary, error isolation.
  */
 export function ChartShell({
   title,
   summary,
   children,
   className,
+  accent = "line",
+  kindLabel = "BAR",
 }: ChartShellProps) {
   const headingId = useId();
   const summaryId = useId();
@@ -92,14 +110,29 @@ export function ChartShell({
       aria-labelledby={headingId}
       aria-describedby={summaryId}
       className={cn(
-        "flex flex-col gap-3 border border-ink/20 bg-paper",
+        "flex flex-col gap-3 border border-ink/12 border-s-[3px] bg-paper",
+        ACCENT_RAIL[accent],
         className,
       )}
     >
-      <figcaption className="border-b border-ink/15 px-4 py-3">
-        <h3 id={headingId} className="text-sm font-semibold text-ink">
-          {title}
-        </h3>
+      <figcaption
+        className={cn(
+          "border-b border-ink/10 px-4 py-3",
+          ACCENT_CAP[accent],
+        )}
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 id={headingId} className="text-sm font-semibold text-ink">
+            {title}
+          </h3>
+          <span
+            className="font-mono text-[10px] tracking-wider text-ink-soft"
+            data-latin-nums="true"
+            aria-hidden="true"
+          >
+            {kindLabel}
+          </span>
+        </div>
         <p id={summaryId} className="sr-only">
           {summary}
         </p>
