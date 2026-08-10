@@ -1,6 +1,6 @@
 # Blog editorial — CMS + Markdown model
 
-> Updated: 2026-08-05  
+> Updated: 2026-08-10  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
 > **Do not** put daily articles in `lib/website/blog-content.ts`.  
 > **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.
@@ -97,3 +97,11 @@ Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Re
 | `project-handover-checklist.md` | `/blog/project-handover-checklist` | چک‌لیست تحویل پروژه / ازبیلت |
 
 Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Refs: PMI PMBOK, FIDIC Red Book, Autodesk clash guidance.
+
+## 2026-08-10 (day 10) — industrial design SEO pillar
+
+| File | Slug | SEO intent |
+|------|------|------------|
+| `industrial-shed-design-guide.md` | `/blog/industrial-shed-design-guide` | طراحی سوله صنعتی |
+
+Unique cover/figures under `public/blog/covers/` and `public/blog/figures/`. Complements cost article. Refs: FIDIC Red Book, Autodesk clash guidance, PMI PMBOK, CII.

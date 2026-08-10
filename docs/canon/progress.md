@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-08-09  
+> Last updated: 2026-08-10  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL includes body/priority/dept/creator + absolute portal links; new `TICKET_STAFF_REPLIED` emails requester on staff reply; `kickEmailDispatch` + `scripts/sync-notification-templates.ts` on redeploy seed
@@ -28,6 +28,7 @@
 > **Blog editorial SEO program: STARTED** (2026-08-01) — CMS + `content/blog/*.md` publish model (not `blog-content.ts`); article column uses `--article-max` (~70vw); see `docs/features/website/blog-editorial-seo.md`
 > **Blog day 8 (2026-08-08):** two SEO posts — industrial shed cost + site supervision — with unique generated covers/figures; see day-8 table in blog-editorial-seo.md
 > **Blog day 9 (2026-08-09):** two SEO posts — construction change order + project handover/as-built checklist — unique covers/figures; see day-9 table in blog-editorial-seo.md
+> **Blog day 10 (2026-08-10):** SEO pillar — industrial shed design guide (requirements → construction drawings) with unique cover/figures; see day-10 table in blog-editorial-seo.md
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph6: COMPLETE** (2026-08-05) — high-risk `window.confirm` → `ConfirmDialog`; see `docs/mobile-ux-implementation-plan.md`
