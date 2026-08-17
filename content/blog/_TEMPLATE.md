@@ -13,6 +13,9 @@ metaTitle: "عنوان سئو ≤۶۰ کاراکتر | کادوس"
 metaDescription: "توضیح سئو ≈۱۴۰–۱۶۰ کاراکتر با کلمه کلیدی و وعدهٔ محتوا."
 featured: true
 status: PUBLISHED
+# For one-per-day cadence use:
+# status: SCHEDULED
+# scheduledAt: 2026-08-18T08:00:00.000Z
 ---
 
 پاراگراف مقدمه — مسئله و مخاطب را روشن کنید.

@@ -143,7 +143,7 @@ Az `.env.example` / handoff — **hatman** ghabl az go-live:
 | `AUTH_SECRET` | Strong random — generate jadid, local secret estefade nakon |
 | `AUTH_URL` / `NEXTAUTH_URL` | `https://your-domain.com` |
 | `NEXT_PUBLIC_SITE_URL` | Public marketing origin (age website live) |
-| `CRON_SECRET` | Baraye `POST /api/cron/notifications/dispatch` va `POST /api/cron/tickets/sla-sweep` |
+| `CRON_SECRET` | Baraye `POST /api/cron/notifications/dispatch`, `POST /api/cron/tickets/sla-sweep`, va `POST /api/cron/website/schedule` |
 | `SMS_PROVIDER` + keys | `console` faghat test; production provider vaghei |
 | `SMTP_*` | Age email notification mikhay (self-hosted Postfix: `docs/ops/self-hosted-smtp-setup.md`) |
 | `STORAGE_PROVIDER` | `local` + volume, ya `s3` + bucket credentials |
@@ -202,6 +202,10 @@ curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
   -H "Content-Type: application/json" \
   -d '{"batchSize":100}' \
   https://your-domain.com/api/cron/tickets/sla-sweep
+
+# Website scheduled publish (blog/pages SCHEDULED → PUBLISHED)
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+  https://your-domain.com/api/cron/website/schedule
 ```
 
 ### 6.5 Update / release jadid

@@ -178,6 +178,13 @@ async function publishDocument(doc: BlogMarkdownDocument) {
   });
 
   const status = doc.status ?? "PUBLISHED";
+  const scheduledAt =
+    status === "SCHEDULED"
+      ? new Date(doc.scheduledAt ?? doc.publishDateIso)
+      : null;
+  if (status === "SCHEDULED" && Number.isNaN(scheduledAt?.getTime())) {
+    throw new Error(`Invalid scheduledAt/publishDateIso for ${doc.slug}`);
+  }
   const data = {
     title: doc.title,
     summary: doc.summary,
@@ -185,6 +192,7 @@ async function publishDocument(doc: BlogMarkdownDocument) {
     status,
     publishedAt:
       status === "PUBLISHED" ? new Date(doc.publishDateIso) : null,
+    scheduledAt,
     coverLabel: doc.coverLabel,
     coverMediaId,
     authorId,

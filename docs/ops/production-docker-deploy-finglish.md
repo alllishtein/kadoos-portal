@@ -227,7 +227,7 @@ Ba'd az login movafagh, `SEED_*` ro az `.env.production` comment kon ke accident
 
 ---
 
-## 8) Cron — notification dispatch + ticket SLA sweep
+## 8) Cron — notification dispatch + ticket SLA sweep + website schedule
 
 ```bash
 crontab -e
@@ -238,11 +238,13 @@ In line-ha ro ezafe kon (har 2 daghighe — hamoon interval-e dispatch):
 ```cron
 */2 * * * * curl -fsS -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://kadooseng.com/api/cron/notifications/dispatch >/dev/null 2>&1
 */2 * * * * curl -fsS -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" -H "Content-Type: application/json" -d '{"batchSize":100}' https://kadooseng.com/api/cron/tickets/sla-sweep >/dev/null 2>&1
+*/5 * * * * curl -fsS -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://kadooseng.com/api/cron/website/schedule >/dev/null 2>&1
 ```
 
 `YOUR_CRON_SECRET` hamoon `CRON_SECRET` tooye `.env.production`.
 
 SLA sweep (ADR-044) ticket-haye at-risk / breached ro notify mikone; idempotent.
+Website schedule (`processWebsiteSchedule`) post/page-haye `SCHEDULED` ke `scheduledAt` reside ro publish mikone; idempotent. Production crontab-e feli in line ro nadare ta vaghti bootstrap/update beshe.
 
 ---
 

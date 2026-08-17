@@ -72,6 +72,7 @@ and `docs/ops/production-docker-deploy-finglish.md`:
 
 - `POST /api/cron/notifications/dispatch`
 - `POST /api/cron/tickets/sla-sweep`
+- `POST /api/cron/website/schedule` (blog/page scheduled publish; added 2026-08-17)
 
 ---
 

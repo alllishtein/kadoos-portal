@@ -17,7 +17,9 @@ export type BlogMarkdownFrontmatter = {
   metaTitle?: string;
   metaDescription?: string;
   featured?: boolean;
-  status?: "DRAFT" | "PUBLISHED";
+  status?: "DRAFT" | "SCHEDULED" | "PUBLISHED";
+  /** UTC instant for SCHEDULED posts; defaults to publishDateIso. */
+  scheduledAt?: string;
 };
 
 export type BlogMarkdownDocument = BlogMarkdownFrontmatter & {
@@ -133,7 +135,15 @@ export function parseBlogMarkdown(
   }
 
   const status =
-    fm.status === "DRAFT" || fm.status === "PUBLISHED" ? fm.status : "PUBLISHED";
+    fm.status === "DRAFT" ||
+    fm.status === "SCHEDULED" ||
+    fm.status === "PUBLISHED"
+      ? fm.status
+      : "PUBLISHED";
+  const scheduledAt =
+    status === "SCHEDULED"
+      ? (fm.scheduledAt?.trim() || fm.publishDateIso)
+      : undefined;
 
   return {
     slug: fm.slug,
@@ -150,6 +160,7 @@ export function parseBlogMarkdown(
     metaDescription: fm.metaDescription?.trim() || undefined,
     featured: fm.featured === "true" || fm.featured === "1",
     status,
+    scheduledAt,
     body: markdownBodyToBlocks(bodyMd),
     sourcePath,
   };

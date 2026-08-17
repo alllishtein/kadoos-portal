@@ -1,6 +1,6 @@
 # Blog editorial — CMS + Markdown model
 
-> Updated: 2026-08-10  
+> Updated: 2026-08-17  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
 > **Do not** put daily articles in `lib/website/blog-content.ts`.  
 > **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.  
@@ -34,6 +34,8 @@ npm run blog:publish
 # or one file:
 npx tsx scripts/publish-blog-editorial.ts content/blog/<slug>.md
 ```
+
+Frontmatter `status: SCHEDULED` + `scheduledAt` (defaults to `publishDateIso`) upserts the CMS row as scheduled — not public until due. Host cron `POST /api/cron/website/schedule` (`CRON_SECRET`, every 5 minutes in `deploy/remote-bootstrap.sh`) runs idempotent `processWebsiteSchedule` and flips due posts to `PUBLISHED`. Do not use `status: PUBLISHED` if you want a one-per-day drip.
 
 4. Optional polish later in `/admin/website/blog`.
 
@@ -106,3 +108,17 @@ Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Re
 | `industrial-shed-design-guide.md` | `/blog/industrial-shed-design-guide` | طراحی سوله صنعتی |
 
 Unique cover/figures under `public/blog/covers/` and `public/blog/figures/`. Complements cost article. Refs: FIDIC Red Book, Autodesk clash guidance, PMI PMBOK, CII.
+
+## 2026-08-17 (day 11) — five-post scheduled drip
+
+One post per day, `SCHEDULED` in CMS (`scheduledAt` 08:00 UTC). Cron publishes when due.
+
+| File | Slug | SEO intent | Go-live (UTC) |
+|------|------|------------|---------------|
+| `construction-quantity-takeoff-guide.md` | `/blog/construction-quantity-takeoff-guide` | متره و برآورد چیست | 2026-08-18 |
+| `contractor-progress-invoice-guide.md` | `/blog/contractor-progress-invoice-guide` | صورت وضعیت پیمانکار | 2026-08-19 |
+| `industrial-floor-design-guide.md` | `/blog/industrial-floor-design-guide` | کف صنعتی سوله | 2026-08-20 |
+| `construction-site-safety-checklist.md` | `/blog/construction-site-safety-checklist` | ایمنی کارگاه ساختمانی | 2026-08-21 |
+| `industrial-construction-permits-guide.md` | `/blog/industrial-construction-permits-guide` | مجوز ساخت سوله صنعتی | 2026-08-22 |
+
+Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Refs: RICS NRM, FIDIC Red Book, PMI PMBOK, ACI 302.1R, ISO 45001, OSHA, ISO 19650, CII.

@@ -146,6 +146,15 @@ curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
   https://your-domain.com/api/cron/tickets/sla-sweep
 ```
 
+Baraye blog/page-haye `SCHEDULED` (drip-e roozane):
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+  https://your-domain.com/api/cron/website/schedule
+```
+
+Interval pishnahadi: `*/5` (idempotent).
+
 ### 3.5 File storage
 
 Local (sade):
