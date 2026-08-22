@@ -157,3 +157,30 @@ SEO + practical employer-facing posts. CMS status is **`DRAFT`** (not `SCHEDULED
 | `construction-quality-control-plan.md` | `/blog/construction-quality-control-plan` | طرح کنترل کیفیت |
 
 Unique covers under `public/blog/covers/<slug>.jpg` and two figures each under `public/blog/figures/`. Refs include ACI 318, ASTM, ISO 12480/45001/19650/9001, NFPA 13/72, ASHRAE 62.1, AISC, IEC 60364, AWS D1.1, RICS NRM, FIDIC, PMI, SCL Delay Protocol, EN 14509.
+
+## 2026-08-22 (day 13) — 20 scheduled posts
+
+One post per day, `SCHEDULED` (`scheduledAt` 08:00 UTC) starting 2026-09-12.
+
+| File | Slug | SEO intent | Go-live (UTC) |
+|------|------|------------|---------------|
+| `shop-drawing-steel-structure-guide.md` | `/blog/shop-drawing-steel-structure-guide` | شاپ دراوینگ اسکلت فلزی | 2026-09-12 |
+| `portal-frame-vs-truss-shed.md` | `/blog/portal-frame-vs-truss-shed` | سوله قاب صلب یا خرپایی | 2026-09-13 |
+| `steel-painting-fireproofing-guide.md` | `/blog/steel-painting-fireproofing-guide` | رنگ و ضدحریق اسکلت | 2026-09-14 |
+| `industrial-mezzanine-design-guide.md` | `/blog/industrial-mezzanine-design-guide` | نیم‌طبقه سوله | 2026-09-15 |
+| `shed-skylight-natural-light-guide.md` | `/blog/shed-skylight-natural-light-guide` | نورگیر سوله | 2026-09-16 |
+| `industrial-door-dock-leveler-guide.md` | `/blog/industrial-door-dock-leveler-guide` | درب صنعتی و داک لولر | 2026-09-17 |
+| `warehouse-rack-floor-load-guide.md` | `/blog/warehouse-rack-floor-load-guide` | بار قفسه انبار | 2026-09-18 |
+| `industrial-yard-drainage-paving.md` | `/blog/industrial-yard-drainage-paving` | محوطه‌سازی کارخانه | 2026-09-19 |
+| `lightning-protection-industrial-shed.md` | `/blog/lightning-protection-industrial-shed` | صاعقه‌گیر سوله | 2026-09-20 |
+| `construction-rfi-process-guide.md` | `/blog/construction-rfi-process-guide` | RFI پروژه | 2026-09-21 |
+| `construction-daily-site-report.md` | `/blog/construction-daily-site-report` | گزارش روزانه کارگاه | 2026-09-22 |
+| `retention-performance-bond-guide.md` | `/blog/retention-performance-bond-guide` | حسن انجام کار | 2026-09-23 |
+| `construction-all-risk-insurance.md` | `/blog/construction-all-risk-insurance` | بیمه تمام‌خطر | 2026-09-24 |
+| `value-engineering-construction-guide.md` | `/blog/value-engineering-construction-guide` | مهندسی ارزش | 2026-09-25 |
+| `list-baha-vs-lump-sum.md` | `/blog/list-baha-vs-lump-sum` | فهرست بها یا مقطوع | 2026-09-26 |
+| `steel-bolt-vs-weld-connections.md` | `/blog/steel-bolt-vs-weld-connections` | پیچ یا جوش | 2026-09-27 |
+| `concrete-curing-site-guide.md` | `/blog/concrete-curing-site-guide` | عمل‌آوری بتن | 2026-09-28 |
+| `expansion-joint-industrial-slab.md` | `/blog/expansion-joint-industrial-slab` | درز کف صنعتی | 2026-09-29 |
+| `construction-kickoff-checklist.md` | `/blog/construction-kickoff-checklist` | جلسه شروع پروژه | 2026-09-30 |
+| `subcontractor-management-guide.md` | `/blog/subcontractor-management-guide` | پیمانکار جزء | 2026-10-01 |
