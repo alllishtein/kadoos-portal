@@ -12,10 +12,12 @@ relatedSlugs: epc-coordination-basics, document-traceability
 metaTitle: "عنوان سئو ≤۶۰ کاراکتر | کادوس"
 metaDescription: "توضیح سئو ≈۱۴۰–۱۶۰ کاراکتر با کلمه کلیدی و وعدهٔ محتوا."
 featured: true
-status: PUBLISHED
-# For one-per-day cadence use:
-# status: SCHEDULED
-# scheduledAt: 2026-08-18T08:00:00.000Z
+# Batch default (skill blog-seo-batch): SCHEDULED one-per-day.
+# Use DRAFT if the editor will publish from /admin/website/blog.
+status: SCHEDULED
+scheduledAt: 2026-08-18T08:00:00.000Z
+# status: DRAFT
+# status: PUBLISHED
 ---
 
 پاراگراف مقدمه — مسئله و مخاطب را روشن کنید.

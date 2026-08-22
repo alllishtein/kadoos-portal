@@ -1,6 +1,6 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-08-17  
+> Last updated: 2026-08-22  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
 > **Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL includes body/priority/dept/creator + absolute portal links; new `TICKET_STAFF_REPLIED` emails requester on staff reply; `kickEmailDispatch` + `scripts/sync-notification-templates.ts` on redeploy seed
@@ -30,6 +30,8 @@
 > **Blog day 9 (2026-08-09):** two SEO posts — construction change order + project handover/as-built checklist — unique covers/figures; see day-9 table in blog-editorial-seo.md
 > **Blog day 10 (2026-08-10):** SEO pillar — industrial shed design guide (requirements → construction drawings) with unique cover/figures; see day-10 table in blog-editorial-seo.md
 > **Blog day 11 (2026-08-17):** five SEO posts scheduled one-per-day (takeoff, progress invoice, industrial floor, site safety, industrial permits) + Markdown `SCHEDULED` + `POST /api/cron/website/schedule`; see day-11 table in blog-editorial-seo.md
+> **Blog day 12 (2026-08-19):** 20 SEO drafts (`status: DRAFT`) for manual publish from `/admin/website/blog`; unique covers/figures; see day-12 table in blog-editorial-seo.md
+> **Blog SEO batch skill (2026-08-22):** repeatable 20-post workflow — Claude playbook `docs/prompts/blog-seo-batch-claude.md` + CLI `scripts/blog-seo-batch.ts` (`npm run blog:batch`); Cursor skill `.cursor/skills/blog-seo-batch/SKILL.md`; default `SCHEDULED`
 > **Website SEO Hardening M0–M5: COMPLETE** (2026-08-10) — P0 robots/sitemap public; CX noindex; default OG 1200×630; Service/CreativeWork/Article JSON-LD; Breadcrumb coverage; `scripts/verify-seo-smoke.ts` — see `docs/features/website/seo-hardening-milestones.md`
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`

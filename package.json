@@ -16,6 +16,8 @@
     "db:studio": "prisma studio",
     "sync:company-contact": "tsx scripts/sync-company-contact.ts",
     "blog:publish": "tsx scripts/publish-blog-editorial.ts",
+    "blog:validate": "tsx scripts/validate-blog-editorial.ts",
+    "blog:batch": "tsx scripts/blog-seo-batch.ts",
     "guides:pdf": "tsx scripts/build-user-guide-pdfs.ts"
   },
   "prisma": {

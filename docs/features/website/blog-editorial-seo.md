@@ -1,8 +1,9 @@
 # Blog editorial — CMS + Markdown model
 
-> Updated: 2026-08-17  
+> Updated: 2026-08-22  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
 > **Do not** put daily articles in `lib/website/blog-content.ts`.  
+> **Repeatable 20-post SEO batch:** playbook for Claude (no Cursor) is `docs/prompts/blog-seo-batch-claude.md` + `npx tsx scripts/blog-seo-batch.ts`. Cursor skill: `.cursor/skills/blog-seo-batch/SKILL.md`. Default `SCHEDULED` one-per-day; `DRAFT` if the user wants manual «انتشار».  
 > **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.  
 > **Platform SEO (meta/OG/JSON-LD/robots):** see [seo-hardening-milestones.md](./seo-hardening-milestones.md) (M0–M5 COMPLETE) — separate from this editorial content program.
 
@@ -30,12 +31,17 @@ Body markup in the textarea (same as Markdown body rules):
 3. Publish to CMS:
 
 ```bash
-npm run blog:publish
-# or one file:
+# validate images + frontmatter (all posts, or listed files only)
+npm run blog:validate
+npx tsx scripts/validate-blog-editorial.ts content/blog/<slug>.md
+
+# upsert to CMS — pass only the new files (never bare npm run blog:publish for a batch)
 npx tsx scripts/publish-blog-editorial.ts content/blog/<slug>.md
 ```
 
 Frontmatter `status: SCHEDULED` + `scheduledAt` (defaults to `publishDateIso`) upserts the CMS row as scheduled — not public until due. Host cron `POST /api/cron/website/schedule` (`CRON_SECRET`, every 5 minutes in `deploy/remote-bootstrap.sh`) runs idempotent `processWebsiteSchedule` and flips due posts to `PUBLISHED`. Do not use `status: PUBLISHED` if you want a one-per-day drip.
+
+Frontmatter `status: DRAFT` upserts the CMS row as پیش‌نویس — visible in `/admin/website/blog` with a manual «انتشار» action, not public and not flipped by the schedule cron. Use DRAFT when the editor will publish on demand.
 
 4. Optional polish later in `/admin/website/blog`.
 
@@ -122,3 +128,32 @@ One post per day, `SCHEDULED` in CMS (`scheduledAt` 08:00 UTC). Cron publishes w
 | `industrial-construction-permits-guide.md` | `/blog/industrial-construction-permits-guide` | مجوز ساخت سوله صنعتی | 2026-08-22 |
 
 Unique covers/figures under `public/blog/covers/` and `public/blog/figures/`. Refs: RICS NRM, FIDIC Red Book, PMI PMBOK, ACI 302.1R, ISO 45001, OSHA, ISO 19650, CII.
+
+## 2026-08-19 (day 12) — 20 draft posts for manual publish
+
+SEO + practical employer-facing posts. CMS status is **`DRAFT`** (not `SCHEDULED`/`PUBLISHED`) so they appear in `/admin/website/blog` with «انتشار» and stay off the public site until you publish each one.
+
+| File | Slug | SEO intent |
+|------|------|------------|
+| `industrial-shed-foundation-guide.md` | `/blog/industrial-shed-foundation-guide` | فونداسیون سوله صنعتی |
+| `sandwich-panel-industrial-shed.md` | `/blog/sandwich-panel-industrial-shed` | ساندویچ پانل سوله |
+| `overhead-crane-shed-design.md` | `/blog/overhead-crane-shed-design` | جرثقیل سقفی سوله |
+| `geotechnical-soil-test-guide.md` | `/blog/geotechnical-soil-test-guide` | آزمایش خاک قبل از ساخت |
+| `construction-management-mc-guide.md` | `/blog/construction-management-mc-guide` | مدیریت پیمان چیست |
+| `construction-contract-types-guide.md` | `/blog/construction-contract-types-guide` | انواع قرارداد پیمانکاری |
+| `construction-claim-guide.md` | `/blog/construction-claim-guide` | کلیم پیمانکاری |
+| `epoxy-industrial-floor-guide.md` | `/blog/epoxy-industrial-floor-guide` | کفپوش اپوکسی صنعتی |
+| `industrial-shed-ventilation-guide.md` | `/blog/industrial-shed-ventilation-guide` | تهویه سوله صنعتی |
+| `industrial-shed-fire-protection.md` | `/blog/industrial-shed-fire-protection` | اطفای حریق سوله صنعتی |
+| `steel-vs-concrete-industrial-building.md` | `/blog/steel-vs-concrete-industrial-building` | سوله فلزی یا بتنی |
+| `industrial-shed-electrical-design.md` | `/blog/industrial-shed-electrical-design` | برق صنعتی سوله |
+| `excavation-shoring-guide.md` | `/blog/excavation-shoring-guide` | گودبرداری و پایدارسازی |
+| `concrete-testing-site-guide.md` | `/blog/concrete-testing-site-guide` | آزمایش بتن کارگاهی |
+| `bim-construction-projects-guide.md` | `/blog/bim-construction-projects-guide` | BIM پروژه ساختمانی |
+| `construction-tender-documents-guide.md` | `/blog/construction-tender-documents-guide` | اسناد مناقصه ساختمانی |
+| `construction-site-mobilization-guide.md` | `/blog/construction-site-mobilization-guide` | تجهیز کارگاه ساختمانی |
+| `factory-layout-design-guide.md` | `/blog/factory-layout-design-guide` | جانمایی سالن تولید |
+| `contractor-delay-penalty-guide.md` | `/blog/contractor-delay-penalty-guide` | جریمه تأخیر پیمانکار |
+| `construction-quality-control-plan.md` | `/blog/construction-quality-control-plan` | طرح کنترل کیفیت |
+
+Unique covers under `public/blog/covers/<slug>.jpg` and two figures each under `public/blog/figures/`. Refs include ACI 318, ASTM, ISO 12480/45001/19650/9001, NFPA 13/72, ASHRAE 62.1, AISC, IEC 60364, AWS D1.1, RICS NRM, FIDIC, PMI, SCL Delay Protocol, EN 14509.

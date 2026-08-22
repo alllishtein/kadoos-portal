@@ -1,0 +1,16 @@
+---
+description: SEO blog batch — 20 Persian posts, SCHEDULED by default, unique images
+globs: content/blog/**/*.md
+alwaysApply: false
+---
+
+# Blog SEO batch
+
+When adding or batching editorial posts, follow `.cursor/skills/blog-seo-batch/SKILL.md`.
+
+- Default **20** new posts unless the user names another count.
+- Default CMS status **`SCHEDULED`** (one-per-day, 08:00 UTC). Use **`DRAFT`** only if they want manual «انتشار».
+- Author in `content/blog/<slug>.md` from `_TEMPLATE.md`. Never `lib/website/blog-content.ts`.
+- Unique `public/blog/covers/<slug>.jpg` + unique figures. Do not reuse `/home/*`.
+- Upsert with explicit paths only: `npx tsx scripts/publish-blog-editorial.ts content/blog/<slug>.md …`
+- Validate first: `npx tsx scripts/validate-blog-editorial.ts <files>`
