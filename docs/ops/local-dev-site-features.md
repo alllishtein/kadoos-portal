@@ -8,13 +8,15 @@
 
 Permission resolution (ADR-037) intersects each actor’s permission set with
 **enabled** `SiteFeatureFlag` rows. If the `finance` (or `payroll`) flag is
-`enabled = false`, FINANCE_MANAGER / ACCOUNTANT lose `finance.*` /
-`payroll.*` even when their AppRole or legacy role map includes those keys.
-SUPER_ADMIN still bypasses the feature intersection.
+`enabled = false`, FINANCE_MANAGER / ACCOUNTANT / MANAGING_DIRECTOR lose
+`finance.*` / `payroll.*` even when their AppRole or legacy role map includes
+those keys. SUPER_ADMIN still bypasses the feature intersection. CEO has those
+keys in the system pack; the flag is what actually shows or hides the modules.
 
-Symptom: finance pages redirect to `/dashboard`, `hasFinanceAccess` is false,
-and Stage 3–style login checks look like an ACL bug when the real cause is a
-disabled site feature.
+Symptom: finance pages redirect to `/dashboard` (app layout site-feature
+route gate), matching admin APIs return `403 FEATURE_DISABLED`,
+`hasFinanceAccess` is false, and Stage 3–style login checks look like an ACL
+bug when the real cause is a disabled site feature.
 
 ## How to enable locally
 

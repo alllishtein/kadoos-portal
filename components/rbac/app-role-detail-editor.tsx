@@ -131,7 +131,9 @@ export function AppRoleDetailEditor({ role }: Props) {
       {success ? <Alert tone="info">{success}</Alert> : null}
       {role.isSystem ? (
         <Alert tone="info">
-          نقش سیستمی است — ماتریس دسترسی قفل است. فقط نام/توضیح قابل ویرایش است.
+          نقش سیستمی است — ماتریس دسترسی از کد seed می‌شود و قفل است. فقط
+          نام/توضیح قابل ویرایش است. برای روشن یا خاموش کردن ماژول‌های مدیرعامل
+          از «امکانات سایت» استفاده کنید.
         </Alert>
       ) : null}
 

@@ -138,3 +138,12 @@ Alert UI, setSiteFeatureAction, type SiteFeatureKey.
 
 **Noktee mohem:**
 updatedAt/updatedBy dar UI neshan dade nemishavad — faghat enable flag.
+
+---
+
+## `lib/constants/site-feature-routes.ts` + `lib/auth/site-feature-gate.ts`
+
+**Kar chie:**
+Nav hide kafi nist. In do file path-haye authenticated (page + admin API) ra be `SiteFeatureKey` map mikonan (`resolveSiteFeatureForPath`, longest prefix). `app/(app)/layout.tsx` az header `x-pathname` (middleware set mikone) feature-e lazeme path ra migirad va agar flag OFF bashad va actor SUPER_ADMIN nabashad, be `/dashboard` redirect mikonad — URL mostaghim ham baste ast. `lib/api/session-actor.ts` (`requireSessionActor`) hamin gate ra baraye API 403 (`FEATURE_DISABLED`) apply mikonad. Public `/api/website/*` rooye map nist. Membership-e Website CMS digar feature `website` OFF ra bypass nemikonad (`canAccessWebsiteCmsAsync` / `resolveWebsiteCapabilities`).
+
+**Verify:** `npx tsx scripts/verify-site-feature-routes.ts` (bedune DB). Path-e module-e jadid bayad be `SITE_FEATURE_PATH_PREFIXES` ezafe shavad.

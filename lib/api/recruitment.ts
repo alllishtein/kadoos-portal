@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { auth } from "@/auth";
-import { loadActiveSessionUser } from "@/lib/auth/active-user";
+import { requireSessionActor } from "@/lib/api/session-actor";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { RecruitmentServiceError } from "@/lib/services/recruitment/errors";
 import { TicketServiceError } from "@/lib/services/tickets/errors";
@@ -22,36 +21,7 @@ export async function requireRecruitmentActor(): Promise<
   | { ok: true; actor: Actor & { name?: string | null; mobile: string } }
   | { ok: false; response: NextResponse }
 > {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED", message: FA.UNAUTHORIZED },
-        { status: 401 },
-      ),
-    };
-  }
-  const live = await loadActiveSessionUser(session.user.id);
-  if (!live) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED", message: FA.UNAUTHORIZED },
-        { status: 401 },
-      ),
-    };
-  }
-  return {
-    ok: true,
-    actor: {
-      id: live.id,
-      role: live.role,
-      appRoleId: live.appRoleId,
-      name: session.user.name,
-      mobile: session.user.mobile,
-    },
-  };
+  return requireSessionActor(FA.UNAUTHORIZED);
 }
 
 export function recruitmentErrorResponse(error: unknown): NextResponse {

@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 
+import {
+  isCurrentPathAllowedBySiteFeatures,
+  siteFeatureDisabledResponse,
+} from "@/lib/auth/site-feature-gate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAuditFeed } from "@/lib/services/audit/feed";
 import {
@@ -20,6 +24,9 @@ export async function GET(request: Request) {
     );
   }
   const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await isCurrentPathAllowedBySiteFeatures(user.role))) {
+    return siteFeatureDisabledResponse();
+  }
   if (!(await hasAuditAdminAccess(actor))) {
     return NextResponse.json(
       { error: "FORBIDDEN", message: "دسترسی مجاز نیست." },

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { auth } from "@/auth";
-import { loadActiveSessionUser } from "@/lib/auth/active-user";
+import { requireSessionActor } from "@/lib/api/session-actor";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { UserAdminServiceError } from "@/lib/services/user-admin/errors";
 import { hasUserAdminAccess } from "@/lib/services/user-admin/permissions";
@@ -18,32 +17,13 @@ const FA: Record<string, string> = {
 export async function requireUsersActor(): Promise<
   { ok: true; actor: Actor } | { ok: false; response: NextResponse }
 > {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED", message: FA.UNAUTHORIZED },
-        { status: 401 },
-      ),
-    };
-  }
-
-  const live = await loadActiveSessionUser(session.user.id);
-  if (!live) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED", message: FA.UNAUTHORIZED },
-        { status: 401 },
-      ),
-    };
-  }
+  const gated = await requireSessionActor(FA.UNAUTHORIZED);
+  if (!gated.ok) return gated;
 
   const actor: Actor = {
-    id: live.id,
-    role: live.role,
-    appRoleId: live.appRoleId,
+    id: gated.actor.id,
+    role: gated.actor.role,
+    appRoleId: gated.actor.appRoleId,
   };
 
   if (!(await hasUserAdminAccess(actor))) {

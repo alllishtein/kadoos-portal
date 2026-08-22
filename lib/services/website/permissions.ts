@@ -9,6 +9,7 @@ import type { Role, WebsiteCmsRole } from "@prisma/client";
 import { hasPermission } from "@/lib/auth/permissions/resolve";
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { isSiteFeatureEnabled } from "@/lib/services/site-features";
 
 import { WebsiteServiceError } from "./errors";
 
@@ -93,6 +94,7 @@ export async function resolveWebsiteCapabilities(
   }
   const membership = await getWebsiteMembership(actor.id);
   if (!membership) return [];
+  if (!(await isSiteFeatureEnabled("website"))) return [];
   return [...ROLE_CAPABILITIES[membership.role]];
 }
 
@@ -109,7 +111,8 @@ export async function canAccessWebsiteCmsAsync(actor: Actor): Promise<boolean> {
   if (await hasPermission(actor, "website.admin")) return true;
   if (await hasPermission(actor, "website.forms")) return true;
   const membership = await getWebsiteMembership(actor.id);
-  return Boolean(membership);
+  if (!membership) return false;
+  return isSiteFeatureEnabled("website");
 }
 
 export async function assertWebsiteCmsAccess(actor: Actor) {

@@ -7,32 +7,38 @@ import { isWebsitePublicPath } from "@/lib/website/routes";
 
 const { auth } = NextAuth(authConfig);
 
+function nextWithPathname(req: { headers: Headers; nextUrl: URL }) {
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-pathname", req.nextUrl.pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
 export default auth(async (req) => {
   const { pathname } = req.nextUrl;
   const isLoggedIn = !!req.auth;
 
   if (pathname.startsWith("/api/auth")) {
-    return NextResponse.next();
+    return nextWithPathname(req);
   }
 
   // Public health probe for load balancers (no session required).
   if (pathname === "/api/health") {
-    return NextResponse.next();
+    return nextWithPathname(req);
   }
 
   // PWA installability assets (must not auth-redirect to /login).
   if (pathname === "/manifest.webmanifest" || pathname === "/sw.js") {
-    return NextResponse.next();
+    return nextWithPathname(req);
   }
 
   // SEO crawl discovery (must not auth-redirect — Googlebot has no session).
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") {
-    return NextResponse.next();
+    return nextWithPathname(req);
   }
 
   // Cron endpoints authenticate via CRON_SECRET bearer (ADR-021 / ADR-044).
   if (pathname.startsWith("/api/cron/")) {
-    return NextResponse.next();
+    return nextWithPathname(req);
   }
 
   const redirectRule = await lookupWebsiteRedirect(pathname, req.nextUrl.origin);
@@ -50,7 +56,7 @@ export default auth(async (req) => {
     return NextResponse.redirect(new URL("/login", req.nextUrl));
   }
 
-  return NextResponse.next();
+  return nextWithPathname(req);
 });
 
 export const config = {

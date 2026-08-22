@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { auth } from "@/auth";
-import { loadActiveSessionUser } from "@/lib/auth/active-user";
+import { requireSessionActor } from "@/lib/api/session-actor";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { TicketServiceError } from "@/lib/services/tickets/tickets";
 
@@ -19,30 +18,7 @@ const ERROR_MESSAGES_FA: Record<string, string> = {
 export async function requireApiActor(): Promise<
   { ok: true; actor: Actor } | { ok: false; response: NextResponse }
 > {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED", message: ERROR_MESSAGES_FA.UNAUTHORIZED },
-        { status: 401 },
-      ),
-    };
-  }
-  const live = await loadActiveSessionUser(session.user.id);
-  if (!live) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED", message: ERROR_MESSAGES_FA.UNAUTHORIZED },
-        { status: 401 },
-      ),
-    };
-  }
-  return {
-    ok: true,
-    actor: { id: live.id, role: live.role, appRoleId: live.appRoleId },
-  };
+  return requireSessionActor(ERROR_MESSAGES_FA.UNAUTHORIZED);
 }
 
 export function ticketErrorResponse(error: unknown): NextResponse {

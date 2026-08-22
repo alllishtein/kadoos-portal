@@ -1,11 +1,14 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AppBottomNav } from "@/components/layout/app-bottom-nav";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SheetFrame } from "@/components/ui/sheet-frame";
+import { resolveSiteFeatureForPath } from "@/lib/constants/site-feature-routes";
 import { ROLE_LABELS_FA } from "@/lib/constants/roles";
 import { SITE_FEATURE_KEYS } from "@/lib/constants/site-features";
+import { SITE_FEATURE_PATHNAME_HEADER } from "@/lib/auth/site-feature-gate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolvePermissionSet } from "@/lib/auth/permissions/resolve";
 import { canAccessWebsiteCmsAsync } from "@/lib/services/website/permissions";
@@ -37,6 +40,16 @@ export default async function AppLayout({
   const enabledFeatures = isSuperAdmin
     ? [...SITE_FEATURE_KEYS]
     : [...(await getEnabledSiteFeatures())];
+  const pathname =
+    (await headers()).get(SITE_FEATURE_PATHNAME_HEADER) ?? "";
+  const requiredFeature = resolveSiteFeatureForPath(pathname);
+  if (
+    requiredFeature &&
+    !isSuperAdmin &&
+    !enabledFeatures.includes(requiredFeature)
+  ) {
+    redirect("/dashboard");
+  }
   const unreadCount = await getUnreadCountForRequest(id);
   const messengerUnreadCount = permissions.includes("messenger.read")
     ? await getMessengerUnreadCountForRequest(id)

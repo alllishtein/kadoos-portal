@@ -5,6 +5,9 @@ import {
   type PermissionKey,
 } from "./catalog";
 
+/** Super Admin uniquely owns `/admin/site-features` (`platform.features`). */
+const SUPER_ADMIN_ONLY_KEYS = new Set<PermissionKey>(["platform.features"]);
+
 const PORTAL_BASE: PermissionKey[] = [
   "tickets.read_own",
   "tickets.create",
@@ -21,33 +24,13 @@ const COLLABORATOR: PermissionKey[] = [
   "messenger.send",
 ];
 
-/** Customer CEO pack — full within site features; no platform-only keys beyond rbac/users. */
-const MANAGING_DIRECTOR_PACK: PermissionKey[] = [
-  "users.read",
-  "users.manage",
-  "rbac.manage",
-  "tickets.read_own",
-  "tickets.read_dept",
-  "tickets.read_all",
-  "tickets.create",
-  "tickets.manage_status",
-  "tickets.reassign",
-  "recruitment.submit",
-  "recruitment.review",
-  "org.companies",
-  "org.projects",
-  "org.departments",
-  "notifications.self",
-  "notifications.admin",
-  "website.forms",
-  "search.global",
-  "dashboard.tickets",
-  "dashboard.recruitment",
-  "dashboard.organizations",
-  "messenger.read",
-  "messenger.send",
-  "tasks.self",
-];
+/**
+ * Customer CEO pack — full catalog except Super-Admin-only keys.
+ * Effective access is still intersected with enabled SiteFeatureFlag rows.
+ */
+const MANAGING_DIRECTOR_PACK: PermissionKey[] = ALL_PERMISSION_KEYS.filter(
+  (key) => !SUPER_ADMIN_ONLY_KEYS.has(key),
+);
 
 const MESSENGER_STAFF: PermissionKey[] = ["messenger.read", "messenger.send"];
 
