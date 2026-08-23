@@ -1,5 +1,6 @@
 import type { Actor } from "@/lib/services/crm/visibility";
-import { listDueTodayOrOverdue } from "@/lib/services/tasks/queries";
+import { getMyDaySnapshot } from "@/lib/services/tasks/queries";
+import { taskDueChip, type TaskDueKind } from "@/lib/utils/task-due-chip";
 
 const TASKS_WIDGET_LIST_LIMIT = 5;
 
@@ -8,11 +9,16 @@ export type DashboardTasksOverviewItem = {
   title: string;
   /** ISO timestamp — always set (query excludes undated tasks). */
   dueAt: string;
+  dueKind: TaskDueKind;
+  dueLabel: string;
 };
 
 export type DashboardTasksOverview = {
   /** Count of PENDING tasks due today or overdue (may exceed `items.length`). */
   totalDue: number;
+  overdueCount: number;
+  todayPendingCount: number;
+  completedTodayCount: number;
   items: DashboardTasksOverviewItem[];
 };
 
@@ -22,17 +28,25 @@ export type DashboardTasksOverview = {
 export async function getDashboardTasksOverview(
   actor: Actor,
 ): Promise<DashboardTasksOverview> {
-  const { items, total } = await listDueTodayOrOverdue(
-    actor,
-    TASKS_WIDGET_LIST_LIMIT,
-  );
+  const snapshot = await getMyDaySnapshot(actor, TASKS_WIDGET_LIST_LIMIT);
 
   return {
-    totalDue: total,
-    items: items.flatMap((task) =>
-      task.dueAt
-        ? [{ id: task.id, title: task.title, dueAt: task.dueAt.toISOString() }]
-        : [],
-    ),
+    totalDue: snapshot.totalDue,
+    overdueCount: snapshot.overdueCount,
+    todayPendingCount: snapshot.todayPendingCount,
+    completedTodayCount: snapshot.completedTodayCount,
+    items: snapshot.items.flatMap((task) => {
+      if (!task.dueAt) return [];
+      const chip = taskDueChip(task.dueAt);
+      return [
+        {
+          id: task.id,
+          title: task.title,
+          dueAt: task.dueAt.toISOString(),
+          dueKind: chip.kind,
+          dueLabel: chip.label,
+        },
+      ];
+    }),
   };
 }

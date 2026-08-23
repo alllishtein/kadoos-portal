@@ -4,49 +4,72 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DashboardEmptyState } from "@/components/dashboard/dashboard-empty-state";
 import { DashboardKpiGrid } from "@/components/dashboard/dashboard-kpi-grid";
 import type { DashboardTasksOverview } from "@/lib/services/dashboard/tasks";
-import { formatPersianDate } from "@/lib/utils/persian-date";
 import { cn } from "@/lib/utils/cn";
 
 type Props = {
   overview: DashboardTasksOverview;
 };
 
+function progressPercent(overview: DashboardTasksOverview): number {
+  const denom = overview.completedTodayCount + overview.todayPendingCount;
+  if (denom === 0) return 0;
+  return Math.round((overview.completedTodayCount / denom) * 100);
+}
+
 export function TasksOverview({ overview }: Props) {
+  const percent = progressPercent(overview);
   const hasDue = overview.totalDue > 0;
 
   return (
     <div
       role="group"
-      aria-label="کارهای سررسید امروز"
+      aria-label="کارهای امروز"
       className="flex flex-col gap-4"
     >
-      <DashboardKpiGrid label="خلاصه کارهای امروز" columns={2}>
+      <DashboardKpiGrid label="روز من" columns={3}>
         <DashboardCard
           code="TSK-D01"
-          label="سررسید امروز / عقب‌افتاده"
-          value={overview.totalDue}
-          tone={hasDue ? "warning" : "positive"}
-          featured
+          label="عقب‌افتاده"
+          value={overview.overdueCount}
+          tone={overview.overdueCount > 0 ? "warning" : "positive"}
           detail={
-            overview.totalDue > overview.items.length
-              ? `${overview.items.length} مورد از ${overview.totalDue} نمایش داده شده`
-              : hasDue
-                ? "نیاز به اقدام امروز"
-                : "همه‌چیز به‌روز است"
+            overview.overdueCount > 0 ? "نیاز به اقدام فوری" : "مورد عقب‌افتاده‌ای نیست"
           }
         />
         <DashboardCard
           code="TSK-D02"
-          label="لیست کامل"
-          value="کارهای من"
-          tone="info"
+          label="سررسید امروز"
+          value={overview.todayPendingCount}
+          tone={overview.todayPendingCount > 0 ? "emphasis" : "info"}
+          detail={`${overview.completedTodayCount} انجام‌شده امروز`}
+        />
+        <DashboardCard
+          code="TSK-D03"
+          label="پیشرفت امروز"
+          value={`${percent}٪`}
+          tone={percent === 100 && overview.completedTodayCount > 0 ? "positive" : "info"}
           detail={
-            <Link
-              href="/tasks"
-              className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blueprint"
-            >
-              رفتن به /tasks
-            </Link>
+            <div className="flex flex-col gap-2">
+              <div
+                className="h-1.5 overflow-hidden border border-ink/15 bg-paper-dim"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-label="پیشرفت کارهای امروز"
+              >
+                <div
+                  className="h-full bg-blueprint motion-reduce:transition-none"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <Link
+                href="/tasks"
+                className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blueprint"
+              >
+                همه کارها
+              </Link>
+            </div>
           }
         />
       </DashboardKpiGrid>
@@ -80,10 +103,14 @@ export function TasksOverview({ overview }: Props) {
                     {task.title}
                   </span>
                   <span
-                    className="mt-0.5 block text-xs text-ink-soft"
-                    data-latin-nums="true"
+                    className={cn(
+                      "mt-0.5 inline-block border px-1.5 py-0.5 text-[10px]",
+                      task.dueKind === "overdue"
+                        ? "border-signal/40 bg-signal/10 text-signal"
+                        : "border-ink/15 bg-paper-dim text-ink-soft",
+                    )}
                   >
-                    مهلت: {formatPersianDate(task.dueAt)}
+                    {task.dueLabel}
                   </span>
                 </span>
               </Link>
@@ -91,6 +118,15 @@ export function TasksOverview({ overview }: Props) {
           ))}
         </ul>
       )}
+
+      {hasDue && overview.totalDue > overview.items.length ? (
+        <p className="text-xs text-ink-soft" data-latin-nums="true">
+          {overview.items.length} مورد از {overview.totalDue} —{" "}
+          <Link href="/tasks" className="underline underline-offset-4">
+            همه
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

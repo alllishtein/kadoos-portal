@@ -53,6 +53,9 @@ export const PERMISSION_KEYS = [
 
   // Personal tasks (owner-scoped; universal — L1)
   "tasks.self",
+  // Team Tasks (ADR-047) — staff board; not EXTERNAL_USER
+  "tasks.team.read",
+  "tasks.team.assign",
 
   // Audit / search / website / dashboard
   "audit.read",
@@ -137,6 +140,8 @@ export const PERMISSION_CATALOG: PermissionMeta[] = [
   { key: "messenger.manage_dept_rooms", group: "messenger", labelFa: "مدیریت گفتگوی دپارتمان" },
 
   { key: "tasks.self", group: "tasks", labelFa: "کارهای شخصی خود" },
+  { key: "tasks.team.read", group: "tasks", labelFa: "مشاهده کارهای تیمی" },
+  { key: "tasks.team.assign", group: "tasks", labelFa: "ارجاع کار تیمی (سراسر سازمان)" },
 
   { key: "audit.read", group: "platform", labelFa: "مشاهده حسابرسی" },
   { key: "audit.export", group: "platform", labelFa: "خروجی حسابرسی" },

@@ -54,6 +54,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       reminderAt: parseOptionalDate(parsed.data.reminderAt),
       priority: parsed.data.priority,
       recurrence: parsed.data.recurrence,
+      checklistItems: parsed.data.checklistItems,
     });
 
     return NextResponse.json(

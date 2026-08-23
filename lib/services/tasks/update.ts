@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import type { Actor } from "@/lib/services/crm/visibility";
 
+import { replaceTaskChecklist } from "./checklist";
 import { TasksServiceError } from "./errors";
 import { assertTasksAccess } from "./permissions";
 import { getMyTask, type TaskRow, type UpdateTaskData } from "./queries";
@@ -55,17 +56,25 @@ export async function updateTask(
     }
   }
 
-  if (Object.keys(data).length === 0) {
+  const hasChecklist = input.checklistItems !== undefined;
+
+  if (Object.keys(data).length === 0 && !hasChecklist) {
     throw new TasksServiceError("No fields to update", "VALIDATION");
   }
 
-  const result = await prisma.task.updateMany({
-    where: { id: taskId, userId: actor.id },
-    data,
-  });
+  if (Object.keys(data).length > 0) {
+    const result = await prisma.task.updateMany({
+      where: { id: taskId, userId: actor.id },
+      data,
+    });
 
-  if (result.count === 0) {
-    throw new TasksServiceError("Task not found", "NOT_FOUND");
+    if (result.count === 0) {
+      throw new TasksServiceError("Task not found", "NOT_FOUND");
+    }
+  }
+
+  if (hasChecklist) {
+    return replaceTaskChecklist(actor, taskId, input.checklistItems ?? []);
   }
 
   return getMyTask(actor, taskId);

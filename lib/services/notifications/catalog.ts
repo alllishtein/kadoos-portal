@@ -276,4 +276,43 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventKey, CatalogEntry> =
         },
       },
     },
+    TEAM_TASK_ASSIGNED: entry(
+      "TEAM_TASKS",
+      ["taskTitle", "assigneeName", "href"],
+      "کار تیمی ارجاع شد",
+      "«{{taskTitle}}» به {{assigneeName}} ارجاع شد.\n{{href}}",
+      ["EMAIL"],
+    ),
+    TEAM_TASK_STATUS_CHANGED: entry(
+      "TEAM_TASKS",
+      ["taskTitle", "statusLabel", "href"],
+      "وضعیت کار تیمی تغییر کرد",
+      "«{{taskTitle}}» — {{statusLabel}}\n{{href}}",
+      ["EMAIL"],
+    ),
+    TEAM_TASK_COMMENT_ADDED: entry(
+      "TEAM_TASKS",
+      ["taskTitle", "authorName", "bodyPreview", "href"],
+      "شرح جدید روی کار تیمی",
+      "{{authorName}} روی «{{taskTitle}}»: {{bodyPreview}}\n{{href}}",
+      ["EMAIL"],
+    ),
+    TEAM_TASK_REMINDER: {
+      category: "TEAM_TASKS",
+      requiredVars: ["taskTitle", "dueAtLabel", "href"],
+      defaultChannels: ["IN_APP", "EMAIL"],
+      defaults: {
+        IN_APP: {
+          titleTemplate: "یادآور کار تیمی",
+          bodyTemplate:
+            "یادآور: «{{taskTitle}}» — مهلت: {{dueAtLabel}}",
+        },
+        EMAIL: {
+          subject: "یادآور کار تیمی: {{taskTitle}}",
+          titleTemplate: "یادآور کار تیمی",
+          bodyTemplate:
+            "یادآور کار تیمی\n\nعنوان: {{taskTitle}}\nمهلت: {{dueAtLabel}}\n\nمشاهده: {{href}}",
+        },
+      },
+    },
   };

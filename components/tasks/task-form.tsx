@@ -21,6 +21,9 @@ type Props = {
   onSubmit: (values: TaskFormValues) => void | Promise<void>;
   /** Extra actions (e.g. cancel/delete) rendered below the form fields. */
   secondaryActions?: ReactNode;
+  /** Fields above the title (e.g. team assignee). */
+  leadingFields?: ReactNode;
+  readOnly?: boolean;
   className?: string;
 };
 
@@ -32,6 +35,8 @@ export function TaskForm({
   error,
   onSubmit,
   secondaryActions,
+  leadingFields,
+  readOnly = false,
   className,
 }: Props) {
   const titleId = useId();
@@ -44,9 +49,13 @@ export function TaskForm({
   const [recurrence, setRecurrence] = useState<TaskRecurrence>(
     initial.recurrence,
   );
+  const [checklistItems, setChecklistItems] = useState(
+    initial.checklistItems,
+  );
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (readOnly) return;
     await onSubmit({
       title,
       description,
@@ -54,6 +63,9 @@ export function TaskForm({
       reminderAt,
       priority,
       recurrence,
+      checklistItems: checklistItems
+        .map((item) => ({ title: item.title.trim(), isDone: item.isDone }))
+        .filter((item) => item.title.length > 0),
     });
   }
 
@@ -67,6 +79,8 @@ export function TaskForm({
     >
       {error ? <Alert tone="error">{error}</Alert> : null}
 
+      {leadingFields}
+
       <FormField id={`${titleId}-title`} label="عنوان">
         <input
           id={`${titleId}-title`}
@@ -75,7 +89,7 @@ export function TaskForm({
           onChange={(e) => setTitle(e.target.value)}
           required
           maxLength={200}
-          disabled={loading}
+          disabled={loading || readOnly}
           autoComplete="off"
         />
       </FormField>
@@ -87,7 +101,7 @@ export function TaskForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={10_000}
-          disabled={loading}
+          disabled={loading || readOnly}
         />
       </FormField>
 
@@ -99,7 +113,7 @@ export function TaskForm({
             className={inputClass}
             value={dueAt}
             onChange={(e) => setDueAt(e.target.value)}
-            disabled={loading}
+            disabled={loading || readOnly}
           />
         </FormField>
         <FormField id={`${titleId}-reminder`} label="یادآور" hint="اختیاری">
@@ -109,7 +123,7 @@ export function TaskForm({
             className={inputClass}
             value={reminderAt}
             onChange={(e) => setReminderAt(e.target.value)}
-            disabled={loading}
+            disabled={loading || readOnly}
           />
         </FormField>
       </div>
@@ -121,7 +135,7 @@ export function TaskForm({
             className={inputClass}
             value={priority}
             onChange={(e) => setPriority(e.target.value as TaskPriority)}
-            disabled={loading}
+            disabled={loading || readOnly}
           >
             <option value="LOW">پایین</option>
             <option value="NORMAL">عادی</option>
@@ -131,24 +145,88 @@ export function TaskForm({
         <FormField
           id={`${titleId}-recurrence`}
           label="تکرار"
-          hint="تکرار روزانه از M4 اعمال می‌شود"
+          hint="با انجام کار، نوبت بعدی ساخته می‌شود"
         >
           <select
             id={`${titleId}-recurrence`}
             className={inputClass}
             value={recurrence}
             onChange={(e) => setRecurrence(e.target.value as TaskRecurrence)}
-            disabled={loading}
+            disabled={loading || readOnly}
           >
             <option value="NONE">بدون تکرار</option>
             <option value="DAILY">روزانه</option>
+            <option value="WEEKDAYS">روزهای کاری (شنبه–پنجشنبه)</option>
+            <option value="WEEKLY">هفتگی</option>
+            <option value="MONTHLY">ماهانه</option>
           </select>
         </FormField>
       </div>
 
-      <Button type="submit" form={formId} loading={loading} className="sm:hidden">
-        {submitLabel}
-      </Button>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium text-ink">چک‌لیست</p>
+        <p className="text-xs text-ink-soft">اختیاری — حداکثر ۲۰ مورد</p>
+        {checklistItems.map((item, index) => (
+          <div key={`cl-${index}`} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={item.isDone}
+              disabled={loading || readOnly}
+              onChange={(e) => {
+                const next = [...checklistItems];
+                next[index] = { ...item, isDone: e.target.checked };
+                setChecklistItems(next);
+              }}
+              aria-label={`انجام‌شده: ${item.title || "مورد"}`}
+            />
+            <input
+              className={inputClass}
+              value={item.title}
+              maxLength={200}
+              disabled={loading || readOnly}
+              placeholder="مورد چک‌لیست"
+              onChange={(e) => {
+                const next = [...checklistItems];
+                next[index] = { ...item, title: e.target.value };
+                setChecklistItems(next);
+              }}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={loading || readOnly}
+              onClick={() =>
+                setChecklistItems(checklistItems.filter((_, i) => i !== index))
+              }
+            >
+              حذف
+            </Button>
+          </div>
+        ))}
+        {checklistItems.length < 20 ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={loading || readOnly}
+            onClick={() =>
+              setChecklistItems([
+                ...checklistItems,
+                { title: "", isDone: false },
+              ])
+            }
+          >
+            افزودن مورد
+          </Button>
+        ) : null}
+      </div>
+
+      {readOnly ? null : (
+        <Button type="submit" form={formId} loading={loading} className="sm:hidden">
+          {submitLabel}
+        </Button>
+      )}
 
       {secondaryActions}
     </form>

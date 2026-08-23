@@ -4,18 +4,33 @@ import { useMemo, useState } from "react";
 
 import { TaskPriorityBadge } from "@/components/tasks/task-priority-badge";
 import type { TaskDto } from "@/components/tasks/types";
-import { formatPersianDate } from "@/lib/utils/persian-date";
+import { taskDueChip } from "@/lib/utils/task-due-chip";
 import { cn } from "@/lib/utils/cn";
 
 type Props = {
   tasks: TaskDto[];
   highlightId?: string | null;
   completingId?: string | null;
+  snoozingId?: string | null;
+  togglingItemId?: string | null;
   onToggleComplete: (task: TaskDto) => void;
   onOpen: (task: TaskDto) => void;
+  onSnooze: (task: TaskDto, preset: "HOUR" | "TOMORROW") => void;
+  onToggleChecklistItem: (
+    task: TaskDto,
+    itemId: string,
+    isDone: boolean,
+  ) => void;
 };
 
 type SectionKey = "overdue" | "today" | "upcoming" | "noDue" | "done";
+
+const RECURRENCE_LABEL: Record<string, string> = {
+  DAILY: "روزانه",
+  WEEKLY: "هفتگی",
+  MONTHLY: "ماهانه",
+  WEEKDAYS: "روزکاری",
+};
 
 const SECTION_LABEL: Record<SectionKey, string> = {
   overdue: "عقب‌افتاده",
@@ -31,6 +46,29 @@ function startOfLocalDay(d = new Date()) {
 
 function endOfLocalDay(d = new Date()) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+}
+
+function DueChip({ dueAt }: { dueAt: string }) {
+  const chip = taskDueChip(dueAt);
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-1.5">
+      <span
+        className={cn(
+          "inline-block border px-1.5 py-0.5 text-[10px]",
+          chip.kind === "overdue"
+            ? "border-signal/40 bg-signal/10 text-signal"
+            : chip.kind === "today"
+              ? "border-blueprint/30 bg-blueprint/10 text-blueprint"
+              : "border-ink/15 bg-paper-dim text-ink-soft",
+        )}
+      >
+        {chip.label}
+      </span>
+      <span className="text-[11px] text-ink-soft" data-latin-nums="true">
+        {chip.timeLabel}
+      </span>
+    </p>
+  );
 }
 
 function groupTasks(tasks: TaskDto[]) {
@@ -86,8 +124,12 @@ export function TaskList({
   tasks,
   highlightId,
   completingId,
+  snoozingId,
+  togglingItemId,
   onToggleComplete,
   onOpen,
+  onSnooze,
+  onToggleChecklistItem,
 }: Props) {
   const groups = useMemo(() => groupTasks(tasks), [tasks]);
   const [doneOpen, setDoneOpen] = useState(false);
@@ -155,7 +197,7 @@ export function TaskList({
                       id={`task-${task.id}`}
                       className={cn(
                         "flex items-start gap-3 px-3 py-3 transition-colors",
-                        isHighlight && "bg-blueprint/10 ring-1 ring-inset ring-blueprint/40",
+                        isHighlight && "task-highlight-pulse bg-blueprint/10 ring-1 ring-inset ring-blueprint/40",
                         isDone && "bg-paper-dim/40",
                       )}
                     >
@@ -179,37 +221,96 @@ export function TaskList({
                         ) : null}
                       </button>
 
-                      <button
-                        type="button"
-                        className="min-w-0 flex-1 text-start"
-                        onClick={() => onOpen(task)}
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <TaskPriorityBadge priority={task.priority} />
-                          <span
-                            className={cn(
-                              "text-sm font-medium text-ink",
-                              isDone && "text-ink-soft line-through",
-                            )}
-                          >
-                            {task.title}
-                          </span>
-                          {task.status === "CANCELLED" ? (
-                            <span className="text-[10px] text-signal">لغو شده</span>
+                      <div className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          className="w-full text-start"
+                          onClick={() => onOpen(task)}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <TaskPriorityBadge priority={task.priority} />
+                            <span
+                              className={cn(
+                                "text-sm font-medium text-ink",
+                                isDone && "text-ink-soft line-through",
+                              )}
+                            >
+                              {task.title}
+                            </span>
+                            {task.status === "CANCELLED" ? (
+                              <span className="text-[10px] text-signal">لغو شده</span>
+                            ) : null}
+                          </div>
+                          {task.dueAt ? <DueChip dueAt={task.dueAt} /> : null}
+                          {task.recurrence !== "NONE" ? (
+                            <p className="mt-1 text-[11px] text-ink-soft">
+                              تکرار: {RECURRENCE_LABEL[task.recurrence] ?? task.recurrence}
+                            </p>
                           ) : null}
-                        </div>
-                        {task.dueAt ? (
-                          <p
-                            className={cn(
-                              "mt-1 text-xs text-ink-soft",
-                              key === "overdue" && "text-signal",
-                            )}
-                            data-latin-nums="true"
-                          >
-                            مهلت: {formatPersianDate(task.dueAt)}
-                          </p>
+                          {task.checklistItems.length > 0 ? (
+                            <p
+                              className="mt-1 text-[11px] text-ink-soft"
+                              data-latin-nums="true"
+                            >
+                              چک‌لیست:{" "}
+                              {task.checklistItems.filter((item) => item.isDone).length}
+                              /{task.checklistItems.length}
+                            </p>
+                          ) : null}
+                        </button>
+                        {task.checklistItems.length > 0 ? (
+                          <ul className="mt-2 flex flex-col gap-1">
+                            {task.checklistItems.map((item) => (
+                              <li key={item.id}>
+                                <label className="flex items-start gap-2 text-xs text-ink">
+                                  <input
+                                    type="checkbox"
+                                    className="mt-0.5"
+                                    checked={item.isDone}
+                                    disabled={
+                                      isDone || togglingItemId === item.id
+                                    }
+                                    onChange={() =>
+                                      onToggleChecklistItem(
+                                        task,
+                                        item.id,
+                                        !item.isDone,
+                                      )
+                                    }
+                                  />
+                                  <span
+                                    className={cn(
+                                      item.isDone && "text-ink-soft line-through",
+                                    )}
+                                  >
+                                    {item.title}
+                                  </span>
+                                </label>
+                              </li>
+                            ))}
+                          </ul>
                         ) : null}
-                      </button>
+                        {task.status === "PENDING" ? (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              className="text-[11px] text-ink-soft underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
+                              disabled={snoozingId === task.id}
+                              onClick={() => onSnooze(task, "HOUR")}
+                            >
+                              تعویق ۱ ساعت
+                            </button>
+                            <button
+                              type="button"
+                              className="text-[11px] text-ink-soft underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
+                              disabled={snoozingId === task.id}
+                              onClick={() => onSnooze(task, "TOMORROW")}
+                            >
+                              تعویق فردا
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
                     </li>
                   );
                 })}

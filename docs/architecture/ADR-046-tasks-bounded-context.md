@@ -65,16 +65,17 @@ Site-feature intersection always allows `tasks.self` (same pattern as
   pattern). Idempotency via `reminderSentAt` claim.
 - Users opt out through the **existing** preference system only.
 
-### 5. DAILY recurrence
+### 5. Recurrence (DAILY + M7)
 
 - Only `completeTask` spawns; `cancelTask` never spawns.
-- Same transaction: PENDING→DONE, then if `recurrence === DAILY` create one
+- Same transaction: PENDING→DONE, then if `recurrence !== NONE` create one
   child with `parentTaskId`, copied title/description/priority/recurrence/owner,
-  `status=PENDING`, `reminderSentAt=null`.
-- **UTC date-offset:** +1 day via `Date#setUTCDate` (DB stores UTC; Jalali is
-  display-only). If `dueAt` set → `dueAt + 1 UTC day`; if null → child stays
-  undated. If both `reminderAt` and `dueAt` set → preserve ms gap on the new
-  due; if only `reminderAt` → `reminderAt + 1 UTC day`.
+  unchecked checklist copy, `status=PENDING`, `reminderSentAt=null`.
+- Offsets (UTC, Jalali display-only): `DAILY` +1 day; `WEEKLY` +7 days;
+  `MONTHLY` +1 calendar month (clamp to last day); `WEEKDAYS` next
+  Saturday–Thursday (skip Friday UTC).
+- Date rules: if `dueAt` set → shift due; if null → child stays undated; if
+  both reminder and due set → preserve ms gap; reminder-only → shift reminder.
 - Idempotency: complete only when status is PENDING; guarded `updateMany`;
   re-complete DONE → CONFLICT and no second child.
 
@@ -93,10 +94,28 @@ Site-feature intersection always allows `tasks.self` (same pattern as
 ### 7. Non-goals
 
 - Admin/manager visibility or task assignment (use Tickets).
-- Weekly/monthly/custom recurrence beyond DAILY.
-- Subtasks, attachments, SMS reminders.
+- Attachments, SMS reminders.
 - WebSocket realtime sync.
 - Cross-user task aggregates on the dashboard (widget remains per-actor only).
+
+### 8. M7 amendment (2026-08-22)
+
+Owner-only lock is unchanged. Additive product surface:
+
+- Recurrence enum adds `WEEKLY` / `MONTHLY` / `WEEKDAYS` (same spawn-on-complete).
+- `TaskChecklistItem` is personal, accessed only via parent Task ownership.
+- Snooze moves `reminderAt` and clears `reminderSentAt` (`HOUR` / `TOMORROW` /
+  `CUSTOM`). Does not change `dueAt`.
+
+### 9. M8 amendment (2026-08-22)
+
+Owner-only lock is unchanged. No schema.
+
+- Due chips use the actor’s local calendar day; Iran week ends Friday.
+- `reopenTask` is a short undo of `completeTask` (2-minute window), not a
+  general uncomplete. It deletes only the PENDING child spawned by that complete.
+- Dashboard My Day strip is still a composition projection over
+  `getMyDaySnapshot` (Tasks BC owns the query).
 
 ## Consequences
 
@@ -118,6 +137,7 @@ Site-feature intersection always allows `tasks.self` (same pattern as
 
 ## Status
 
-Accepted — **Personal Tasks M1–M6 COMPLETE** (2026-08-09). See
-`docs/tasks-implementation-plan.md`, `docs/tasks-m5-qa-checklist.md`, and
-`docs/tasks-m6-report.md`.
+Accepted — **Personal Tasks M1–M8 COMPLETE** (2026-08-22). See
+`docs/tasks-implementation-plan.md`, `docs/tasks-m5-qa-checklist.md`,
+`docs/tasks-m6-report.md`, `docs/tasks-m7-report.md`, and
+`docs/tasks-m8-report.md`.

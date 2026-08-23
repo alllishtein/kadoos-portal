@@ -69,7 +69,8 @@ Visual identity: engineering **blueprint / technical drawing sheet** (CSS tokens
 | **Search & Global Audit M0–M4** | Hybrid ledger, SUPER_ADMIN feed + CSV export, domain dual-write, gap-domain admin emissions, staff `/profile/activity`, retention ops entrypoint |
 | **Global Search M0–M2** | Federated `GET /api/search`, exact identifier priority, `/search` page, Ctrl/Cmd+K palette (ACL per domain) |
 | **Messenger M1–M6** | Staff department/group/channel chat: receipts, presence, admin rooms, inbox/thread UI, `MESSAGE_RECEIVED` (IN_APP), best-effort CRM dept sync; ADR-038 |
-| **Personal Tasks M1–M6** | Owner-scoped personal to-do (`/tasks`): reminders IN_APP+EMAIL, DAILY recurrence on complete, More/sidebar nav, dashboard today’s-tasks widget; ADR-046 |
+| **Personal Tasks M1–M8** | Owner-scoped personal to-do (`/tasks`): reminders IN_APP+EMAIL, DAILY/WEEKLY/MONTHLY/WEEKDAYS spawn, checklist, snooze, due chips, complete undo, More/sidebar nav, dashboard My Day strip; ADR-046 |
+| **Team Tasks Stage 1–4** | Assigned staff board (`TeamTask`, ADR-047): CEO/dept-manager assign; staff-wide read; comments/files; tabs شخصی \| تیمی on `/tasks`; site feature `team_tasks` gates `/api/team-tasks/**` only |
 | **Profile + Avatar + Password Login** | Self-service `/profile` (name/email/avatar); circular messenger avatars; SUPER_ADMIN-gated password login; ADR-039/040 |
 
 ### Future (not built)

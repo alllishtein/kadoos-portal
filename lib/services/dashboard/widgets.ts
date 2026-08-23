@@ -44,7 +44,7 @@ export const DASHBOARD_WIDGET_DEFINITIONS: Record<
   tasks: {
     id: "tasks",
     title: "کارهای امروز",
-    description: "کارهای شخصی سررسید امروز یا عقب‌افتاده.",
+    description: "عقب‌افتاده، سررسید امروز و پیشرفت روز.",
     href: "/tasks",
     linkLabel: "همه کارها",
   },

@@ -6,6 +6,17 @@ import type { Actor } from "@/lib/services/crm/visibility";
 import { TasksServiceError } from "./errors";
 import { assertTasksAccess } from "./permissions";
 
+export const checklistItemSelect = {
+  id: true,
+  title: true,
+  isDone: true,
+  sortOrder: true,
+} satisfies Prisma.TaskChecklistItemSelect;
+
+export type ChecklistItemRow = Prisma.TaskChecklistItemGetPayload<{
+  select: typeof checklistItemSelect;
+}>;
+
 const taskSelect = {
   id: true,
   userId: true,
@@ -21,6 +32,10 @@ const taskSelect = {
   parentTaskId: true,
   createdAt: true,
   updatedAt: true,
+  checklistItems: {
+    orderBy: { sortOrder: "asc" as const },
+    select: checklistItemSelect,
+  },
 } satisfies Prisma.TaskSelect;
 
 export type TaskRow = Prisma.TaskGetPayload<{ select: typeof taskSelect }>;
@@ -119,6 +134,72 @@ export async function listDueTodayOrOverdue(
   return { items: result.items, total: result.total };
 }
 
+function startOfLocalDay(d = new Date()): Date {
+  const value = new Date(d);
+  value.setHours(0, 0, 0, 0);
+  return value;
+}
+
+export type MyDaySnapshot = {
+  overdueCount: number;
+  todayPendingCount: number;
+  completedTodayCount: number;
+  items: TaskRow[];
+  totalDue: number;
+};
+
+/**
+ * Owner-scoped My Day counts + the same due-today/overdue list as the widget.
+ */
+export async function getMyDaySnapshot(
+  actor: Actor,
+  limit = 5,
+  now = new Date(),
+): Promise<MyDaySnapshot> {
+  await assertTasksAccess(actor);
+  const start = startOfLocalDay(now);
+  const end = endOfLocalDay(now);
+
+  const [overdueCount, todayPendingCount, completedTodayCount, dueList] =
+    await Promise.all([
+      prisma.task.count({
+        where: {
+          userId: actor.id,
+          status: "PENDING",
+          dueAt: { lt: start },
+        },
+      }),
+      prisma.task.count({
+        where: {
+          userId: actor.id,
+          status: "PENDING",
+          dueAt: { gte: start, lte: end },
+        },
+      }),
+      prisma.task.count({
+        where: {
+          userId: actor.id,
+          status: "DONE",
+          completedAt: { gte: start, lte: end },
+        },
+      }),
+      listDueTodayOrOverdue(actor, limit, now),
+    ]);
+
+  return {
+    overdueCount,
+    todayPendingCount,
+    completedTodayCount,
+    items: dueList.items,
+    totalDue: dueList.total,
+  };
+}
+
+export type ChecklistItemInput = {
+  title: string;
+  isDone?: boolean;
+};
+
 export type CreateTaskData = {
   title: string;
   description?: string | null;
@@ -126,6 +207,7 @@ export type CreateTaskData = {
   reminderAt?: Date | null;
   priority?: TaskPriority;
   recurrence?: TaskRecurrence;
+  checklistItems?: ChecklistItemInput[];
 };
 
 export type UpdateTaskData = {
@@ -136,4 +218,7 @@ export type UpdateTaskData = {
   priority?: TaskPriority;
   recurrence?: TaskRecurrence;
   status?: TaskStatus;
+  checklistItems?: ChecklistItemInput[];
 };
+
+export const MAX_CHECKLIST_ITEMS = 20;

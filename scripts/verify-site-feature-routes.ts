@@ -23,6 +23,8 @@ const cases: Array<{ path: string; feature: string | null }> = [
   { path: "/admin/user-guides", feature: null },
   { path: "/dashboard", feature: null },
   { path: "/tasks", feature: null },
+  { path: "/api/team-tasks", feature: "team_tasks" },
+  { path: "/api/team-tasks/abc/files", feature: "team_tasks" },
   { path: "/profile", feature: null },
   { path: "/api/website/newsletter/subscribe", feature: null },
   { path: "/api/health", feature: null },

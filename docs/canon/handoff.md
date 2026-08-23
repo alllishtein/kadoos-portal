@@ -8,9 +8,10 @@
 > `notifications-n4b-implementation-plan.md`,
 > `global-search-implementation-plan.md`,
 > `messenger-implementation-plan.md`,
-> `docs/tasks-implementation-plan.md`.
+> `docs/tasks-implementation-plan.md`,
+> `docs/team-tasks-implementation-plan.md`, ADR-047.
 
-**Last updated:** 2026-08-09  
+**Last updated:** 2026-08-22  
 **Codebase root:** `kadoos-portal/` (repository root)
 
 ---
@@ -31,7 +32,8 @@
 | **Global Search & Discovery** | **M0–M2 COMPLETE** (M3 optional; M4 docs pending) |
 | **Configurable RBAC (ADR-037)** | **COMPLETE (M0–M4)** — verify `scripts/verify-rbac-m2.ts`…`m4.ts` |
 | **Messenger M1–M6** | **COMPLETE** — ADR-038; `docs/features/messenger/messenger-implementation-plan.md` |
-| **Personal Tasks M1–M6** | **COMPLETE** — ADR-046; `docs/tasks-implementation-plan.md` |
+| **Personal Tasks M1–M8** | **COMPLETE** — ADR-046; `docs/tasks-implementation-plan.md` |
+| **Team Tasks Stage 1–4** | **COMPLETE** — ADR-047; `docs/team-tasks-implementation-plan.md` |
 | **Profile + Avatar + Password Login** | **M0–M6 COMPLETE** — ADR-039/040; `docs/features/profile/`, `docs/features/password-login/` |
 | **Website floating ticketing widget** | **M0–M5 COMPLETE** — ADR-041; `docs/features/website-ticketing-widget/` (marketing shell only) |
 | **Docs layout** | **`docs/canon|architecture|features|ops`** — see `docs/README.md` |
@@ -47,10 +49,10 @@ Phase 2 vision; optional RBAC follow-ups.
 
 ---
 
-## Personal Tasks M1–M6 — COMPLETE
+## Personal Tasks M1–M8 — COMPLETE
 
 ```
-lib/services/tasks/                 # create/list/get/update/complete/cancel/delete, notify, reminders, listDueTodayOrOverdue
+lib/services/tasks/                 # create/list/get/update/complete/cancel/delete/reopen, notify, reminders, getMyDaySnapshot
 lib/actions/tasks.ts                # UI server actions + revalidatePath("/tasks") + dashboard cache
 lib/validations/tasks.ts            # Zod create/update/list
 lib/api/tasks.ts                    # HTTP error mapper / requireTasksApiActor
@@ -63,8 +65,10 @@ components/dashboard/tasks-overview.tsx
 scripts/verify-tasks-m1-ownership.ts
 scripts/verify-tasks-m2-reminders.ts
 scripts/verify-tasks-m4-recurrence.ts
+scripts/verify-tasks-m7.ts
+scripts/verify-tasks-m8.ts
 docs/tasks-implementation-plan.md
-docs/tasks-m1-report.md … docs/tasks-m6-report.md
+docs/tasks-m1-report.md … docs/tasks-m8-report.md
 docs/tasks-m5-qa-checklist.md
 docs/architecture/ADR-046-tasks-bounded-context.md
 ```
@@ -73,12 +77,38 @@ M1: additive `Task` + enums + `tasks.self` (all roles incl. EXTERNAL_USER) +
 owner-scoped services/APIs. M2: `TASK_REMINDER` / `TASKS` category + cron
 remind. M3: `/tasks` UI + More/sidebar nav. M4: DAILY spawn on complete
 (UTC +1 day). M5: QA checklist + ADR-046 + canon closeout. M6: dashboard
-today’s-tasks widget (composition from Tasks BC; `tasks.self` gate).
+today’s-tasks widget (composition from Tasks BC; `tasks.self` gate). M7:
+WEEKLY/MONTHLY/WEEKDAYS + checklist + snooze. M8: due chips, highlight undo,
+My Day strip.
 
 **Strictly owner-scoped** — no SUPER_ADMIN cross-user view.
 
 Verification historically: tsc / eslint / build per milestone; ownership and
 recurrence smoke scripts; M5 docs-only; M6 tsc/eslint/build.
+
+---
+
+## Team Tasks Stage 1–4 — COMPLETE
+
+```
+lib/services/team-tasks/            # list/create/update/complete/cancel/files/comments/reminders
+lib/actions/team-tasks.ts           # thin UI actions
+lib/validations/team-tasks.ts
+lib/api/team-tasks.ts
+app/api/team-tasks/**               # staff board APIs
+app/api/cron/tasks/remind/route.ts  # personal + team reminder scan
+components/tasks/tasks-tabs.tsx
+components/tasks/team-tasks-workspace.tsx
+scripts/verify-team-tasks-m1.ts
+scripts/live-verify-team-tasks.ts
+docs/team-tasks-implementation-plan.md
+docs/architecture/ADR-047-team-tasks-bounded-context.md
+```
+
+Staff-only board. `tasks.team.read` / `tasks.team.assign`. Dept scope =
+`Department.managerId`. Does **not** write personal `Task`. Site feature
+`team_tasks` gates `/api/team-tasks/**` only. After deploy: re-seed system
+AppRoles + sync notification templates.
 
 ---
 
@@ -491,7 +521,7 @@ Dashboard M1–M4 requires no migration and is complete.
     best-effort / non-blocking — never fail org mutations on messenger sync
     errors. Do not add SMS/EMAIL channels for chat or WebSocket/SSE transport
     without a new ADR. EXTERNAL_USER stays out of messenger.
-16. Personal Tasks M1–M6 is complete (ADR-046). The module is strictly
+16. Personal Tasks M1–M8 is complete (ADR-046). The module is strictly
     owner-scoped — never add cross-user visibility (including SUPER_ADMIN
     oversight) without a new ADR superseding ADR-046. Do not add SMS task
     reminders or assignment/delegation under this context. The dashboard

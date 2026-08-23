@@ -4,7 +4,7 @@
 > Purpose: lock in **established architectural decisions** so future AI sessions and developers do not casually reverse them.  
 > To change a decision: document a new ADR entry with context, trade-offs, and explicit approval — do not silently refactor away from these patterns.
 
-**Last updated:** 2026-08-09 (ADR-046 Personal Tasks M1–M6; ADR-045 cashflow
+**Last updated:** 2026-08-22 (ADR-047 Team Tasks Stage 1–4; ADR-046 Personal Tasks M1–M8; ADR-045 cashflow
 forecast + check calendar; ADR-044 Ticket SLA; ADR-043 ERP analytics;
 ADR-042 dashboard today’s activity; ADR-041 website floating ticketing widget;
 ADR-040 secondary password login; ADR-039 profile/avatar; ADR-038 Messenger;
@@ -802,7 +802,30 @@ projection gated on `tasks.self` (not `dashboard.*`). Reminder delivery
 depends on tasks remind cron + notifications EMAIL dispatch. Re-seed system
 AppRoles after deploy so DB packs include `tasks.self`.
 
-**Status:** Accepted (2026-08-09) — **Tasks M1–M6 COMPLETE**.
+**Status:** Accepted (2026-08-22) — **Tasks M1–M8 COMPLETE**.
+
+---
+
+## ADR-047 — Team Tasks bounded context
+
+**Decision:** Assigned internal work is a **separate** BC under
+`lib/services/team-tasks/` (thin `/api/team-tasks/**`). It does not write
+personal `Task` and does **not** supersede ADR-046. Staff with
+`tasks.team.read` see the board; `EXTERNAL_USER` / collaborating engineers
+do not. Company-wide assign/edit is `tasks.team.assign` (CEO + Super Admin).
+Department scope is `Department.managerId`. Assignee completes/reopens,
+toggles checklist, snoozes, comments, attaches files. Site feature
+`team_tasks` gates team APIs only — `/tasks` stays ungated. Full design:
+`docs/architecture/ADR-047-team-tasks-bounded-context.md`.
+
+**Why:** Managers need assignable to-dos without opening personal lists.
+
+**Implications:** Re-seed system AppRoles and sync notification templates
+after deploy. UI is tabs شخصی | تیمی on `/tasks` (team tab hidden when
+the feature is off, or the actor is an external portal role, or they lack
+`tasks.team.read`).
+
+**Status:** Accepted (2026-08-22) — **Stage 1–4 COMPLETE**.
 
 ---
 

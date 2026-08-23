@@ -312,6 +312,8 @@ enum NotificationCategory {
   MESSENGER
   /// Personal Tasks reminders (M2). Own preference row — not SYSTEM/MESSENGER.
   TASKS
+  /// Team Tasks (ADR-047). Separate preference row from personal TASKS.
+  TEAM_TASKS
 }
 
 enum NotificationEventKey {
@@ -348,6 +350,11 @@ enum NotificationEventKey {
   MESSAGE_RECEIVED
   /// Personal Tasks reminder (M2). Catalog uses TASKS; IN_APP + EMAIL (L2).
   TASK_REMINDER
+  /// Team Tasks (ADR-047). Catalog uses TEAM_TASKS; IN_APP + EMAIL; no SMS.
+  TEAM_TASK_ASSIGNED
+  TEAM_TASK_STATUS_CHANGED
+  TEAM_TASK_COMMENT_ADDED
+  TEAM_TASK_REMINDER
 }
 
 enum PayrollPeriodStatus {
@@ -611,6 +618,10 @@ model User {
   profileFiles              UserProfileFile[]
   profileSoftwareSkills     UserProfileSoftwareSkill[]
   tasks                     Task[]
+  teamTasksCreated          TeamTask[]            @relation("TeamTaskCreatedBy")
+  teamTasksAssigned         TeamTask[]            @relation("TeamTaskAssignee")
+  teamTaskComments          TeamTaskComment[]
+  teamTaskFilesUploaded     TeamTaskFile[]
 
   @@index([role])
   @@index([appRoleId])
@@ -746,6 +757,7 @@ model Department {
   tickets   Ticket[]
   employeeProfiles EmployeeProfile[]
   chatRoom ChatRoom?
+  teamTasks TeamTask[]
 
   @@index([lastAssignedUserId])
   @@index([managerId])
@@ -2323,6 +2335,10 @@ enum TaskPriority {
 enum TaskRecurrence {
   NONE
   DAILY
+  WEEKLY
+  MONTHLY
+  /// Saturday–Thursday (skip Friday UTC) — Iran construction work week.
+  WEEKDAYS
 }
 
 model Task {
@@ -2341,12 +2357,107 @@ model Task {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  user     User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  parent   Task? @relation("TaskRecurrenceChain", fields: [parentTaskId], references: [id], onDelete: SetNull)
-  children Task[] @relation("TaskRecurrenceChain")
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent          Task?                @relation("TaskRecurrenceChain", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  children        Task[]               @relation("TaskRecurrenceChain")
+  checklistItems  TaskChecklistItem[]
 
   @@index([userId, status])
   @@index([userId, dueAt])
   @@index([reminderAt])
   @@index([parentTaskId])
+}
+
+/// Personal checklist rows under a Task. Access is always via parent Task ownership.
+model TaskChecklistItem {
+  id        String   @id @default(cuid())
+  taskId    String
+  title     String
+  isDone    Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, sortOrder])
+}
+
+/// Assigned internal work (ADR-047). Separate from owner-scoped personal Task.
+model TeamTask {
+  id             String         @id @default(cuid())
+  title          String
+  description    String?        @db.Text
+  dueAt          DateTime?
+  reminderAt     DateTime?
+  reminderSentAt DateTime?
+  priority       TaskPriority   @default(NORMAL)
+  status         TaskStatus     @default(PENDING)
+  recurrence     TaskRecurrence @default(NONE)
+  completedAt    DateTime?
+  parentTaskId   String?
+  createdById    String
+  assigneeId     String
+  departmentId   String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  createdBy       User                   @relation("TeamTaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  assignee        User                   @relation("TeamTaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  department      Department?            @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  parent          TeamTask?              @relation("TeamTaskRecurrenceChain", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  children        TeamTask[]             @relation("TeamTaskRecurrenceChain")
+  checklistItems  TeamTaskChecklistItem[]
+  comments        TeamTaskComment[]
+  files           TeamTaskFile[]
+
+  @@index([assigneeId, status])
+  @@index([createdById, status])
+  @@index([departmentId])
+  @@index([dueAt])
+  @@index([reminderAt])
+  @@index([parentTaskId])
+}
+
+model TeamTaskChecklistItem {
+  id        String   @id @default(cuid())
+  taskId    String
+  title     String
+  isDone    Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task TeamTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, sortOrder])
+}
+
+model TeamTaskComment {
+  id        String   @id @default(cuid())
+  taskId    String
+  authorId  String
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  task   TeamTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+}
+
+model TeamTaskFile {
+  id           String   @id @default(cuid())
+  taskId       String
+  path         String
+  fileName     String
+  mimeType     String?
+  sizeBytes    Int
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  task       TeamTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  uploadedBy User     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
 }

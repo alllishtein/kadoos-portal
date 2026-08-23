@@ -15,6 +15,9 @@ import {
   completeTaskAction,
   createTaskAction,
   deleteTaskAction,
+  reopenTaskAction,
+  snoozeTaskAction,
+  toggleTaskChecklistItemAction,
   updateTaskAction,
 } from "@/lib/actions/tasks";
 import {
@@ -39,6 +42,7 @@ const emptyForm: TaskFormValues = {
   reminderAt: "",
   priority: "NORMAL",
   recurrence: "NONE",
+  checklistItems: [],
 };
 
 function taskToForm(task: TaskDto): TaskFormValues {
@@ -49,6 +53,10 @@ function taskToForm(task: TaskDto): TaskFormValues {
     reminderAt: isoToLocalDateTime(task.reminderAt),
     priority: task.priority,
     recurrence: task.recurrence,
+    checklistItems: task.checklistItems.map((item) => ({
+      title: item.title,
+      isDone: item.isDone,
+    })),
   };
 }
 
@@ -60,6 +68,9 @@ function formToPayload(values: TaskFormValues) {
     reminderAt: localDateTimeToIso(values.reminderAt),
     priority: values.priority,
     recurrence: values.recurrence,
+    checklistItems: values.checklistItems
+      .map((item) => ({ title: item.title.trim(), isDone: item.isDone }))
+      .filter((item) => item.title.length > 0),
   };
 }
 
@@ -72,8 +83,16 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [completingId, setCompletingId] = useState<string | null>(null);
+  const [snoozingId, setSnoozingId] = useState<string | null>(null);
+  const [togglingItemId, setTogglingItemId] = useState<string | null>(null);
+  const [customSnoozeAt, setCustomSnoozeAt] = useState("");
   const [highlightCleared, setHighlightCleared] = useState(false);
   const [highlightBaseline, setHighlightBaseline] = useState(highlightId ?? null);
+  const [undoComplete, setUndoComplete] = useState<{
+    taskId: string;
+    title: string;
+  } | null>(null);
+  const [undoing, setUndoing] = useState(false);
   const [confirm, setConfirm] = useState<
     | { kind: "closed" }
     | { kind: "cancel"; task: TaskDto }
@@ -97,10 +116,22 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
   useEffect(() => {
     if (!highlightId) return;
     const el = document.getElementById(`task-${highlightId}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    el?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "center",
+    });
     const t = window.setTimeout(() => setHighlightCleared(true), 3200);
     return () => window.clearTimeout(t);
   }, [highlightId]);
+
+  useEffect(() => {
+    if (!undoComplete) return;
+    const t = window.setTimeout(() => setUndoComplete(null), 8000);
+    return () => window.clearTimeout(t);
+  }, [undoComplete]);
 
   function closeDialog() {
     if (saving) return;
@@ -134,6 +165,86 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
       setFormError(result.message);
       return;
     }
+    setUndoComplete({ taskId: task.id, title: task.title });
+    startTransition(() => router.refresh());
+  }
+
+  async function onUndoComplete() {
+    if (!undoComplete || undoing) return;
+    setUndoing(true);
+    const result = await reopenTaskAction(undoComplete.taskId);
+    setUndoing(false);
+    if (!result.ok) {
+      setFormError(result.message);
+      setUndoComplete(null);
+      return;
+    }
+    setUndoComplete(null);
+    startTransition(() => router.refresh());
+  }
+
+  async function onSnooze(task: TaskDto, preset: "HOUR" | "TOMORROW") {
+    if (task.status !== "PENDING" || snoozingId) return;
+    setSnoozingId(task.id);
+    const result = await snoozeTaskAction(task.id, { preset });
+    setSnoozingId(null);
+    if (!result.ok) {
+      setFormError(result.message);
+      return;
+    }
+    startTransition(() => router.refresh());
+  }
+
+  async function onToggleChecklistItem(
+    task: TaskDto,
+    itemId: string,
+    isDone: boolean,
+  ) {
+    if (task.status !== "PENDING") return;
+    setTogglingItemId(itemId);
+    const snapshot = tasks;
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === task.id
+          ? {
+              ...t,
+              checklistItems: t.checklistItems.map((item) =>
+                item.id === itemId ? { ...item, isDone } : item,
+              ),
+            }
+          : t,
+      ),
+    );
+    const result = await toggleTaskChecklistItemAction(task.id, itemId, {
+      isDone,
+    });
+    setTogglingItemId(null);
+    if (!result.ok) {
+      setTasks(snapshot);
+      setFormError(result.message);
+      return;
+    }
+    startTransition(() => router.refresh());
+  }
+
+  async function onCustomSnooze() {
+    if (dialog.kind !== "edit" || dialog.task.status !== "PENDING") return;
+    const iso = localDateTimeToIso(customSnoozeAt);
+    if (!iso) {
+      setFormError("زمان تعویق یادآور را وارد کنید.");
+      return;
+    }
+    setSnoozingId(dialog.task.id);
+    const result = await snoozeTaskAction(dialog.task.id, {
+      preset: "CUSTOM",
+      reminderAt: iso,
+    });
+    setSnoozingId(null);
+    if (!result.ok) {
+      setFormError(result.message);
+      return;
+    }
+    setCustomSnoozeAt("");
     startTransition(() => router.refresh());
   }
 
@@ -185,6 +296,23 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
         <Alert tone="error">{formError}</Alert>
       ) : null}
 
+      {undoComplete ? (
+        <Alert tone="success" title="کار انجام شد">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="min-w-0 truncate">{undoComplete.title}</span>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={undoing}
+              onClick={() => void onUndoComplete()}
+            >
+              بازگردانی
+            </Button>
+          </div>
+        </Alert>
+      ) : null}
+
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <TaskQuickAdd className="min-w-0 flex-1" onCreated={onQuickCreated} />
         <Button
@@ -205,8 +333,13 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
         highlightId={activeHighlight}
         completingId={completingId}
         onToggleComplete={onToggleComplete}
+        snoozingId={snoozingId}
+        togglingItemId={togglingItemId}
+        onSnooze={onSnooze}
+        onToggleChecklistItem={onToggleChecklistItem}
         onOpen={(task) => {
           setFormError(undefined);
+          setCustomSnoozeAt(isoToLocalDateTime(task.reminderAt));
           setDialog({ kind: "edit", task });
         }}
       />
@@ -264,7 +397,29 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
             onSubmit={onFormSubmit}
             secondaryActions={
               editing && editing.status === "PENDING" ? (
-                <div className="flex flex-wrap gap-2 border-t border-ink/10 pt-3">
+                <div className="flex flex-col gap-3 border-t border-ink/10 pt-3">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="flex min-w-40 flex-1 flex-col gap-1 text-xs text-ink-soft">
+                      تعویق یادآور به زمان دلخواه
+                      <input
+                        type="datetime-local"
+                        className="border border-ink/25 bg-paper px-3 py-2 text-sm text-ink"
+                        value={customSnoozeAt}
+                        onChange={(e) => setCustomSnoozeAt(e.target.value)}
+                        disabled={snoozingId === editing.id}
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={snoozingId === editing.id}
+                      onClick={() => void onCustomSnooze()}
+                    >
+                      تعویق
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
                     variant="ghost"
@@ -283,6 +438,7 @@ export function TasksWorkspace({ initialTasks, highlightId }: Props) {
                   >
                     حذف
                   </Button>
+                  </div>
                 </div>
               ) : editing ? (
                 <div className="border-t border-ink/10 pt-3">

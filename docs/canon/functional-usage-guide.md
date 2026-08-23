@@ -10,7 +10,7 @@
 | **Version** | **1.0.0** |
 | **Language of the product** | Persian (fa-IR), right-to-left |
 | **Audience** | New employees, managers, trainers, product owners |
-| **Last updated** | 2026-07-18 |
+| **Last updated** | 2026-08-22 |
 
 ---
 
@@ -789,6 +789,54 @@ Treat retention as rare and approved.
 **Potential mistakes**  
 Expecting audit export to include raw sensitive payloads.  
 Confusing module timelines with the global audit ledger.
+
+---
+
+### 3.13 Personal tasks and team tasks (`/tasks`)
+
+**Purpose**  
+Personal to-dos stay private. Team tasks are work a manager assigns to staff
+so the office can see the board without opening anyone’s personal list.
+
+**Who uses it**  
+Every signed-in person can use **شخصی**. **تیمی** is for internal staff only
+(not external / collaborating-engineer portal roles). CEO and Super Admin
+can assign company-wide. A department head can assign only people in the
+department they manage (`Department.managerId`).
+
+**Permissions**  
+Personal: `tasks.self` (everyone). Team read: `tasks.team.read`. Company-wide
+assign: `tasks.team.assign`. The site flag **کارهای تیمی** (`team_tasks`)
+turns the team APIs off; the personal tab on `/tasks` stays available.
+
+**Typical workflow**
+
+1. Open **کارها** (`/tasks`).  
+2. **شخصی** — create your own item, due/reminder, checklist, snooze, complete.  
+3. **تیمی** — a manager assigns title, assignee, due, recurrence.  
+4. The assignee marks done, comments, or attaches a file. Other staff can
+   read the card but cannot edit fields.  
+5. Only a manager (or the creator / company-wide assigner) can cancel,
+   reassign, or delete.
+
+**Common scenarios**
+
+- CEO assigns a weekly follow-up to an inspector.  
+- Department head edits a CEO-assigned item that sits in their department.  
+- An accountant opens the team tab to see what others are carrying (read-only
+  unless they are the assignee or a manager of that work).
+
+**Expected outputs**  
+In-app + email notifications for assign, status, comment, and reminder.
+No SMS. Recurring team work keeps the same assignee.
+
+**Potential mistakes**
+
+- Expecting Super Admin to see someone else’s **personal** list — that stays
+  private.  
+- Expecting the assignee to cancel or retitle a team task — they cannot.  
+- Turning off `team_tasks` and thinking `/tasks` disappeared — only the team
+  tab/API go away.
 
 ---
 

@@ -30,6 +30,7 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 | Feature | Entry |
 |---------|-------|
 | Personal Tasks | [tasks-implementation-plan.md](tasks-implementation-plan.md) · ADR-046 · [tasks-m5-qa-checklist.md](tasks-m5-qa-checklist.md) · [tasks-m6-report.md](tasks-m6-report.md) |
+| Team Tasks | [team-tasks-implementation-plan.md](team-tasks-implementation-plan.md) · [ADR-047](architecture/ADR-047-team-tasks-bounded-context.md) |
 | Profile + avatar | [features/profile/](features/profile/) |
 | Password login (secondary) | [features/password-login/](features/password-login/) |
 | Messenger | [features/messenger/](features/messenger/) |
@@ -49,6 +50,7 @@ Docs are grouped so living canon, ADRs, feature plans, and ops guides stay disti
 ## Ops
 
 - [local-dev-site-features.md](ops/local-dev-site-features.md) — local `finance`/`payroll` SiteFeatureFlag prerequisites
+- [local-dev-turbopack-first-compile.md](ops/local-dev-turbopack-first-compile.md) — first-compile vs `fetch` headers timeout (not a product bug)
 - [incident-pwa-manifest-sw-auth-redirect.md](ops/incident-pwa-manifest-sw-auth-redirect.md) — PWA manifest/SW redirected to login
 - [production-build-run-finglish.md](ops/production-build-run-finglish.md)
 - [production-docker-deploy-finglish.md](ops/production-docker-deploy-finglish.md)

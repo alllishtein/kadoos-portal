@@ -48,6 +48,7 @@ export const SITE_FEATURE_PATH_PREFIXES: ReadonlyArray<{
   { prefix: "/notifications", feature: "notifications" },
   { prefix: "/api/admin/notifications", feature: "notifications" },
   { prefix: "/api/notifications", feature: "notifications" },
+  { prefix: "/api/team-tasks", feature: "team_tasks" },
 ];
 
 function pathMatchesPrefix(pathname: string, prefix: string): boolean {

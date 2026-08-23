@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { dispatchDueTaskReminders } from "@/lib/services/tasks/reminders";
+import { dispatchDueTeamTaskReminders } from "@/lib/services/team-tasks/reminders";
 
 /** Same CRON_SECRET bearer check as notifications/dispatch and tickets/sla-sweep. */
 function verifyCronSecret(request: Request): boolean {
@@ -32,10 +33,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "VALIDATION" }, { status: 400 });
     }
 
-    const stats = await dispatchDueTaskReminders({
+    const personal = await dispatchDueTaskReminders({
       batchSize: parsed.data.batchSize,
     });
-    return NextResponse.json(stats);
+    const team = await dispatchDueTeamTaskReminders({
+      batchSize: parsed.data.batchSize,
+    });
+    return NextResponse.json({ ...personal, team });
   } catch (error) {
     console.error("[cron.tasks.remind]", error);
     return NextResponse.json({ error: "INTERNAL" }, { status: 500 });

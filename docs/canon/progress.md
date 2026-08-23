@@ -40,6 +40,10 @@
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph6: COMPLETE** (2026-08-05) — high-risk `window.confirm` → `ConfirmDialog`; see `docs/mobile-ux-implementation-plan.md`
 > **Mobile UX Ph7: COMPLETE** (2026-08-05) — table→card for payroll runs / ops missions+visits / user admin; see `docs/mobile-ux-implementation-plan.md`
+> **Team Tasks Stage 1–4 (2026-08-22):** ADR-047 COMPLETE — assigned staff board beside personal Tasks; tabs شخصی | تیمی; `scripts/live-verify-team-tasks.ts` passed. Local-dev compile note (not this feature): `docs/ops/local-dev-turbopack-first-compile.md`.
+> **Team Tasks Stage 1 (2026-08-22):** ADR-047 backend — `TeamTask` + `/api/team-tasks/**`, staff board, CEO/dept-manager assign, site feature `team_tasks`. Verify: `npx tsx scripts/verify-team-tasks-m1.ts`.
+> **Personal Tasks M8 (2026-08-22):** due chips (امروز/فردا/این هفته), reminder highlight pulse + 8s complete undo, dashboard My Day strip (overdue vs today + progress). Verify: `npx tsx scripts/verify-tasks-m8.ts`.
+> **Personal Tasks M7 (2026-08-22):** WEEKLY/MONTHLY/WEEKDAYS spawn-on-complete, personal checklist (max 20), snooze reminder (`HOUR`/`TOMORROW`/`CUSTOM`). Owner-only lock unchanged. Verify: `npx tsx scripts/verify-tasks-m7.ts`.
 > **Personal Tasks M1–M6: COMPLETE** (2026-08-09) — ADR-046; `/tasks` + reminders + DAILY + dashboard today’s-tasks widget; see `docs/tasks-implementation-plan.md`
 
 > **OPS INCIDENT (separate from SLA):** Host cron may have been blocked by
@@ -69,7 +73,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Website SEO Hardening M0–M5**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M6** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Website SEO Hardening M0–M5**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M8**, **Team Tasks Stage 1–4 (ADR-047)** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 
@@ -100,7 +104,7 @@
 | Global Search | **M0–M2 complete**: federated API, exact identifier priority, `/search`, Ctrl/Cmd+K palette |
 | Notifications N4b | **COMPLETE (M1–M4)**: observability, ops, optional IPPanel/Faraz + fallback |
 | Notifications email transport | Self-hosted VPS SMTP ready (ADR-021 generic nodemailer); see `docs/ops/self-hosted-smtp-setup.md` |
-| Personal Tasks | **M1–M6 COMPLETE** (ADR-046): owner-scoped `/tasks`, reminders, DAILY recurrence, dashboard today’s-tasks widget |
+| Personal Tasks | **M1–M8 COMPLETE** (ADR-046): owner-scoped `/tasks`, reminders, recurrence, checklist, snooze, due chips, complete undo, dashboard My Day strip |
 
 ### Production readiness pass (2026-07-18)
 
@@ -132,9 +136,9 @@
 
 ## ✅ Completed
 
-### Personal Tasks M1–M6 — COMPLETE
+### Personal Tasks M1–M8 — COMPLETE
 **STATUS: COMPLETE · CODE WRITTEN: YES**  
-**Plan:** `docs/tasks-implementation-plan.md` · **ADR:** ADR-046 · **QA:** `docs/tasks-m5-qa-checklist.md` · **M6:** `docs/tasks-m6-report.md`
+**Plan:** `docs/tasks-implementation-plan.md` · **ADR:** ADR-046 · **QA:** `docs/tasks-m5-qa-checklist.md` · **M6:** `docs/tasks-m6-report.md` · **M7:** `docs/tasks-m7-report.md` · **M8:** `docs/tasks-m8-report.md`
 
 | Milestone | Scope | Status |
 |-----------|-------|--------|
@@ -144,11 +148,13 @@
 | M4 | DAILY recurrence on complete | ✅ |
 | M5 | QA checklist + ADR-046 + canon closeout | ✅ |
 | M6 | Dashboard today’s-tasks widget (`tasks.self`, composition-only) | ✅ |
+| M7 | WEEKLY/MONTHLY/WEEKDAYS + checklist + snooze | ✅ |
+| M8 | Due chips + highlight undo + My Day strip | ✅ |
 
 Personal Tasks is fully complete under ADR-046. Do not add cross-user
 visibility without a superseding ADR.
 
-Reports: `docs/tasks-m1-report.md` … `docs/tasks-m6-report.md`.
+Reports: `docs/tasks-m1-report.md` … `docs/tasks-m8-report.md`.
 
 ---
 

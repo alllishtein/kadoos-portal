@@ -4,6 +4,13 @@ import type {
   TaskStatus,
 } from "@prisma/client";
 
+export type ChecklistItemDto = {
+  id: string;
+  title: string;
+  isDone: boolean;
+  sortOrder: number;
+};
+
 /** Client-safe task DTO (ISO date strings). */
 export type TaskDto = {
   id: string;
@@ -20,6 +27,7 @@ export type TaskDto = {
   parentTaskId: string | null;
   createdAt: string;
   updatedAt: string;
+  checklistItems: ChecklistItemDto[];
 };
 
 export type TaskFormValues = {
@@ -29,4 +37,5 @@ export type TaskFormValues = {
   reminderAt: string;
   priority: TaskPriority;
   recurrence: TaskRecurrence;
+  checklistItems: Array<{ title: string; isDone: boolean }>;
 };

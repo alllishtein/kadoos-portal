@@ -67,6 +67,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "dashboard.organizations",
     "dashboard.payroll",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_STAFF,
   ],
 
@@ -82,6 +83,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "dashboard.finance",
     "dashboard.payroll",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_STAFF,
   ],
 
@@ -95,6 +97,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "dashboard.finance",
     "dashboard.payroll",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_STAFF,
   ],
 
@@ -109,6 +112,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "dashboard.tickets",
     "dashboard.recruitment",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_STAFF,
   ],
 
@@ -120,6 +124,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "payroll.self",
     "dashboard.tickets",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_DEPT_LEADER,
   ],
 
@@ -132,6 +137,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "search.global",
     "dashboard.operations",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_MANAGE_ROOMS,
   ],
 
@@ -142,6 +148,7 @@ export const LEGACY_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
     "payroll.self",
     "dashboard.operations",
     "tasks.self",
+    "tasks.team.read",
     ...MESSENGER_STAFF,
   ],
 

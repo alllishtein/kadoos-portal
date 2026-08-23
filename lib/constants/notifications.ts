@@ -17,6 +17,7 @@ export const NOTIFICATION_CATEGORY_LABELS_FA: Record<
   PAYROLL: "حقوق و دستمزد",
   MESSENGER: "پیام‌رسان",
   TASKS: "کارهای شخصی",
+  TEAM_TASKS: "کارهای تیمی",
 };
 
 export const NOTIFICATION_CHANNEL_LABELS_FA: Record<
@@ -58,6 +59,10 @@ export const NOTIFICATION_EVENT_LABELS_FA: Record<NotificationEventKey, string> 
     WEBSITE_CONTENT_PUBLISHED: "انتشار محتوای وب‌سایت",
     MESSAGE_RECEIVED: "پیام جدید",
     TASK_REMINDER: "یادآور کار شخصی",
+    TEAM_TASK_ASSIGNED: "ارجاع کار تیمی",
+    TEAM_TASK_STATUS_CHANGED: "تغییر وضعیت کار تیمی",
+    TEAM_TASK_COMMENT_ADDED: "شرح کار تیمی",
+    TEAM_TASK_REMINDER: "یادآور کار تیمی",
   };
 
 export const NOTIFICATION_DELIVERY_STATUS_LABELS_FA: Record<
@@ -90,4 +95,5 @@ export const PREFERENCE_CATEGORIES: NotificationCategory[] = [
   "PAYROLL",
   "MESSENGER",
   "TASKS",
+  "TEAM_TASKS",
 ];

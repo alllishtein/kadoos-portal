@@ -1,11 +1,13 @@
 # Personal Tasks / To-Do Module — Implementation Plan
 
-> **Status:** M1–M6 COMPLETE (2026-08-09) — module fully shipped  
+> **Status:** M1–M6 COMPLETE (2026-08-09) · **M7 COMPLETE (2026-08-22)** —
+> WEEKLY/MONTHLY/WEEKDAYS + checklist + snooze · **M8 COMPLETE (2026-08-22)** —
+> due chips + highlight undo + My Day strip  
 > **Bounded context:** `lib/services/tasks/`  
 > **Companion ADR:** **ADR-046 Accepted** —
 > `docs/architecture/ADR-046-tasks-bounded-context.md`  
 > **QA checklist:** `docs/tasks-m5-qa-checklist.md`  
-> **Reports:** `docs/tasks-m1-report.md` … `docs/tasks-m6-report.md`
+> **Reports:** `docs/tasks-m1-report.md` … `docs/tasks-m8-report.md`
 
 > **ADR numbering note:** Early draft referred to “ADR-039.” That number is
 > already allocated to User Profile & Avatar
@@ -26,7 +28,9 @@ admin or team-management surface. Any authenticated user who holds
 | 2 | Optional reminder date/time | `reminderAt?` + `reminderSentAt?` for send dedupe |
 | 3 | Priority | Enum `TaskPriority`: `LOW` \| `NORMAL` \| `HIGH` (default `NORMAL`) |
 | 4 | Mark DONE / CANCELLED | Enum `TaskStatus`: `PENDING` \| `DONE` \| `CANCELLED`; set `completedAt` when transitioning to `DONE` |
-| 5 | Optional daily recurrence | Enum `TaskRecurrence`: `NONE` \| `DAILY`; completing a `DAILY` task auto-creates next-day occurrence linked via `parentTaskId` |
+| 5 | Recurrence | `NONE` \| `DAILY` \| `WEEKLY` \| `MONTHLY` \| `WEEKDAYS`; complete spawns next occurrence |
+| 6 | Checklist | `TaskChecklistItem` (max 20); spawn copies titles unchecked |
+| 7 | Snooze reminder | `HOUR` / `TOMORROW` / `CUSTOM`; clears `reminderSentAt` |
 
 **Audience (locked):** `tasks.self` is granted to **every authenticated role**,
 including `EXTERNAL_USER`. Tasks is personal productivity, not an ERP admin
@@ -126,8 +130,9 @@ lib/services/tasks/
 | **M4** | DAILY recurrence spawn on complete | **COMPLETE** — `docs/tasks-m4-report.md` |
 | **M5** | Manual QA checklist + ADR-046 + canon closeout | **COMPLETE** — `docs/tasks-m5-qa-checklist.md` |
 | **M6** | Dashboard “today’s tasks” read-only widget | **COMPLETE** — `docs/tasks-m6-report.md` |
+| **M7** | WEEKLY/MONTHLY/WEEKDAYS + checklist + snooze | **COMPLETE** — `scripts/verify-tasks-m7.ts` |
 
-**Personal Tasks module (M1–M6) is fully complete.**
+**Personal Tasks module (M1–M7) is complete.** Owner-only lock (ADR-046) unchanged.
 
 ---
 
@@ -135,8 +140,8 @@ lib/services/tasks/
 
 - Admin / manager visibility into other users’ tasks (including SUPER_ADMIN)
 - Task assignment / delegation (use **Tickets**)
-- Weekly / monthly / custom recurrence beyond `DAILY`
-- Subtasks / checklists / file attachments
+- File attachments
+- Recurrence beyond the shipped enum (`NONE`/`DAILY`/`WEEKLY`/`MONTHLY`/`WEEKDAYS`)
 - SMS for task reminders
 - WebSocket / realtime task sync
 - (Historical) Dashboard today’s-tasks widget was deferred from M1–M5 — **shipped in M6**
@@ -184,12 +189,28 @@ EMAIL delivery still depends on `POST /api/cron/notifications/dispatch`.
 | `docs/tasks-m5-qa-checklist.md` | Operator smoke |
 | `docs/features/messenger/messenger-implementation-plan.md` | Milestone / closeout precedent |
 | `docs/mobile-ux-implementation-plan.md` | Dialog sheet / More capacity |
+| `docs/tasks-m8-report.md` | Due chips, highlight undo, My Day strip |
 | `docs/features/dashboard/dashboard-implementation-plan.md` | M6 widget pattern only |
 | `docs/ops/incident-cron-middleware-auth-bypass.md` | Cron auth gotchas |
+| `docs/team-tasks-implementation-plan.md` | Assigned board (ADR-047) — **not** this BC |
 
 ---
 
-## 13. Next step
+## 13. M8 polish (2026-08-22)
 
-**M1–M6 complete.** Do not silently add cross-user visibility — that requires
+No schema. Owner-only lock unchanged.
+
+| Item | Behavior |
+|------|----------|
+| Due chips | Local calendar day; Iran week ends Friday; labels امروز / فردا / این هفته / عقب‌افتاده |
+| Highlight + undo | Scroll + pulse from `?highlight=`; 8s UI undo; `reopenTask` within 2 minutes |
+| My Day | `getMyDaySnapshot` counts + dashboard progress / «همه کارها» |
+
+Verify: `npx tsx scripts/verify-tasks-m8.ts`.
+
+---
+
+## 14. Next step
+
+**M1–M8 complete.** Do not silently add cross-user visibility — that requires
 a new ADR superseding ADR-046.
