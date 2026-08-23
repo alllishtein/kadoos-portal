@@ -115,6 +115,7 @@ export function WebsitePostsManager({
                 <th className="px-3 py-2 font-medium">عنوان</th>
                 <th className="px-3 py-2 font-medium">اسلاگ</th>
                 <th className="px-3 py-2 font-medium">وضعیت</th>
+                <th className="px-3 py-2 font-medium">برچسب</th>
                 <th className="px-3 py-2 font-medium">ویژه</th>
                 <th className="px-3 py-2 font-medium">عملیات</th>
               </tr>
@@ -131,6 +132,11 @@ export function WebsitePostsManager({
                   </td>
                   <td className="px-3 py-2">
                     <CmsStatusBadge status={item.status} />
+                  </td>
+                  <td className="px-3 py-2 text-ink-soft">
+                    {item.tagTitles.length > 0
+                      ? item.tagTitles.join("، ")
+                      : "—"}
                   </td>
                   <td className="px-3 py-2">{item.featured ? "بله" : "—"}</td>
                   <td className="px-3 py-2">

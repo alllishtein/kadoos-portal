@@ -1,6 +1,7 @@
 # Blog editorial — CMS + Markdown model
 
-> Updated: 2026-08-22  
+> Updated: 2026-08-23  
+> **CMS list:** `/admin/website/blog` shows tag titles (برچسب) for DRAFT/SCHEDULED/PUBLISHED so unpublished rows are not label-blank.  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
 > **Do not** put daily articles in `lib/website/blog-content.ts`.  
 > **Repeatable 20-post SEO batch:** playbook for Claude (no Cursor) is `docs/prompts/blog-seo-batch-claude.md` + `npx tsx scripts/blog-seo-batch.ts`. Cursor skill: `.cursor/skills/blog-seo-batch/SKILL.md`. Default `SCHEDULED` one-per-day; `DRAFT` if the user wants manual «انتشار».  
