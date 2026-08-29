@@ -54,6 +54,17 @@ export const projectDetailSelect = {
       },
     },
   },
+  attachments: {
+    orderBy: { createdAt: "asc" as const },
+    select: {
+      id: true,
+      fileName: true,
+      mimeType: true,
+      sizeBytes: true,
+      createdAt: true,
+      uploadedById: true,
+    },
+  },
 } satisfies Prisma.ProjectSelect;
 
 export async function findProjectById(db: DbClient, id: string) {

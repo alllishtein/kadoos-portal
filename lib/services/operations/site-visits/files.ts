@@ -30,6 +30,8 @@ const EXT_TO_MIME: Record<string, string> = {
   webp: "image/webp",
   doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  mp4: "video/mp4",
+  webm: "video/webm",
 };
 
 export async function uploadSiteVisitFile(

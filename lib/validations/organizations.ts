@@ -222,3 +222,29 @@ export type ProjectCreateInput = z.infer<typeof projectCreateSchema>;
 export type ProjectUpdateInput = z.infer<typeof projectUpdateSchema>;
 export type DepartmentCreateInput = z.infer<typeof departmentCreateSchema>;
 export type DepartmentUpdateInput = z.infer<typeof departmentUpdateSchema>;
+
+/** Project media — same ceiling/types as site-visit report files (Stage 1 ops media). */
+export const PROJECT_MEDIA_ALLOWED_EXTENSIONS = [
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "doc",
+  "docx",
+  "mp4",
+  "webm",
+] as const;
+
+export const PROJECT_MEDIA_ALLOWED_MIMES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "video/mp4",
+  "video/webm",
+]);
+
+export const PROJECT_MEDIA_FILE_MAX_BYTES = 100 * 1024 * 1024;

@@ -12,6 +12,7 @@ import {
   uploadSiteVisitFileAction,
   upsertSiteVisitReportAction,
 } from "@/lib/actions/site-visits";
+import { PrivateMediaGallery } from "@/components/media/private-media-gallery";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +31,7 @@ type Participant = {
 type FileItem = {
   id: string;
   fileName: string;
+  mimeType?: string | null;
 };
 
 type EventItem = {
@@ -200,57 +202,28 @@ export function SiteVisitPanels({
 
       <section className="border border-ink/20 p-4">
         <h2 className="mb-3 font-mono text-[10px] text-ink-soft">{"// FILES"}</h2>
-        <ul className="mb-3 flex flex-col border border-ink/15">
-          {files.map((f) => (
-            <li
-              key={f.id}
-              className="flex items-center justify-between gap-2 border-b border-ink/10 px-3 py-2 text-sm last:border-b-0"
-            >
-              <a
-                href={`/api/admin/site-visits/files/${f.id}`}
-                className="underline-offset-2 hover:underline"
-              >
-                {f.fileName}
-              </a>
-              {!terminal ? (
-                <button
-                  type="button"
-                  className="text-xs text-signal"
-                  disabled={loading}
-                  onClick={() =>
-                    void run(() =>
-                      deleteSiteVisitFileAction(siteVisitId, f.id),
-                    )
-                  }
-                >
-                  حذف
-                </button>
-              ) : null}
-            </li>
-          ))}
-          {files.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-ink-soft">فایلی نیست.</li>
-          ) : null}
-        </ul>
-        {!terminal ? (
-          <input
-            type="file"
-            className="block w-full text-sm"
-            accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-            disabled={loading}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              const form = new FormData();
-              form.set("file", file);
-              void run(() => uploadSiteVisitFileAction(siteVisitId, form));
-              e.target.value = "";
-            }}
-          />
-        ) : null}
-        <p className="mt-1 text-[10px] text-ink-soft">
-          ابتدا گزارش را ذخیره کنید، سپس فایل بارگذاری کنید.
-        </p>
+        <PrivateMediaGallery
+          files={files}
+          canEdit={!terminal}
+          disabled={loading}
+          emptyLabel="فایلی نیست."
+          hint="ابتدا گزارش را ذخیره کنید، سپس عکس/فیلم/سند بارگذاری کنید (حداکثر ۱۰۰ مگابایت)."
+          fileUrl={(fileId, disposition) =>
+            `/api/admin/site-visits/files/${fileId}?disposition=${disposition}`
+          }
+          onUpload={async (file) => {
+            const form = new FormData();
+            form.set("file", file);
+            const result = await uploadSiteVisitFileAction(siteVisitId, form);
+            if (result.ok) router.refresh();
+            return result;
+          }}
+          onDelete={async (fileId) => {
+            const result = await deleteSiteVisitFileAction(siteVisitId, fileId);
+            if (result.ok) router.refresh();
+            return result;
+          }}
+        />
       </section>
 
       <section className="border border-ink/20 p-4">

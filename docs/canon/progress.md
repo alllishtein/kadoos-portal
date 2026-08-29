@@ -37,6 +37,9 @@
 > **Managing Director pack (2026-08-22):** CEO system role is full catalog minus `platform.features` (امکانات سایت stays Super Admin only). Effective modules still intersect SiteFeatureFlag. Re-seed with `npx tsx scripts/seed-system-approles.ts`. System role matrix remains locked in UI (ADR-037).
 > **Blog day 13 (2026-08-22):** 20 new SEO posts `SCHEDULED` one-per-day 2026-09-12–2026-10-01; see day-13 table in blog-editorial-seo.md
 > **Blog publish preserve CMS status (2026-08-29):** `publish-blog-editorial.ts` no longer demotes existing CMS rows on redeploy; `--force-status` opt-in — see `docs/features/website/blog-editorial-seo.md`
+> **Project + visit media Stage 1 (2026-08-29):** `ProjectAttachment` + org file APIs; site-visit report files gain mp4/webm + 100MB + inline download query — UI/preview Stage 2 pending
+> **Project + visit media Stage 2 (2026-08-29):** create-form pending media + detail `ProjectMediaPanel`; visit FILES gallery with image/video preview (`components/media/private-media-gallery.tsx`)
+> **Project + visit media Stage 3 (2026-08-29):** migration applied; `npx tsx scripts/live-verify-project-visit-media.ts` → `PROJECT_VISIT_MEDIA_LIVE_VERIFY_OK` (upload/list/inline/delete + invalid-type reject)
 > **Website SEO Hardening M0–M5: COMPLETE** (2026-08-10) — P0 robots/sitemap public; CX noindex; default OG 1200×630; Service/CreativeWork/Article JSON-LD; Breadcrumb coverage; `scripts/verify-seo-smoke.ts` — see `docs/features/website/seo-hardening-milestones.md`
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`

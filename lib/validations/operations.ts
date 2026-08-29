@@ -176,6 +176,8 @@ export const SITE_VISIT_ALLOWED_EXTENSIONS = [
   "webp",
   "doc",
   "docx",
+  "mp4",
+  "webm",
 ] as const;
 
 export const SITE_VISIT_ALLOWED_MIMES = new Set([
@@ -185,9 +187,12 @@ export const SITE_VISIT_ALLOWED_MIMES = new Set([
   "image/webp",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "video/mp4",
+  "video/webm",
 ]);
 
-export const SITE_VISIT_FILE_MAX_BYTES = 10 * 1024 * 1024;
+/** Images/docs stay small in practice; ceiling raised for short site videos. */
+export const SITE_VISIT_FILE_MAX_BYTES = 100 * 1024 * 1024;
 
 export type CreateMissionInput = z.infer<typeof createMissionSchema>;
 export type UpdateMissionInput = z.infer<typeof updateMissionSchema>;

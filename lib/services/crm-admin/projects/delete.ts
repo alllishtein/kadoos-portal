@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
+import { getStorageProvider } from "@/lib/providers/storage";
 import type { Actor } from "@/lib/services/crm/visibility";
 import { CrmAdminServiceError } from "../errors";
 import { assertCrmAdminAccess } from "../permissions";
+import { listProjectAttachmentPaths } from "./files";
 import {
   countProjectDeleteBlockers,
   findProjectById,
@@ -30,7 +32,9 @@ export async function deleteProject(actor: Actor, id: string) {
     );
   }
 
-  return prisma.$transaction(async (tx) => {
+  const attachmentPaths = await listProjectAttachmentPaths(id);
+
+  const deleted = await prisma.$transaction(async (tx) => {
     await appendGapAuditEvent(tx, {
       module: "CRM_ADMIN",
       eventType: "PROJECT_DELETED",
@@ -41,11 +45,19 @@ export async function deleteProject(actor: Actor, id: string) {
         name: existing.name,
         code: existing.code,
         companyId: existing.companyId,
+        attachmentCount: attachmentPaths.length,
       },
     });
 
-    // ProjectAssignment cascades via schema onDelete.
+    // ProjectAssignment + ProjectAttachment cascade via schema onDelete.
     await tx.project.delete({ where: { id } });
     return { id: existing.id };
   });
+
+  const storage = getStorageProvider();
+  await Promise.all(
+    attachmentPaths.map((p) => storage.delete(p).catch(() => undefined)),
+  );
+
+  return deleted;
 }

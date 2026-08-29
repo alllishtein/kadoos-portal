@@ -1,6 +1,6 @@
 # Daily Operations P5 — Ops Calendar & Operational Reporting
 
-> **Status:** COMPLETE · CODE WRITTEN: YES · **Portal ops 2026-08-29:** visit multi-discipline + visits list counters  
+> **Status:** COMPLETE · CODE WRITTEN: YES · **Portal ops 2026-08-29:** visit multi-discipline + visits list counters · **Visit media (2026-08-29):** report FILES allowlist mp4/webm + 100MB; UI uses `PrivateMediaGallery` with inline image/video preview · live verify `scripts/live-verify-project-visit-media.ts` OK  
 > **Date:** 2026-07-17 (ops delta 2026-08-29)  
 > **Authority:** Full project audit (2026-07-17), `docs/canon/project-spec.md` §3 future “Ops calendar”, prioritization preference (Daily Ops → Dashboard → Notifications → Finance → HR)  
 > **Depends on:** Daily Operations Phases 1–4 COMPLETE (missions, site visits, transitions SSoT, pagination, MIME allowlist, `completedAt`, N3 notifies)  

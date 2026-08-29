@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ProjectAssignmentPanel } from "@/components/organizations/project-assignment-panel";
 import { ProjectForm } from "@/components/organizations/project-form";
 import { ProjectHeader } from "@/components/organizations/project-header";
+import { ProjectMediaPanel } from "@/components/organizations/project-media-panel";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
 import {
@@ -52,6 +53,16 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       </div>
 
       <ProjectHeader project={project} />
+
+      <ProjectMediaPanel
+        projectId={project.id}
+        canEdit={project.isActive && (await hasCrmAdminAccess(actor))}
+        files={project.attachments.map((f) => ({
+          id: f.id,
+          fileName: f.fileName,
+          mimeType: f.mimeType,
+        }))}
+      />
 
       <ProjectAssignmentPanel
         projectId={project.id}

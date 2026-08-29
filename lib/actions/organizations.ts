@@ -22,6 +22,10 @@ import { removeDepartmentOperator } from "@/lib/services/crm-admin/operators/una
 import { createProject } from "@/lib/services/crm-admin/projects/create";
 import { deactivateProject } from "@/lib/services/crm-admin/projects/deactivate";
 import { deleteProject } from "@/lib/services/crm-admin/projects/delete";
+import {
+  removeProjectFile,
+  uploadProjectFile,
+} from "@/lib/services/crm-admin/projects/files";
 import { updateProject } from "@/lib/services/crm-admin/projects/update";
 
 export type OrganizationsActionResult =
@@ -248,6 +252,64 @@ export async function createProjectAction(raw: unknown) {
   }
   if (id) redirect(`/admin/organizations/projects/${id}`);
   return { ok: false as const, code: "INTERNAL", message: FA.INTERNAL };
+}
+
+/** Create without redirect — for create-form media upload then navigate. */
+export async function createProjectReturningIdAction(
+  raw: unknown,
+): Promise<
+  | { ok: true; data: { id: string } }
+  | { ok: false; code: string; message: string }
+> {
+  try {
+    const a = await actor();
+    const row = await createProject(a, raw);
+    revalidateOrganizations({ projectId: row.id });
+    return { ok: true as const, data: { id: row.id } };
+  } catch (error) {
+    return mapError(error) as {
+      ok: false;
+      code: string;
+      message: string;
+    };
+  }
+}
+
+export async function uploadProjectFileAction(
+  projectId: string,
+  formData: FormData,
+) {
+  try {
+    const a = await actor();
+    const file = formData.get("file");
+    if (!(file instanceof File)) {
+      return { ok: false as const, code: "VALIDATION", message: FA.VALIDATION };
+    }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const data = await uploadProjectFile(a, projectId, {
+      fileName: file.name,
+      mimeType: file.type || null,
+      buffer,
+    });
+    revalidateOrganizations({ projectId });
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function deleteProjectFileAction(
+  projectId: string,
+  fileId: string,
+) {
+  try {
+    const a = await actor();
+    const data = await removeProjectFile(a, projectId, fileId);
+    revalidateOrganizations({ projectId });
+    return { ok: true as const, data };
+  } catch (error) {
+    return mapError(error);
+  }
 }
 
 export async function updateProjectAction(id: string, raw: unknown) {

@@ -583,6 +583,7 @@ model User {
   transactions            Transaction[]           @relation("TransactionCreator")
   transactionsVoided      Transaction[]           @relation("TransactionVoidedBy")
   transactionFilesUploaded TransactionFile[]
+  projectAttachmentsUploaded ProjectAttachment[]
   transactionNotes        TransactionNote[]
   transactionEvents       TransactionEvent[]     @relation("TransactionEventActor")
   fieldMissions           FieldMission[]          @relation("FieldMissionCreator")
@@ -805,8 +806,26 @@ model Project {
   assignments  ProjectAssignment[]
   siteVisits   SiteVisit[]
   transactions Transaction[]
+  attachments  ProjectAttachment[]
 
   @@index([companyId])
+}
+
+/// Private project media (photos / videos / docs). Cascades with project hard-delete.
+model ProjectAttachment {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path         String
+  fileName     String
+  mimeType     String?
+  sizeBytes    Int
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([projectId])
+  @@index([uploadedById])
 }
 
 model ProjectAssignment {

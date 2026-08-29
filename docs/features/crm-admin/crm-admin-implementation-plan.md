@@ -1,6 +1,6 @@
 # CRM Admin (Organizations) — Implementation Plan
 
-> **Status:** COMPLETE · M1–M4 SHIPPED · **Portal ops 2026-08-29:** multi-kind companies + project tracking fields  
+> **Status:** COMPLETE · M1–M4 SHIPPED · **Portal ops 2026-08-29:** multi-kind companies + project tracking fields · **Project media Stage 1–2 (2026-08-29):** `ProjectAttachment` + APIs; create-form pending picker + detail `ProjectMediaPanel` with inline image/video preview  
 > **Date:** 2026-07-17 (ops delta 2026-08-29)  
 > **Authority:** Post–Payroll/Ops audit (2026-07-17); `docs/canon/project-spec.md`, `docs/canon/progress.md`, `docs/canon/handoff.md`  
 > **Depends on:** Existing CRM schema (`Company`, `Department`, `DepartmentOperator`, `Project`, `ProjectAssignment`); ticket/ops/finance consumers already live  
@@ -8,6 +8,15 @@
 >
 > **Role lock:** SUPER_ADMIN + HR_MANAGER only (all other roles forbidden).  
 > **Paths:** `lib/services/crm-admin/**`, `/api/admin/organizations/**`
+>
+> ### Project media (Stage 1–2)
+> - Model `ProjectAttachment` (path, fileName, mimeType, sizeBytes, uploadedById); cascades on project hard-delete; storage cleaned in `deleteProject`.
+> - Allowlist: jpg/jpeg/png/webp/pdf/doc/docx/mp4/webm; max **100MB**.
+> - Services: `lib/services/crm-admin/projects/files.ts`
+> - APIs: `POST/GET …/projects/[id]/files`, `DELETE …/projects/[id]/files/[fileId]`, `GET …/projects/files/[fileId]?disposition=inline|attachment`
+> - Actions: `uploadProjectFileAction`, `deleteProjectFileAction`, `createProjectReturningIdAction` (create-then-upload without redirect)
+> - UI: `PendingLocalMediaPicker` on create; `ProjectMediaPanel` + shared `PrivateMediaGallery` on detail (inline preview)
+> - Live verify: `npx tsx scripts/live-verify-project-visit-media.ts` → `PROJECT_VISIT_MEDIA_LIVE_VERIFY_OK`
 
 ---
 

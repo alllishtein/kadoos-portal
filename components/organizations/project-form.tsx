@@ -1,15 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { PendingLocalMediaPicker } from "@/components/media/private-media-gallery";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
-  createProjectAction,
+  createProjectReturningIdAction,
   updateProjectAction,
+  uploadProjectFileAction,
 } from "@/lib/actions/organizations";
 
 type CompanyOption = { id: string; name: string; isActive: boolean };
@@ -52,6 +55,7 @@ function referredAtToDay(value: string | Date | null | undefined): string {
 }
 
 export function ProjectForm({ mode, companies, initial }: Props) {
+  const router = useRouter();
   const activeCompanies = companies.filter((c) => c.isActive);
   const companyOptions =
     mode === "edit" &&
@@ -83,6 +87,7 @@ export function ProjectForm({ mode, companies, initial }: Props) {
     initial?.ownerApplicantName ?? "",
   );
   const [companyId, setCompanyId] = useState(initial?.companyId ?? "");
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
   const [loading, setLoading] = useState(false);
@@ -111,21 +116,42 @@ export function ProjectForm({ mode, companies, initial }: Props) {
       companyId: companyId || null,
     };
 
-    const result =
-      mode === "create"
-        ? await createProjectAction(payload)
-        : await updateProjectAction(initial!.id!, payload);
+    if (mode === "create") {
+      const created = await createProjectReturningIdAction(payload);
+      if (!created.ok) {
+        setError(created.message);
+        setLoading(false);
+        return;
+      }
+      const projectId = created.data.id;
+      for (const file of pendingFiles) {
+        const form = new FormData();
+        form.set("file", file);
+        const uploaded = await uploadProjectFileAction(projectId, form);
+        if (!uploaded.ok) {
+          setError(
+            uploaded.message ??
+              "پروژه ساخته شد ولی بارگذاری رسانه ناقص ماند — از صفحه جزئیات ادامه دهید.",
+          );
+          setLoading(false);
+          router.push(`/admin/organizations/projects/${projectId}`);
+          return;
+        }
+      }
+      router.push(`/admin/organizations/projects/${projectId}`);
+      router.refresh();
+      return;
+    }
 
+    const result = await updateProjectAction(initial!.id!, payload);
     if (result && !result.ok) {
       setError(result.message);
       setLoading(false);
       return;
     }
 
-    if (mode === "edit") {
-      setSuccess("ذخیره شد.");
-      setLoading(false);
-    }
+    setSuccess("ذخیره شد.");
+    setLoading(false);
   }
 
   return (
@@ -226,6 +252,20 @@ export function ProjectForm({ mode, companies, initial }: Props) {
           ))}
         </select>
       </FormField>
+
+      {mode === "create" ? (
+        <div className="border border-ink/15 p-3">
+          <h3 className="mb-2 font-mono text-[10px] text-ink-soft">
+            {"// MEDIA"}
+          </h3>
+          <PendingLocalMediaPicker
+            files={pendingFiles}
+            onChange={setPendingFiles}
+            disabled={loading}
+          />
+        </div>
+      ) : null}
+
       <Button type="submit" disabled={loading}>
         {loading
           ? "در حال ذخیره…"
