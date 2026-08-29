@@ -2,9 +2,15 @@
  * Publish editorial blog Markdown from content/blog/*.md into Website CMS.
  * Live site source of truth = published WebsitePost rows (not blog-content.ts).
  *
+ * On create: applies frontmatter status (DRAFT / SCHEDULED / PUBLISHED).
+ * On update: preserves existing CMS status / publishedAt / scheduledAt so
+ * redeploy does not demote posts that editors published in /admin/website/blog.
+ * Pass --force-status to apply frontmatter status even on update.
+ *
  * Usage:
  *   npx tsx scripts/publish-blog-editorial.ts
  *   npx tsx scripts/publish-blog-editorial.ts content/blog/my-slug.md
+ *   npx tsx scripts/publish-blog-editorial.ts --force-status content/blog/my-slug.md
  *   npm run blog:publish
  */
 
@@ -30,6 +36,14 @@ function slugifyTag(title: string): string {
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9\u0600-\u06FF-]/g, "")
     .slice(0, 80);
+}
+
+function wantsForceStatus(argv: string[]): boolean {
+  return (
+    argv.includes("--force-status") ||
+    process.env.BLOG_FORCE_STATUS === "1" ||
+    process.env.BLOG_FORCE_STATUS === "true"
+  );
 }
 
 async function ensureAuthor(name: string): Promise<string> {
@@ -160,7 +174,10 @@ async function upsertSeo(postId: string, doc: BlogMarkdownDocument) {
   }
 }
 
-async function publishDocument(doc: BlogMarkdownDocument) {
+async function publishDocument(
+  doc: BlogMarkdownDocument,
+  options: { forceStatus: boolean },
+) {
   if (doc.body.length === 0) {
     throw new Error(`Empty body: ${doc.sourcePath}`);
   }
@@ -174,7 +191,12 @@ async function publishDocument(doc: BlogMarkdownDocument) {
 
   const existing = await prisma.websitePost.findUnique({
     where: { kind_slug: { kind: "BLOG", slug: doc.slug } },
-    select: { id: true },
+    select: {
+      id: true,
+      status: true,
+      publishedAt: true,
+      scheduledAt: true,
+    },
   });
 
   const status = doc.status ?? "PUBLISHED";
@@ -185,48 +207,61 @@ async function publishDocument(doc: BlogMarkdownDocument) {
   if (status === "SCHEDULED" && Number.isNaN(scheduledAt?.getTime())) {
     throw new Error(`Invalid scheduledAt/publishDateIso for ${doc.slug}`);
   }
-  const data = {
+
+  const contentFields = {
     title: doc.title,
     summary: doc.summary,
     body: doc.body,
-    status,
-    publishedAt:
-      status === "PUBLISHED" ? new Date(doc.publishDateIso) : null,
-    scheduledAt,
     coverLabel: doc.coverLabel,
     coverMediaId,
     authorId,
     featured: Boolean(doc.featured),
-    locale: "fa",
+    locale: "fa" as const,
   };
+
+  const statusFields = {
+    status,
+    publishedAt:
+      status === "PUBLISHED" ? new Date(doc.publishDateIso) : null,
+    scheduledAt,
+  };
+
+  // Existing row: keep CMS publish state unless --force-status (redeploy-safe).
+  const applyStatusFromMarkdown = !existing || options.forceStatus;
 
   const post = existing
     ? await prisma.websitePost.update({
         where: { id: existing.id },
         data: {
-          ...data,
+          ...contentFields,
+          ...(applyStatusFromMarkdown ? statusFields : {}),
           tags: {
             deleteMany: {},
             create: tagIds.map((tagId) => ({ tagId })),
           },
         },
-        select: { id: true, slug: true },
+        select: { id: true, slug: true, status: true },
       })
     : await prisma.websitePost.create({
         data: {
           kind: "BLOG",
           slug: doc.slug,
-          ...data,
+          ...contentFields,
+          ...statusFields,
           tags: {
             create: tagIds.map((tagId) => ({ tagId })),
           },
         },
-        select: { id: true, slug: true },
+        select: { id: true, slug: true, status: true },
       });
 
   await upsertSeo(post.id, doc);
   await syncRelations(post.id, doc.relatedSlugs);
-  console.log(`Published: /blog/${post.slug} ← ${doc.sourcePath}`);
+  const statusNote =
+    existing && !options.forceStatus
+      ? ` (kept CMS status=${post.status})`
+      : ` (status=${post.status})`;
+  console.log(`Published: /blog/${post.slug} ← ${doc.sourcePath}${statusNote}`);
 }
 
 async function resolveInputFiles(argv: string[]): Promise<string[]> {
@@ -249,6 +284,7 @@ async function resolveInputFiles(argv: string[]): Promise<string[]> {
 }
 
 async function main() {
+  const forceStatus = wantsForceStatus(process.argv);
   const files = await resolveInputFiles(process.argv);
   if (files.length === 0) {
     throw new Error("No Markdown files to publish");
@@ -257,7 +293,7 @@ async function main() {
   for (const file of files) {
     const raw = await readFile(file, "utf8");
     const doc = parseBlogMarkdown(raw, path.relative(process.cwd(), file));
-    await publishDocument(doc);
+    await publishDocument(doc, { forceStatus });
   }
 }
 

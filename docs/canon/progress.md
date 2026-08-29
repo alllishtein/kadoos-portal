@@ -1,8 +1,9 @@
 # Kadoos Portal — Implementation Progress
 
-> Last updated: 2026-08-22  
+> Last updated: 2026-08-29  
 > Repo: `kadoos-portal/`  
 > **Core ERP/CRM: COMPLETE**  
+> **Portal ops fixes (2026-08-29):** argon2 process isolation; Company multi-kind; Project tracking fields; SiteVisit multi-discipline; visits counters; Jalali task datetimes — see ops note `docs/ops/password-argon2-process-isolation.md`; verify `npx tsx scripts/live-verify-portal-ops.ts`  
 > **Ticket email enrich (2026-08-08):** `TICKET_CREATED` EMAIL includes body/priority/dept/creator + absolute portal links; new `TICKET_STAFF_REPLIED` emails requester on staff reply; `kickEmailDispatch` + `scripts/sync-notification-templates.ts` on redeploy seed
 > **Notifications: COMPLETE (N1–N4 + N4b)**  
 > **Self-hosted SMTP (infra readiness, 2026-08-08):** generic `SMTP_*` transport verified/hardened for VPS Postfix (optional auth + `SMTP_REQUIRE_TLS`); ops guide `docs/ops/self-hosted-smtp-setup.md`; manual `scripts/verify-email-smtp.ts` — not a new notification module  
@@ -35,6 +36,7 @@
 > **Site-feature route gate (2026-08-22):** Disabled SiteFeatureFlag now blocks page URL + matching admin APIs for non–super-admin (layout redirect + `requireSessionActor` 403). Map lives in `lib/constants/site-feature-routes.ts`. Website CMS membership no longer bypasses a disabled `website` flag.
 > **Managing Director pack (2026-08-22):** CEO system role is full catalog minus `platform.features` (امکانات سایت stays Super Admin only). Effective modules still intersect SiteFeatureFlag. Re-seed with `npx tsx scripts/seed-system-approles.ts`. System role matrix remains locked in UI (ADR-037).
 > **Blog day 13 (2026-08-22):** 20 new SEO posts `SCHEDULED` one-per-day 2026-09-12–2026-10-01; see day-13 table in blog-editorial-seo.md
+> **Blog publish preserve CMS status (2026-08-29):** `publish-blog-editorial.ts` no longer demotes existing CMS rows on redeploy; `--force-status` opt-in — see `docs/features/website/blog-editorial-seo.md`
 > **Website SEO Hardening M0–M5: COMPLETE** (2026-08-10) — P0 robots/sitemap public; CX noindex; default OG 1200×630; Service/CreativeWork/Article JSON-LD; Breadcrumb coverage; `scripts/verify-seo-smoke.ts` — see `docs/features/website/seo-hardening-milestones.md`
 > **PWA / Add to Home Screen: COMPLETE** (2026-08-05) — manifest + icons + installability-only SW (no business-data caching); see `docs/pwa-implementation-plan.md`
 > **Mobile UX Ph1–Ph5: COMPLETE** (2026-08-05) — PWA polish, bottom nav, table→card, Dialog sheets, mobile search entry; see `docs/mobile-ux-implementation-plan.md`
@@ -73,7 +75,7 @@
 
 | Status | Items |
 |--------|--------|
-| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Website SEO Hardening M0–M5**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M8**, **Team Tasks Stage 1–4 (ADR-047)** |
+| ✅ Completed | Foundation, Auth, Tickets, Recruitment, **Finance Phase 1–2**, **Cashflow Forecast (ADR-045)**, **Daily Ops P1–P5**, Notifications N1–N4, **N4b**, **Payroll P1–P5**, **CRM Admin M1–M4**, **Dashboard M1–M6**, **ERP Analytics (ADR-043)**, **User Admin M1–M3**, **Search & Global Audit M0–M4**, **Global Search M0–M2**, **Website CMS Sprints 6–15**, **Website release audit v1.1**, **Website SEO Hardening M0–M5**, **Storage provider (S3-compatible)**, **Configurable RBAC M0–M4**, **Messenger M1–M6**, **Profile + Avatar + Password Login M0–M6**, **Website floating ticketing widget M0–M5**, **PWA / Add to Home Screen**, **Mobile UX Ph1–Ph7**, **Personal Tasks M1–M8**, **Team Tasks Stage 1–4 (ADR-047)**, **Portal ops fixes 2026-08-29** |
 | 🚧 In Progress | — |
 | ❌ Planned / deferred | **Global Search M3 (optional)–M4**, optional delivery CSV, Future Phase 2 vision, Website accepted debt (privacy/terms copy, author/category CRUD, optional service/project detail slugs — **unchanged by ADR-043**), optional RBAC follow-ups (`appRoleId` NOT NULL, strict role-enum coverage), **post-v1 candidates** (`docs/canon/product-roadmap-v2-candidates.md`) |
 

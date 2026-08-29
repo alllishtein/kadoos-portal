@@ -1,9 +1,10 @@
 # Blog editorial — CMS + Markdown model
 
-> Updated: 2026-08-23  
+> Updated: 2026-08-29  
 > **CMS list:** `/admin/website/blog` shows tag titles (برچسب) for DRAFT/SCHEDULED/PUBLISHED so unpublished rows are not label-blank.  
 > **Live source of truth:** published `WebsitePost` in CMS (not TypeScript).  
 > **Do not** put daily articles in `lib/website/blog-content.ts`.  
+> **Redeploy safety:** `publish-blog-editorial.ts` updates content on existing rows but **does not overwrite** CMS `status` / `publishedAt` / `scheduledAt` unless `--force-status` or `BLOG_FORCE_STATUS=1`. Admin-published posts stay published even when Markdown still says `DRAFT`.  
 > **Repeatable 20-post SEO batch:** playbook for Claude (no Cursor) is `docs/prompts/blog-seo-batch-claude.md` + `npx tsx scripts/blog-seo-batch.ts`. Cursor skill: `.cursor/skills/blog-seo-batch/SKILL.md`. Default `SCHEDULED` one-per-day; `DRAFT` if the user wants manual «انتشار».  
 > **Nav:** وبلاگ is in `WEBSITE_PRIMARY_NAV` (not «بیشتر»). CMS HEADER uses `sortOrder < 10` = primary.  
 > **Platform SEO (meta/OG/JSON-LD/robots):** see [seo-hardening-milestones.md](./seo-hardening-milestones.md) (M0–M5 COMPLETE) — separate from this editorial content program.
@@ -40,9 +41,11 @@ npx tsx scripts/validate-blog-editorial.ts content/blog/<slug>.md
 npx tsx scripts/publish-blog-editorial.ts content/blog/<slug>.md
 ```
 
-Frontmatter `status: SCHEDULED` + `scheduledAt` (defaults to `publishDateIso`) upserts the CMS row as scheduled — not public until due. Host cron `POST /api/cron/website/schedule` (`CRON_SECRET`, every 5 minutes in `deploy/remote-bootstrap.sh`) runs idempotent `processWebsiteSchedule` and flips due posts to `PUBLISHED`. Do not use `status: PUBLISHED` if you want a one-per-day drip.
+Frontmatter `status: SCHEDULED` + `scheduledAt` (defaults to `publishDateIso`) applies on **create** (new slug) — not public until due. Host cron `POST /api/cron/website/schedule` (`CRON_SECRET`, every 5 minutes in `deploy/remote-bootstrap.sh`) runs idempotent `processWebsiteSchedule` and flips due posts to `PUBLISHED`. Do not use `status: PUBLISHED` if you want a one-per-day drip.
 
-Frontmatter `status: DRAFT` upserts the CMS row as پیش‌نویس — visible in `/admin/website/blog` with a manual «انتشار» action, not public and not flipped by the schedule cron. Use DRAFT when the editor will publish on demand.
+Frontmatter `status: DRAFT` applies on **create** — visible in `/admin/website/blog` with a manual «انتشار» action, not public and not flipped by the schedule cron. Use DRAFT when the editor will publish on demand.
+
+**Update behavior:** if the slug already exists in CMS, Markdown republish refreshes title/body/SEO/tags/cover but **keeps** the current CMS status (so admin «انتشار» survives VPS redeploy). To intentionally push frontmatter status onto an existing row, run with `--force-status` (or `BLOG_FORCE_STATUS=1`).
 
 4. Optional polish later in `/admin/website/blog`.
 
