@@ -157,6 +157,7 @@ export async function getOperationsCalendar(
             id: true,
             projectId: true,
             discipline: true,
+            disciplines: true,
             status: true,
             scheduledAt: true,
             project: { select: { name: true } },

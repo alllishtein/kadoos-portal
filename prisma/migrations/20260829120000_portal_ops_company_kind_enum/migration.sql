@@ -1,0 +1,6 @@
+-- Additive CompanyKind values (must commit before use in later migration).
+ALTER TYPE "CompanyKind" ADD VALUE IF NOT EXISTS 'DESIGN_SUPERVISOR';
+ALTER TYPE "CompanyKind" ADD VALUE IF NOT EXISTS 'EXECUTOR';
+ALTER TYPE "CompanyKind" ADD VALUE IF NOT EXISTS 'RETROFIT';
+ALTER TYPE "CompanyKind" ADD VALUE IF NOT EXISTS 'GEOTECHNICAL';
+ALTER TYPE "CompanyKind" ADD VALUE IF NOT EXISTS 'LAB';

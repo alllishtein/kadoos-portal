@@ -18,7 +18,7 @@
 | Who sets first | SUPER_ADMIN set/reset |
 | Self change | Allowed when flag enabled (current + new + confirm) |
 | OTP | Always available; not replaced |
-| Hash | argon2id (preferred) or bcrypt if already in deps |
+| Hash | argon2id via `@node-rs/argon2`; process-isolated (never let native crash kill the portal) — see `docs/ops/password-argon2-process-isolation.md` |
 | Enumeration | Generic failure messages on login |
 
 ## Milestones

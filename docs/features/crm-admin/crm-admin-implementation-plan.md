@@ -1,7 +1,7 @@
 # CRM Admin (Organizations) — Implementation Plan
 
-> **Status:** COMPLETE · M1–M4 SHIPPED · CODE WRITTEN: YES  
-> **Date:** 2026-07-17  
+> **Status:** COMPLETE · M1–M4 SHIPPED · **Portal ops 2026-08-29:** multi-kind companies + project tracking fields  
+> **Date:** 2026-07-17 (ops delta 2026-08-29)  
 > **Authority:** Post–Payroll/Ops audit (2026-07-17); `docs/canon/project-spec.md`, `docs/canon/progress.md`, `docs/canon/handoff.md`  
 > **Depends on:** Existing CRM schema (`Company`, `Department`, `DepartmentOperator`, `Project`, `ProjectAssignment`); ticket/ops/finance consumers already live  
 > **Do not:** User role/admin UI (separate track), Insights charts, Finance CSV, N4b, search/audit, marketing site, ticket workflow changes
@@ -291,6 +291,15 @@ Stop after each milestone for review (same cadence as Payroll/Ops).
 | Migration used? | **YES — additive `Department.isActive` for M4 invariant** |
 | Existing ticket/operations consumers changed? | **NO** |
 | Final readiness | **COMPLETE / READY FOR PRODUCTION SMOKE** |
+
+---
+
+## 12b. Portal ops delta (2026-08-29)
+
+- `Company.kinds CompanyKind[]` multi-select (مشاور، طراح ناظر، مجری، مقاوم‌سازی، ژئوتکنیک، آزمایشگاه); scalar `kind` = primary; legacy `CONTRACTOR` maps to `EXECUTOR`.
+- `Project` additive: `referrerName`, `approvedAreaM2`, `executedAreaM2`, `referredAt`, `ownerApplicantName`; UI labels کد رهگیری / شماره پرونده شهرسازی.
+- Migrations: `20260829120000_portal_ops_company_kind_enum`, `20260829120100_portal_ops_company_project_visit`.
+- Verify: `npx tsx scripts/live-verify-portal-ops.ts`.
 
 ---
 

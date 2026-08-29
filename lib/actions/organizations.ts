@@ -57,7 +57,7 @@ function conflictFa(message: string): string {
     return "نمی‌توان پروژه را به شرکت غیرفعال متصل کرد.";
   }
   if (message.includes("code already exists")) {
-    return "کد پروژه تکراری است.";
+    return "کد رهگیری تکراری است.";
   }
   if (message.includes("Employee already assigned to project")) {
     return "این کارمند از قبل به پروژه تخصیص داده شده است.";

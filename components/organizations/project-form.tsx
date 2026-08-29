@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,6 +20,11 @@ type ProjectValues = {
   code: string | null;
   caseNumber: string | null;
   zone: string | null;
+  referrerName?: string | null;
+  approvedAreaM2?: number | string | null;
+  executedAreaM2?: number | string | null;
+  referredAt?: string | Date | null;
+  ownerApplicantName?: string | null;
   companyId: string | null;
 };
 
@@ -27,6 +33,23 @@ type Props = {
   companies: CompanyOption[];
   initial?: ProjectValues;
 };
+
+function areaToInput(value: number | string | null | undefined): string {
+  if (value == null || value === "") return "";
+  return String(value);
+}
+
+function referredAtToDay(value: string | Date | null | undefined): string {
+  if (value == null || value === "") return "";
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    return typeof value === "string" ? value.slice(0, 10) : "";
+  }
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
 
 export function ProjectForm({ mode, companies, initial }: Props) {
   const activeCompanies = companies.filter((c) => c.isActive);
@@ -44,6 +67,21 @@ export function ProjectForm({ mode, companies, initial }: Props) {
   const [code, setCode] = useState(initial?.code ?? "");
   const [caseNumber, setCaseNumber] = useState(initial?.caseNumber ?? "");
   const [zone, setZone] = useState(initial?.zone ?? "");
+  const [referrerName, setReferrerName] = useState(
+    initial?.referrerName ?? "",
+  );
+  const [approvedAreaM2, setApprovedAreaM2] = useState(
+    areaToInput(initial?.approvedAreaM2),
+  );
+  const [executedAreaM2, setExecutedAreaM2] = useState(
+    areaToInput(initial?.executedAreaM2),
+  );
+  const [referredAt, setReferredAt] = useState(
+    referredAtToDay(initial?.referredAt),
+  );
+  const [ownerApplicantName, setOwnerApplicantName] = useState(
+    initial?.ownerApplicantName ?? "",
+  );
   const [companyId, setCompanyId] = useState(initial?.companyId ?? "");
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
@@ -55,11 +93,21 @@ export function ProjectForm({ mode, companies, initial }: Props) {
     setError(undefined);
     setSuccess(undefined);
 
+    const referredIso =
+      referredAt.trim() === ""
+        ? null
+        : new Date(`${referredAt}T12:00:00`).toISOString();
+
     const payload = {
       name,
       code: code.trim() || null,
       caseNumber: caseNumber.trim() || null,
       zone: zone.trim() || null,
+      referrerName: referrerName.trim() || null,
+      approvedAreaM2: approvedAreaM2.trim() || null,
+      executedAreaM2: executedAreaM2.trim() || null,
+      referredAt: referredIso,
+      ownerApplicantName: ownerApplicantName.trim() || null,
       companyId: companyId || null,
     };
 
@@ -93,7 +141,7 @@ export function ProjectForm({ mode, companies, initial }: Props) {
           maxLength={200}
         />
       </FormField>
-      <FormField id="code" label="کد پروژه">
+      <FormField id="code" label="کد رهگیری">
         <Input
           id="code"
           value={code}
@@ -102,13 +150,56 @@ export function ProjectForm({ mode, companies, initial }: Props) {
           data-latin-nums="true"
         />
       </FormField>
-      <FormField id="caseNumber" label="شماره پرونده">
+      <FormField id="caseNumber" label="شماره پرونده شهرسازی">
         <Input
           id="caseNumber"
           value={caseNumber}
           onChange={(e) => setCaseNumber(e.target.value)}
           maxLength={200}
           data-latin-nums="true"
+        />
+      </FormField>
+      <FormField id="referrerName" label="معرف">
+        <Input
+          id="referrerName"
+          value={referrerName}
+          onChange={(e) => setReferrerName(e.target.value)}
+          maxLength={200}
+        />
+      </FormField>
+      <FormField id="ownerApplicantName" label="نام مالک/متقاضی">
+        <Input
+          id="ownerApplicantName"
+          value={ownerApplicantName}
+          onChange={(e) => setOwnerApplicantName(e.target.value)}
+          maxLength={200}
+        />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id="approvedAreaM2" label="متراژ مصوب">
+          <Input
+            id="approvedAreaM2"
+            value={approvedAreaM2}
+            onChange={(e) => setApprovedAreaM2(e.target.value)}
+            inputMode="decimal"
+            data-latin-nums="true"
+          />
+        </FormField>
+        <FormField id="executedAreaM2" label="متراژ اجرایی">
+          <Input
+            id="executedAreaM2"
+            value={executedAreaM2}
+            onChange={(e) => setExecutedAreaM2(e.target.value)}
+            inputMode="decimal"
+            data-latin-nums="true"
+          />
+        </FormField>
+      </div>
+      <FormField id="referredAt" label="تاریخ ارجاع">
+        <DatePickerInput
+          id="referredAt"
+          value={referredAt}
+          onChange={setReferredAt}
         />
       </FormField>
       <FormField id="zone" label="منطقه / زون">

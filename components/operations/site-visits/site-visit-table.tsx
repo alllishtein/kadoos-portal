@@ -16,6 +16,7 @@ export type SiteVisitRow = {
   id: string;
   status: SiteVisitStatus;
   discipline: VisitDiscipline;
+  disciplines?: VisitDiscipline[];
   scheduledAt: Date | string | null;
   createdAt: Date | string;
   project: { id: string; name: string; code: string | null };
@@ -74,7 +75,10 @@ const columns: ResponsiveTableColumn<SiteVisitRow>[] = [
     id: "discipline",
     header: "رشته",
     cellClassName: "text-ink-soft",
-    cell: (row) => VISIT_DISCIPLINE_LABELS_FA[row.discipline],
+    cell: (row) =>
+      row.disciplines?.length
+        ? row.disciplines.map((d) => VISIT_DISCIPLINE_LABELS_FA[d]).join(" · ")
+        : VISIT_DISCIPLINE_LABELS_FA[row.discipline],
     card: { role: "field", label: "رشته" },
   },
   {

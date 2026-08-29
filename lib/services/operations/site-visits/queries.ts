@@ -31,7 +31,12 @@ export function buildSiteVisitWhere(
       ? { in: scopeProjectIds.filter((id) => id === filters.projectId) }
       : filters.projectId;
   }
-  if (filters.discipline) where.discipline = filters.discipline;
+  if (filters.discipline) {
+    where.OR = [
+      { discipline: filters.discipline },
+      { disciplines: { has: filters.discipline } },
+    ];
+  }
   if (filters.participantId) {
     where.participants = { some: { userId: filters.participantId } };
   }

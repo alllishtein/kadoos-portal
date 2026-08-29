@@ -20,6 +20,7 @@ export async function createCompany(actor: Actor, raw: unknown) {
         name: data.name,
         nameEn: data.nameEn ?? null,
         kind: data.kind,
+        kinds: data.kinds,
         sortOrder: data.sortOrder ?? 0,
         isActive: true,
       },
@@ -32,7 +33,7 @@ export async function createCompany(actor: Actor, raw: unknown) {
       entityType: "Company",
       entityId: company.id,
       actorId: actor.id,
-      metadata: { kind: company.kind, name: company.name },
+      metadata: { kind: company.kind, kinds: company.kinds, name: company.name },
     });
 
     return company;

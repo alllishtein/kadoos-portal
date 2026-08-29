@@ -47,6 +47,7 @@ export async function searchSiteVisits(
       summary: true,
       status: true,
       discipline: true,
+      disciplines: true,
       updatedAt: true,
       project: { select: { name: true, code: true } },
     },
@@ -57,7 +58,12 @@ export async function searchSiteVisits(
   return rows.map((row) => {
     const title =
       snippet(row.summary, 80) ??
-      `${row.project.name} · ${VISIT_DISCIPLINE_LABELS_FA[row.discipline]}`;
+      `${row.project.name} · ${(row.disciplines?.length
+        ? row.disciplines
+        : [row.discipline]
+      )
+        .map((d) => VISIT_DISCIPLINE_LABELS_FA[d])
+        .join(" · ")}`;
     return {
       id: row.id,
       type: "SITE_VISIT" as const,

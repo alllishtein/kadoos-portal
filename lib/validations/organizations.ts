@@ -1,6 +1,11 @@
 import { CompanyKind } from "@prisma/client";
 import { z } from "zod";
 
+import {
+  normalizeCompanyKinds,
+  primaryCompanyKind,
+} from "@/lib/constants/organizations";
+
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess(
     (value) => (value === "" || value == null ? undefined : value),
@@ -15,19 +20,90 @@ const optionalNullableString = z.preprocess(
   z.string().trim().max(200).nullable(),
 );
 
-export const companyCreateSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  nameEn: optionalNullableString,
-  kind: z.nativeEnum(CompanyKind),
-  sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
-});
+const optionalNullableArea = z.preprocess(
+  (value) => {
+    if (value === "" || value == null) return null;
+    if (typeof value === "number") return value;
+    if (typeof value === "string") {
+      const n = Number(value.replace(/,/g, ""));
+      return Number.isFinite(n) ? n : value;
+    }
+    return value;
+  },
+  z.number().nonnegative().max(1_000_000_000).nullable(),
+);
 
-export const companyUpdateSchema = z.object({
-  name: z.string().trim().min(1).max(200).optional(),
-  nameEn: optionalNullableString.optional(),
-  kind: z.nativeEnum(CompanyKind).optional(),
-  sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
-});
+const optionalNullableDateTime = z.preprocess(
+  (value) => {
+    if (value === "" || value == null) return null;
+    return value;
+  },
+  z
+    .string()
+    .datetime()
+    .or(z.string().min(1))
+    .nullable(),
+);
+
+const companyKindsSchema = z
+  .array(z.nativeEnum(CompanyKind))
+  .min(1)
+  .transform((kinds) => normalizeCompanyKinds(kinds))
+  .refine((kinds) => kinds.length > 0, { message: "kinds required" });
+
+export const companyCreateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    nameEn: optionalNullableString,
+    /** @deprecated prefer `kinds` */
+    kind: z.nativeEnum(CompanyKind).optional(),
+    kinds: companyKindsSchema.optional(),
+    sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.kinds?.length && !data.kind) {
+      ctx.addIssue({
+        code: "custom",
+        message: "kinds required",
+        path: ["kinds"],
+      });
+    }
+  })
+  .transform((data) => {
+    const kinds = data.kinds?.length
+      ? data.kinds
+      : normalizeCompanyKinds([data.kind!]);
+    return {
+      name: data.name,
+      nameEn: data.nameEn,
+      kinds,
+      kind: primaryCompanyKind(kinds),
+      sortOrder: data.sortOrder,
+    };
+  });
+
+export const companyUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    nameEn: optionalNullableString.optional(),
+    kind: z.nativeEnum(CompanyKind).optional(),
+    kinds: companyKindsSchema.optional(),
+    sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
+  })
+  .transform((data) => {
+    if (data.kinds?.length) {
+      return {
+        ...data,
+        kinds: data.kinds,
+        kind: primaryCompanyKind(data.kinds),
+      };
+    }
+    if (data.kind) {
+      const kinds = normalizeCompanyKinds([data.kind]);
+      return { ...data, kinds, kind: primaryCompanyKind(kinds) };
+    }
+    return data;
+  });
 
 export const companyListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -42,6 +118,11 @@ export const projectCreateSchema = z.object({
   code: optionalNullableString,
   caseNumber: optionalNullableString,
   zone: optionalNullableString,
+  referrerName: optionalNullableString,
+  approvedAreaM2: optionalNullableArea,
+  executedAreaM2: optionalNullableArea,
+  referredAt: optionalNullableDateTime,
+  ownerApplicantName: optionalNullableString,
   companyId: z.preprocess(
     (value) => (value === "" || value == null ? null : value),
     z.string().cuid().nullable(),
@@ -53,6 +134,11 @@ export const projectUpdateSchema = z.object({
   code: optionalNullableString.optional(),
   caseNumber: optionalNullableString.optional(),
   zone: optionalNullableString.optional(),
+  referrerName: optionalNullableString.optional(),
+  approvedAreaM2: optionalNullableArea.optional(),
+  executedAreaM2: optionalNullableArea.optional(),
+  referredAt: optionalNullableDateTime.optional(),
+  ownerApplicantName: optionalNullableString.optional(),
   companyId: z
     .preprocess(
       (value) => (value === "" || value == null ? null : value),

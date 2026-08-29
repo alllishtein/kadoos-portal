@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/db/prisma";
 import type { ActiveSessionUser } from "@/lib/auth/active-user";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import {
+  hashPassword,
+  PasswordCryptoError,
+  probeArgon2,
+  verifyPassword,
+} from "@/lib/auth/password";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
 import {
@@ -86,7 +91,27 @@ export async function adminSetUserPassword(
     throw new UserAdminServiceError("User not found", "NOT_FOUND");
   }
 
-  const passwordHash = await hashPassword(parsed.data.password);
+  const cryptoOk = await probeArgon2();
+  if (!cryptoOk) {
+    throw new UserAdminServiceError(
+      "موتور رمزنگاری رمز عبور در دسترس نیست. بعداً دوباره تلاش کنید.",
+      "INTERNAL",
+    );
+  }
+
+  let passwordHash: string;
+  try {
+    passwordHash = await hashPassword(parsed.data.password);
+  } catch (error) {
+    if (error instanceof PasswordCryptoError) {
+      throw new UserAdminServiceError(
+        "ذخیره رمز عبور ممکن نشد. پورتال را ری‌استارت نکنید؛ بعداً دوباره تلاش کنید.",
+        "INTERNAL",
+      );
+    }
+    throw error;
+  }
+
   const enableByDefault = existing.role === "SUPER_ADMIN";
 
   return prisma.$transaction(async (tx) => {
@@ -145,7 +170,18 @@ export async function changeOwnPassword(
     throw new ProfileServiceError("Current password incorrect", "VALIDATION");
   }
 
-  const passwordHash = await hashPassword(parsed.data.password);
+  let passwordHash: string;
+  try {
+    passwordHash = await hashPassword(parsed.data.password);
+  } catch (error) {
+    if (error instanceof PasswordCryptoError) {
+      throw new ProfileServiceError(
+        "ذخیره رمز عبور ممکن نشد. بعداً دوباره تلاش کنید.",
+        "INTERNAL",
+      );
+    }
+    throw error;
+  }
 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({

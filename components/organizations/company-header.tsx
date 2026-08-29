@@ -21,6 +21,7 @@ type Props = {
     name: string;
     nameEn: string | null;
     kind: CompanyKind;
+    kinds?: CompanyKind[];
     sortOrder: number;
     isActive: boolean;
     _count: { projects: number };
@@ -93,7 +94,11 @@ export function CompanyHeader({ company }: Props) {
       <dl className="grid gap-2 text-sm md:grid-cols-3">
         <div>
           <dt className="text-ink-soft">نوع</dt>
-          <dd>{COMPANY_KIND_LABELS_FA[company.kind]}</dd>
+          <dd>
+            {(company.kinds?.length ? company.kinds : [company.kind])
+              .map((k) => COMPANY_KIND_LABELS_FA[k])
+              .join(" · ")}
+          </dd>
         </div>
         <div>
           <dt className="text-ink-soft">تعداد پروژه</dt>

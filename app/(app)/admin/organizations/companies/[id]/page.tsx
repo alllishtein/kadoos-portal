@@ -51,6 +51,7 @@ export default async function CompanyDetailPage({ params }: PageProps) {
             name: company.name,
             nameEn: company.nameEn,
             kind: company.kind,
+            kinds: company.kinds,
             sortOrder: company.sortOrder,
           }}
         />

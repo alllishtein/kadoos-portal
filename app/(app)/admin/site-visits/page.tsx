@@ -70,7 +70,7 @@ export default async function SiteVisitsListPage({ searchParams }: PageProps) {
       </div>
       <OperationsCountersStrip
         counters={counters}
-        showMissions={canBypassAssignment}
+        showMissions={false}
       />
       <SiteVisitFilters values={filters} projects={projects} />
       <SiteVisitTable items={list.items} />

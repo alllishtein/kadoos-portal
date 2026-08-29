@@ -76,6 +76,17 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             code: project.code,
             caseNumber: project.caseNumber,
             zone: project.zone,
+            referrerName: project.referrerName,
+            approvedAreaM2:
+              project.approvedAreaM2 != null
+                ? Number(project.approvedAreaM2)
+                : null,
+            executedAreaM2:
+              project.executedAreaM2 != null
+                ? Number(project.executedAreaM2)
+                : null,
+            referredAt: project.referredAt,
+            ownerApplicantName: project.ownerApplicantName,
             companyId: project.companyId,
           }}
         />

@@ -23,6 +23,7 @@ export async function updateCompany(actor: Actor, id: string, raw: unknown) {
     data.name === undefined &&
     data.nameEn === undefined &&
     data.kind === undefined &&
+    data.kinds === undefined &&
     data.sortOrder === undefined
   ) {
     throw new CrmAdminServiceError("No fields to update", "VALIDATION");
@@ -35,6 +36,7 @@ export async function updateCompany(actor: Actor, id: string, raw: unknown) {
         ...(data.name !== undefined ? { name: data.name } : {}),
         ...(data.nameEn !== undefined ? { nameEn: data.nameEn } : {}),
         ...(data.kind !== undefined ? { kind: data.kind } : {}),
+        ...(data.kinds !== undefined ? { kinds: data.kinds } : {}),
         ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
       },
       select: companyDetailSelect,

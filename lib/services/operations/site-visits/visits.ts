@@ -13,6 +13,10 @@ import {
 } from "../permissions";
 import { appendSiteVisitEvent } from "./events";
 import {
+  expandVisitDisciplines,
+  primaryVisitDiscipline,
+} from "./disciplines";
+import {
   createSiteVisitRecord,
   findSiteVisitById,
   findSiteVisitForMutation,
@@ -57,10 +61,16 @@ export async function createSiteVisit(actor: Actor, raw: unknown) {
     throw new OperationsServiceError("Project not found", "NOT_FOUND");
   }
 
+  const disciplines = expandVisitDisciplines(input.disciplines);
+  if (disciplines.length === 0) {
+    throw new OperationsServiceError("disciplines required", "VALIDATION");
+  }
+
   return prisma.$transaction(async (tx) => {
     const row = await createSiteVisitRecord(tx, {
       projectId: input.projectId,
-      discipline: input.discipline,
+      discipline: primaryVisitDiscipline(disciplines),
+      disciplines,
       status,
       scheduledAt: parseOptionalDate(input.scheduledAt),
       visitedAt: parseOptionalDate(input.visitedAt),
@@ -121,9 +131,26 @@ export async function updateSiteVisit(
       }
     }
 
+    const disciplinePatch =
+      input.disciplines !== undefined
+        ? (() => {
+            const disciplines = expandVisitDisciplines(input.disciplines);
+            if (disciplines.length === 0) {
+              throw new OperationsServiceError(
+                "disciplines required",
+                "VALIDATION",
+              );
+            }
+            return {
+              discipline: primaryVisitDiscipline(disciplines),
+              disciplines,
+            };
+          })()
+        : {};
+
     await updateSiteVisitRecord(tx, siteVisitId, {
       ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
-      ...(input.discipline !== undefined ? { discipline: input.discipline } : {}),
+      ...disciplinePatch,
       ...(input.scheduledAt !== undefined
         ? { scheduledAt: parseOptionalDate(input.scheduledAt) }
         : {}),

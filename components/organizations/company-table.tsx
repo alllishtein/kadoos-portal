@@ -14,6 +14,7 @@ export type CompanyRow = {
   name: string;
   nameEn: string | null;
   kind: CompanyKind;
+  kinds?: CompanyKind[];
   isActive: boolean;
   _count: { projects: number };
 };
@@ -55,7 +56,10 @@ const columns: ResponsiveTableColumn<CompanyRow>[] = [
     id: "kind",
     header: "نوع",
     cellClassName: "text-ink-soft",
-    cell: (row) => COMPANY_KIND_LABELS_FA[row.kind],
+    cell: (row) =>
+      (row.kinds?.length ? row.kinds : [row.kind])
+        .map((k) => COMPANY_KIND_LABELS_FA[k])
+        .join(" · "),
     card: { role: "field", label: "نوع" },
   },
   {

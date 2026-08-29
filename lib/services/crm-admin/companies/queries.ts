@@ -16,22 +16,22 @@ export async function listCompanies(actor: Actor, raw: unknown) {
 
   const { page, pageSize, q, kind, isActive } = parsed.data;
   const skip = (page - 1) * pageSize;
-  const where: Prisma.CompanyWhereInput = {
-    ...(kind ? { kind } : {}),
-    ...(isActive === "true"
-      ? { isActive: true }
-      : isActive === "false"
-        ? { isActive: false }
-        : {}),
-    ...(q
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { nameEn: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : {}),
-  };
+  const and: Prisma.CompanyWhereInput[] = [];
+  if (kind) {
+    and.push({ OR: [{ kind }, { kinds: { has: kind } }] });
+  }
+  if (isActive === "true") and.push({ isActive: true });
+  if (isActive === "false") and.push({ isActive: false });
+  if (q) {
+    and.push({
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { nameEn: { contains: q, mode: "insensitive" } },
+      ],
+    });
+  }
+  const where: Prisma.CompanyWhereInput =
+    and.length > 0 ? { AND: and } : {};
 
   const [items, total] = await prisma.$transaction([
     prisma.company.findMany({

@@ -15,6 +15,15 @@ function isUniqueViolation(error: unknown): boolean {
   );
 }
 
+function parseOptionalDate(value: string | null | undefined): Date | null {
+  if (value == null || value === "") return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    throw new CrmAdminServiceError("Invalid date", "VALIDATION");
+  }
+  return d;
+}
+
 export async function createProject(actor: Actor, raw: unknown) {
   await assertCrmAdminAccess(actor);
   const parsed = projectCreateSchema.safeParse(raw);
@@ -47,6 +56,11 @@ export async function createProject(actor: Actor, raw: unknown) {
           code: data.code ?? null,
           caseNumber: data.caseNumber ?? null,
           zone: data.zone ?? null,
+          referrerName: data.referrerName ?? null,
+          approvedAreaM2: data.approvedAreaM2 ?? null,
+          executedAreaM2: data.executedAreaM2 ?? null,
+          referredAt: parseOptionalDate(data.referredAt),
+          ownerApplicantName: data.ownerApplicantName ?? null,
           companyId: data.companyId ?? null,
           isActive: true,
         },

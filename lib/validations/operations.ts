@@ -60,30 +60,88 @@ export const missionStatusSchema = z.object({
   status: z.nativeEnum(FieldMissionStatus),
 });
 
-export const createSiteVisitSchema = z.object({
-  projectId: z.string().cuid(),
-  discipline: z.nativeEnum(VisitDiscipline),
-  scheduledAt: z
-    .string()
-    .datetime()
-    .or(z.string().min(1))
-    .nullable()
-    .optional(),
-  visitedAt: z
-    .string()
-    .datetime()
-    .or(z.string().min(1))
-    .nullable()
-    .optional(),
-  summary: z.string().trim().max(5000).nullable().optional(),
-  status: z.nativeEnum(SiteVisitStatus).optional(),
-});
+const visitDisciplinesInput = z
+  .array(z.nativeEnum(VisitDiscipline))
+  .min(1)
+  .optional();
 
-export const updateSiteVisitSchema = createSiteVisitSchema
-  .omit({ projectId: true })
-  .partial()
-  .extend({
+export const createSiteVisitSchema = z
+  .object({
+    projectId: z.string().cuid(),
+    /** @deprecated prefer `disciplines` */
+    discipline: z.nativeEnum(VisitDiscipline).optional(),
+    disciplines: visitDisciplinesInput,
+    scheduledAt: z
+      .string()
+      .datetime()
+      .or(z.string().min(1))
+      .nullable()
+      .optional(),
+    visitedAt: z
+      .string()
+      .datetime()
+      .or(z.string().min(1))
+      .nullable()
+      .optional(),
+    summary: z.string().trim().max(5000).nullable().optional(),
+    status: z.nativeEnum(SiteVisitStatus).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.disciplines?.length && !data.discipline) {
+      ctx.addIssue({
+        code: "custom",
+        message: "disciplines required",
+        path: ["disciplines"],
+      });
+    }
+  })
+  .transform((data) => {
+    const disciplines = data.disciplines?.length
+      ? data.disciplines
+      : [data.discipline!];
+    return {
+      ...data,
+      disciplines,
+      discipline: disciplines[0]!,
+    };
+  });
+
+export const updateSiteVisitSchema = z
+  .object({
     projectId: z.string().cuid().optional(),
+    discipline: z.nativeEnum(VisitDiscipline).optional(),
+    disciplines: visitDisciplinesInput,
+    scheduledAt: z
+      .string()
+      .datetime()
+      .or(z.string().min(1))
+      .nullable()
+      .optional(),
+    visitedAt: z
+      .string()
+      .datetime()
+      .or(z.string().min(1))
+      .nullable()
+      .optional(),
+    summary: z.string().trim().max(5000).nullable().optional(),
+    status: z.nativeEnum(SiteVisitStatus).optional(),
+  })
+  .transform((data) => {
+    if (data.disciplines?.length) {
+      return {
+        ...data,
+        disciplines: data.disciplines,
+        discipline: data.disciplines[0],
+      };
+    }
+    if (data.discipline) {
+      return {
+        ...data,
+        disciplines: [data.discipline],
+        discipline: data.discipline,
+      };
+    }
+    return data;
   });
 
 export const siteVisitFilterSchema = z.object({

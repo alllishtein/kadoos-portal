@@ -6,7 +6,8 @@ export class ProfileServiceError extends Error {
       | "NOT_FOUND"
       | "VALIDATION"
       | "UNAUTHORIZED"
-      | "CONFLICT",
+      | "CONFLICT"
+      | "INTERNAL",
   ) {
     super(message);
     this.name = "ProfileServiceError";

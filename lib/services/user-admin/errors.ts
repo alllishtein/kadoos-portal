@@ -6,7 +6,8 @@ export class UserAdminServiceError extends Error {
       | "NOT_FOUND"
       | "VALIDATION"
       | "CONFLICT"
-      | "UNAUTHORIZED",
+      | "UNAUTHORIZED"
+      | "INTERNAL",
   ) {
     super(message);
     this.name = "UserAdminServiceError";

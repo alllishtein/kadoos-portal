@@ -1,7 +1,9 @@
 import Link from "next/link";
-import type { CompanyKind } from "@prisma/client";
 
-import { COMPANY_KIND_LABELS_FA } from "@/lib/constants/organizations";
+import {
+  COMPANY_KIND_LABELS_FA,
+  COMPANY_KIND_OPTIONS,
+} from "@/lib/constants/organizations";
 
 type Props = {
   values: Record<string, string | undefined>;
@@ -30,7 +32,7 @@ export function CompanyFilters({ values }: Props) {
           className="h-9 border border-ink/25 bg-paper px-2 text-sm"
         >
           <option value="">همه</option>
-          {(Object.keys(COMPANY_KIND_LABELS_FA) as CompanyKind[]).map((kind) => (
+          {COMPANY_KIND_OPTIONS.map((kind) => (
             <option key={kind} value={kind}>
               {COMPANY_KIND_LABELS_FA[kind]}
             </option>

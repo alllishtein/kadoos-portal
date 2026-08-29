@@ -15,11 +15,18 @@ export const projectListSelect = {
   code: true,
   caseNumber: true,
   zone: true,
+  referrerName: true,
+  approvedAreaM2: true,
+  executedAreaM2: true,
+  referredAt: true,
+  ownerApplicantName: true,
   companyId: true,
   isActive: true,
   createdAt: true,
   updatedAt: true,
-  company: { select: { id: true, name: true, kind: true, isActive: true } },
+  company: {
+    select: { id: true, name: true, kind: true, kinds: true, isActive: true },
+  },
   _count: {
     select: {
       assignments: true,

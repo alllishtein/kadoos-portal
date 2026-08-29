@@ -11,13 +11,17 @@ import {
   createCompanyAction,
   updateCompanyAction,
 } from "@/lib/actions/organizations";
-import { COMPANY_KIND_LABELS_FA } from "@/lib/constants/organizations";
+import {
+  COMPANY_KIND_LABELS_FA,
+  COMPANY_KIND_OPTIONS,
+} from "@/lib/constants/organizations";
 
 type CompanyValues = {
   id?: string;
   name: string;
   nameEn: string | null;
   kind: CompanyKind;
+  kinds?: CompanyKind[];
   sortOrder: number;
 };
 
@@ -29,13 +33,25 @@ type Props = {
 export function CompanyForm({ mode, initial }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [nameEn, setNameEn] = useState(initial?.nameEn ?? "");
-  const [kind, setKind] = useState<CompanyKind>(
-    initial?.kind ?? "CONSULTANT",
+  const [kinds, setKinds] = useState<CompanyKind[]>(
+    initial?.kinds?.length
+      ? initial.kinds
+      : initial?.kind
+        ? [initial.kind]
+        : ["CONSULTANT"],
   );
   const [sortOrder, setSortOrder] = useState(String(initial?.sortOrder ?? 0));
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
   const [loading, setLoading] = useState(false);
+
+  function toggleKind(kind: CompanyKind) {
+    setKinds((prev) =>
+      prev.includes(kind)
+        ? prev.filter((k) => k !== kind)
+        : [...prev, kind],
+    );
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -43,10 +59,16 @@ export function CompanyForm({ mode, initial }: Props) {
     setError(undefined);
     setSuccess(undefined);
 
+    if (kinds.length === 0) {
+      setError("حداقل یک نوع شرکت را انتخاب کنید.");
+      setLoading(false);
+      return;
+    }
+
     const payload = {
       name,
       nameEn: nameEn.trim() || null,
-      kind,
+      kinds,
       sortOrder: Number(sortOrder) || 0,
     };
 
@@ -88,20 +110,19 @@ export function CompanyForm({ mode, initial }: Props) {
           maxLength={200}
         />
       </FormField>
-      <FormField id="kind" label="نوع">
-        <select
-          id="kind"
-          className="w-full border border-ink/25 bg-paper px-3 py-2 text-sm"
-          value={kind}
-          onChange={(e) => setKind(e.target.value as CompanyKind)}
-          required
-        >
-          {(Object.keys(COMPANY_KIND_LABELS_FA) as CompanyKind[]).map((k) => (
-            <option key={k} value={k}>
+      <FormField id="kinds" label="نوع شرکت (چند مورد)">
+        <div className="flex flex-col gap-2 border border-ink/20 p-3">
+          {COMPANY_KIND_OPTIONS.map((k) => (
+            <label key={k} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={kinds.includes(k)}
+                onChange={() => toggleKind(k)}
+              />
               {COMPANY_KIND_LABELS_FA[k]}
-            </option>
+            </label>
           ))}
-        </select>
+        </div>
       </FormField>
       <FormField id="sortOrder" label="ترتیب نمایش">
         <Input

@@ -87,7 +87,9 @@ function mapError(error: unknown): UsersActionResult {
       message:
         error.code === "CONFLICT"
           ? conflictFa(error.message)
-          : (FA[error.code] ?? FA.INTERNAL),
+          : error.code === "INTERNAL" && /[\u0600-\u06FF]/.test(error.message)
+            ? error.message
+            : (FA[error.code] ?? FA.INTERNAL),
     };
   }
   console.error("[users.action]", error);

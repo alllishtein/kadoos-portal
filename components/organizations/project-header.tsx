@@ -81,7 +81,13 @@ export function ProjectHeader({ project }: Props) {
           <dd>{project.company?.name ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-ink-soft">شماره پرونده</dt>
+          <dt className="text-ink-soft">کد رهگیری</dt>
+          <dd className="font-mono" data-latin-nums="true">
+            {project.code ?? "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-ink-soft">شماره پرونده شهرسازی</dt>
           <dd className="font-mono" data-latin-nums="true">
             {project.caseNumber ?? "—"}
           </dd>

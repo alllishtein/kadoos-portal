@@ -15,6 +15,15 @@ function isUniqueViolation(error: unknown): boolean {
   );
 }
 
+function parseOptionalDate(value: string | null | undefined): Date | null {
+  if (value == null || value === "") return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    throw new CrmAdminServiceError("Invalid date", "VALIDATION");
+  }
+  return d;
+}
+
 export async function updateProject(actor: Actor, id: string, raw: unknown) {
   await assertCrmAdminAccess(actor);
   const parsed = projectUpdateSchema.safeParse(raw);
@@ -33,6 +42,11 @@ export async function updateProject(actor: Actor, id: string, raw: unknown) {
     data.code === undefined &&
     data.caseNumber === undefined &&
     data.zone === undefined &&
+    data.referrerName === undefined &&
+    data.approvedAreaM2 === undefined &&
+    data.executedAreaM2 === undefined &&
+    data.referredAt === undefined &&
+    data.ownerApplicantName === undefined &&
     data.companyId === undefined
   ) {
     throw new CrmAdminServiceError("No fields to update", "VALIDATION");
@@ -65,6 +79,21 @@ export async function updateProject(actor: Actor, id: string, raw: unknown) {
             ? { caseNumber: data.caseNumber }
             : {}),
           ...(data.zone !== undefined ? { zone: data.zone } : {}),
+          ...(data.referrerName !== undefined
+            ? { referrerName: data.referrerName }
+            : {}),
+          ...(data.approvedAreaM2 !== undefined
+            ? { approvedAreaM2: data.approvedAreaM2 }
+            : {}),
+          ...(data.executedAreaM2 !== undefined
+            ? { executedAreaM2: data.executedAreaM2 }
+            : {}),
+          ...(data.referredAt !== undefined
+            ? { referredAt: parseOptionalDate(data.referredAt) }
+            : {}),
+          ...(data.ownerApplicantName !== undefined
+            ? { ownerApplicantName: data.ownerApplicantName }
+            : {}),
           ...(data.companyId !== undefined ? { companyId: data.companyId } : {}),
         },
         select: projectDetailSelect,

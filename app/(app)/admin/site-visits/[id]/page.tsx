@@ -97,7 +97,13 @@ export default async function SiteVisitDetailPage({ params }: PageProps) {
           eyebrow="SITE VISIT"
           title={visit.project.name}
           dwgNo="OPS-06"
-          description={`${VISIT_DISCIPLINE_LABELS_FA[visit.discipline]} · ${SITE_VISIT_STATUS_LABELS_FA[visit.status]}`}
+          description={`${
+            visit.disciplines?.length
+              ? visit.disciplines
+                  .map((d) => VISIT_DISCIPLINE_LABELS_FA[d])
+                  .join(" · ")
+              : VISIT_DISCIPLINE_LABELS_FA[visit.discipline]
+          } · ${SITE_VISIT_STATUS_LABELS_FA[visit.status]}`}
           className="mt-2"
         />
       </div>
@@ -110,6 +116,7 @@ export default async function SiteVisitDetailPage({ params }: PageProps) {
         initial={{
           projectId: visit.projectId,
           discipline: visit.discipline,
+          disciplines: visit.disciplines,
           scheduledAt: visit.scheduledAt?.toISOString() ?? null,
           visitedAt: visit.visitedAt?.toISOString() ?? null,
           summary: visit.summary,

@@ -1,7 +1,7 @@
 # Daily Operations P5 — Ops Calendar & Operational Reporting
 
-> **Status:** COMPLETE · CODE WRITTEN: YES  
-> **Date:** 2026-07-17  
+> **Status:** COMPLETE · CODE WRITTEN: YES · **Portal ops 2026-08-29:** visit multi-discipline + visits list counters  
+> **Date:** 2026-07-17 (ops delta 2026-08-29)  
 > **Authority:** Full project audit (2026-07-17), `docs/canon/project-spec.md` §3 future “Ops calendar”, prioritization preference (Daily Ops → Dashboard → Notifications → Finance → HR)  
 > **Depends on:** Daily Operations Phases 1–4 COMPLETE (missions, site visits, transitions SSoT, pagination, MIME allowlist, `completedAt`, N3 notifies)  
 > **Do not:** ticket/finance FKs on missions (ADR-011 Option A isolation), reopen terminal statuses, CRM company/project admin UI (separate track), cross-module analytics charts (Dashboard track), N4b delivery dashboard
@@ -386,6 +386,15 @@ deferred N4b/public marketing. See `docs/canon/progress.md` for living status.
 - `app/api/admin/operations/**`
 - `components/operations/calendar/**`
 - `components/operations/reports/**`
+
+---
+
+## 11b. Portal ops delta (2026-08-29)
+
+- `SiteVisit.disciplines VisitDiscipline[]`; input `GENERAL` expands to all concrete disciplines at write; scalar `discipline` = primary.
+- Visits list page: `OperationsCountersStrip showMissions={false}` (mission KPIs stay on missions page only).
+- Personal/team task due/reminder use Jalali `DateTimePickerInput`.
+- Verify: `npx tsx scripts/live-verify-portal-ops.ts`.
 
 ---
 

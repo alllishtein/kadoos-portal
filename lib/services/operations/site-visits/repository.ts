@@ -61,6 +61,7 @@ export async function createSiteVisitRecord(
   data: {
     projectId: string;
     discipline: VisitDiscipline;
+    disciplines: VisitDiscipline[];
     status: SiteVisitStatus;
     scheduledAt: Date | null;
     visitedAt: Date | null;
@@ -72,6 +73,7 @@ export async function createSiteVisitRecord(
     data: {
       projectId: data.projectId,
       discipline: data.discipline,
+      disciplines: data.disciplines,
       status: data.status,
       scheduledAt: data.scheduledAt,
       visitedAt: data.visitedAt,

@@ -283,7 +283,13 @@ enum SiteVisitEventType {
 
 enum CompanyKind {
   CONSULTANT
+  /// Legacy single-kind value; backfilled to EXECUTOR. Not offered in UI.
   CONTRACTOR
+  DESIGN_SUPERVISOR
+  EXECUTOR
+  RETROFIT
+  GEOTECHNICAL
+  LAB
 }
 
 enum NotificationChannel {
@@ -724,14 +730,17 @@ model OtpChallenge {
 }
 
 model Company {
-  id        String      @id @default(cuid())
+  id        String        @id @default(cuid())
   name      String
   nameEn    String?
+  /// Primary/display kind (first of `kinds`). Kept for older queries.
   kind      CompanyKind
-  sortOrder Int         @default(0)
-  isActive  Boolean     @default(true)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  /// Multi-select company types (ADR portal-ops). Prefer this over scalar `kind`.
+  kinds     CompanyKind[] @default([])
+  sortOrder Int           @default(0)
+  isActive  Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 
   tickets       Ticket[]
   transactions  Transaction[]
@@ -775,16 +784,23 @@ model DepartmentOperator {
 }
 
 model Project {
-  id         String   @id @default(cuid())
-  name       String
-  code       String?  @unique
-  caseNumber String?
-  zone       String?
-  companyId  String?
-  company    Company? @relation(fields: [companyId], references: [id])
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  name               String
+  /// Tracking / رهگیری code (UI: کد رهگیری).
+  code               String?   @unique
+  /// Urban planning case number (UI: شماره پرونده شهرسازی).
+  caseNumber         String?
+  zone               String?
+  referrerName       String?
+  approvedAreaM2     Decimal?  @db.Decimal(12, 2)
+  executedAreaM2     Decimal?  @db.Decimal(12, 2)
+  referredAt         DateTime?
+  ownerApplicantName String?
+  companyId          String?
+  company            Company?  @relation(fields: [companyId], references: [id])
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   assignments  ProjectAssignment[]
   siteVisits   SiteVisit[]
@@ -1179,18 +1195,21 @@ model MissionEvent {
 }
 
 model SiteVisit {
-  id          String          @id @default(cuid())
+  id          String            @id @default(cuid())
   projectId   String
-  project     Project         @relation(fields: [projectId], references: [id])
+  project     Project           @relation(fields: [projectId], references: [id])
+  /// Primary discipline (first of `disciplines`) for older reports/filters.
   discipline  VisitDiscipline
-  status      SiteVisitStatus @default(SCHEDULED)
+  /// Multi-select disciplines. GENERAL in input expands to all concrete types.
+  disciplines VisitDiscipline[] @default([])
+  status      SiteVisitStatus   @default(SCHEDULED)
   scheduledAt DateTime?
   visitedAt   DateTime?
   summary     String?
   createdById String
-  createdBy   User            @relation("SiteVisitCreator", fields: [createdById], references: [id])
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  createdBy   User              @relation("SiteVisitCreator", fields: [createdById], references: [id])
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
   participants SiteVisitParticipant[]
   report       SiteVisitReport?

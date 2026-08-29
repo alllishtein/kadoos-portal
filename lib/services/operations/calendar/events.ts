@@ -49,6 +49,7 @@ type SiteVisitEventRow = {
   id: string;
   projectId: string;
   discipline: VisitDiscipline;
+  disciplines?: VisitDiscipline[];
   status: SiteVisitStatus;
   scheduledAt: Date;
   project: { name: string };
@@ -86,7 +87,11 @@ export function siteVisitToCalendarEvent(
   return {
     kind: "SITE_VISIT",
     id: visit.id,
-    title: `${visit.project.name} — ${VISIT_DISCIPLINE_LABELS_FA[visit.discipline]}`,
+    title: `${visit.project.name} — ${
+      visit.disciplines?.length
+        ? visit.disciplines.map((d) => VISIT_DISCIPLINE_LABELS_FA[d]).join(" · ")
+        : VISIT_DISCIPLINE_LABELS_FA[visit.discipline]
+    }`,
     status: visit.status,
     scheduledAt: visit.scheduledAt,
     href: `/admin/site-visits/${visit.id}`,

@@ -5,6 +5,7 @@ import type { TaskPriority, TaskRecurrence } from "@prisma/client";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DateTimePickerInput } from "@/components/ui/datetime-picker";
 import { FormField } from "@/components/ui/form-field";
 import type { TaskFormValues } from "@/components/tasks/types";
 import { cn } from "@/lib/utils/cn";
@@ -107,22 +108,18 @@ export function TaskForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id={`${titleId}-due`} label="مهلت" hint="اختیاری">
-          <input
+          <DateTimePickerInput
             id={`${titleId}-due`}
-            type="datetime-local"
-            className={inputClass}
             value={dueAt}
-            onChange={(e) => setDueAt(e.target.value)}
+            onChange={setDueAt}
             disabled={loading || readOnly}
           />
         </FormField>
         <FormField id={`${titleId}-reminder`} label="یادآور" hint="اختیاری">
-          <input
+          <DateTimePickerInput
             id={`${titleId}-reminder`}
-            type="datetime-local"
-            className={inputClass}
             value={reminderAt}
-            onChange={(e) => setReminderAt(e.target.value)}
+            onChange={setReminderAt}
             disabled={loading || readOnly}
           />
         </FormField>

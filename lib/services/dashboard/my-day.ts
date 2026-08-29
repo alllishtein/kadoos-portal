@@ -152,6 +152,7 @@ async function loadTodaySiteVisits(actor: Actor): Promise<MyDayItem[]> {
     select: {
       id: true,
       discipline: true,
+      disciplines: true,
       scheduledAt: true,
       project: { select: { name: true, code: true } },
     },
@@ -162,7 +163,9 @@ async function loadTodaySiteVisits(actor: Actor): Promise<MyDayItem[]> {
     title: row.project.name,
     subtitle: [
       row.project.code,
-      VISIT_DISCIPLINE_LABELS_FA[row.discipline],
+      (row.disciplines?.length ? row.disciplines : [row.discipline])
+        .map((d) => VISIT_DISCIPLINE_LABELS_FA[d])
+        .join(" · "),
       formatTimeLabel(row.scheduledAt),
     ]
       .filter(Boolean)

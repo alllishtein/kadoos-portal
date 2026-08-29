@@ -7,6 +7,7 @@ export const companyListSelect = {
   name: true,
   nameEn: true,
   kind: true,
+  kinds: true,
   sortOrder: true,
   isActive: true,
   createdAt: true,

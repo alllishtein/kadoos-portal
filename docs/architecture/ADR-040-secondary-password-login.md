@@ -15,7 +15,7 @@ SUPER_ADMIN needs password sign-in (OTP-only is operationally painful). Other us
 3. Gate password login with `User.passwordLoginEnabled && User.passwordHash && User.isActive`.
 4. Only SUPER_ADMIN may enable/disable the flag and set/reset passwords.
 5. Entitled users may change their own password from profile (requires current password).
-6. Hash with argon2id (or bcrypt if already present); rate-limit failed attempts; generic error messages.
+6. Hash with argon2id via `@node-rs/argon2`; wrap hash/verify so native failures become controlled errors (ops: `docs/ops/password-argon2-process-isolation.md`).
 
 ## Consequences
 
