@@ -21,6 +21,10 @@ import { CmsConfirmButton } from "@/components/website-admin/cms-ui";
 import { WebsiteRevisionHistory } from "@/components/website-admin/website-revision-history";
 import { WebsiteUnsavedGuard } from "@/components/website-admin/website-unsaved-guard";
 import {
+  CmsMediaPicker,
+  type CmsMediaOption,
+} from "@/components/website-admin/cms-media-picker";
+import {
   bootstrapWebsiteCmsAction,
   createWebsitePostAction,
   deleteWebsitePostAction,
@@ -57,7 +61,7 @@ export function WebsiteBootstrapButton() {
 type PostFormProps = {
   kind: "BLOG" | "NEWS";
   mode: "create" | "edit";
-  mediaOptions?: { id: string; filename: string; folder: string }[];
+  mediaOptions?: CmsMediaOption[];
   relatedOptions?: { slug: string; title: string }[];
   initial?: {
     id: string;
@@ -201,11 +205,17 @@ export function WebsitePostForm({
     initial?.seo?.metaDescription ?? initial?.summary ?? "",
   );
   const [status, setStatus] = useState(initial?.status ?? "DRAFT");
+  const [coverMediaId, setCoverMediaId] = useState(
+    initial?.coverMediaId ?? "",
+  );
+  const [body, setBody] = useState(initial?.body.join("\n\n") ?? "");
+  const [mediaLibrary, setMediaLibrary] = useState<CmsMediaOption[]>(mediaOptions);
   const [dirty, setDirty] = useState(false);
   const [autosaveState, setAutosaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
   const formRef = useRef<HTMLFormElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const baselineRef = useRef<string>("");
 
   const basePath =
@@ -418,13 +428,60 @@ export function WebsitePostForm({
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
-          بدنه مقاله
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="text-sm" htmlFor="post-body">
+              بدنه مقاله
+            </label>
+            <CmsMediaPicker
+              mediaOptions={mediaLibrary}
+              folder="/blog"
+              label="افزودن تصویر به متن"
+              onPicked={(media) => {
+                setMediaLibrary((prev) =>
+                  prev.some((item) => item.id === media.id)
+                    ? prev
+                    : [
+                        ...prev,
+                        {
+                          id: media.id,
+                          filename: media.filename,
+                          folder: "/blog",
+                        },
+                      ],
+                );
+                const markup = `\n\n![${media.filename}](${media.url})\n\n`;
+                const el = bodyRef.current;
+                if (el) {
+                  const start = el.selectionStart ?? body.length;
+                  const end = el.selectionEnd ?? body.length;
+                  const next =
+                    body.slice(0, start) + markup + body.slice(end);
+                  setBody(next);
+                  setDirty(true);
+                  requestAnimationFrame(() => {
+                    el.focus();
+                    const cursor = start + markup.length;
+                    el.setSelectionRange(cursor, cursor);
+                  });
+                } else {
+                  setBody((prev) => `${prev}${markup}`);
+                  setDirty(true);
+                }
+              }}
+            />
+          </div>
           <textarea
+            id="post-body"
+            ref={bodyRef}
             name="body"
             required
             rows={18}
-            defaultValue={initial?.body.join("\n\n")}
+            value={body}
+            onChange={(event) => {
+              setBody(event.target.value);
+              setDirty(true);
+            }}
             className="border border-ink/25 bg-paper px-3 py-2 font-mono text-sm leading-7"
             dir="rtl"
             placeholder={
@@ -440,11 +497,7 @@ export function WebsitePostForm({
             <span dir="ltr" className="font-mono">
               ###
             </span>{" "}
-            برای تیتر،{" "}
-            <span dir="ltr" className="font-mono">
-              ![alt](url)
-            </span>{" "}
-            برای تصویر،{" "}
+            برای تیتر، دکمه «افزودن تصویر به متن» برای آپلود/انتخاب تصویر،{" "}
             <span dir="ltr" className="font-mono">
               [متن](url)
             </span>{" "}
@@ -452,17 +505,9 @@ export function WebsitePostForm({
             <span dir="ltr" className="font-mono">
               - مورد
             </span>{" "}
-            برای فهرست استفاده کنید. مسیر جایگزین برای تحریریهٔ گیت:{" "}
-            <span dir="ltr" className="font-mono">
-              content/blog/*.md
-            </span>{" "}
-            سپس{" "}
-            <span dir="ltr" className="font-mono">
-              npm run blog:publish
-            </span>
-            .
+            برای فهرست استفاده کنید.
           </span>
-        </label>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="flex flex-col gap-1 text-sm">
@@ -522,21 +567,52 @@ export function WebsitePostForm({
               defaultValue={initial?.coverLabel ?? ""}
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            تصویر شاخص (رسانه)
-            <select
-              name="coverMediaId"
-              defaultValue={initial?.coverMediaId ?? ""}
-              className="h-11 border border-ink/25 bg-paper px-3"
-            >
-              <option value="">بدون تصویر</option>
-              {mediaOptions.map((media) => (
-                <option key={media.id} value={media.id}>
-                  {media.folder}/{media.filename}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex flex-col gap-1 text-sm sm:col-span-2 lg:col-span-4">
+            <span>تصویر شاخص</span>
+            <input type="hidden" name="coverMediaId" value={coverMediaId} />
+            {coverMediaId ? (
+              <div className="mb-2 flex items-start gap-3 border border-ink/15 bg-paper-dim/40 p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/website/media/${coverMediaId}`}
+                  alt={initial?.coverLabel ?? "تصویر شاخص"}
+                  className="h-24 w-36 object-cover"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setCoverMediaId("");
+                    setDirty(true);
+                  }}
+                >
+                  حذف کاور
+                </Button>
+              </div>
+            ) : null}
+            <CmsMediaPicker
+              mediaOptions={mediaLibrary}
+              folder="/blog"
+              label="آپلود / انتخاب کاور"
+              onPicked={(media) => {
+                setCoverMediaId(media.id);
+                setMediaLibrary((prev) =>
+                  prev.some((item) => item.id === media.id)
+                    ? prev
+                    : [
+                        ...prev,
+                        {
+                          id: media.id,
+                          filename: media.filename,
+                          folder: "/blog",
+                        },
+                      ],
+                );
+                setDirty(true);
+              }}
+            />
+          </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">

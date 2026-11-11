@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { prisma } from "@/lib/db/prisma";
+import { isCustomPageSlug } from "@/lib/services/website/custom-page-loader";
 import {
   getPublicProjectSlugs,
 } from "@/lib/services/website/projects-loader";
@@ -76,6 +77,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: page.updatedAt ?? page.publishedAt ?? undefined,
     }));
 
+    const customPages = await prisma.websitePage.findMany({
+      where: {
+        pageKind: "SYSTEM",
+        status: "PUBLISHED",
+        deletedAt: null,
+        OR: [{ seo: null }, { seo: { sitemapInclude: true } }],
+      },
+      select: { slug: true, updatedAt: true, publishedAt: true },
+      take: 500,
+    });
+    const customPageEntries = customPages
+      .filter((page) => isCustomPageSlug(page.slug))
+      .map((page) => ({
+        url: toAbsoluteUrl(`/${page.slug}`),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+        lastModified: page.updatedAt ?? page.publishedAt ?? undefined,
+      }));
+
     const [serviceSlugs, projectSlugs] = await Promise.all([
       getPublicServiceSlugs(),
       getPublicProjectSlugs(),
@@ -97,6 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticEntries,
       ...postEntries,
       ...landingEntries,
+      ...customPageEntries,
       ...serviceEntries,
       ...projectEntries,
     ];

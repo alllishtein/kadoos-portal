@@ -76,11 +76,22 @@ export async function getCertificatesContent(
   const page = await loadPublishedPage("certificates", locale);
   const map = sectionMap(page);
 
-  const rawItems = resolveItemsSection(
-    map,
-    "catalog",
-    websiteCertificates as CertificateItemResolved[],
-  );
+  // An explicitly emptied CMS catalog stays empty (admin deleted every item);
+  // the static placeholders only apply when no catalog section exists.
+  const catalogRaw = map.get("catalog");
+  const emptiedCatalog =
+    catalogRaw != null &&
+    typeof catalogRaw === "object" &&
+    !Array.isArray(catalogRaw) &&
+    Array.isArray((catalogRaw as { items?: unknown }).items) &&
+    (catalogRaw as { items: unknown[] }).items.length === 0;
+  const rawItems = emptiedCatalog
+    ? []
+    : resolveItemsSection(
+        map,
+        "catalog",
+        websiteCertificates as CertificateItemResolved[],
+      );
   const items = await resolveCertificateMedia(rawItems);
 
   return {

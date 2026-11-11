@@ -30,3 +30,7 @@ A second run after the route was warm finished in about a minute.
 
 Disabled `SiteFeatureFlag` looking like an ACL bug is a different local
 gotcha — see `docs/ops/local-dev-site-features.md`.
+
+Truncated / half-written `.next/dev/types` while `tsc` runs alongside `next
+dev` is a different gotcha — see
+`docs/ops/local-dev-turbopack-types-corruption.md`.

@@ -12,6 +12,7 @@ const WEBSITE_ADMIN_NAV = [
   { href: "/admin/website/blog", label: "وبلاگ", code: "W-02" },
   { href: "/admin/website/news", label: "اخبار", code: "W-03" },
   { href: "/admin/website/media", label: "رسانه", code: "W-04" },
+  { href: "/admin/website/certificates", label: "گواهینامه‌ها", code: "W-20" },
   { href: "/admin/website/menus", label: "منوها", code: "W-05" },
   { href: "/admin/website/seo", label: "سئو", code: "W-06" },
   { href: "/admin/website/seo-console", label: "کنسول سئو", code: "W-15" },

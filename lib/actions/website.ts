@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAuth, UnauthorizedError } from "@/lib/auth/session";
+import { prisma } from "@/lib/db/prisma";
 import { bootstrapWebsiteCms, getWebsiteCmsDashboard } from "@/lib/services/website/bootstrap";
 import { WebsiteServiceError } from "@/lib/services/website/errors";
 import {
@@ -68,6 +69,7 @@ import {
   softDeleteWebsiteAnnouncement,
   upsertWebsiteAnnouncement,
 } from "@/lib/services/website/announcements";
+import { saveCertificatesCatalog } from "@/lib/services/website/certificates-admin";
 import { websiteLog } from "@/lib/website/log";
 
 type ActionResult<T = unknown> =
@@ -87,6 +89,13 @@ function mapError(error: unknown): ActionResult {
       INVALID_STATE: "وضعیت نامعتبر است.",
       RATE_LIMITED: "تعداد درخواست بیش از حد مجاز است.",
     };
+    if (error.message === "Reserved slug") {
+      return {
+        ok: false,
+        code: error.code,
+        message: "این اسلاگ رزرو سیستم است — اسلاگ دیگری انتخاب کنید.",
+      };
+    }
     return {
       ok: false,
       code: error.code,
@@ -206,6 +215,19 @@ export async function upsertWebsitePageAction(
   try {
     const data = await upsertWebsitePage(await actor(), raw);
     revalidatePath("/admin/website/pages");
+    if (
+      data &&
+      typeof data === "object" &&
+      "slug" in data &&
+      typeof (data as { slug?: unknown }).slug === "string"
+    ) {
+      const slug = (data as { slug: string }).slug;
+      const pageKind =
+        "pageKind" in data
+          ? String((data as { pageKind?: string }).pageKind ?? "SYSTEM")
+          : "SYSTEM";
+      revalidatePath(pageKind === "LANDING" ? `/lp/${slug}` : `/${slug}`);
+    }
     return { ok: true, data };
   } catch (error) {
     return mapError(error);
@@ -230,6 +252,35 @@ export async function upsertWebsiteSectionAction(
   try {
     const data = await upsertWebsiteSection(await actor(), raw);
     revalidatePath("/admin/website/pages");
+    if (
+      data &&
+      typeof data === "object" &&
+      "pageId" in data &&
+      typeof (data as { pageId?: unknown }).pageId === "string"
+    ) {
+      const page = await prisma.websitePage.findUnique({
+        where: { id: (data as { pageId: string }).pageId },
+        select: { slug: true, pageKind: true },
+      });
+      if (page) {
+        revalidatePath(
+          page.pageKind === "LANDING" ? `/lp/${page.slug}` : `/${page.slug}`,
+        );
+      }
+    }
+    return { ok: true, data };
+  } catch (error) {
+    return mapError(error);
+  }
+}
+
+export async function saveCertificatesCatalogAction(
+  raw: unknown,
+): Promise<ActionResult> {
+  try {
+    const data = await saveCertificatesCatalog(await actor(), raw);
+    revalidatePath("/admin/website/certificates");
+    revalidatePath("/certificates");
     return { ok: true, data };
   } catch (error) {
     return mapError(error);

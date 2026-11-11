@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { ContentBlocksView } from "@/components/website/content-blocks-view";
 import { WebsiteButton } from "@/components/website/website-button";
-import { WebsiteContainer } from "@/components/website/website-container";
 import { WebsiteHero } from "@/components/website/website-hero";
 import { WebsiteSection } from "@/components/website/website-section";
+import { resolveContentBlocks } from "@/lib/services/website/content-blocks";
 import { getLandingPageContent } from "@/lib/services/website/landing-loader";
 import { buildCmsMetadata } from "@/lib/services/website/seo-loader";
 
@@ -28,6 +29,17 @@ export default async function LandingPage({ params }: Props) {
   const { slug } = await params;
   const content = await getLandingPageContent(slug);
   if (!content) notFound();
+
+  const blocks = await resolveContentBlocks(
+    content.sections.map((section) => ({
+      key: section.key,
+      title: section.title,
+      data: section.data as never,
+    })),
+  );
+  const unknownSections = content.sections.filter(
+    (section) => !blocks.some((block) => block.key === section.key),
+  );
 
   return (
     <>
@@ -55,23 +67,37 @@ export default async function LandingPage({ params }: Props) {
         ]}
       />
 
-      {content.sections.map((section) => (
+      <ContentBlocksView
+        blocks={blocks}
+        emptyMessage="بخش محتوایی برای این فرود ثبت نشده است."
+      />
+
+      {unknownSections.length > 0 ? (
         <WebsiteSection
-          key={section.key}
-          eyebrow={`// ${section.key.toUpperCase()}`}
-          title={section.title ?? section.key}
+          eyebrow="// DATA"
+          title="بخش‌های تخصصی"
           tone="paper"
         >
-          <WebsiteContainer>
-            <pre
-              className="overflow-auto border border-ink/10 bg-paper-dim p-4 font-mono text-xs text-ink-soft"
-              dir="ltr"
-            >
-              {JSON.stringify(section.data, null, 2)}
-            </pre>
-          </WebsiteContainer>
+          <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4">
+            {unknownSections.map((section) => (
+              <details
+                key={section.key}
+                className="border border-ink/10 bg-paper-dim p-3"
+              >
+                <summary className="cursor-pointer text-sm font-semibold">
+                  {section.title ?? section.key}
+                </summary>
+                <pre
+                  className="mt-3 overflow-auto font-mono text-xs text-ink-soft"
+                  dir="ltr"
+                >
+                  {JSON.stringify(section.data, null, 2)}
+                </pre>
+              </details>
+            ))}
+          </div>
         </WebsiteSection>
-      ))}
+      ) : null}
 
       <WebsiteSection
         eyebrow="// CTA"

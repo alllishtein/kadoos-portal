@@ -115,7 +115,11 @@ const nextConfig: NextConfig = {
   
   // اضافه کردن experimental برای Server Actions
   experimental: {
+    // Media uploads go through Server Actions (website media 15MB, project /
+    // visit media 100MB). Defaults (1MB action body, 10MB proxy body) reject them.
+    proxyClientMaxBodySize: "110mb",
     serverActions: {
+      bodySizeLimit: "110mb",
       allowedOrigins: [
         "localhost:3000",
         "172.20.10.2:3000",

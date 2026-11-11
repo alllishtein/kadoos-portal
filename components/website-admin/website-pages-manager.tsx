@@ -16,12 +16,15 @@ import {
   deleteWebsitePageAction,
   upsertWebsitePageAction,
 } from "@/lib/actions/website";
+import type { CmsMediaOption } from "@/components/website-admin/cms-media-picker";
 import {
   WebsitePageSectionsEditor,
   type PageSectionRow,
 } from "@/components/website-admin/website-page-sections-editor";
 import { WebsiteRevisionHistory } from "@/components/website-admin/website-revision-history";
 import { WebsiteUnsavedGuard } from "@/components/website-admin/website-unsaved-guard";
+import { isCustomPageSlug } from "@/lib/services/website/custom-page-loader";
+import { RESERVED_PAGE_SLUGS } from "@/lib/website/routes";
 
 export type PageRow = {
   id: string;
@@ -35,12 +38,19 @@ export type PageRow = {
   sections: PageSectionRow[];
 };
 
-function previewPath(slug: string) {
+function previewPath(slug: string, pageKind: PageRow["pageKind"]) {
   if (slug === "home") return "/";
+  if (pageKind === "LANDING") return `/lp/${slug}`;
   return `/${slug}`;
 }
 
-export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
+export function WebsitePagesManager({
+  pages,
+  mediaOptions = [],
+}: {
+  pages: PageRow[];
+  mediaOptions?: CmsMediaOption[];
+}) {
   const router = useRouter();
   const { toast } = useCmsToast();
   const [pending, startTransition] = useTransition();
@@ -230,6 +240,7 @@ export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
           pageId={sectionsPage.id}
           pageTitle={sectionsPage.title}
           sections={sectionsPage.sections}
+          mediaOptions={mediaOptions}
           onClose={() => setSectionsPageId(null)}
         />
       ) : null}
@@ -311,14 +322,14 @@ export function WebsitePagesManager({ pages }: { pages: PageRow[] }) {
                       <Link
                         href={
                           page.status === "PUBLISHED"
-                            ? previewPath(page.slug)
+                            ? previewPath(page.slug, page.pageKind)
                             : `/admin/website/preview/page/${page.id}`
                         }
                         target="_blank"
                         className="text-ink-soft underline-offset-2 hover:underline"
                       >
                         {page.status === "PUBLISHED"
-                          ? "پیش‌نمایش"
+                          ? "مشاهده"
                           : "پیش‌نمایش پیش‌نویس"}
                       </Link>
                       <button
@@ -433,7 +444,22 @@ function PageEditorForm({
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             dir="ltr"
             readOnly={mode === "edit"}
+            placeholder="about-team"
           />
+          <span className="text-[10px] text-ink-soft">
+            صفحه سیستمی پس از انتشار در{" "}
+            <span className="font-mono" dir="ltr">
+              /&#123;slug&#125;
+            </span>{" "}
+            دیده می‌شود. اسلاگ‌های رزرو (
+            <span className="font-mono" dir="ltr">
+              {RESERVED_PAGE_SLUGS.slice(0, 6).join(", ")}…
+            </span>
+            ) مجاز نیستند.
+            {mode === "edit" && initial && isCustomPageSlug(initial.slug)
+              ? ` مسیر عمومی: /${initial.slug}`
+              : null}
+          </span>
         </label>
         <label className="flex flex-col gap-1 text-sm">
           نوع صفحه
@@ -442,8 +468,8 @@ function PageEditorForm({
             defaultValue={initial?.pageKind ?? "SYSTEM"}
             className="h-11 border border-ink/25 bg-paper px-3"
           >
-            <option value="SYSTEM">سیستمی</option>
-            <option value="LANDING">فرود (Landing)</option>
+            <option value="SYSTEM">سیستمی (/{`{slug}`})</option>
+            <option value="LANDING">فرود (/lp/…)</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">

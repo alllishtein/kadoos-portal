@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { WebsitePagesManager } from "@/components/website-admin/website-pages-manager";
 import { SectionHeader } from "@/components/ui/section-header";
 import { requireAuth } from "@/lib/auth/session";
+import { listWebsiteMedia } from "@/lib/services/website/media/mutations";
 import { listWebsitePages } from "@/lib/services/website/pages/mutations";
 import { canAccessWebsiteCmsAsync as canAccessWebsiteCms } from "@/lib/services/website/permissions";
 
@@ -11,9 +12,13 @@ export const metadata: Metadata = { title: "صفحات — CMS" };
 
 export default async function WebsitePagesAdminPage() {
   const user = await requireAuth();
-  if (!(await canAccessWebsiteCms({ id: user.id, role: user.role, appRoleId: user.appRoleId }))) redirect("/dashboard");
+  const actor = { id: user.id, role: user.role, appRoleId: user.appRoleId };
+  if (!(await canAccessWebsiteCms(actor))) redirect("/dashboard");
 
-  const pages = await listWebsitePages({ id: user.id, role: user.role, appRoleId: user.appRoleId });
+  const [pages, media] = await Promise.all([
+    listWebsitePages(actor),
+    listWebsiteMedia(actor),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -21,9 +26,14 @@ export default async function WebsitePagesAdminPage() {
         eyebrow="PAGES"
         title="مدیریت صفحات"
         dwgNo="W-01"
-        description="ایجاد، ویرایش، انتشار، بایگانی، تکثیر و پیش‌نمایش صفحات بازاریابی."
+        description="ایجاد صفحه جدید با بخش‌های تیتر/متن/تصویر — پس از انتشار در /{slug} یا /lp/{slug}."
       />
       <WebsitePagesManager
+        mediaOptions={media.map((item) => ({
+          id: item.id,
+          filename: item.filename,
+          folder: item.folder,
+        }))}
         pages={pages.map((page) => ({
           id: page.id,
           slug: page.slug,

@@ -792,6 +792,17 @@ Confusing module timelines with the global audit ledger.
 
 ---
 
+### 3.12a Website CMS (`/admin/website`)
+
+Staff with `website.admin` (or Super Admin / active CMS membership) manage the public marketing site:
+
+- **Blog / news:** cover image upload or library pick; insert images into the body at the cursor (`![…](/api/website/media/…)`).
+- **Certificates:** dedicated admin at `/admin/website/certificates` (W-20) for catalog rows and image upload — not raw section JSON.
+- **Custom pages:** create a SYSTEM page with a non-reserved slug, publish it, edit content blocks (heading / text / image). Public URL is `/{slug}`. Landings stay under `/lp/{slug}`.
+- **Media library:** `/admin/website/media`. Uploads share the raised Server Action body limit (~110MB) with project/visit media.
+
+Anonymous visitors must reach custom pages and `/api/website/media/:id` without login. See `docs/features/website/cms-media-pages-certificates.md`.
+
 ### 3.13 Personal tasks and team tasks (`/tasks`)
 
 **Purpose**  
@@ -1016,7 +1027,8 @@ Continue draft or check status after submit; respond if CRM opens a ticket; watc
 
 - Advanced full-text search index (optional future enhancement)  
 - Rich interactive chart library on the dashboard (data/DTOs exist; full chart UX may still be limited)  
-- Public marketing website (home/about/cloud brochure)  
+- (Removed) Public marketing website — shipped; CMS media/pages/certificates see `docs/features/website/cms-media-pages-certificates.md`  
+
 - Optional CSV export of notification deliveries  
 - Full general ledger / multi-company accounting suite  
 - Built-in S3 file hosting as a finished business option (local private storage is the v1 path)  

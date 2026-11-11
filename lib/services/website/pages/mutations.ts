@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { appendGapAuditEvent } from "@/lib/services/audit/gap";
 import type { Actor } from "@/lib/services/crm/visibility";
+import { isReservedPageSlug } from "@/lib/website/routes";
 import {
   websitePageUpsertSchema,
   websiteSectionUpsertSchema,
@@ -34,6 +35,9 @@ export async function upsertWebsitePage(actor: Actor, raw: unknown) {
   });
 
   if (!existing && data.slug) {
+    if (data.pageKind === "SYSTEM" && isReservedPageSlug(data.slug)) {
+      throw new WebsiteServiceError("Reserved slug", "CONFLICT");
+    }
     await assertPageSlugAvailable(data.slug);
   }
 
